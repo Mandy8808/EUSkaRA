@@ -1,5 +1,11 @@
 <p align="center">
-  <img src="galleries/encabezado.png" width="760" alt="Euskera">
+  <img src="docs/assets/euskera-logo.png" width="260" alt="Euskera logo">
+</p>
+
+<h1 align="center">Euskera</h1>
+
+<p align="center">
+  <em>Equilibrium, Stability and Evolution of self-gravitating quantum fields</em>
 </p>
 
 <p align="center">
