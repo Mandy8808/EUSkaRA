@@ -87,9 +87,10 @@ energy = read_output("Data/selective_run", "save_energies_Energ")
 print(energy["time"], energy["data"]["energy"])
 ```
 
-`read_output` supports NPZ and HDF5 and loads one complete output into memory. For large volumes, access individual samples directly in HDF5. Fields are stacked along the sample axis; diagnostics are returned as a dictionary of numeric arrays. NPZ retains the existing object encoding for diagnostics: only open files from trusted sources. HDF5 uses numeric datasets.
+`read_output` supports classic and selective NPZ/HDF5. Use `last=N` or
+`samples=slice(...)` to load only selected samples, especially for large volumes. Fields are stacked along the sample axis; diagnostics are returned as a dictionary of numeric arrays. NPZ retains the existing object encoding for diagnostics: only open files from trusted sources. HDF5 uses numeric datasets.
 
-`plot_output` draws lines and planes using their actual coordinates and times. `sample` is a position within the output (−1 means the last sample), not a global index. For `psi`, it displays the modulus of the selected component. Existing files continue to use the existing readers. The existing animation now intersects output indices and uses physical times when available; for new slices, `plot_output` avoids manual axis specification.
+`plot_output` draws lines and planes using their actual coordinates and times. `sample` is a position within the output (−1 means the last sample), not a global index. For `psi`, it displays the modulus of the selected component. Classic files can use the same canonical stream names through `read_output`. The existing animation now intersects output indices and uses physical times when available; for new slices, `plot_output` avoids manual axis specification.
 
 The formats still use per-sample files during execution and `end_...` archives at closure. Use a new directory for each run; resuming into existing results is not implemented.
 
@@ -105,10 +106,40 @@ New selected outputs use explicit names such as `plane_yz_phi` and require `read
 
 ## Examples and verification
 
-The [selective_output.ipynb](../examples/workflows/selective_output.ipynb) notebook executes a small case, compares a plane with its volume slice, reads energy, and plots outputs. Simulation notebooks include an optional section before evolution; they initially retain the old mode so their existing analysis cells continue to work.
+The [selective_output.ipynb](../notebooks/workflows/selective_output.ipynb) notebook executes a small case, compares a plane with its volume slice, reads energy, and plots outputs. Simulation notebooks include an optional section before evolution; they initially retain the old mode so their existing analysis cells continue to work.
 
 Tests cover both formats, all orientations and variables, complex components, independent times, empty and overlapping selections, and numerical equivalence between complete and partial output.
 
 ## Recoverable consolidation
 
 `cleanup_policy="after_success"` and `consolidation_batch_size=16` apply to every writer, including the grid, selected fields, and diagnostics. They are independent of `SaveRule` temporal selections. See [consolidation and recovery](simulations.md#consolidation-and-disk-space) for disk requirements, incremental cleanup, and retry instructions. For a selected output, use its actual stream name when retrying, for example `StoreSolution(address, "volume_psi", format="hdf5").close_file("end_volume_psi")`. Match the original cleanup policy. Do not rerun evolution into an interrupted output directory.
+
+## Load only selected saved samples
+
+Selection at read time avoids loading unwanted field volumes, in both NPZ and
+HDF5 files. It does not change what was saved during evolution.
+
+```python
+saved = read_output(address, "volume_rho", last=100)
+# Or select saved positions 20, 22, ..., 98:
+saved = read_output(address, "volume_rho", samples=slice(20, 100, 2))
+```
+
+`last` must be a positive integer; if fewer samples exist, all are returned.
+`samples` is a Python slice of positions in the saved stream, not original
+snapshot IDs. Negative bounds are supported, but the step must be positive.
+The options are mutually exclusive. Omitting both preserves the full read.
+Times and original snapshot indices are selected together with the data.
+Empty selections return empty metadata arrays and an empty field array (or
+diagnostic mapping); missing physical times remain an empty time array.
+
+Only index/time metadata are loaded in full. Unselected payloads are never
+read or decompressed. Fields use a preallocated selected stack plus one
+transient snapshot, avoiding a list of volumes followed by a second stack.
+The selected volumes still need to fit in memory; this is not a streaming
+radial reducer. See [radial averages](radial-averages.md) for their analysis.
+
+## Resource budgets
+
+See [output planning and common reading](output-planning.md) for the default 2 GiB
+output budget, memory estimates, empty-directory protection and notebook defaults.

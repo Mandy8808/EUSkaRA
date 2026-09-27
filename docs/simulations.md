@@ -3,7 +3,7 @@
 Configure the physical model with dictionary-based `model_parameters`, then
 choose numerical evolution and output settings. The four model names are
 documented in [architecture](architecture.md) and their parameter shapes are
-shown in the [API guide](api.md) and [examples](../examples/).
+shown in the [API guide](api.md) and [examples](../notebooks/).
 
 For new runs, explicit typed settings make the three supported configuration
 groups clear:
@@ -236,3 +236,9 @@ applies. Use a single writer per output and do not modify sources during
 consolidation. These policies protect consolidation, not snapshot writes during
 the simulation itself.
 
+
+## Resource planning and common readers
+
+See [output planning](output-planning.md) for `estimate_resources`, configurable
+output/RAM budgets, protection of existing results, and a common reader for
+classic/selective NPZ and HDF5 output.

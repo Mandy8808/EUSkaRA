@@ -62,3 +62,26 @@ can continue using their old keys; readers that enumerate every archive entry
 as a snapshot should filter by snapshot name and exclude metadata datasets.
 Every new simulation also writes `run_metadata.json`; see
 [run provenance](simulations.md#run-provenance-and-optional-profile-copies).
+
+## Simulation data directories
+
+Reference datasets have moved from `simulation_data/<name>/` to `runs/<name>/`
+without changing their contents. New research notebook output uses
+`runs/local/<name>/` to protect the reference files, while small workflows use
+`runs/workflows/<notebook>/`. See the [dataset inventory](../runs/README.md).
+The local n=0 runs were removed during cleanup and must be regenerated before
+running their legacy analyses. No numerical algorithms changed in this move.
+
+## Resource budgets and existing output directories
+
+`evolve` now rejects nonempty output directories before allocating the 3D model
+and reserves an empty destination during writing. There is no overwrite or
+simulation-resume switch. Use a new address for each experiment; low-level
+consolidation recovery is unchanged.
+
+`OutputConfig.max_output_bytes` defaults to 2 GiB; choose a larger positive byte
+budget explicitly for large experiments, or `None` to disable this limit.
+`max_memory_bytes` optionally limits the working-array estimate. Free-disk checks
+include consolidation scratch space. See [output planning](output-planning.md).
+`read_output` now accepts classic NPZ/HDF5 and legacy field-name aliases as well
+as selective output. Its existing selections and result fields remain supported.

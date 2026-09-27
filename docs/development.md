@@ -45,7 +45,7 @@ for resolution studies of a physical solution.
 
 ## Executable notebook examples
 
-Install the notebook extra and run all three small workflows:
+Install the notebook extra and run all four small workflows:
 
 ```bash
 python -m pip install -e ".[test,notebooks]"
@@ -54,7 +54,7 @@ python scripts/run_notebook_smoke.py
 python scripts/run_notebook_smoke.py --output-dir notebook-results
 ```
 
-The runner executes every cell of each notebook under `examples/workflows/`
+The runner executes every cell of each notebook under `notebooks/workflows/`
 in a fresh kernel using the current Python interpreter, with a 120-second
 per-cell timeout. `EUSKERA_SMOKE_TEST=1` reduces numerical parameters only.
 Each notebook gets a separate temporary working/output directory. The runner
@@ -66,3 +66,13 @@ These new self-contained examples complement the existing research notebooks;
 the runner does not claim to execute the large research notebooks. The
 background example illustrates initial-value profile integration, not a
 converged bound-state solution. No video encoder or external datasets are needed.
+
+## Output planning and reader regression checks
+
+`tests/test_resource_planning.py` verifies budget rejection before model allocation,
+free-disk checks, preservation of existing results, exclusive destination reservation,
+and estimates against actual field payloads. `tests/test_unified_reading.py` compares
+classic/selective NPZ/HDF5, physical times, diagnostics, aliases and video loading.
+It also executes the Gaussian notebook's actual configuration/analysis cells around
+a tiny simulation. Those four notebook cases skip if only the Git LFS pointer is
+present; the notebook CI job downloads that notebook and runs them explicitly.

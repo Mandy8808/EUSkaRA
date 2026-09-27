@@ -44,4 +44,4 @@ euskera.evolve(
 
 This does not type model parameters: `model_parameters` remains a dictionary
 by design. See [migration](migration.md), [simulations](simulations.md), and
-the [notebooks](../examples/).
+the [notebooks](../notebooks/).

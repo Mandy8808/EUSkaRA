@@ -49,11 +49,20 @@ The [documentation index](docs/index.md) links to installation, API,
 architecture, workflows, simulations, visualisation, development and
 scientific background. See the [package map](docs/package-map.md) for a
 navigable overview of public modules and symbols. Existing runnable examples
-remain in [`examples/`](examples/).
+remain in [`notebooks/`](notebooks/).
 
 ## Project
 
-The project is distributed under the [GNU GPL](LICENSE.txt). Scientific
+The project is distributed under the [MIT license](LICENSE.txt). Scientific
 background and references are in [`references/`](references/).
 
 See the [selective output guide](docs/selective-output.md) to retain planes and lines throughout evolution while saving volumes only in a final window.
+
+## Simulation data
+
+Reference datasets are in [`runs/`](runs/README.md). Research notebooks save new
+experiments in `runs/local/`, and small workflows use `runs/workflows/`.
+Generated outputs are ignored by Git; the original reference files are preserved.
+
+See [output planning](docs/output-planning.md) to preview disk/RAM needs, configure
+the default 2 GiB output budget and read classic or selective simulation results.

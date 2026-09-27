@@ -20,6 +20,7 @@ shortest possible example. This index groups the longer guides by task.
 - [Architecture](architecture.md): package boundaries and simulation data
   flow.
 - [API guide](api.md): public functions, models, grids and diagnostics.
+- [Output planning](output-planning.md): resource budgets, result protection and common readers.
 - [Simulations](simulations.md): reproducible run configuration and output.
 - [Visualisation](visualization.md): inspecting saved data and exporting
   figures or videos.
@@ -31,11 +32,11 @@ shortest possible example. This index groups the longer guides by task.
   radial background families from arXiv:2412.06901.
 - [Spectral method](theory/spectral-method.md): Chebyshev discretisation and
   stability analysis from arXiv:2512.04376.
-- [Spectral stability notebook](../examples/spectral/example_SpectralStability_proca.ipynb):
+- [Spectral stability notebook](../notebooks/spectral/proca.ipynb):
   executable linear-polarization Proca background spectrum example.
-- [Spectral stability notebook (radial)](../examples/spectral/example_SpectralStability_proca_radial.ipynb):
+- [Spectral stability notebook (radial)](../notebooks/spectral/proca_radial.ipynb):
   same workflow for a radial-polarization background.
-- [Spectral stability notebook (multifrequency)](../examples/spectral/example_SpectralStability_proca_multifrequency.ipynb):
+- [Spectral stability notebook (multifrequency)](../notebooks/spectral/proca_multifrequency.ipynb):
   same workflow for a multifrequency-polarization background (three Cartesian components).
 - [Boundary-value method](methods/boundary-value-method.md): numerical
   parameter correction from arXiv:2208.13221.
@@ -53,12 +54,19 @@ shortest possible example. This index groups the longer guides by task.
 
 - [Development](development.md): tests, link checking and contribution
   conventions.
+- [Repository review](reports/repository-review.md): cleanup, notebook inventory and prioritized improvements (September 2026).
 
 ## Repository resources
 
-- [Examples and notebooks](../examples/)
+- [Examples and notebooks](../notebooks/)
 - [Profiles](../profiles/)
-- [Representative simulation data](../simulation_data/)
+- [Representative simulation data](../runs/)
 - [Scientific references](../references/)
 
-- [Executable workflow notebooks](../examples/workflows/README.md)
+- [Executable workflow notebooks](../notebooks/workflows/README.md)
+
+## Angular and temporal averages
+
+See [angular and temporal density averages](radial-averages.md) for
+`angular_average`, `temporal_average`, their numerical implementation, and
+examples using full density volumes and physical output times.

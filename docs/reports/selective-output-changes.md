@@ -27,7 +27,7 @@ Date: 2026-09-24. Documentation and newly added notebook content have been trans
 
 ## Documentation and notebooks
 
-The [selective output guide](../selective-output.md) defines parameters, slices, calendars, half-steps, diagnostics, reading, and limitations. The [new notebook](../../examples/workflows/selective_output.ipynb) runs and verifies a small example.
+The [selective output guide](../selective-output.md) defines parameters, slices, calendars, half-steps, diagnostics, reading, and limitations. The [new notebook](../../notebooks/workflows/selective_output.ipynb) runs and verifies a small example.
 
 Simulation notebooks include optional configuration before each evolution call: `USE_SELECTIVE_OUTPUT=False` preserves their existing analysis; setting it to `True` enables rules and a directory with the `_selective` suffix. A new directory is recommended for each run. These examples use `Last(min(100, save_number + 1))` to avoid requesting more samples than are available; a final window of 100 samples with earlier history requires a larger calendar.
 
@@ -223,7 +223,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | --- | --- |
 | insertion after 35 | 36–42 |
 
-### `examples/workflows/selective_output.ipynb`
+### `notebooks/workflows/selective_output.ipynb`
 
 +119 / −0 lines relative to the start of this implementation.
 
@@ -231,7 +231,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | --- | --- |
 | insertion after 0 | 1–119 |
 
-### `examples/simulations/example_computing_oscilation_soliton_frequency.ipynb`
+### `notebooks/analysis/soliton_frequency.ipynb`
 
 +10 / −0 lines relative to the start of this implementation.
 
@@ -239,7 +239,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | --- | --- |
 | insertion after 569 | 570–579 |
 
-### `examples/simulations/example_simulation_colision_proca_radial_linear.ipynb`
+### `notebooks/simulations/vector/collision_proca_radial_linear.ipynb`
 
 +39 / −0 lines relative to the start of this implementation.
 
@@ -249,7 +249,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 467 | 478–505 |
 | insertion after 526 | 565–565 |
 
-### `examples/simulations/example_simulation_ell_boson.ipynb`
+### `notebooks/simulations/multicomponent/ell_boson.ipynb`
 
 +39 / −0 lines relative to the start of this implementation.
 
@@ -259,7 +259,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 399 | 410–437 |
 | insertion after 458 | 497–497 |
 
-### `examples/simulations/example_simulation_gaussiana.ipynb`
+### `notebooks/simulations/scalar/gaussian.ipynb`
 
 +39 / −0 lines relative to the start of this implementation.
 
@@ -269,7 +269,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 181 | 192–219 |
 | insertion after 239 | 278–278 |
 
-### `examples/simulations/example_simulation_multifrequency.ipynb`
+### `notebooks/simulations/vector/multifrequency.ipynb`
 
 +39 / −0 lines relative to the start of this implementation.
 
@@ -279,7 +279,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 409 | 420–447 |
 | insertion after 434 | 473–473 |
 
-### `examples/simulations/example_simulation_proca_circular.ipynb`
+### `notebooks/simulations/vector/proca_circular.ipynb`
 
 +39 / −0 lines relative to the start of this implementation.
 
@@ -289,7 +289,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 385 | 396–423 |
 | insertion after 410 | 449–449 |
 
-### `examples/simulations/example_simulation_proca_linear.ipynb`
+### `notebooks/simulations/vector/proca_linear.ipynb`
 
 +39 / −0 lines relative to the start of this implementation.
 
@@ -299,7 +299,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 401 | 412–439 |
 | insertion after 426 | 465–465 |
 
-### `examples/simulations/example_simulation_proca_radial.ipynb`
+### `notebooks/simulations/vector/proca_radial.ipynb`
 
 +39 / −0 lines relative to the start of this implementation.
 
@@ -309,7 +309,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 385 | 396–423 |
 | insertion after 410 | 449–449 |
 
-### `examples/simulations/example_simulation_soliton_gaussiana.ipynb`
+### `notebooks/simulations/scalar/soliton_gaussian.ipynb`
 
 +39 / −0 lines relative to the start of this implementation.
 
@@ -319,7 +319,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 383 | 394–421 |
 | insertion after 441 | 480–480 |
 
-### `examples/simulations/example_simulation_soliton_halo.ipynb`
+### `notebooks/simulations/scalar/soliton_halo.ipynb`
 
 +39 / −0 lines relative to the start of this implementation.
 
@@ -329,7 +329,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 401 | 412–439 |
 | insertion after 469 | 508–508 |
 
-### `examples/simulations/example_simulation_soliton_lam_0.ipynb`
+### `notebooks/simulations/scalar/soliton_lambda_0.ipynb`
 
 +78 / −0 lines relative to the start of this implementation.
 
@@ -343,7 +343,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 645 | 695–722 |
 | insertion after 704 | 782–782 |
 
-### `examples/simulations/example_visualizing_simulation_data.ipynb`
+### `notebooks/analysis/visualize_simulation_data.ipynb`
 
 +10 / −0 lines relative to the start of this implementation.
 

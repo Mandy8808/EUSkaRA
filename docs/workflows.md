@@ -3,7 +3,7 @@
 ## Start from a notebook
 
 The recommended workflow is to copy one of the notebooks in
-[`examples/`](../examples/) and change only the physical and numerical
+[`notebooks/`](../notebooks/) and change only the physical and numerical
 parameters needed for the experiment. This preserves the expected array
 shapes and output conventions.
 

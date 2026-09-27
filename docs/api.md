@@ -24,6 +24,9 @@ euskera.evolve(
     salva_data_update=None,
     simulation_parameters_update=None,
     comp_conserv_update=None,
+    evolution_config=None,
+    output_config=None,
+    diagnostics_config=None,
     info=False,
 )
 ```
@@ -50,7 +53,7 @@ euskera.evolve(
         "tmax": 0.5,
     },
     salva_data_update={
-        "address": "simulation_data/gaussian_run",
+        "address": "runs/local/gaussian_run",
         "save_number": 5,
     },
 )
@@ -60,7 +63,7 @@ For new code, typed configurations validate values at construction time:
 
 ```python
 evolution = EvolutionConfig(gridlength=4.0, resol=64, tmax=0.5)
-output = OutputConfig(address="simulation_data/gaussian_run", save_number=5)
+output = OutputConfig(address="runs/local/gaussian_run", save_number=5)
 diagnostics = DiagnosticsConfig(Numb_Part=True, Energ=True)
 euskera.evolve(model_parameters, evolution_config=evolution,
                output_config=output, diagnostics_config=diagnostics)
@@ -113,7 +116,7 @@ The main numerical helpers are:
 
 These functions operate on NumPy arrays produced by the grid and model
 stages. Their exact array shapes are best illustrated by the notebooks in
-[`examples/`](../examples/).
+[`notebooks/`](../notebooks/).
 
 ## Background workflow
 
@@ -129,7 +132,7 @@ main entry points include:
 - `energEng` and `massVal` for energy and mass calculations.
 
 The canonical modules are `euskera.backgrounds.systems`, `.solvers`,
-`.multifrequency`, `.asymptotics`, `.profiles` and `.fitting`:
+`.shooting`, `.asymptotics`, `.profiles` and `.fitting`:
 
 ```python
 from euskera.backgrounds import system
@@ -178,3 +181,15 @@ timestamps separately from counters. See [simulations](simulations.md).
 ## Output by variable, geometry, and time
 
 See [selective output](selective-output.md) for `SaveRule`, `All`, `Last`, `TimeRange`, `Final`, independent diagnostics, all three planes and axes, and reading actual coordinates.
+
+## Angular and temporal averages
+
+See [angular and temporal density averages](radial-averages.md) for
+`angular_average`, `temporal_average`, their numerical implementation, and
+examples using full density volumes and physical output times.
+
+## Resource planning and common readers
+
+See [output planning](output-planning.md) for `estimate_resources`, configurable
+output/RAM budgets, protection of existing results, and a common reader for
+classic/selective NPZ and HDF5 output.

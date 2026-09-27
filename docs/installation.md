@@ -21,7 +21,7 @@ python -m pip install ".[fftw]"
 ```
 
 FFmpeg is only needed when exporting animations. HDF5 output uses the
-optional `h5py` dependency already declared by the package.
+`h5py` dependency installed with the package.
 
 Verify the installation with:
 
