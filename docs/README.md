@@ -1,23 +1,16 @@
 # Documentation overview
 
-This directory is the user-facing documentation for Euskera. Read
-[`index.md`](index.md) to navigate the guides.
+Start at the [documentation home](index.md). The main sections are:
 
-The documentation describes the current public surface without renaming
-models or changing numerical behaviour. In particular,
-`model_parameters` still uses dictionaries in this release. The typed API
-only covers `EvolutionConfig`, `OutputConfig` and `DiagnosticsConfig`.
-Initial-model parameters remain model-specific dictionaries, as shown in the
-[API guide](api.md) and the [examples](../notebooks/).
+- [Stationary solutions](stationary-solutions/index.md).
+- [Spectral stability](spectral-stability/index.md).
+- [Temporal evolution](temporal-evolution/index.md).
+- [Package structure](package-structure.md).
 
-The [architecture](architecture.md), [background workflows](workflows/background-shooting.md)
-and [scientific background](backgrounds.md) pages provide context; the
-[development guide](development.md) explains how to validate documentation
-and code changes. The [package map](package-map.md) provides a navigable
-overview of the current public modules and symbols.
+Each scientific section connects quick usage and notebooks with theory, numerical
+methods, implementation and validation. The package structure page provides a
+module diagram and links to the generated symbol reference.
 
-## Angular and temporal averages
-
-See [angular and temporal density averages](radial-averages.md) for
-`angular_average`, `temporal_average`, their numerical implementation, and
-examples using full density volumes and physical output times.
+The initial-model API remains dictionary-based; typed configuration covers
+`EvolutionConfig`, `OutputConfig` and `DiagnosticsConfig`. See the [API guide](api.md).
+For documentation checks, see [development](development.md).

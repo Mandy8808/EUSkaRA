@@ -45,11 +45,15 @@ configuration. See the [quickstart](docs/quickstart.md) and
 
 ## Documentation
 
-The [documentation index](docs/index.md) links to installation, API,
-architecture, workflows, simulations, visualisation, development and
-scientific background. See the [package map](docs/package-map.md) for a
-navigable overview of public modules and symbols. Existing runnable examples
-remain in [`notebooks/`](notebooks/).
+Explore the documentation by scientific area:
+
+- [Stationary solutions](docs/stationary-solutions/index.md): radial profiles, theory and numerical construction.
+- [Spectral stability](docs/spectral-stability/index.md): perturbation operators and eigenvalue analysis.
+- [Temporal evolution](docs/temporal-evolution/index.md): simulations, diagnostics and output.
+- [Package structure](docs/package-structure.md): module diagram and links to implementations.
+
+Each area connects practical notebooks with theory, methods and source routines.
+The [documentation home](docs/index.md) provides installation and shared resources.
 
 ## Project
 
