@@ -1,11 +1,5 @@
 <p align="center">
-  <img src="docs/assets/euskera-logo.png" width="260" alt="Euskera logo">
-</p>
-
-<h1 align="center">Euskera</h1>
-
-<p align="center">
-  <em>Equilibrium, Stability and Evolution of self-gravitating quantum fields</em>
+  <img src="docs/assets/euskera-header.png" width="100%" alt="Euskera">
 </p>
 
 <p align="center">
@@ -19,6 +13,7 @@
     <img src="https://github.com/Mandy8808/Euskera/actions/workflows/ci.yml/badge.svg" alt="Continuous integration">
   </a>
 </p>
+
 
 **Euskera** is a Python package for the numerical study of self-gravitating quantum fields governed by the Schrödinger–Poisson and Gross–Pitaevskii–Poisson equations.
 
