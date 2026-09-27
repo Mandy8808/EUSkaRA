@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Euskera in your research, please cite the software and the associated scientific work."
+title: "Euskera"
+type: software
+version: "1.1.0"
+
+authors:
+  - family-names: "_"
+    given-names: "_"
+
+repository-code: "https://github.com/Mandy8808/Euskera"
+
+license: MIT
+
+keywords:
+  - Schrödinger-Poisson
+  - Gross-Pitaevskii-Poisson
+  - boson stars
+  - Proca stars
+  - spectral stability
+  - numerical evolution
+  - self-gravitating quantum fields

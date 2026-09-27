@@ -3,99 +3,120 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GNU%20GPL-green" alt="GNU GPL license"></a>
-  <a href="https://www.python.org"><img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10 or newer"></a>
-  <a href="https://github.com/Mandy8808/Euskera/actions/workflows/ci.yml"><img src="https://github.com/Mandy8808/Euskera/actions/workflows/ci.yml/badge.svg" alt="Continuous integration"></a>
+  <a href="LICENSE.txt">
+    <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
+  </a>
+  <a href="https://www.python.org">
+    <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10 or newer">
+  </a>
+  <a href="https://github.com/Mandy8808/Euskera/actions/workflows/ci.yml">
+    <img src="https://github.com/Mandy8808/Euskera/actions/workflows/ci.yml/badge.svg" alt="Continuous integration">
+  </a>
 </p>
 
 # Euskera
 
-**Euskera** is a Python package for studying self-gravitating quantum fields described by the Schrödinger–Poisson and Gross–Pitaevskii–Poisson equations.
+**Euskera** is a Python package for the numerical study of self-gravitating quantum fields governed by the Schrödinger–Poisson and Gross–Pitaevskii–Poisson equations.
 
-It provides tools to:
+It provides a common framework for studying stationary configurations, their linear spectral stability, and their nonlinear time evolution.
+
+## Features
+
+Euskera provides tools to:
 
 - construct radial stationary solutions,
-- analyze their spectral linear stability,
-- perform numerical time evolutions, and
-- work with different configurations and initial-data profiles, including solitons, Gaussian profiles, boson stars, and Proca stars.
+- analyze their linear spectral stability,
+- perform three-dimensional numerical time evolutions,
+- work with different configurations and initial-data profiles,
+- compute simulation diagnostics, and
+- manage numerical output for large simulations.
 
+Supported configurations and initial-data profiles include solitons, Gaussian profiles, boson stars, and Proca stars.
 
-## Install
+## Installation
 
-Euskera requires Python 3.10 or newer:
+Euskera requires **Python 3.10 or newer**.
+
+Clone the repository and install the package with:
 
 ```bash
+git clone https://github.com/Mandy8808/Euskera.git
+cd Euskera
 python -m pip install .
 # development and tests
 python -m pip install -e ".[test]"
 ```
 
-`pyFFTW` is optional (`python -m pip install ".[fftw]"`); NumPy FFTs are the
+[`pyFFTW`](https://github.com/pyfftw/pyfftw) is optional (`python -m pip install pyfftw`); NumPy FFTs are the
 fallback. See [installation](docs/installation.md) for details.
 
-## Quickstart
 
-```python
-import euskera
 
-model_parameters = {
-    "gaussian_function": [{
-        "positions_gaussiana": [0.0, 0.0, 0.0],
-        "amplitude": 1.0,
-        "sigma": [1.0, 1.0, 1.0],
-    }]
-}
+See the [quickstart guide](docs/quickstart.md) for further examples.
 
-euskera.evolve(
-    model_parameters,
-    simulation_parameters_update={"gridlength": 4.0, "resol": 32, "tmax": 0.1},
-    salva_data_update={"address": "runs/quickstart", "save_number": 2},
-)
-```
+## Scientific components
 
-`model_parameters` intentionally remains a dictionary-based API in this
-version. Typed configuration is currently limited to `EvolutionConfig`,
-`OutputConfig` and `DiagnosticsConfig`; it does not replace model
-configuration. See the [quickstart](docs/quickstart.md) and
-[migration notes](docs/migration.md).
+Euskera is organized around three main scientific areas:
+
+| Area | Description | Documentation |
+|---|---|---|
+| **Stationary solutions** | Construction of radial equilibrium configurations | [Guide](docs/stationary-solutions/index.md) |
+| **Spectral stability** | Linear perturbations and eigenvalue analysis | [Guide](docs/spectral-stability/index.md) |
+| **Temporal evolution** | Nonlinear numerical simulations, diagnostics, and output | [Guide](docs/temporal-evolution/index.md) |
+
+Each area connects practical notebooks with the underlying theory, numerical methods, and source routines.
 
 ## Documentation
 
-Explore the documentation by scientific area:
+The complete documentation starts at the [documentation home](docs/index.md).
 
-- [Stationary solutions](docs/stationary-solutions/index.md): radial profiles, theory and numerical construction.
-- [Spectral stability](docs/spectral-stability/index.md): perturbation operators and eigenvalue analysis.
-- [Temporal evolution](docs/temporal-evolution/index.md): simulations, diagnostics and output.
-- [Package structure](docs/package-structure.md): module diagram and links to implementations.
+Additional guides include:
 
-Each area connects practical notebooks with theory, methods and source routines.
-The [documentation home](docs/index.md) provides installation and shared resources.
-
-## Project
-
-The project is distributed under the [MIT license](LICENSE.txt). Scientific
-background and references are in [`references/`](references/).
-
-See the [selective output guide](docs/selective-output.md) to retain planes and lines throughout evolution while saving volumes only in a final window.
+- [Package structure](docs/package-structure.md) — organization of the Python modules and links to their implementations.
+- [Migration notes](docs/migration.md) — differences between the old and current APIs.
+- [Selective output](docs/selective-output.md) — retaining planes and lines throughout an evolution while storing full three-dimensional volumes only during a selected final time window.
+- [Output planning](docs/output-planning.md) — estimating disk and memory requirements before running a simulation.
 
 ## Simulation data
 
-Reference datasets are in [`runs/`](runs/README.md). Research notebooks save new
-experiments in `runs/local/`, and small workflows use `runs/workflows/`.
-Generated outputs are ignored by Git; the original reference files are preserved.
+Reference datasets are stored in [`runs/`](runs/README.md).
 
-See [output planning](docs/output-planning.md) to preview disk/RAM needs, configure
-the default 2 GiB output budget and read classic or selective simulation results.
+## Validation
 
-## Citation and contact
+Euskera includes numerical validation and regression tests for its scientific components.
+See the validation documentation for details.
 
-The project is distributed under the GNU GPL license; see
-[`LICENSE.txt`](LICENSE.txt).
+## Scientific background
 
-If Euskera contributes to a project that leads to a publication, please
-acknowledge the authors and cite the associated scientific work.
+The numerical evolution component of Euskera originated from and extends ideas implemented in [PyUltraLight](https://github.com/auckland-cosmo/PyUltraLight), a pseudo-spectral solver for ultralight dark-matter dynamics.
 
-Contact:
+Euskera extends this framework with additional physical configurations, self-interactions, stationary-solution tools, spectral-stability analysis, diagnostics, and more flexible simulation-output management.
+
+Scientific background and references are collected in [`references/`](references/).
+
+## Citation
+
+If **Euskera** contributes to research that leads to a publication, please acknowledge the authors and cite the associated scientific work.
+
+Citation information is provided in [`CITATION.cff`](CITATION.cff) and in the [`references/`](references/) directory.
+
+## Acknowledgements
+
+Parts of the numerical evolution framework build on ideas and code developed for [PyUltraLight](https://github.com/auckland-cosmo/PyUltraLight).
+
+We thank the PyUltraLight authors and contributors for making their implementation publicly available.
+
+See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for licensing and attribution details.
+
+## License
+
+Euskera is distributed under the [MIT License](LICENSE.txt).
+
+Third-party code and derived components retain their corresponding licenses and notices. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+## Contact
+
+For questions about the code or its scientific applications:
 
 - alberto.diez(at)fisica.ugto.mx
 - arestrada(at)fisica.uaz.edu.mx

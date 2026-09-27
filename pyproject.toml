@@ -5,10 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "euskera"
 version = "1.1.0"
-description = "Numerical time evolution for Schrodinger-Poisson and Gross-Pitaevskii-Poisson systems"
+description = "Numerical tools for stationary solutions, spectral stability, and time evolution of self-gravitating quantum fields"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE.txt"}
+license = "MIT"
 dependencies = [
     "cycler",
     "h5py",
@@ -20,6 +20,36 @@ dependencies = [
     "pandas",
     "scipy",
 ]
+authors = [
+    {name = "Euskera contributors"}
+]
+
+keywords = [
+    "schrodinger-poisson",
+    "gross-pitaevskii-poisson",
+    "boson-stars",
+    "proca-stars",
+    "self-gravitating-fields",
+    "spectral-stability",
+    "numerical-relativity"
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Homepage = "https://github.com/Mandy8808/Euskera"
+Repository = "https://github.com/Mandy8808/Euskera"
+Documentation = "https://github.com/Mandy8808/Euskera/tree/main/docs"
+Issues = "https://github.com/Mandy8808/Euskera/issues"
 
 [project.optional-dependencies]
 fftw = ["pyfftw"]
