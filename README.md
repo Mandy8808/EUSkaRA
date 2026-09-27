@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/euskera-header.png" width="100%" alt="Euskera">
+  <img src="docs/assets/euskera-logo.png" width="100%" alt="Euskera">
 </p>
 
 <p align="center">
