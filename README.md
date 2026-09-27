@@ -1,8 +1,24 @@
+<p align="center">
+  <img src="galleries/encabezado.png" width="760" alt="Euskera">
+</p>
+
+<p align="center">
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GNU%20GPL-green" alt="GNU GPL license"></a>
+  <a href="https://www.python.org"><img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10 or newer"></a>
+  <a href="https://github.com/Mandy8808/Euskera/actions/workflows/ci.yml"><img src="https://github.com/Mandy8808/Euskera/actions/workflows/ci.yml/badge.svg" alt="Continuous integration"></a>
+</p>
+
 # Euskera
 
-Euskera is a Python package for numerical evolution of self-gravitating
-quantum fields (Schrödinger–Poisson and Gross–Pitaevskii–Poisson), including
-soliton, Gaussian, boson-star and Proca-star models.
+**Euskera** is a Python package for studying self-gravitating quantum fields described by the Schrödinger–Poisson and Gross–Pitaevskii–Poisson equations.
+
+It provides tools to:
+
+- construct radial stationary solutions,
+- analyze their spectral linear stability,
+- perform numerical time evolutions, and
+- work with different configurations and initial-data profiles, including solitons, Gaussian profiles, boson stars, and Proca stars.
+
 
 ## Install
 
@@ -70,3 +86,17 @@ Generated outputs are ignored by Git; the original reference files are preserved
 
 See [output planning](docs/output-planning.md) to preview disk/RAM needs, configure
 the default 2 GiB output budget and read classic or selective simulation results.
+
+## Citation and contact
+
+The project is distributed under the GNU GPL license; see
+[`LICENSE.txt`](LICENSE.txt).
+
+If Euskera contributes to a project that leads to a publication, please
+acknowledge the authors and cite the associated scientific work.
+
+Contact:
+
+- alberto.diez(at)fisica.ugto.mx
+- arestrada(at)fisica.uaz.edu.mx
+- arestrada(at)fisica.ugto.mx
