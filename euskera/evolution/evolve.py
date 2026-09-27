@@ -25,6 +25,7 @@ from euskera.evolution.config import EvolutionConfig
 from euskera.io.config import OutputConfig
 from euskera.io.selected_output import OutputSchedule
 from euskera.observables.config import DiagnosticsConfig
+from euskera.io.planning import preflight, reserve_output
 
 ###################################################################################################
 
@@ -149,6 +150,11 @@ def evolve(model_parameters,
     output_schedule = (OutputSchedule(output_validated, simulation_parameters["tmax"], comp_conserv)
                        if output_validated.rules is not None else None)
 
+    profile_bytes = sum(np.asarray(profile).nbytes for configs in model_parameters.values()
+                        for model in configs for profile in model.get("profiles", []))
+    preflight(simulation_parameters, salva_data, comp_conserv,
+                                  field_components, profile_bytes)
+
     ######################### Check if pyFFTW is available
     if not pyfftwOpt:
         print("WARNING: pyFFTW not available, using NumPy instead.")
@@ -187,11 +193,11 @@ def evolve(model_parameters,
     ################################################################################################################
 
     ########################## Conserved
-    if comp_conserv.get("Frequency"):  # Identifying the position of the max
-        max_index = [np.argmax(psi_i) for psi_i in psi]
+    if comp_conserv.get("Frequency"):  # Sample each component at its density maximum.
+        max_index = [np.argmax(np.abs(psi_i)**2) for psi_i in psi]
         max_pos = [np.unravel_index(max_index_i, psi[0].shape) for max_index_i in max_index]
         if info:
-            print("Index of the maximum of psi: ", max_pos)
+            print("Index of the maximum density per component: ", max_pos)
     else:
         max_pos = None
 
@@ -206,36 +212,37 @@ def evolve(model_parameters,
         raise ValueError("Initial fields and potential must be finite")
     if comp_conserv["Energ"] and not np.isfinite(float(cData[list(key for key, enabled in comp_conserv.items() if enabled).index("Energ")])):
         raise ValueError("Initial energy must be finite; check grid and central potential")
-    to.save_parameters(model_parameters, simulation_parameters, salva_data, comp_conserv, save_name="parameters")
-    write_run_metadata(address, model_parameters, simulation_parameters, salva_data,
-                       comp_conserv, field_components, "pyfftw" if pyfftwOpt else "numpy", ht, num_steps)
-    data_save_obj = (sv.data_Objgenerator(data_save, address, formt, comp_conserv=comp_conserv,
-                         cleanup_policy=salva_data["cleanup_policy"],
-                         consolidation_batch_size=salva_data["consolidation_batch_size"])
-                     if output_schedule is None else {})
+    with reserve_output(address):
+        to.save_parameters(model_parameters, simulation_parameters, salva_data, comp_conserv, save_name="parameters")
+        write_run_metadata(address, model_parameters, simulation_parameters, salva_data,
+                           comp_conserv, field_components, "pyfftw" if pyfftwOpt else "numpy", ht, num_steps)
+        data_save_obj = (sv.data_Objgenerator(data_save, address, formt, comp_conserv=comp_conserv,
+                             cleanup_policy=salva_data["cleanup_policy"],
+                             consolidation_batch_size=salva_data["consolidation_batch_size"])
+                         if output_schedule is None else {})
 
-    ########################## Saving
-    data = ([xarray, yarray, zarray], rho, psi, phisp, cData)
-    if output_schedule is None:
-        sv.fdata_save(ti=0, data=data, data_save_obj=data_save_obj, resol=resol, end=False, physical_time=0.0)
-    else:
-        output_schedule.prepare([xarray[:, 0, 0], yarray[0, :, 0], zarray[0, 0, :]])
-        names = [name for name, enabled in comp_conserv.items() if enabled]
-        output_schedule.save(output_schedule.outputs_at(0, 0.0), 0, 0.0,
-                             rho, psi, phisp, dict(zip(names, cData)))
-    ################################################################################################################
+        ########################## Saving
+        data = ([xarray, yarray, zarray], rho, psi, phisp, cData)
+        if output_schedule is None:
+            sv.fdata_save(ti=0, data=data, data_save_obj=data_save_obj, resol=resol, end=False, physical_time=0.0)
+        else:
+            output_schedule.prepare([xarray[:, 0, 0], yarray[0, :, 0], zarray[0, 0, :]])
+            names = [name for name, enabled in comp_conserv.items() if enabled]
+            output_schedule.save(output_schedule.outputs_at(0, 0.0), 0, 0.0,
+                                 rho, psi, phisp, dict(zip(names, cData)))
+        ################################################################################################################
 
-    ######################### Initialize simulation fields and parameters
-    lambda_value = simulation_parameters.get("lambda_value")
-    halfstepornot = True  # True for a half step False for a full step
-    fields = [phisp, psi, rho]
-    param = [num_steps, ht, halfstepornot, its_per_save, num_threads, cmass, resol, lambda_value, max_pos]
-    distDat = [distarray, karray2, rkarray2]
+        ######################### Initialize simulation fields and parameters
+        lambda_value = simulation_parameters.get("lambda_value")
+        halfstepornot = True  # True for a half step False for a full step
+        fields = [phisp, psi, rho]
+        param = [num_steps, ht, halfstepornot, its_per_save, num_threads, cmass, resol, lambda_value, max_pos]
+        distDat = [distarray, karray2, rkarray2]
 
-    # Evolve the system
-    rho, phisp = ev.PKP(field_components, fields, param, distDat,
-                        num_steps, obj, kvec, simulation_parameters,
-                        comp_conserv, data_save_obj=data_save_obj,
-                        info=info, output_schedule=output_schedule)
-    ################################################################################################################
+        # Evolve the system
+        rho, phisp = ev.PKP(field_components, fields, param, distDat,
+                            num_steps, obj, kvec, simulation_parameters,
+                            comp_conserv, data_save_obj=data_save_obj,
+                            info=info, output_schedule=output_schedule)
+        ################################################################################################################
     return None

@@ -26,9 +26,15 @@ class OutputConfig:
     rules: list[SaveRule] | None = None
     cleanup_policy: str = "after_success"
     consolidation_batch_size: int = 16
+    max_output_bytes: int | None = 2 * 1024**3
+    max_memory_bytes: int | None = None
 
     def __post_init__(self) -> None:
         validate_cleanup(self.cleanup_policy, self.consolidation_batch_size)
+        for name in ("max_output_bytes", "max_memory_bytes"):
+            value = getattr(self, name)
+            if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value <= 0):
+                raise ValueError(f"{name} must be a positive integer or None")
         if self.rules is not None:
             if not isinstance(self.rules, (list, tuple)):
                 raise TypeError("rules must be a sequence of SaveRule objects")

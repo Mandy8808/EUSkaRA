@@ -49,6 +49,8 @@ def update_simulation_parameters(simulation_parameters_update, simulation_parame
         "save_number": int,
         "cleanup_policy": str,
         "consolidation_batch_size": int,
+        "max_output_bytes": (int, type(None)),
+        "max_memory_bytes": (int, type(None)),
         "format": str,
         "address": str,
         "copy_profiles": bool,

@@ -1,0 +1,201 @@
+"""Discover and read classic and selective simulation output without guessing runs."""
+
+import ast
+import json
+from pathlib import Path
+import re
+
+import h5py
+import numpy as np
+
+from .save_data import _diagnostic_datasets
+
+__all__ = ["available_outputs", "read_run_parameters", "read_grid"]
+
+_DIAGNOSTICS = {"Numb_Part": ("mass_total", "mass_components"), "Energ": ("energy",),
+                "Pi": ("momentum",), "Frequency": ("frequency_samples",)}
+_LEGACY = {}
+for variable in ("rho", "psi", "phi"):
+    for geometry, orientation, prefix in (("volume", None, "save"), ("plane", "xy", "save_plane"),
+                                          ("line", "x", "save_line")):
+        name = "_".join(s for s in (geometry, orientation, variable) if s)
+        _LEGACY[name] = (f"{prefix}_{variable}", geometry, orientation, variable)
+
+
+def canonical_name(name):
+    """Accept old stream names as aliases for x lines and xy planes."""
+    aliases = {v[0]: k for k, v in _LEGACY.items()}
+    return aliases.get(name, name)
+
+
+def read_run_parameters(address):
+    """Return flat effective settings from provenance JSON or legacy text.
+
+    Text values are parsed as literals, never executed. An absent metadata file
+    returns an empty mapping; file names, not saving flags, determine availability.
+    """
+    path = Path(address)
+    provenance = path / "run_metadata.json"
+    if provenance.is_file():
+        data = json.loads(provenance.read_text())
+        result = {**data.get("evolution", {}), **data.get("output", {}), **data.get("diagnostics", {})}
+        result.update(result.pop("data_save", {}))
+        return result
+    result = {}
+    parameters = path / "parameters.txt"
+    if parameters.is_file():
+        for line in parameters.read_text().splitlines():
+            if ">>>" not in line:
+                continue
+            key, value = (part.strip() for part in line.split(">>>", 1))
+            try:
+                result[key] = ast.literal_eval(value)
+            except (ValueError, SyntaxError):
+                result[key] = value
+    return result
+
+
+def _format(path, stem):
+    formats = [fmt for fmt in ("npz", "hdf5") if (path / f"{stem}.{fmt}").is_file()]
+    if len(formats) > 1:
+        raise ValueError(f"Ambiguous output: both NPZ and HDF5 exist for {stem} in {path}")
+    return formats[0] if formats else None
+
+
+def available_outputs(address):
+    """Return canonical stream metadata without loading field payloads.
+
+    A selective manifest is authoritative: stale classic files are never used as
+    a fallback for a missing selective stream. Diagnostics use save_energies_NAME.
+    """
+    path = Path(address)
+    if not path.is_dir():
+        raise FileNotFoundError(f"Simulation directory does not exist: {path}")
+    manifest = path / "output_manifest.json"
+    if manifest.exists():
+        return json.loads(manifest.read_text())["streams"]
+    streams = {}
+    for name, (stem, geometry, orientation, variable) in _LEGACY.items():
+        fmt = _format(path, "end_" + stem)
+        if fmt:
+            streams[name] = dict(geometry=geometry, variable=variable, orientation=orientation,
+                                 axes=list(orientation or "xyz"), format=fmt)
+    fmt = _format(path, "end_save_energies")
+    if fmt:
+        parameters = read_run_parameters(path)
+        for name in _DIAGNOSTICS:
+            if parameters.get(name) is True:
+                streams["save_energies_" + name] = dict(geometry="diagnostics", variable=name,
+                                                       axes=[], orientation=None, format=fmt)
+        # Named HDF5 diagnostics can be discovered even without parameters.txt.
+        if fmt == "hdf5":
+            with h5py.File(path / "end_save_energies.hdf5") as f:
+                group = next((v for k, v in f.items() if k.startswith("save_energies_")
+                              and isinstance(v, h5py.Group)), None)
+                if group is not None:
+                    for name, keys in _DIAGNOSTICS.items():
+                        if all(k in group for k in keys):
+                            streams["save_energies_" + name] = dict(geometry="diagnostics", variable=name,
+                                                                   axes=[], orientation=None, format=fmt)
+    return streams
+
+
+def read_grid(address, *, format=None):
+    """Read only the three coordinate vectors, from NPZ or HDF5."""
+    path = Path(address)
+    fmt = format or _format(path, "end_grid")
+    if fmt not in ("npz", "hdf5"):
+        raise FileNotFoundError(f"No saved grid in {path}; enable grid output for spatial analysis")
+    filename = path / f"end_grid.{fmt}"
+    with (np.load(filename) if fmt == "npz" else h5py.File(filename, "r")) as grid:
+        return {axis: np.asarray(grid[axis][()]).reshape(-1) for axis in "xyz"}
+
+
+def _read_legacy_output(address, name, *, last=None, samples=None):
+    from .selected_output import _sample_selection, _read_field_samples
+    path = Path(address)
+    name = canonical_name(name)
+    streams = available_outputs(path)
+    if name not in streams:
+        raise KeyError(f"Output {name!r} is unavailable in {path}. Available: {', '.join(streams)}")
+    metadata = streams[name]
+    diag = metadata["geometry"] == "diagnostics"
+    stem = "save_energies" if diag else _LEGACY[name][0]
+    fmt = metadata["format"]
+    parameters = read_run_parameters(path)
+    filename = path / f"end_{stem}.{fmt}"
+    time_source = "unavailable"
+    with (np.load(filename, allow_pickle=diag) if fmt == "npz" else h5py.File(filename, "r")) as archive:
+        pattern = re.compile(re.escape(stem) + (r"(\d+)" if fmt == "npz" else r"_(\d+)") + r"$")
+        keys = {int(match.group(1)): key for key in archive.keys() if (match := pattern.fullmatch(key))}
+        indices = (np.asarray(archive["snapshot_index"][()], dtype=int) if "snapshot_index" in archive
+                   else np.array(sorted(keys), dtype=int))
+        times = np.empty(0)
+        if "time" in archive:
+            times = np.asarray(archive["time"][()], dtype=float)
+            time_source = "stored"
+        elif "tmax" in parameters and parameters.get("save_number", 0) > 0:
+            # Only classic output has this uniform index calendar. Never use this
+            # inference for arbitrary selective streams or treat legacy t as time.
+            times = indices * float(parameters["tmax"]) / int(parameters["save_number"])
+            time_source = "reconstructed_legacy"
+        if times.size and times.shape != indices.shape:
+            raise ValueError(f"Time/index metadata length mismatch in {filename}")
+        indices, times = _sample_selection(indices, times, last, samples)
+        if diag:
+            names = [k for k, v in parameters.items() if k in _DIAGNOSTICS and v is True]
+            values = []
+            for index in indices:
+                item = archive[keys[int(index)]]
+                if fmt == "npz":
+                    if not names:
+                        raise ValueError("Legacy NPZ diagnostics require enabled diagnostic names in parameters.txt")
+                    row = _diagnostic_datasets(item, names)
+                else:
+                    if not isinstance(item, h5py.Group) or item.attrs.get("schema_version") != 1:
+                        raise ValueError("Unsupported legacy HDF5 diagnostic schema")
+                    row = {k: v[()] for k, v in item.items()}
+                values.append({key: row[key] for key in _DIAGNOSTICS[metadata["variable"]]})
+            data = {k: np.stack([v[k] for v in values]) for k in values[0]} if values else {}
+        else:
+            data = _read_field_samples(indices, lambda i: np.asarray(archive[keys[int(i)]][()]))
+    coordinates = {} if diag else read_grid(path, format=fmt)
+    fixed = {a: float(v[len(v)//2]) for a, v in coordinates.items() if a not in metadata["axes"]}
+    return {**metadata, "coordinates": {a: coordinates[a] for a in metadata["axes"]},
+            "fixed_coordinates": fixed, "snapshot_index": indices, "time": times,
+            "time_source": time_source, "data": data}
+
+
+def align_outputs(*outputs):
+    """Align already-read streams by snapshot ID; never interpolate or invent time.
+
+    Returns copies of the result mappings with only common samples. At least one
+    common sample and consistent known physical times are required. Empty inputs
+    return an empty list. Source mappings and arrays are not modified.
+    """
+    if not outputs:
+        return []
+    common = np.asarray(outputs[0]["snapshot_index"], dtype=int)
+    for stream in outputs[1:]:
+        common = np.intersect1d(common, stream["snapshot_index"])
+    if not len(common):
+        raise ValueError("Requested outputs have no common saved snapshots; choose compatible sampling rules")
+    aligned = []
+    reference = None
+    for stream in outputs:
+        positions = {int(index): pos for pos, index in enumerate(stream["snapshot_index"])}
+        selected = np.array([positions[int(index)] for index in common])
+        times = stream["time"][selected] if len(stream["time"]) else np.empty(0)
+        if len(times):
+            if reference is not None and not np.allclose(times, reference, rtol=1e-12, atol=1e-12):
+                raise ValueError("Outputs have inconsistent physical times for the same snapshots")
+            reference = times
+        if np.array_equal(selected, np.arange(len(stream["snapshot_index"]))):
+            selected = slice(None)  # Keep views when no sample reduction is needed.
+        data = stream["data"]
+        data = ({k: v[selected] for k, v in data.items()} if isinstance(data, dict) else data[selected])
+        aligned.append({**stream, "snapshot_index": common.copy(), "time": times, "data": data})
+    return aligned
+
+
+__all__ += ["align_outputs"]

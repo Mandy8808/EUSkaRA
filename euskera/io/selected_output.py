@@ -89,15 +89,56 @@ class OutputSchedule:
             stream["writer"].close_file("end_" + name)
 
 
-def read_output(address, name):
-    """Read one selected stream (NPZ/HDF5) with original indices and times.
+def _sample_selection(indices, times, last, samples):
+    if last is not None:
+        if isinstance(last, (bool, np.bool_)) or not isinstance(last, (int, np.integer)) or last <= 0:
+            raise ValueError("last must be a positive integer")
+        if samples is not None:
+            raise ValueError("use either last or samples, not both")
+        samples = slice(-int(last), None)
+    if samples is None:
+        samples = slice(None)
+    if not isinstance(samples, slice):
+        raise ValueError("samples must be a slice of saved sample positions")
+    for value in (samples.start, samples.stop, samples.step):
+        if value is not None and (isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer))):
+            raise ValueError("sample slice bounds must be integers")
+    if samples.step is not None and samples.step <= 0:
+        raise ValueError("sample slice step must be positive to preserve time order")
+    return indices[samples], times[samples] if times.size else times
+
+
+def _read_field_samples(indices, read):
+    # Allocate only the selected stack plus one transient snapshot, not a list
+    # of every selected volume followed by a second copy in np.stack.
+    if not len(indices):
+        return np.empty((0,))
+    first = read(indices[0])
+    data = np.empty((len(indices),) + first.shape, dtype=first.dtype)
+    data[0] = first
+    del first
+    for position, index in enumerate(indices[1:], 1):
+        data[position] = read(index)
+    return data
+
+
+def read_output(address, name, *, last=None, samples=None):
+    """Read one classic or selective stream with original indices and times.
 
     Returns metadata, coordinate vectors, time, snapshot_index, and data.
+    ``last=N`` reads at most the last N saved samples. Alternatively,
+    ``samples=slice(start, stop, step)`` selects saved positions (not original
+    snapshot IDs), with a positive step. These options are mutually exclusive.
+    Only selected payloads are loaded; small index/time metadata are read in full.
     Fields are stacked along a leading sample axis. Diagnostics are a mapping
     of numeric arrays. Only read NPZ diagnostics from trusted simulations:
     the legacy object-array encoding requires pickle.
     """
+    from .reading import canonical_name, _read_legacy_output
     path = Path(address)
+    name = canonical_name(name)
+    if not (path / "output_manifest.json").exists():
+        return _read_legacy_output(path, name, last=last, samples=samples)
     metadata = json.loads((path / "output_manifest.json").read_text())["streams"][name]
     diag = metadata["geometry"] == "diagnostics"
     fmt = metadata["format"]
@@ -106,20 +147,30 @@ def read_output(address, name):
         with np.load(filename, allow_pickle=diag) as archive:
             indices = archive["snapshot_index"].astype(int)
             times = archive["time"] if "time" in archive else np.empty(0)
-            samples = [archive[f"{name}{i}"] for i in indices]
-        if diag:
-            samples = [_diagnostic_datasets(s, [metadata["variable"]]) for s in samples]
-        with np.load(path / "end_grid.npz") as grid:
-            coordinates = {a: grid[a] for a in metadata["axes"]}
+            indices, times = _sample_selection(indices, times, last, samples)
+            if diag:
+                diagnostic_samples = [_diagnostic_datasets(archive[f"{name}{i}"], [metadata["variable"]]) for i in indices]
+            else:
+                data = _read_field_samples(indices, lambda i: archive[f"{name}{i}"])
+        coordinates = {}
+        if not diag:
+            with np.load(path / "end_grid.npz") as grid:
+                coordinates = {a: grid[a].reshape(-1) for a in metadata["axes"]}
     else:
         with h5py.File(filename) as archive:
             indices = archive["snapshot_index"][:].astype(int)
             times = archive["time"][:] if "time" in archive else np.empty(0)
-            samples = [({k: v[()] for k, v in archive[f"{name}_{i}"].items()} if diag
-                        else archive[f"{name}_{i}"][()]) for i in indices]
-        with h5py.File(path / "end_grid.hdf5") as grid:
-            coordinates = {a: grid[a][:] for a in metadata["axes"]}
-    data = ({k: np.stack([s[k] for s in samples]) for k in samples[0]} if samples else {}) if diag else (
-        np.stack(samples) if samples else np.empty((0,)))
+            indices, times = _sample_selection(indices, times, last, samples)
+            if diag:
+                diagnostic_samples = [{k: v[()] for k, v in archive[f"{name}_{i}"].items()} for i in indices]
+            else:
+                data = _read_field_samples(indices, lambda i: archive[f"{name}_{i}"][()])
+        coordinates = {}
+        if not diag:
+            with h5py.File(path / "end_grid.hdf5") as grid:
+                coordinates = {a: grid[a][:].reshape(-1) for a in metadata["axes"]}
+    if diag:
+        data = ({k: np.stack([s[k] for s in diagnostic_samples]) for k in diagnostic_samples[0]}
+                if diagnostic_samples else {})
     return {**metadata, "coordinates": coordinates, "snapshot_index": indices,
-            "time": times, "data": data}
+            "time": times, "time_source": "stored" if times.size else "unavailable", "data": data}

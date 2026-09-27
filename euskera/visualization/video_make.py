@@ -43,23 +43,33 @@ class Visualization:
         base_path = address if address else self.address
         if not base_path: raise ValueError("No valid address provided.")
 
-        # Load grid data
-        grid_path = os.path.join(base_path, namegrid)
-        grid_temp = self.loadData(grid_path)
-        grid = np.array([grid_temp[axe] for axe in coord])
+        from euskera.io import read_grid, read_output
 
-        # Load primary data
-        array_dataL = None
-        if nameL:
-            data_path = os.path.join(base_path, f'end_{nameL}{format}')
-            array_dataL = self.loadData(data_path)
+        if namegrid == 'end_grid.hdf5':
+            coordinates = read_grid(base_path, format='hdf5')
+        elif namegrid != 'end_grid.npz':
+            with self.loadData(os.path.join(base_path, namegrid)) as saved_grid:
+                coordinates = {axis: saved_grid[axis].reshape(-1) for axis in coord}
+        else:
+            coordinates = read_grid(base_path)
+        grid = [coordinates[axis] for axis in coord]
 
-        array_dataS = None
-        if nameS:
-            data_path2 = os.path.join(base_path, f'end_{nameS}{format}')
-            array_dataS = self.loadData(data_path2)
+        def load_stream(name, expected_axes):
+            if not name:
+                return None
+            saved = read_output(base_path, name)
+            if saved["axes"] != list(expected_axes):
+                raise ValueError(f"Stream {name} uses axes {saved['axes']}, not {list(expected_axes)}")
+            result = {f"{name}{int(index)}": value for index, value in
+                      zip(saved["snapshot_index"], saved["data"])}
+            result["snapshot_index"] = saved["snapshot_index"]
+            result["t"] = saved["snapshot_index"]
+            if len(saved["time"]):
+                result["time"] = saved["time"]
+            return result
 
-        return grid, array_dataL, array_dataS
+        return grid, load_stream(nameL, coord[:1]), load_stream(nameS, coord[:2])
+
 
     # Polarization
     #########################################################################
