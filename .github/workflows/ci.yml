@@ -61,8 +61,10 @@ jobs:
       - run: python -m pip install ".[test,notebooks,fftw]"
       - name: Analytic checks with both FFT backends
         run: python -m pytest tests/test_scientific_regressions.py -q
-      - name: Download workflow notebooks from Git LFS
-        run: git lfs pull --include="examples/workflows/*.ipynb" --exclude=""
+      - name: Download workflow and Gaussian notebooks from Git LFS
+        run: git lfs pull --include="notebooks/workflows/*.ipynb,notebooks/simulations/scalar/gaussian.ipynb" --exclude=""
+      - name: Validate notebook output routing and common readers
+        run: python -m pytest tests/test_unified_reading.py -q
       - name: Execute workflow notebooks
         run: python scripts/run_notebook_smoke.py --output-dir notebook-results
       - uses: actions/upload-artifact@v4

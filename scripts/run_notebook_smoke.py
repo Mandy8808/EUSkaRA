@@ -25,10 +25,10 @@ def main():
         (spec/'kernel.json').write_text(json.dumps({
             'argv':[sys.executable,'-m','ipykernel_launcher','-f','{connection_file}'],
             'display_name':'Euskera smoke', 'language':'python'}))
-        for path in sorted((root/'examples'/'workflows').glob('*.ipynb')):
+        for path in sorted((root/'notebooks'/'workflows').glob('*.ipynb')):
             destination = work/path.stem
             destination.mkdir(exist_ok=True)
-            environment = dict(os.environ, EUSKERA_SMOKE_TEST='1',
+            environment = dict(os.environ, EUSKERA_SMOKE_TEST='1', EUSKERA_PROJECT_ROOT=str(root),
                 EUSKERA_EXAMPLE_OUTPUT=str(destination), MPLBACKEND='Agg',
                 MPLCONFIGDIR=str(Path(temporary)/'matplotlib'),
                 IPYTHONDIR=str(Path(temporary)/'ipython'),
