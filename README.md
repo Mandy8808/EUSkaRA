@@ -51,9 +51,6 @@ python -m pip install -e ".[test]"
 fallback. See [installation](docs/installation.md) for details.
 
 
-
-See the [quickstart guide](docs/quickstart.md) for further examples.
-
 ## Scientific components
 
 Euskera is organized around three main scientific areas:
@@ -88,9 +85,7 @@ See the validation documentation for details.
 
 ## Scientific background
 
-The numerical evolution component of Euskera originated from and extends ideas implemented in [PyUltraLight](https://github.com/auckland-cosmo/PyUltraLight), a pseudo-spectral solver for ultralight dark-matter dynamics.
-
-Euskera extends this framework with additional physical configurations, self-interactions, stationary-solution tools, spectral-stability analysis, diagnostics, and more flexible simulation-output management.
+The numerical evolution component of Euskera originated from and extends ideas implemented in [PyUltraLight](https://github.com/auckland-cosmo/PyUltraLight), a pseudo-spectral solver for ultralight dark-matter dynamics. Euskera extends this framework with additional physical configurations, self-interactions, stationary-solution tools, spectral-stability analysis, diagnostics, and more flexible simulation-output management.
 
 Scientific background and references are collected in [`references/`](references/).
 
@@ -98,13 +93,11 @@ Scientific background and references are collected in [`references/`](references
 
 If **Euskera** contributes to research that leads to a publication, please acknowledge the authors and cite the associated scientific work.
 
-Citation information is provided in [`CITATION.cff`](CITATION.cff) and in the [`references/`](references/) directory.
+Citation information is provided in [`CITATION.cff`](CITATION.cff).
 
 ## Acknowledgements
 
-Parts of the numerical evolution framework build on ideas and code developed for [PyUltraLight](https://github.com/auckland-cosmo/PyUltraLight).
-
-We thank the PyUltraLight authors and contributors for making their implementation publicly available.
+Parts of the numerical evolution framework build on ideas and code developed for [PyUltraLight](https://github.com/auckland-cosmo/PyUltraLight). We thank the PyUltraLight authors and contributors for making their implementation publicly available.
 
 See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for licensing and attribution details.
 
