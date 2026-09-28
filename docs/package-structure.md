@@ -20,18 +20,19 @@ flowchart TD
     B --> V[Visualization]
     S --> V
     I --> V
-    click B "stationary-solutions/index.md" "Stationary solutions"
-    click S "spectral-stability/index.md" "Spectral stability"
-    click E "temporal-evolution/index.md" "Temporal evolution"
-    click M "../euskera/models/models.py" "Model registry"
-    click G "../euskera/core/grids.py" "Grid implementation"
-    click O "../euskera/observables/__init__.py" "Observables exports"
-    click I "../euskera/io/__init__.py" "I/O exports"
-    click V "../euskera/visualization/__init__.py" "Visualization exports"
+    click B "https://github.com/Mandy8808/Euskera/blob/main/docs/stationary-solutions/index.md" "Stationary solutions"
+    click S "https://github.com/Mandy8808/Euskera/blob/main/docs/spectral-stability/index.md" "Spectral stability"
+    click E "https://github.com/Mandy8808/Euskera/blob/main/docs/temporal-evolution/index.md" "Temporal evolution"
+    click M "https://github.com/Mandy8808/Euskera/blob/main/euskera/models/models.py" "Model registry"
+    click G "https://github.com/Mandy8808/Euskera/blob/main/euskera/core/grids.py" "Grid implementation"
+    click O "https://github.com/Mandy8808/Euskera/blob/main/euskera/observables/__init__.py" "Observables exports"
+    click I "https://github.com/Mandy8808/Euskera/blob/main/euskera/io/__init__.py" "I/O exports"
+    click V "https://github.com/Mandy8808/Euskera/blob/main/euskera/visualization/__init__.py" "Visualization exports"
 ```
 
-Diagram links depend on the Markdown viewer. The table below provides the same
-navigation without requiring interactive Mermaid support.
+Diagram links use full GitHub URLs because Mermaid viewers may resolve relative
+paths outside this document. The table below provides the same navigation for
+local reading and viewers without interactive Mermaid support.
 
 | Namespace | Responsibility | Explanation and implementation |
 | --- | --- | --- |

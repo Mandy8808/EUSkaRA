@@ -20,8 +20,10 @@ The lightweight Markdown link check is:
 python scripts/check_markdown_links.py
 ```
 
-It scans Markdown files, ignores external URLs and anchors, and verifies that
-relative file targets exist. Documentation changes should preserve the
+It verifies relative Markdown file targets and this repository’s GitHub
+`blob/main` and `tree/main` targets. Mermaid `click` links must use absolute HTTPS
+URLs so they work inside GitHub’s diagram viewer. Other external URLs and
+anchor fragments are not validated. Documentation changes should preserve the
 dictionary-based model API, link to notebooks without moving them, and avoid
 committing generated simulation output. The CI workflow is documented in
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
