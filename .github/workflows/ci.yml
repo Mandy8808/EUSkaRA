@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: ["main"]
+    tags: ["v*"]
   pull_request:
 
 jobs:
@@ -61,12 +62,12 @@ jobs:
       - run: python -m pip install ".[test,notebooks,fftw]"
       - name: Analytic checks with both FFT backends
         run: python -m pytest tests/test_scientific_regressions.py -q
-      - name: Download workflow and Gaussian notebooks from Git LFS
-        run: git lfs pull --include="notebooks/workflows/*.ipynb,notebooks/simulations/scalar/gaussian.ipynb" --exclude=""
+      - name: Download notebooks and the didactic reference profile from Git LFS
+        run: git lfs pull --include="notebooks/workflows/*.ipynb,notebooks/didactics/*.ipynb,notebooks/simulations/scalar/gaussian.ipynb,profiles/profiles_const_lam_0_n_0_1.npz" --exclude=""
       - name: Validate notebook output routing and common readers
         run: python -m pytest tests/test_unified_reading.py -q
-      - name: Execute workflow notebooks
-        run: python scripts/run_notebook_smoke.py --output-dir notebook-results
+      - name: Execute workflow and didactic notebooks
+        run: python scripts/run_notebook_smoke.py --collection all --output-dir notebook-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:

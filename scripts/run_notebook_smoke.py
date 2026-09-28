@@ -1,4 +1,4 @@
-"""Execute each workflow notebook in a fresh kernel and temporary workspace."""
+"""Execute each selected notebook collection in a fresh kernel and temporary workspace."""
 import argparse
 import json
 import os
@@ -14,6 +14,8 @@ def main():
     from jupyter_client.kernelspec import KernelSpecManager
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output-dir', type=Path, help='Retain executed notebooks and generated data here')
+    parser.add_argument('--collection', choices=['workflows', 'didactics', 'all'],
+                        default='workflows', help='Notebook collection to execute')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory(prefix='euskera-notebooks-') as temporary:
@@ -25,7 +27,10 @@ def main():
         (spec/'kernel.json').write_text(json.dumps({
             'argv':[sys.executable,'-m','ipykernel_launcher','-f','{connection_file}'],
             'display_name':'Euskera smoke', 'language':'python'}))
-        for path in sorted((root/'notebooks'/'workflows').glob('*.ipynb')):
+        collections = ['workflows', 'didactics'] if args.collection == 'all' else [args.collection]
+        paths = [path for collection in collections
+                 for path in sorted((root/'notebooks'/collection).glob('*.ipynb'))]
+        for path in paths:
             destination = work/path.stem
             destination.mkdir(exist_ok=True)
             environment = dict(os.environ, EUSKERA_SMOKE_TEST='1', EUSKERA_PROJECT_ROOT=str(root),

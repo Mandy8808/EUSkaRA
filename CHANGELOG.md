@@ -1,12 +1,22 @@
 # Changelog
 
-## Unreleased
+## 1.2.0rc1 — 2026-09-28
+
+- Adapted all three didactic notebooks to real Euskera field evolution: orbital
+  trajectories and measured Kepler periods, coherent/component interference,
+  and Gaussian dispersion with weak-gravity analytical comparisons.
+- Added boundary and numerical checks, optional orbital convergence experiments,
+  and fresh-kernel CI execution of the didactic collection.
+- Fixed package installation with modern setuptools by retaining the SPDX MIT
+  license expression and removing its incompatible legacy classifier.
+- Added resource budgets, unified output readers and reorganized the scientific
+  documentation and notebook catalog.
+- Removed the obsolete implementation patch and local verification artifacts.
 
 - Added analytic spectral, kinetic, momentum and central-potential regression checks.
 - Validate merged configurations and initial fields before creating run output.
 - Record physical snapshot times, run metadata and optional hashed profile copies.
 - Added three self-contained workflow notebooks, a fresh-kernel smoke runner and CI.
-
 
 - Read Gaussian parameters by name and reject incomplete configurations.
 - Store HDF5 diagnostics as named numeric datasets, preserving complex samples
@@ -19,6 +29,19 @@
 - Replaced right-hand-side zero detection in background fitting with an
   explicit `active` field mask. Updated the background notebook pipeline and
   migration guide; added coupled-system and full augmented-ODE regression tests.
+
+### Selective output
+
+- Temporal rules by variable and geometry; three planes and axes for rho, psi, and phi.
+- Independent diagnostic calendars, potential half-step synchronization, and preserved global indices.
+- NPZ/HDF5 reading and plots with coordinates, orientation, and physical time; data_save compatibility.
+- Selective output guide and notebooks, numerical tests, and a change report.
+
+### Consolidation integration
+
+- Integrated recoverable NPZ/HDF5 consolidation with after-success and incremental cleanup.
+- Applied cleanup options to legacy and selective output, preserving original sample times during recovery.
+- Fixed serialized output rules in legacy configuration, broken profile documentation links, and CI workflow-notebook LFS downloads.
 
 ## 1.1.0
 
@@ -33,16 +56,3 @@
 - Legacy update dictionaries remain supported for migration, but new code
   should use typed configurations. No legacy directories or scientific data
   were removed.
-
-## Selective output (unreleased)
-
-- Temporal rules by variable and geometry; three planes and axes for rho, psi, and phi.
-- Independent diagnostic calendars, potential half-step synchronization, and preserved global indices.
-- NPZ/HDF5 reading and plots with coordinates, orientation, and physical time; data_save compatibility.
-- Selective output guide and notebooks, numerical tests, and a change report.
-
-## Consolidation integration (unreleased)
-
-- Integrated recoverable NPZ/HDF5 consolidation with after-success and incremental cleanup.
-- Applied cleanup options to legacy and selective output, preserving original sample times during recovery.
-- Fixed serialized output rules in legacy configuration, broken profile documentation links, and CI workflow-notebook LFS downloads.

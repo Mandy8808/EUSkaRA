@@ -1,6 +1,6 @@
 """Public API for Euskera's numerical evolution workflows."""
 
-__version__ = "1.1.0"
+__version__ = "1.2.0rc1"
 
 # Main evolution routines
 from .evolution.evolve import evolve

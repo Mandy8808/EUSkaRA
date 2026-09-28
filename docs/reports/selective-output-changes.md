@@ -45,7 +45,7 @@ Simulation notebooks include optional configuration before each evolution call: 
 
 ## Line-report scope
 
-The tables compare against a snapshot taken **at the start of this implementation**, not against HEAD. They exclude pre-existing user changes in potential, observables, documentation, and notebooks. Line numbers are one-based file positions; notebook numbers refer to JSON lines, not cell numbers. The [detailed patch](selective-output.patch) records exact additions and deletions, including new files. This report and the patch are excluded from their own comparison. Existing source text shown as deleted patch lines is reproduced verbatim.
+The tables compare against a snapshot taken **at the start of this implementation**, not against HEAD. They exclude pre-existing user changes in potential, observables, documentation, and notebooks. Line numbers are one-based file positions; notebook numbers refer to JSON lines, not cell numbers. This is a historical implementation report; consult Git history for the original changes and the current source for the maintained implementation. The redundant standalone patch was removed during release cleanup.
 
 ### `euskera/io/schedule.py`
 

@@ -4,7 +4,7 @@ Los notebooks se organizan por etapa del trabajo y tipo de modelo.
 
 | Carpeta | Contenido |
 | --- | --- |
-| [didactics](didactics/README.md) | Ejercicios de Kepler, interferencia y dispersión gaussiana. |
+| [didactics](didactics/README.md) | Simulaciones con Euskera para contrastar Kepler, interferencia y dispersión gaussiana. |
 | [workflows](workflows/README.md) | Ejemplos breves que generan y analizan sus propios datos. |
 | [backgrounds](backgrounds/) | Construcción de perfiles iniciales. |
 | [simulations/scalar](simulations/scalar/) | Gaussianas, solitones, halos y sus combinaciones. |
@@ -70,6 +70,9 @@ fuera del repositorio se puede establecer `EUSKERA_PROJECT_ROOT`.
 Los perfiles de referencia permanecen en [`profiles/`](../profiles/). Los notebooks
 de construcción de perfiles mantienen allí su destino de guardado para conservar
 su conexión con los ejemplos que los cargan.
+
+Los experimentos didácticos guardan nuevas simulaciones en `runs/didactics/<notebook>/`,
+con una carpeta distinta en cada ejecución; también aceptan `EUSKERA_EXAMPLE_OUTPUT`.
 
 Los datos de referencia están en [`runs/`](../runs/README.md), en la raíz del proyecto.
 Las simulaciones nuevas guardan sus resultados en `runs/local/` para no sobrescribirlos.
