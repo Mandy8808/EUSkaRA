@@ -18,12 +18,38 @@ Open a notebook using that environment and run every cell:
 
 4. [Selective output](selective_output.ipynb): save selected planes, lines, volumes and diagnostics.
 
+5. [Absorbing boundaries](absorbing_boundaries.ipynb): optional profiles and schemes,
+   saved mass balance and a free outgoing packet compared with its analytical solution.
+
+6. [Reflection calibration](absorber_reflection_calibration.ipynb): width/strength/velocity
+   sweeps, analytical free-wave reference, backscatter indicators and numerical refinements.
+7. [Self-gravity calibration](absorber_self_gravity_calibration.ipynb): a scalar soliton,
+   core observables, absorption sweeps and undamped/larger-box/timestep controls.
+   This example requires the trusted radial profile shipped via Git LFS.
+
 Each notebook runs independently and writes under `runs/workflows/<notebook>/` at the repository root by default.
 Set `EUSKERA_EXAMPLE_OUTPUT` to choose another output directory. The examples
-need no checked-in simulation data. Research notebooks remain in the other
+need no checked-in simulation output. The self-gravity calibration uses
+`profiles/profiles_const_lam_0_n_0_1.npz` as initial data. Research notebooks remain in the other
 example directories.
 
-For fast automated execution of all four, from the repository root:
+Three additional notebooks are prepared for manual execution in `ciencia`:
+
+8. [Convergence study](absorber_convergence_study.ipynb): perturbed soliton,
+   timestep/grid refinements and longer observation windows; preview resources first.
+9. [Warning analysis](absorber_warning_analysis.ipynb): configurable advisory
+   thresholds applied to existing calibration and convergence CSVs; no simulations.
+
+10. [3D incidence](absorber_incidence_3d.ipynb): normalized face, edge, corner and
+    oblique directions; analytical free-field/current reference, inward-flux
+    indicators, both profiles and optional larger-box/grid/timestep checks.
+
+These studies remain manual. The saved-experiment review below records the
+user-executed results and plot-only refreshes. The runner skips notebooks marked
+`euskera.execution="manual"` unless `--include-manual` is explicitly supplied.
+That option can launch the full convergence study; it is not a cheap smoke check.
+
+For fast automated execution of the seven automatic examples, from the repository root:
 
 ```bash
 python scripts/run_notebook_smoke.py --output-dir notebook-results
@@ -33,3 +59,12 @@ The runner sets `EUSKERA_SMOKE_TEST=1`, executes all cells in fresh kernels,
 and isolates each output directory. Only numerical sizes change in smoke mode.
 Omit `--output-dir` to discard generated files after verification. The runner
 uses the current Python interpreter and does not install a global Jupyter kernel.
+
+## Reading and displaying results
+
+Each notebook explains the experiment and the meaning of its plots. Figures
+are displayed inline and exported to PNG. Plot-only cells can be rerun from
+existing data without repeating evolution. An existing nonempty run directory
+remains protected from overwrite. See the [review of the saved experiments](../../docs/reports/absorption-workflow-review.md)
+for the observed convergence, interior damping and completed initial 3D run. See the [3D report](../../docs/reports/absorber-3d-report.md) for results, simulation recommendations and English/Spanish PDFs.
+The next analysis work is outlined in the [analysis roadmap](../analysis/README.md).

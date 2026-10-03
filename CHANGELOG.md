@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+- Reviewed saved absorption studies, expanded workflow explanations and embedded
+  plots regenerated from saved data without rerunning evolution. Fixed symlog
+  plotting and safe reuse of an empty 3D case directory; documented analysis follow-up.
+
+- Prepared a manual 3D absorbing-layer incidence notebook with analytical
+  field/current references, return-flux histories, controls and optional refinements;
+  documented the pyFFTW buffer-ownership correction and outstanding validation.
+
+- Fixed live-field aliasing with pyFFTW inverse buffers in absorbing evolution;
+  diagnostics can now reuse the FFT plans without modifying the synchronized state.
+  Added comparisons with/without diagnostics and verified both FFT backends in ciencia.
+
+- Added configurable advisory absorber width and mass-balance warnings, with
+  reference-based post-run assessment that distinguishes missing measurements.
+- Prepared manual convergence and warning-analysis notebooks, excluded from
+  automatic smoke runs unless explicitly requested, and documented 3D incidence tests.
+
+- Added absorbing-layer calibration notebooks for free outgoing waves and a
+  self-gravitating scalar profile, with parameter sweeps, controls and saved metrics.
+
+- Added an optional absorbing evolution route, leaving the original PKP integrator unchanged.
+- Added WaveDM tanh and quintic polynomial profiles, symmetric and post-step damping,
+  cumulative component mass balances, effective metadata and resource estimates.
+- Added numerical and output regression tests, implementation diagrams and a
+  reproducible free-packet workflow. Gravity remains periodic.
+
 ## 1.2.0rc1 — 2026-09-28
 
 - Adapted all three didactic notebooks to real Euskera field evolution: orbital

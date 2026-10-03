@@ -22,21 +22,59 @@ potential solving and split-step evolution.
 zero mode to zero. `PKP` alternates potential updates in physical space with
 kinetic evolution in Fourier space. Self-interaction is included when configured.
 
+## Optional absorbing boundaries
+
+The [absorbing-boundary guide](absorbing-boundaries.md) follows an evolution
+step from its opening half-kick to its saved state. It explains why the original
+integrator combines kicks, how damping changes that sequence, and why absorption
+must act at every step rather than only when saving. Blue diagram boxes identify
+the absorbing route and its changes.
+
+The option is disabled by default. Choose a spatial profile and a temporal
+scheme through `EvolutionConfig`; the [workflow notebook](../../notebooks/workflows/absorbing_boundaries.ipynb)
+provides an executable example. Gravity remains periodic. The guide also defines
+[exactly what is saved](absorbing-boundaries.md#what-is-saved-and-how-mass-is-accounted-for),
+including the cumulative mass balance and how to read it.
+
+For parameter selection, use the [wave-reflection sweep](../../notebooks/workflows/absorber_reflection_calibration.ipynb)
+and [self-gravitating-object comparison](../../notebooks/workflows/absorber_self_gravity_calibration.ipynb).
+The [readiness checklist](absorbing-boundaries.md#calibration-notebooks-and-readiness)
+distinguishes implemented functionality from remaining scientific validation.
+
+For the next stage, the [manual convergence study](../../notebooks/workflows/absorber_convergence_study.ipynb)
+prepares refined runs of a perturbed soliton. The [warning analysis](../../notebooks/workflows/absorber_warning_analysis.ipynb)
+reads saved results and applies editable advisory limits. See
+[warning definitions](absorbing-boundaries.md#advisory-warnings-and-user-controlled-tolerances)
+and the [3D incidence test](absorbing-boundaries.md#three-dimensional-incidence-experiment).
+
+The [3D incidence notebook](../../notebooks/workflows/absorber_incidence_3d.ipynb)
+provides face, edge, corner and oblique tests, analytical field/current references
+and optional refinements. The initial 12-case run is complete; see the [results and recommended simulation workflow](../reports/absorber-3d-report.md), with English and Spanish reports.
+
 ## Implementation
 
 ```mermaid
 flowchart LR
     C[Configuration] --> M[Models and grids]
     M --> P[Initial field and potential]
-    P --> T[PKP time integration]
+    P --> R{Absorption enabled?}
+    R -->|No| T[Original PKP integrator]
+    R -->|Yes| A[Absorbing integrator]
     T --> D[Diagnostics]
     T --> S[Saved fields]
+    A --> D
+    A --> S
+    A --> B[Cumulative mass balance]
+    classDef added fill:#DBEAFE,stroke:#2563EB,color:#172554;
+    class A,B added;
     S --> V[Reading and visualization]
 ```
 
 A conceptual full step is potential half-step → Fourier kinetic step → recompute
-density and potential → potential half-step. The implementation combines adjacent
-potential kicks and closes the pending half-step when sampling outputs.
+density and potential → potential half-step. The original implementation combines adjacent
+potential kicks and closes the pending half-step when sampling outputs. The
+absorbing integrator completes both kicks and damping before any output; saving
+does not apply an additional operation.
 
 | Routine | Role | Implementation |
 | --- | --- | --- |
@@ -45,7 +83,9 @@ potential kicks and closes the pending half-step when sampling outputs.
 | `RealGrid` | Spatial grid | [Source](../../euskera/core/grids.py#L17) |
 | `KGrid` | Fourier grid | [Source](../../euskera/core/grids.py#L47) |
 | `Upotential` | Compute potential and total density | [Source](../../euskera/evolution/potential.py#L18) |
-| `PKP` | Advance fields and sample results | [Source](../../euskera/evolution/evolut_routines.py#L25) |
+| `run_evolution` | Select the original or absorbing integrator | [Source](../../euskera/evolution/dispatcher.py) |
+| `absorbing_step` | Complete a step with damping and return component losses | [Source](../../euskera/evolution/absorbing_evolution.py) |
+| `PKP` | Advance fields without absorption and sample results | [Source](../../euskera/evolution/evolut_routines.py#L25) |
 | `Conserv` | Dispatch requested diagnostics | [Source](../../euskera/observables/simulation_conserv_quant.py#L15) |
 | `StoreSolution` | Persist simulation samples | [Source](../../euskera/io/save_data.py#L123) |
 
@@ -63,7 +103,9 @@ derivatives. Their implementations are in
 
 Track changes relative to the initial value when it is nonzero; use absolute
 changes for quantities initially zero. Conservation expectations depend on the
-configured equations and external potential. A small drift does not by itself
+configured equations and external potential. With absorption enabled, compare remaining plus absorbed mass with the initial
+mass, using `absorption_history.csv`; remaining mass alone is expected to decrease.
+A small drift does not by itself
 establish spatial or temporal convergence.
 
 ## Outputs and visualization
@@ -81,3 +123,20 @@ See [convergence tests](../../tests/test_convergence.py),
 [scientific regressions](../../tests/test_scientific_regressions.py).
 The [development guide](../development.md) explains how to run these checks and
 the small executable notebooks.
+
+The [saved-experiment review](../reports/absorption-workflow-review.md) separates
+temporal/spatial convergence, absorption effects and the completed initial 3D test and its remaining calibration limits.
+See the [analysis roadmap](../../notebooks/analysis/README.md) for the next stage.
+
+## Six-soliton halo comparison
+
+The manual [absorbing-boundary study](../../notebooks/absorbing_boundary_study/README.md)
+provides three matched six-soliton collision simulations (periodic, tanh and
+polynomial) and one comparison notebook. It preserves identical initial fields,
+saves complex volumes for per-face flux analysis, and compares mass accounting,
+energy, momentum, angular/time density profiles and synchronized 2D videos.
+The notebooks are prepared, not yet executed; halo formation and the chosen
+absorber settings require physical and numerical validation.
+
+The [saved-simulation analysis guide](../analysis.md) connects inspection, radial
+profiles, frequencies, multi-run comparison and visualization notebooks.

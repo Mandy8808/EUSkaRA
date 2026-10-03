@@ -33,6 +33,13 @@ def update_simulation_parameters(simulation_parameters_update, simulation_parame
         raise ValueError("The simulation_parameters must be of type dict.")
 
     simulation_type = {
+        "absorber_min_width_cells": (int, float, type(None)),
+        "absorber_balance_tolerance": (int, float, type(None)),
+        "absorber_enabled": bool,
+        "absorber_profile": str,
+        "absorber_scheme": str,
+        "absorber_width": (int, float, type(None)),
+        "absorber_strength": (int, float),
         "lambda_value": (int, float),
         "num_threads": int,
         "gridlength": (int, float),

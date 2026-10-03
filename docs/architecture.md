@@ -74,11 +74,15 @@ the following stages:
    initial density `rho_i`.
 4. **Initial potential.** `Upotential` solves the Poisson contribution in
    Fourier space.
-5. **Time evolution.** `PKP` advances the fields with the split-step
-   Fourier method.
+5. **Time evolution.** The dispatcher selects the original `PKP` integrator
+   or `absorbing_evolution` when absorption is enabled. Both use Fourier kinetic
+   evolution and the shared periodic potential solver.
 6. **Diagnostics and output.** Conserved quantities are computed according to
    `comp_conserv`; snapshots and parameters are written using the saving
    configuration.
+
+The [absorbing-boundary guide](temporal-evolution/absorbing-boundaries.md) explains
+the two paths, their half-kicks and the additional mass-balance output.
 
 The flow is intentionally composable: model construction, grid generation and
 diagnostic functions can be called independently in a notebook or test.

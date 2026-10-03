@@ -21,7 +21,8 @@ output = OutputConfig(
 # evolve(model_parameters, output_config=output, ...)
 ```
 
-`rules=None` preserves the existing `data_save` behavior. An explicit rule list replaces `data_save`, including its defaults; `rules=[]` saves only the grid and metadata. Variables in one rule share its selection. Use separate rules for different time selections. Overlapping rules for the same output are combined: each sample is written only once.
+`rules=None` preserves the existing `data_save` behavior. An explicit rule list replaces `data_save`, including its defaults; `rules=[]` saves only the grid and metadata, plus the mandatory mass-balance
+CSV when absorption is enabled. Variables in one rule share its selection. Use separate rules for different time selections. Overlapping rules for the same output are combined: each sample is written only once.
 
 Requested diagnostics must also be enabled in `DiagnosticsConfig`. Particle number and energy are enabled by default; `Pi` and `Frequency` are not. `Ji` is not implemented yet.
 
@@ -64,7 +65,14 @@ Keeping particle number and energy throughout evolution is recommended. Their se
 
 Each diagnostic has its own output: `save_energies_Numb_Part`, `save_energies_Energ`, `save_energies_Pi`, and `save_energies_Frequency`. They can share a rule or use independent calendars. `Conserv` is called once per sampling instant for the union of requested diagnostics.
 
-When no sample is needed, the method combines the final potential half-step with the initial half-step of the next iteration. If any rule requests fields or diagnostics, it completes the pending half-step **once**, obtains all requested outputs, and starts the next iteration with a half-step. This uniform closure also applies when only `rho` or `phi` is requested. Any pending half-step is completed at termination, even when the selection excludes the endpoint. Numerical comparisons between selections allow for rounding differences.
+With absorption disabled, when no sample is needed, `PKP` combines the final potential half-step with the initial half-step of the next iteration. If any rule requests fields or diagnostics, it completes the pending half-step **once**, obtains all requested outputs, and starts the next iteration with a half-step. This uniform closure also applies when only `rho` or `phi` is requested. Any pending half-step is completed at termination, even when the selection excludes the endpoint. Numerical comparisons between selections allow for rounding differences.
+
+With absorption enabled, each step already includes both potential half-kicks
+and all damping substeps. Saving adds no kick or damping. The mandatory
+`absorption_history.csv` follows the common candidate calendar and the final
+step, independently of `SaveRule` selections and diagnostic flags. See
+[absorbing output and mass accounting](temporal-evolution/absorbing-boundaries.md#what-is-saved-and-how-mass-is-accounted-for)
+for columns, metadata and a reading example.
 
 Enabled initial diagnostics are still computed to validate the initial state, even when they are not written. All evolution FFTs and potential updates remain necessary before a final output window; the savings come from omitted output extraction, writes, and diagnostic calculations.
 

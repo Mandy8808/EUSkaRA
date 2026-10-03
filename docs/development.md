@@ -78,3 +78,12 @@ classic/selective NPZ/HDF5, physical times, diagnostics, aliases and video loadi
 It also executes the Gaussian notebook's actual configuration/analysis cells around
 a tiny simulation. Those four notebook cases skip if only the Git LFS pointer is
 present; the notebook CI job downloads that notebook and runs them explicitly.
+
+## Manual absorption studies
+
+The convergence and warning-analysis notebooks under `notebooks/workflows` are
+marked with `metadata.euskera.execution = "manual"`. The notebook smoke runner
+skips them by default. Use `--include-manual` only when explicitly intending to
+run the full study, or open them with the `ciencia` kernel and execute chosen
+cells. Their preparation included schema and syntax checks, not execution.
+See the [study guide](temporal-evolution/absorbing-boundaries.md#manual-convergence-study).

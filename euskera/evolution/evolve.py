@@ -1,5 +1,6 @@
 """MAIN FILE FOR EVOLUTION ROUTINES"""
 
+from contextlib import nullcontext
 import numexpr as ne
 import numpy as np
 
@@ -12,7 +13,9 @@ except ImportError:
     pyfftwOpt = False
 
 from euskera.observables import simulation_conserv_quant as cq
-from euskera.evolution import evolut_routines as ev
+from euskera.evolution import dispatcher as ev
+from euskera.evolution.absorber import build_absorber, component_masses
+from euskera.io.absorption import AbsorptionHistory
 from euskera.core import grids as gd
 from euskera.evolution import potential as pt
 from euskera.models import models as md
@@ -50,6 +53,13 @@ def evolve(model_parameters,
     ######### DEFAULT CONFIGURATIONS
     # Default simulation parameters
     simulation_parameters = {
+                            "absorber_min_width_cells": 8.0,
+                            "absorber_balance_tolerance": 1e-8,
+                            "absorber_enabled": False,
+                            "absorber_profile": "wavedm_tanh",
+                            "absorber_scheme": "symmetric",
+                            "absorber_width": None,
+                            "absorber_strength": 0.0,
                             "lambda_value": 0,
                             "num_threads": 1,
                             "gridlength": 10,
@@ -179,6 +189,14 @@ def evolve(model_parameters,
     _, rkarray2 = gd.KGrid(gridlength=gridlength, resol=resol, realspace=True)
     kvec, karray2 = gd.KGrid(gridlength=gridlength, resol=resol)
 
+    absorber = build_absorber(xarray, yarray, zarray, simulation_parameters, ht)
+    initial_masses = (component_masses(psi, (gridlength/resol)**3)
+                      if absorber is not None else None)
+    # Validate before creating any output files.
+    balance_context = (AbsorptionHistory(address, initial_masses,
+                       balance_tolerance=simulation_parameters["absorber_balance_tolerance"])
+                       if absorber is not None else nullcontext(None))
+
     # Compute initial potential field
     cmass = simulation_parameters.get("cmass")
     (phisp, rho, obj) = pt.Upotential(field_components, rho_i, distarray, rkarray2, num_threads,
@@ -212,10 +230,21 @@ def evolve(model_parameters,
         raise ValueError("Initial fields and potential must be finite")
     if comp_conserv["Energ"] and not np.isfinite(float(cData[list(key for key, enabled in comp_conserv.items() if enabled).index("Energ")])):
         raise ValueError("Initial energy must be finite; check grid and central potential")
-    with reserve_output(address):
+    with reserve_output(address), balance_context as absorption_balance:
         to.save_parameters(model_parameters, simulation_parameters, salva_data, comp_conserv, save_name="parameters")
         write_run_metadata(address, model_parameters, simulation_parameters, salva_data,
-                           comp_conserv, field_components, "pyfftw" if pyfftwOpt else "numpy", ht, num_steps)
+                           comp_conserv, field_components, "pyfftw" if pyfftwOpt else "numpy", ht, num_steps,
+                           absorption_metadata=None if absorber is None else {
+                               "schema_version": 1, "profile_version": 1,
+                               "history": "absorption_history.csv",
+                               "initial_masses": initial_masses,
+                               "width_in_cells": simulation_parameters["absorber_width"]/(gridlength/resol),
+                               "width_convention": "L/Nb transition scale" if simulation_parameters["absorber_profile"] == "wavedm_tanh" else "compact layer width",
+                               "rate_min": float(absorber.rate.min()),
+                               "rate_max": float(absorber.rate.max()),
+                               "gravity_boundary": "periodic",
+                               "mass_units": "field norm in code units",
+                           })
         data_save_obj = (sv.data_Objgenerator(data_save, address, formt, comp_conserv=comp_conserv,
                              cleanup_policy=salva_data["cleanup_policy"],
                              consolidation_batch_size=salva_data["consolidation_batch_size"])
@@ -240,9 +269,10 @@ def evolve(model_parameters,
         distDat = [distarray, karray2, rkarray2]
 
         # Evolve the system
-        rho, phisp = ev.PKP(field_components, fields, param, distDat,
+        rho, phisp = ev.run_evolution(field_components, fields, param, distDat,
                             num_steps, obj, kvec, simulation_parameters,
                             comp_conserv, data_save_obj=data_save_obj,
-                            info=info, output_schedule=output_schedule)
+                            info=info, output_schedule=output_schedule,
+                            absorber=absorber, absorption_balance=absorption_balance)
         ################################################################################################################
     return None

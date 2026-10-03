@@ -59,7 +59,7 @@ no se reinterpretaron ni recalcularon. Se preservaron los cambios previos del us
    inexistentes. Derivar la ruta del OutputConfig efectivo y seleccionar un lector
    que entienda tanto NPZ/HDF5 clásico como el manifiesto selectivo.
 3. **Hacer opcionales los análisis volumétricos.**
-   [visualize_simulation_data](../../notebooks/analysis/visualize_simulation_data.ipynb)
+   [visualize_simulation_data](../../notebooks/analysis/legacy/visualize_simulation_data.ipynb)
    interrumpe la ejecución si falta `end_save_rho.npz`; los datos de referencia
    conservados solo ofrecen líneas/planos. Separar esa sección o comprobar
    capacidades y saltarla, sin exigir generar gigabytes para ver una figura 2D.
@@ -118,8 +118,8 @@ Tamaños en MB decimales. Sin errores de sintaxis detectados en celdas Python
 
 | Notebook | Celdas de código | MB | Mejora concreta |
 | --- | ---: | ---: | --- |
-| [analysis/soliton_frequency.ipynb](../../notebooks/analysis/soliton_frequency.ipynb) | 18 | 0.24 | P1: falta el n=0 eliminado; el aviso y la ruta local ya están corregidos. Migrar lectura de diagnósticos/tiempos al lector común; parametrizar estado n e índice juntos. |
-| [analysis/visualize_simulation_data.ipynb](../../notebooks/analysis/visualize_simulation_data.ipynb) | 37 | 123.04 | P1: separar análisis escalar, vectorial y promedios volumétricos; no todos requieren los mismos archivos. P2: sacar vídeos incrustados del notebook. |
+| [analysis/legacy/soliton_frequency.ipynb](../../notebooks/analysis/legacy/soliton_frequency.ipynb) | 18 | 0.24 | P1: falta el n=0 eliminado; el aviso y la ruta local ya están corregidos. Migrar lectura de diagnósticos/tiempos al lector común; parametrizar estado n e índice juntos. |
+| [analysis/legacy/visualize_simulation_data.ipynb](../../notebooks/analysis/legacy/visualize_simulation_data.ipynb) | 37 | 123.04 | P1: separar análisis escalar, vectorial y promedios volumétricos; no todos requieren los mismos archivos. P2: sacar vídeos incrustados del notebook. |
 | [backgrounds/profile.ipynb](../../notebooks/backgrounds/profile.ipynb) | 0 | 0.00 | Índice sin celdas de código: conservarlo como navegación y explicar orden de ejecución y coste de cada perfil. |
 | [backgrounds/profile_linear.ipynb](../../notebooks/backgrounds/profile_linear.ipynb) | 8 | 0.10 | P1: impedir sobrescritura implícita de profiles/. P2: registrar tolerancias, convergencia y procedencia del perfil. |
 | [backgrounds/profile_multifrequency.ipynb](../../notebooks/backgrounds/profile_multifrequency.ipynb) | 9 | 0.54 | P1: proteger profiles/. P2: añadir ejemplo pequeño de fitting con máscara active y prueba de su residual final. |

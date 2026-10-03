@@ -7,3 +7,6 @@ __all__ = ["Conserv", "Npar", "Energ", "Pi", "centpotetE", "selfinterCondensateE
 
 from .radial import angular_average, temporal_average
 __all__ += ["angular_average", "temporal_average"]
+
+from .absorption_validation import AbsorptionTolerances, AbsorptionValidationWarning, assess_absorption
+__all__ += ["AbsorptionTolerances", "AbsorptionValidationWarning", "assess_absorption"]

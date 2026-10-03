@@ -38,6 +38,12 @@ measurement or a guaranteed upper bound on process RAM**: FFT plans, Python and
 model-specific allocations can add more. Pass `profile_bytes` when previewing
 input profile arrays; `evolve` counts these automatically. Leave RAM headroom.
 
+When absorption is enabled, the planner also includes the rate, damping factor,
+loss weights, a real temporary array and component accumulators. The mandatory
+CSV is listed under `plan.streams["absorption_history"]`, regardless of field
+selection. See the [absorption output contract](temporal-evolution/absorbing-boundaries.md#what-is-saved-and-how-mass-is-accounted-for)
+for its contents and cadence.
+
 ## Limits and existing results
 
 Before building the model's 3D arrays, `evolve` prints the estimate and checks:

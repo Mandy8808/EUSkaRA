@@ -47,6 +47,15 @@ numerically constructed radial profile. Otherwise, an analytic model can be
 used directly.
 
 
+## Optional absorbing layer
+
+Use the existing `EvolutionConfig` to select an absorbing layer. The
+[absorbing-boundary guide](../temporal-evolution/absorbing-boundaries.md) explains
+the step sequence, both profiles, configuration and saved mass balance. The
+[executable notebook](../../notebooks/workflows/absorbing_boundaries.ipynb) runs a
+small case and reads its outputs. Absorption acts every integration step; field
+output selection controls only what is recorded. The Poisson solver remains periodic.
+
 ## Output by variable, geometry, and time
 
 See [selective output](../selective-output.md) for `SaveRule`, `All`, `Last`, `TimeRange`, `Final`, independent diagnostics, all three planes and axes, and reading actual coordinates.

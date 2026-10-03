@@ -10,6 +10,7 @@ Los notebooks se organizan por etapa del trabajo y tipo de modelo.
 | [simulations/scalar](simulations/scalar/) | Gaussianas, solitones, halos y sus combinaciones. |
 | [simulations/vector](simulations/vector/) | Proca, multifrecuencia y colisiones de campos vectoriales. |
 | [simulations/multicomponent](simulations/multicomponent/) | ℓ-bosón. |
+| [absorbing_boundary_study](absorbing_boundary_study/README.md) | Estudio de seis solitones: control periódico, tanh, polinómico y comparación. |
 | [analysis](analysis/) | Frecuencias y visualización de simulaciones guardadas. |
 | [spectral](spectral/) | Estabilidad espectral de perfiles de fondo. |
 
@@ -54,8 +55,8 @@ Para aprender los conceptos físicos, empieza por los [ejercicios didácticos](d
 
 ### Análisis y estabilidad
 
-- [Frecuencia del solitón](analysis/soliton_frequency.ipynb).
-- [Visualización de simulaciones](analysis/visualize_simulation_data.ipynb).
+- [Frecuencia del solitón](analysis/03_frequency_analysis.ipynb).
+- [Visualización de simulaciones](analysis/05_visualization_and_videos.ipynb).
 - [Estabilidad de Proca](spectral/proca.ipynb).
 - [Estabilidad de Proca radial](spectral/proca_radial.ipynb).
 - [Estabilidad multifrecuencia](spectral/proca_multifrequency.ipynb).

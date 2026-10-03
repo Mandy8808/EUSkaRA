@@ -11,7 +11,7 @@ import numpy as np
 
 
 def write_run_metadata(address, models, evolution, output, diagnostics, components,
-                       backend, timestep, steps):
+                       backend, timestep, steps, *, absorption_metadata=None):
     """Record effective settings; replace profile arrays by content descriptors."""
     versions = {}
     for package in ('euskera', 'numpy', 'scipy', 'numba', 'numexpr', 'h5py', 'pyfftw'):
@@ -19,6 +19,7 @@ def write_run_metadata(address, models, evolution, output, diagnostics, componen
             versions[package] = version(package)
         except PackageNotFoundError:
             versions[package] = None
+    
     root = Path(__file__).resolve().parents[2]
     git = {'revision': None, 'dirty': None}
     try:
@@ -31,8 +32,8 @@ def write_run_metadata(address, models, evolution, output, diagnostics, componen
         git['dirty'] = bool(status.strip())
     except (OSError, subprocess.SubprocessError):
         pass
-    copies = {}
-    descriptions = {}
+
+    copies, descriptions = {}, {}
     for name, configs in models.items():
         descriptions[name] = []
         for i, config in enumerate(configs):
@@ -56,6 +57,7 @@ def write_run_metadata(address, models, evolution, output, diagnostics, componen
     path = Path(address)
     if copies:
         np.savez(path / 'input_profiles.npz', **copies)
+
     metadata = {
         'schema_version': 1, 'run_id': str(uuid4()),
         'created_utc': datetime.now(timezone.utc).isoformat(),
@@ -65,10 +67,15 @@ def write_run_metadata(address, models, evolution, output, diagnostics, componen
         'models': descriptions, 'timestep': timestep, 'steps': steps,
         'time_convention': 't0=0; tmax is duration; time is measured in simulation code units',
     }
+    if absorption_metadata is not None:
+        metadata["absorption"] = absorption_metadata
+    
     def convert(value):
         if isinstance(value, np.generic):
             return value.item()
         if isinstance(value, np.ndarray):
             return value.tolist()
         raise TypeError(f'Cannot serialize {type(value)}')
+    
+    # Serialize the metadata to JSON and write it to a file.
     (path / 'run_metadata.json').write_text(json.dumps(metadata, indent=2, default=convert, allow_nan=False)+'\n')

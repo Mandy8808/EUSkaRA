@@ -90,6 +90,15 @@ def estimate_resources(evolution_config=None, output_config=None,
                 parts = name.split("_")
                 geometry = "volume" if len(parts) == 2 else parts[1]
                 add(name, geometry, parts[-1], total + 1)
+                
+    if evolution.absorber_enabled:
+        per_sample = 32 * (5 + 3 * field_components)
+        streams["absorption_history"] = {
+            "samples": total + 1, "bytes_per_sample": per_sample,
+            "payload_bytes": (total + 1) * per_sample,
+            "estimated_bytes": (total + 1) * per_sample + 4096,
+        }
+
     save_grid = output.rules is not None or flags.get("grid", False)
     grid_bytes = (3*n*8 + 4096) if save_grid else 0
     output_bytes = grid_bytes + sum(s["estimated_bytes"] for s in streams.values()) + 16384
@@ -99,6 +108,8 @@ def estimate_resources(evolution_config=None, output_config=None,
     peak_disk = math.ceil(2 * output_bytes * 1.1)
     # Complex fields/work buffers + real density/potential/grids + half Fourier grids.
     memory = n**3 * (64 * field_components + 64) + n*n*(n//2+1)*32 + profile_bytes
+    if evolution.absorber_enabled:
+        memory += 32 * n**3 + 32 * field_components
     return ResourceEstimate(output_bytes, peak_disk, memory, streams)
 
 

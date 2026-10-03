@@ -15,8 +15,7 @@ physical predictions. Run each notebook's cells in order.
    of moving 3D packets, test the weak-gravity limit and compare with a denser
    self-gravitating packet.
 
-The notebooks remain in English, as in the existing collection. Shared
-[simulation and reading helpers](_simulation.py) contain no alternative evolution
+Shared [simulation and reading helpers](_simulation.py) contain no alternative evolution
 solver. Kepler loads the trusted ground-state profile already shipped at
 `profiles/profiles_const_lam_0_n_0_1.npz`; the other experiments construct their
 initial radial Gaussians directly.

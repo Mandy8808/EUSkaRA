@@ -16,6 +16,8 @@ def main():
     parser.add_argument('--output-dir', type=Path, help='Retain executed notebooks and generated data here')
     parser.add_argument('--collection', choices=['workflows', 'didactics', 'all'],
                         default='workflows', help='Notebook collection to execute')
+    parser.add_argument('--include-manual', action='store_true',
+                        help='Explicitly include notebooks marked for manual execution')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory(prefix='euskera-notebooks-') as temporary:
@@ -31,6 +33,10 @@ def main():
         paths = [path for collection in collections
                  for path in sorted((root/'notebooks'/collection).glob('*.ipynb'))]
         for path in paths:
+            notebook = nbformat.read(path, as_version=4)
+            if notebook.metadata.get('euskera', {}).get('execution') == 'manual' and not args.include_manual:
+                print(f'SKIP manual notebook {path.name}', flush=True)
+                continue
             destination = work/path.stem
             destination.mkdir(exist_ok=True)
             environment = dict(os.environ, EUSKERA_SMOKE_TEST='1', EUSKERA_PROJECT_ROOT=str(root),
@@ -41,7 +47,6 @@ def main():
             manager = KernelManager(kernel_name='euskera',
                 kernel_spec_manager=KernelSpecManager(kernel_dirs=[str(kernels)]),
                 connection_file=str(Path(temporary)/(path.stem+'.json')))
-            notebook = nbformat.read(path, as_version=4)
             client = NotebookClient(notebook, km=manager, timeout=120, allow_errors=False,
                                     resources={'metadata':{'path':str(destination)}})
             try:

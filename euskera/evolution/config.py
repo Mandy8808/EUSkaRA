@@ -29,8 +29,32 @@ class EvolutionConfig:
     Boverlap: bool = True
     methodEnerg: int = 1
     info: bool = False
+    absorber_enabled: bool = False
+    absorber_profile: str = "wavedm_tanh"
+    absorber_scheme: str = "symmetric"
+    absorber_width: float | None = None
+    absorber_strength: float = 0.0
+
+    absorber_min_width_cells: float | None = 8.0
+    absorber_balance_tolerance: float | None = 1e-8
 
     def __post_init__(self) -> None:
+        for name in ("absorber_min_width_cells", "absorber_balance_tolerance"):
+            value = getattr(self, name)
+            if value is not None and (isinstance(value, bool) or
+                    not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0):
+                raise ValueError(f"{name} must be positive and finite, or None")
+        if not isinstance(self.absorber_enabled, bool):
+            raise TypeError("absorber_enabled must be a boolean")
+        if self.absorber_profile not in ("wavedm_tanh", "polynomial"):
+            raise ValueError("Unknown absorber_profile")
+        if self.absorber_scheme not in ("symmetric", "post_step"):
+            raise ValueError("Unknown absorber_scheme")
+        strength = self.absorber_strength
+        if isinstance(strength, bool) or not isinstance(strength, (int, float)):
+            raise TypeError("absorber_strength must be numeric")
+        if not math.isfinite(strength) or strength < 0:
+            raise ValueError("absorber_strength must be finite and nonnegative")
         if isinstance(self.resol, bool) or not isinstance(self.resol, int) or self.resol <= 0:
             raise ValueError("resol must be a positive integer")
         if isinstance(self.num_threads, bool) or not isinstance(self.num_threads, int) or self.num_threads <= 0:
@@ -45,6 +69,15 @@ class EvolutionConfig:
         for name in ("lambda_value", "t0", "rmax", "Plim", "cmass", "gridlength", "step_factor", "tmax"):
             if not math.isfinite(getattr(self, name)):
                 raise ValueError(f"{name} must be finite")
+        if self.absorber_width is None:
+            if self.absorber_enabled:
+                raise ValueError("absorber_width is required when absorption is enabled")
+        else:
+            width = self.absorber_width
+            if isinstance(width, bool) or not isinstance(width, (int, float)):
+                raise TypeError("absorber_width must be numeric")
+            if not math.isfinite(width) or not 0 < width < self.gridlength / 2:
+                raise ValueError("absorber_width must be finite and between 0 and gridlength/2")
         if self.t0 != 0:
             raise ValueError("t0 must be zero; tmax is the simulation duration")
         if self.rmax <= 0 or self.Plim <= 0:

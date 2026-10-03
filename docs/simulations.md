@@ -29,6 +29,23 @@ directories and record the parameter file with results.
 For reproducibility, keep the notebook, configuration and package version
 together. See [workflows](workflows.md) and [visualisation](visualization.md).
 
+## Runs with absorption
+
+Enable an absorbing layer through `EvolutionConfig`. The
+[absorbing-boundary guide](temporal-evolution/absorbing-boundaries.md#enabling-the-option)
+covers the settings and step sequence. Its
+[saving guide](temporal-evolution/absorbing-boundaries.md#what-is-saved-and-how-mass-is-accounted-for)
+lists the generated files, CSV columns, sampling times and reading examples.
+Fields and diagnostics retain the existing output rules; the additional
+`absorption_history.csv` is always written when absorption is enabled, even with
+no selected fields or diagnostics. It records remaining and cumulative absorbed
+mass in code units. Gravity remains periodic.
+
+The optional `absorber_min_width_cells` and `absorber_balance_tolerance` settings
+control advisory runtime warnings; they do not change the dynamics. Reflection
+and core-change warnings require reference runs and are evaluated in the
+[post-run analysis](temporal-evolution/absorbing-boundaries.md#advisory-warnings-and-user-controlled-tolerances).
+
 ## Gaussian configurations
 
 Each entry in `gaussian_function` must provide `positions_gaussiana`,

@@ -4,7 +4,7 @@ Use `angular_average` and `temporal_average` from `euskera.observables`
 (or the package root) to turn full Cartesian density snapshots into radial
 profiles and a time-averaged profile. See the
 [visualization guide](visualization.md), [API guide](api.md),
-[analysis notebook](../notebooks/analysis/visualize_simulation_data.ipynb), and
+[analysis notebook](../notebooks/analysis/02_radial_profiles.ipynb), and
 [self-contained visualization workflow](../notebooks/workflows/visualize_generated_data.ipynb).
 
 ## Definition and discretization
