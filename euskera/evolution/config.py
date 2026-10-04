@@ -25,6 +25,9 @@ class EvolutionConfig:
     rmax: float = 7.6
     Plim: float = 5.6
     cmass: float = 0
+    potential_boundary: str = "periodic"
+    potential_solver: str = "auto"
+    potential_backend: str = "auto"
     plott0: bool = False
     Boverlap: bool = True
     methodEnerg: int = 1
@@ -39,6 +42,8 @@ class EvolutionConfig:
     absorber_balance_tolerance: float | None = 1e-8
 
     def __post_init__(self) -> None:
+        from .gravity.factory import validate_selection
+        validate_selection(self.potential_boundary, self.potential_solver, self.potential_backend)
         for name in ("absorber_min_width_cells", "absorber_balance_tolerance"):
             value = getattr(self, name)
             if value is not None and (isinstance(value, bool) or

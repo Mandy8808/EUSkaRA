@@ -110,6 +110,11 @@ def estimate_resources(evolution_config=None, output_config=None,
     memory = n**3 * (64 * field_components + 64) + n*n*(n//2+1)*32 + profile_bytes
     if evolution.absorber_enabled:
         memory += 32 * n**3 + 32 * field_components
+    if evolution.potential_boundary == "isolated":
+        # VGF preparation on 4N: real multiplier, inverse result and FFT scratch.
+        # Include 2N kernel/work buffers conservatively; FFT library workspaces
+        # remain backend dependent, as with the periodic estimate.
+        memory += 32 * (4*n)**3 + 64 * (2*n)**3
     return ResourceEstimate(output_bytes, peak_disk, memory, streams)
 
 

@@ -33,6 +33,9 @@ def update_simulation_parameters(simulation_parameters_update, simulation_parame
         raise ValueError("The simulation_parameters must be of type dict.")
 
     simulation_type = {
+        "potential_boundary": str,
+        "potential_solver": str,
+        "potential_backend": str,
         "absorber_min_width_cells": (int, float, type(None)),
         "absorber_balance_tolerance": (int, float, type(None)),
         "absorber_enabled": bool,
@@ -109,6 +112,7 @@ def dtime(tmax, gridlength, resol, step_factor, save_number):
     Returns:
         ht (float): Time step per iteration.
         its_per_save (int): Iterations per save step.
+        actual_num_steps (int): Total number of integration steps.
     """
     
     values = {
@@ -363,6 +367,9 @@ def massVal(r, sigtot, gamma=0, fac=4*np.pi, kind='quadratic', fill_value="extra
 #############################################################################
 def read_parameter(address, name):
     type_data = {
+        "potential_boundary": str,
+        "potential_solver": str,
+        "potential_backend": str,
         "lambda_value": int, 
         "num_threads": int,
         "gridlength": float,

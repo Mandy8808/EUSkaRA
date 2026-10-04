@@ -4,7 +4,7 @@ __version__ = "1.2.0rc1"
 
 # Main evolution routines
 from .evolution.evolve import evolve
-from .evolution.evolut_routines import PKP
+from .evolution.integrators.pkp import PKP
 from .core.grids import RealGrid, KGrid, meshgrid
 from .evolution.potential import Upotential
 from .observables.simulation_conserv_quant import Conserv, Npar, Energ, centpotetE, selfinterCondensateE, selfinterFieldE, kintE, Pi

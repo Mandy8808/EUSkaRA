@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import euskera
 from euskera.evolution.absorber import Absorber, component_masses
-from euskera.evolution.absorbing_evolution import absorbing_step
+from euskera.evolution.integrators.absorbing import absorbing_step
 
 
 def integrate(dt, scheme, duration=.4):
