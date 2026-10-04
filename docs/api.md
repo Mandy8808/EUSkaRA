@@ -109,6 +109,8 @@ The main numerical helpers are:
 - `RealGrid(gridlength=10, resol=128)` for real-space coordinates;
 - `KGrid(gridlength=10, resol=128, realspace=False)` for Fourier-space data;
 - `Upotential(...)` for the Poisson potential;
+- `euskera.evolution.gravity.build_potential_solver(...)` for prepared
+  [periodic and isolated solvers](temporal-evolution/gravity-solvers.md);
 - `Npar(psi, Vcell)` for particle number;
 - `Energ(...)` and the component energy helpers for energy diagnostics;
 - `main_frequency(...)`, `frequMet1(...)` and `frequMet2(...)` for frequency
@@ -117,6 +119,15 @@ The main numerical helpers are:
 These functions operate on NumPy arrays produced by the grid and model
 stages. Their exact array shapes are best illustrated by the notebooks in
 [`notebooks/`](../notebooks/).
+
+Gravity is configured with `EvolutionConfig(potential_boundary="isolated",
+potential_solver="vgf", potential_backend="auto")` for VGF; periodic gravity
+remains the default. Backend `auto` selects pyFFTW if installed, otherwise NumPy,
+for both kernel preparation and updates. `Upotential` accepts a prepared solver
+through `obj`, or legacy FFT plan tuples. It returns `(phi, rho, fft_objects)`
+when `obj=None`, and `(phi, rho)` otherwise. Both periodic entry points delegate
+to the same original numerical kernel. See the [gravity configuration and
+contracts](temporal-evolution/gravity-solvers.md).
 
 ## Background workflow
 

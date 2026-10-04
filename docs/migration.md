@@ -22,6 +22,99 @@ legacy mappings and typed settings are supplied, explicit typed settings win
 on overlapping evolution/output/diagnostic keys. No model names or numerical
 algorithms changed. See [API](api.md) and [simulations](simulations.md).
 
+For evolution settings, defaults come from `EvolutionConfig`. Legacy
+`simulation_parameters_update` values are applied first, then an
+`evolution_config` dictionary updates only its supplied keys. For example,
+`simulation_parameters_update={"resol": 256}` together with
+`evolution_config={"num_threads": 4}` preserves both changes. An
+`EvolutionConfig` instance supplies a complete configuration, including its
+defaults, and takes priority over legacy values. The merged settings are
+validated before numerical preparation. Output settings follow the same order: `OutputConfig` defaults, then
+`salva_data_update`, then `output_config`, followed by validation. An
+`output_config` dictionary updates only supplied keys; an `OutputConfig`
+instance supplies all settings. An explicit `data_save` dictionary replaces
+that selection as a whole rather than enabling omitted default outputs.
+If `data_save` is omitted, the earlier selection is retained. `OutputConfig`
+instances retain their existing constructor behavior of completing `data_save`
+with defaults. Output rules continue to use the validated `OutputConfig`.
+Diagnostics follow the same order: `DiagnosticsConfig` defaults, then
+`comp_conserv_update`, then `diagnostics_config`, followed by validation.
+A dictionary updates only supplied diagnostic flags; a `DiagnosticsConfig`
+instance supplies all flags. Unknown keys, nonboolean values and unsupported
+`Ji=True` are rejected before output preparation.
+
+## Evolution integrator imports
+
+Integrator implementations now live together under `euskera.evolution.integrators`.
+The public `euskera.evolve`, `euskera.PKP`, and `euskera.Upotential` calls remain
+available. For direct module imports, use:
+
+| Existing import | Canonical import |
+| --- | --- |
+| `euskera.evolution.evolut_routines` | `euskera.evolution.integrators.pkp` |
+| `euskera.evolution.absorbing_evolution` | `euskera.evolution.integrators.absorbing` |
+| `euskera.evolution.dispatcher` | `euskera.evolution.integrators.dispatcher` |
+
+The existing paths remain aliases to the same module objects, including their
+backend state. They do not contain separate implementations. The integration
+algorithms are preserved.
+
+The redundant standalone `num_steps` argument has been removed from `PKP`,
+`integrators.absorbing.evolve` and `run_evolution`, including their old module
+aliases. Direct callers must omit the argument between `distDat` and `obj`;
+temporal values now come from a required keyword argument `time_plan`.
+Direct callers of `PKP`, `integrators.absorbing.evolve` and `run_evolution`
+should supply `TimePlan(dt=ht, num_steps=num_steps, save_every=its_per_save)`
+from `euskera.evolution.preparation`. The old `param` sequence is replaced by `params`, an `IntegratorParameters`
+instance imported from `euskera.evolution.integrators`:
+
+```python
+params = IntegratorParameters(
+    opening_half_kick=halfstepornot,
+    num_threads=num_threads,
+    cmass=cmass,
+    resol=resol,
+    lambda_value=lambda_value,
+    sample_positions=max_pos,
+)
+```
+
+Pass this object as the third positional argument, or as `params=params`.
+`sample_positions` contains a three-dimensional grid index per component,
+or `None` when frequency diagnostics are disabled.
+The former `fields = [phisp, psi, rho]` argument is now `state`, an
+`EvolutionState` imported from `euskera.evolution.integrators`:
+
+```python
+state = EvolutionState(psi=psi, rho=rho, phi=phisp)
+```
+
+Pass it as the second positional argument or as `state=state`. It holds the
+original array references without copying. Integrators keep their local array
+updates and return `(rho, phi)`; this input object is not synchronized to the
+final state.
+
+The old `distDat` list is replaced by `grids`, an `EvolutionGrids` instance
+imported from `euskera.evolution.integrators`:
+
+```python
+grids = EvolutionGrids(
+    radius=distarray,
+    k_squared=karray2,
+    real_fft_k_squared=rkarray2,
+)
+```
+
+Pass it as the fourth positional argument or as `grids=grids`. These are
+references to the existing arrays; `kvec` remains a separate argument.
+The public `euskera.evolve` interface is unchanged.
+
+New absorption metadata derives `gravity_boundary` from the prepared gravity
+solver. Earlier runs with isolated VGF may have recorded `periodic` in this
+absorption field despite using an isolated solver; their files are not rewritten.
+For those runs, check `evolution.potential_boundary` and `evolution.potential_solver`
+in the same run metadata.
+
 ## Explicit active fields in background fitting
 
 `fitting` now accepts `active=None` as its final optional argument and passes

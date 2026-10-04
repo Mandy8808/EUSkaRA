@@ -29,6 +29,26 @@ directories and record the parameter file with results.
 For reproducibility, keep the notebook, configuration and package version
 together. See [workflows](workflows.md) and [visualisation](visualization.md).
 
+## Gravitational boundary and FFT backend
+
+Gravity is periodic by default. To select isolated VGF gravity, use:
+
+```python
+evolution = EvolutionConfig(
+    gridlength=12, resol=32, tmax=1,
+    potential_boundary="isolated",
+    potential_solver="vgf",
+    potential_backend="auto",
+)
+```
+
+`auto` uses pyFFTW when installed and NumPy otherwise, including VGF kernel
+preparation. An explicit `numpy` selection always uses NumPy; an explicit
+`pyfftw` selection requires that optional package. The solver is constructed once
+and reused throughout the run. See the [gravity guide and flow diagrams](temporal-evolution/gravity-solvers.md)
+for the shared periodic implementation, VGF preparation, plan reuse and memory
+requirements. Run metadata records the resolved method and backend.
+
 ## Runs with absorption
 
 Enable an absorbing layer through `EvolutionConfig`. The
@@ -39,7 +59,8 @@ lists the generated files, CSV columns, sampling times and reading examples.
 Fields and diagnostics retain the existing output rules; the additional
 `absorption_history.csv` is always written when absorption is enabled, even with
 no selected fields or diagnostics. It records remaining and cumulative absorbed
-mass in code units. Gravity remains periodic.
+mass in code units. Absorption and gravitational boundaries are independent:
+the default is periodic gravity, with isolated VGF available through the settings above.
 
 The optional `absorber_min_width_cells` and `absorber_balance_tolerance` settings
 control advisory runtime warnings; they do not change the dynamics. Reflection

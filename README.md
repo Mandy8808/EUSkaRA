@@ -49,6 +49,11 @@ python -m pip install -e ".[test]"
 [`pyFFTW`](https://github.com/pyfftw/pyfftw) is optional (`python -m pip install pyfftw`); NumPy FFTs are the
 fallback. See [installation](docs/installation.md) for details.
 
+For evolution, [gravitational potential solvers](docs/temporal-evolution/gravity-solvers.md)
+include periodic gravity and isolated VGF gravity. Automatic FFT backend selection
+applies to VGF kernel preparation and subsequent updates; the guide includes
+module flow diagrams and explains plan reuse.
+
 
 ## Scientific components
 

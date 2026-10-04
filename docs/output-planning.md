@@ -38,6 +38,12 @@ measurement or a guaranteed upper bound on process RAM**: FFT plans, Python and
 model-specific allocations can add more. Pass `profile_bytes` when previewing
 input profile arrays; `evolve` counts these automatically. Leave RAM headroom.
 
+For isolated VGF gravity, the estimate includes kernel preparation on a (4N)³
+grid as well as reusable (2N)³ convolution arrays. The temporary 4N FFTW plan
+and arrays are released after preparation, but their peak allocation still
+matters for `max_memory_bytes`. Here N is `resol`, the point count per side.
+See the [VGF memory and lifecycle guide](temporal-evolution/gravity-solvers.md#memory-planning).
+
 When absorption is enabled, the planner also includes the rate, damping factor,
 loss weights, a real temporary array and component accumulators. The mandatory
 CSV is listed under `plan.streams["absorption_history"]`, regardless of field

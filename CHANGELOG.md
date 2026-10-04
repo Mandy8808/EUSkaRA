@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+- Reorganized time evolution into preparation helpers and named integrator
+  inputs (`TimePlan`, `IntegratorParameters`, `EvolutionState`, `EvolutionGrids`).
+  Legacy module imports remain aliases; direct integrator signatures have
+  changed as described in the migration guide. Public `evolve` is unchanged.
+- Centralized defaults and merging for evolution, output and diagnostics:
+  partial dictionaries preserve unspecified legacy updates, while typed
+  instances provide complete configurations.
+- Shared diagnostics and sample writing, including the initial sample, while
+  preserving PKP synchronization, absorption accounting and output lifecycle.
+- Centralized complex and real FFT preparation in `evolution/fft_backend.py`.
+  Reusable wave plans, periodic gravity plans and VGF preparation preserve
+  normalization and buffer ownership. NumPy remains the optional-FFTW fallback.
+- Absorption metadata now records the prepared gravitational boundary.
+
+- Applied the selected FFT backend to VGF kernel preparation as well as
+  evolution. FFTW uses a temporary ESTIMATE plan for the 4N inverse transform
+  and reuses its persistent 2N forward plan for the kernel, keeping an owned
+  kernel copy. Auto selection continues to fall back to NumPy.
+
+- Consolidated periodic gravity in a single kernel extracted from the original
+  Upotential implementation. Legacy calls and the modular periodic solver share
+  its NumExpr operations and FFTW plan reuse, preserving legacy return values.
+
+- Added modular self-gravity solvers and isolated Vico–Greengard–Ferrando
+  quadrature, available in both evolution routes. Periodic gravity remains the
+  default; resource preflight includes VGF preparation and metadata records the
+  effective solver/backend. Added analytic and synchronized-output checks.
+
 - Reviewed saved absorption studies, expanded workflow explanations and embedded
   plots regenerated from saved data without rerunning evolution. Fixed symlog
   plotting and safe reuse of an empty 3D case directory; documented analysis follow-up.

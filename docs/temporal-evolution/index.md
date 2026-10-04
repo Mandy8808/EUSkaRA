@@ -18,9 +18,15 @@ show how to inspect results and control what is saved.
 The [simulation workflow](../workflows/simulation.md) and
 [architecture guide](../architecture.md) introduce model construction, Fourier
 potential solving and split-step evolution.
-`Upotential` solves the periodic Poisson problem in Fourier space, setting the
-zero mode to zero. `PKP` alternates potential updates in physical space with
+Gravity is periodic by default, setting the zero mode to zero. The optional
+[isolated VGF solver](gravity-solvers.md) uses free-space quadrature instead.
+`PKP` alternates potential updates in physical space with
 kinetic evolution in Fourier space. Self-interaction is included when configured.
+
+The [gravity solver guide](gravity-solvers.md) includes configuration tables,
+the connection between Upotential and gravity modules, and VGF flow diagrams
+separating one-time preparation from repeated updates. Its backend selection
+uses pyFFTW when available and NumPy otherwise, in both phases.
 
 ## Optional absorbing boundaries
 
@@ -32,7 +38,8 @@ the absorbing route and its changes.
 
 The option is disabled by default. Choose a spatial profile and a temporal
 scheme through `EvolutionConfig`; the [workflow notebook](../../notebooks/workflows/absorbing_boundaries.ipynb)
-provides an executable example. Gravity remains periodic. The guide also defines
+provides an executable example. Gravity is configured independently of absorption.
+The guide also defines
 [exactly what is saved](absorbing-boundaries.md#what-is-saved-and-how-mass-is-accounted-for),
 including the cumulative mass balance and how to read it.
 
@@ -78,18 +85,22 @@ does not apply an additional operation.
 
 | Routine | Role | Implementation |
 | --- | --- | --- |
-| `evolve` | Coordinate configuration and simulation | [Source](../../euskera/evolution/evolve.py#L35) |
+| `evolve` | Coordinate configuration and simulation | [Source](../../euskera/evolution/evolve.py#L33) |
 | `Models` | Validate and construct initial fields | [Source](../../euskera/models/models.py#L22) |
 | `RealGrid` | Spatial grid | [Source](../../euskera/core/grids.py#L17) |
 | `KGrid` | Fourier grid | [Source](../../euskera/core/grids.py#L47) |
-| `Upotential` | Compute potential and total density | [Source](../../euskera/evolution/potential.py#L18) |
-| `run_evolution` | Select the original or absorbing integrator | [Source](../../euskera/evolution/dispatcher.py) |
-| `absorbing_step` | Complete a step with damping and return component losses | [Source](../../euskera/evolution/absorbing_evolution.py) |
-| `PKP` | Advance fields without absorption and sample results | [Source](../../euskera/evolution/evolut_routines.py#L25) |
+| `Upotential` | Combine self-gravity, central potential and total density | [Source](../../euskera/evolution/potential.py#L11) |
+| `run_evolution` | Select the original or absorbing integrator | [Source](../../euskera/evolution/integrators/dispatcher.py) |
+| `absorbing_step` | Complete a step with damping and return component losses | [Source](../../euskera/evolution/integrators/absorbing.py) |
+| `PKP` | Advance fields without absorption and sample results | [Source](../../euskera/evolution/integrators/pkp.py#L29) |
 | `Conserv` | Dispatch requested diagnostics | [Source](../../euskera/observables/simulation_conserv_quant.py#L15) |
 | `StoreSolution` | Persist simulation samples | [Source](../../euskera/io/save_data.py#L123) |
 
 ## Conserved quantities and diagnostics
+
+The implementations live in `integrators/`, independently of the solvers in
+`gravity/`. See the [directory layout](../architecture.md#evolution-organization)
+and [compatible legacy imports](../migration.md#evolution-integrator-imports).
 
 `Npar` computes each component norm as
 $N_a=\Delta V\sum_{ijk}|\psi_{a,ijk}|^2$, with

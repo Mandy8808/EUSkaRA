@@ -13,8 +13,9 @@ that can be saved.
 
 This page follows the order of operations, then connects each operation to its
 module, configuration and output. Blue diagram boxes mark additions or changes
-relative to the original evolution. Gravity still uses periodic Poisson: damping
-the field does not remove gravitational images or provide an isolated solver.
+relative to the original evolution. Gravity uses periodic Poisson by default;
+the [isolated VGF solver](gravity-solvers.md) is a separate option. Damping
+the field alone does not remove gravitational images.
 
 ## How the original evolution advances a step
 
@@ -26,15 +27,18 @@ i\partial_t\psi_a=\left[-\frac12\nabla^2+V[\rho]\right]\psi_a,
 \qquad V[\rho]=\Phi[\rho]+\frac{\lambda}{2}\rho.
 $$
 
-Here $\lambda$ is `lambda_value`. `Upotential` calculates the self-gravitational
-potential using
+Here $\lambda$ is `lambda_value`. With the default periodic solver, `Upotential`
+obtains the self-gravitational potential using
 
 $$
 \nabla^2\Phi_{\rm self}=4\pi(\rho-\bar\rho),
 \qquad \widehat\Phi_{\rm self}(0)=0,
 $$
 
-and adds the prescribed central potential when `cmass != 0`.
+and adds the prescribed central potential when `cmass != 0`. With
+`potential_boundary="isolated"`, the VGF solver instead solves the free-space
+problem without subtracting mean density. Both choices use the same adapter;
+see the [gravity solver guide](gravity-solvers.md).
 
 The integrator splits a step of duration $h$ into two operations:
 
@@ -56,7 +60,7 @@ clock. The recorded time increases by $h$ per iteration.
 
 ### Why the original code sometimes applies a full kick
 
-`evolut_routines.PKP` combines adjacent potential half-kicks. The closing
+`integrators.pkp.PKP` combines adjacent potential half-kicks. The closing
 half-kick of one step and the opening half-kick of the next use the same
 potential, because neither changes density:
 
@@ -320,12 +324,13 @@ loop. It does not compute profiles or implement numerical operations.
 
 ```mermaid
 flowchart TD
-    E["evolve.py: models, grids, initial fields and output"] --> D["dispatcher.run_evolution"]
-    D -->|"absorber_enabled=False"| P["evolut_routines.PKP: original route"]
-    D -->|"absorber_enabled=True"| A["absorbing_evolution.evolve"]
+    E["evolve.py: models, grids, initial fields and output"] --> D["integrators/dispatcher.py"]
+    D -->|"absorber_enabled=False"| P["integrators/pkp.py: conservative route"]
+    D -->|"absorber_enabled=True"| A["integrators/absorbing.py"]
     B["absorber.py: rate and damping factors prepared once"] --> A
-    P --> U["potential.py: periodic Poisson"]
+    P --> U["potential.py: density sum and potential adapter"]
     A --> U
+    U --> G["gravity: selected periodic or isolated VGF solver"]
     P --> O["Existing diagnostics and field writers"]
     A --> O
     A --> M["io/absorption.py: cumulative mass balance"]
@@ -337,10 +342,10 @@ flowchart TD
 | --- | --- |
 | [config.py](../../euskera/evolution/config.py) | Validate and serialize evolution settings. |
 | [evolve.py](../../euskera/evolution/evolve.py) | Prepare the absorber, initial masses, metadata and balance writer. |
-| [dispatcher.py](../../euskera/evolution/dispatcher.py) | Select the evolution route once per run. |
-| [evolut_routines.py](../../euskera/evolution/evolut_routines.py) | Original combined-kick `PKP` implementation, numerically unchanged. |
+| [integrators/dispatcher.py](../../euskera/evolution/integrators/dispatcher.py) | Select the evolution route once per run. |
+| [integrators/pkp.py](../../euskera/evolution/integrators/pkp.py) | Original combined-kick `PKP` implementation, numerically unchanged. |
 | [absorber.py](../../euskera/evolution/absorber.py) | Both rates, precomputed factors and application of damping. |
-| [absorbing_evolution.py](../../euskera/evolution/absorbing_evolution.py) | Both temporal schemes, completed steps and output scheduling. |
+| [integrators/absorbing.py](../../euskera/evolution/integrators/absorbing.py) | Both temporal schemes, completed steps and output scheduling. |
 | [absorption.py](../../euskera/io/absorption.py) | Incremental CSV mass balance. |
 | [provenance.py](../../euskera/io/provenance.py) | Effective run metadata. |
 | [planning.py](../../euskera/io/planning.py) | Additional memory and storage estimates. |
@@ -382,7 +387,8 @@ inverse-transform buffer from also holding the live state while diagnostics use
 the same plans. A regression compares evolution with and without diagnostics.
 
 The `update_potential` adapter returns `(rho, phi)`, reversing the existing
-`Upotential` return order `(phi, rho)` when supplied with its prepared plans.
+`Upotential` return order `(phi, rho)` when supplied with a prepared solver
+or legacy FFT plans.
 The callback also allows free-wave tests with zero potential without adding a
 new public physics option. Both evolution loops return `(rho, phi)` to the
 coordinator; the public `euskera.evolve` return value remains `None`.
@@ -526,7 +532,7 @@ The relevant JSON keys are:
 | `absorption.width_convention`, `absorption.width_in_cells` | Meaning of the width and its value divided by cell spacing. |
 | `absorption.rate_min`, `absorption.rate_max` | Minimum and maximum rate on the actual grid. |
 | `absorption.profile_version`, `absorption.schema_version` | Profile definition and balance schema versions. |
-| `absorption.gravity_boundary`, `absorption.mass_units` | Periodic gravity and field norm in code units. |
+| `absorption.gravity_boundary`, `absorption.mass_units` | Effective solver boundary (`periodic` or `isolated`) and field norm in code units. |
 
 With absorption disabled, there is no absorption CSV or `absorption` metadata
 section. With absorption enabled and zero strength, both are present and all
@@ -604,7 +610,9 @@ The automated suite was run on 2026-10-02 in the `ciencia` conda environment
 (Python 3.12.13, pyFFTW 0.15.1): 304 tests passed, including NumPy and pyFFTW
 cases. The pyFFTW diagnostics regression verifies that shared FFT buffers cannot
 modify the evolving field. Backend tests remain optional and are skipped when
-pyFFTW is absent. These results do not certify the physical calibration beyond the tested cases.
+pyFFTW is absent. The later [gravity validation record](gravity-solvers.md#validation)
+documents 337 full-suite passes in `ciencia`, with no skips, after VGF backend
+integration. These results do not certify physical calibration beyond the tested cases.
 
 The [workflow notebook](../../notebooks/workflows/absorbing_boundaries.ipynb)
 provides a small three-dimensional run and a free outgoing packet compared with
@@ -687,8 +695,8 @@ No additional production integrator module is needed to run these experiments.
    `ciencia`; repeat them after numerical changes or backend upgrades. This item
    is completed for the current implementation, unlike the pending physical studies.
 
-An isolated Poisson solver is a separate future feature if the physical problem
-requires isolated gravity. It is not supplied by this layer. Restart support and
+An [isolated VGF Poisson solver](gravity-solvers.md) is available independently
+of this layer when the physical problem requires isolated gravity. Restart support and
 reducing repeated Poisson solves are also separate enhancements; neither is
 required to carry out the calibration experiments above.
 
