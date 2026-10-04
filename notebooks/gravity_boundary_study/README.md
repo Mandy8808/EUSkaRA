@@ -5,7 +5,8 @@
 A manual six-soliton study following the analysis in
 [absorbing_boundary_study](../absorbing_boundary_study/README.md). It does not modify
 that study or reuse its output directories. Use the **ciencia** kernel.
-The full physical simulations have not been executed.
+The full `six_solitons_v1` simulations have been executed locally through t=100.
+Their results are exploratory; numerical convergence has not been established.
 
 ## Notebooks
 
@@ -16,6 +17,7 @@ The full physical simulations have not been executed.
 | 3 | [Periodic + absorber](03_periodic_absorbing.ipynb) | Periodic | Polynomial |
 | 4 | [Isolated + absorber](04_isolated_absorbing.ipynb) | Isolated VGF | Polynomial |
 | 5 | [Comparison](05_compare.ipynb) | All four cases | — |
+| 6 | [Numerical validation](06_numerical_validation.ipynb) | Periodic and isolated | None |
 
 Run the first four in any order, preferably sequentially. The comparison requires
 all four completion markers. Here, “localized” means **isolated VGF**, and
@@ -49,7 +51,7 @@ layer activation vary. These exploratory values do not establish convergence,
 halo formation or adequate resolution of the final core.
 
 The default directory is `runs/gravity_boundary_study/six_solitons_v1`.
-Override it with `EUSKERA_GRAVITY_STUDY`, consistently across all five notebooks.
+Override it with `EUSKERA_GRAVITY_STUDY`, consistently across the notebooks.
 Set `EUSKERA_PROJECT_ROOT` when running outside the repository. Review `DEFAULTS`
 before starting and restart the kernel after editing the helper. Nonempty case
 directories are protected. Progress is displayed live and written to logs;
@@ -100,10 +102,38 @@ Set `EUSKERA_GRAVITY_STUDY_SMOKE=1` and explicitly select a fresh directory usin
 `EUSKERA_GRAVITY_STUDY` to verify the workflow. Notebooks then use 16³, duration
 0.02 and five samples. This mode retains the six initial profiles but **has
 neither the resolution nor duration needed to interpret their physics**.
-Do not mix these results with the default experiment. Delivered notebooks have
-no saved outputs.
+Do not mix these results with the default experiment. The original templates
+were delivered without outputs; locally executed notebooks may retain them.
 
 Verified on 2026-10-04 in `ciencia`: all cells of the five notebooks executed
 through IPython in small-run mode, including four evolutions, analysis, figures
 and three HTML videos. Initial fields and calendars matched. Verification outputs
 were stored outside the repository and are not full physical experiment results.
+
+## Independent numerical validation
+
+Notebook 06 reads all saved volumes of the periodic and isolated cases, one at a time. It
+checks momentum with an independent NumPy Fourier sum, validates normalization
+with an analytic plane wave and Parseval's identity, and matches diagnostic
+timestamps without interpolation. It measures mass-power and kinetic-weight
+fractions where any Cartesian frequency exceeds 0.5, 2/3, 0.8 or 0.9 of its
+axis Nyquist frequency. The plots compare these bands with momentum changes,
+energy deviations and peak density.
+
+Run it after notebooks 01 and 02; notebook 05 is not required. It honors
+`EUSKERA_PROJECT_ROOT` and `EUSKERA_GRAVITY_STUDY`. Derived CSV, JSON and PNG
+products are written only under `numerical_validation/` in the study directory.
+It does not rerun evolution or alter the simulation files. Agreement checks the
+saved diagnostic at volume times; spectral tails and temporal associations do
+not establish aliasing, causality, or convergence.
+
+The extended validation reconstructs each saved potential using the NumPy
+backend, reusing one solver per case. The VGF preparation has the same 4N
+memory requirement as evolution (approximately 10 GiB at N=160). It compares
+net forces and sampled force impulses with momentum changes. Two gradients
+are kept separate: periodic spectral differentiation and nonperiodic second-order
+finite differences. The spectral gradient of the cropped isolated potential
+wraps the box and can include a seam; it is not a free-space force estimate.
+Finite differences avoid that wrap but have truncation error. Neither is an
+exact momentum balance for the discrete split-step map. Force tables, comparison
+figures and `force_findings.md` are saved alongside the original validation.

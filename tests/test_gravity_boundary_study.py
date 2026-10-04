@@ -51,11 +51,18 @@ def test_manifest_rejects_mixed_settings(tmp_path):
         study.prepare(ROOT, tmp_path, changed)
 
 
-def test_five_clean_notebooks_with_distinct_cases():
+def test_study_notebooks_with_distinct_cases():
     notebooks = sorted(FOLDER.glob('*.ipynb'))
-    assert len(notebooks) == 5
+    assert [p.name for p in notebooks] == [
+        "01_periodic.ipynb", "02_isolated.ipynb", "03_periodic_absorbing.ipynb",
+        "04_isolated_absorbing.ipynb", "05_compare.ipynb", "06_numerical_validation.ipynb",
+    ]
     for path, case in zip(notebooks[:4], study.CASES):
-        notebook = json.loads(path.read_text())
+        content = path.read_text()
+        if content.startswith('version https://git-lfs.github.com/spec/v1'):
+            pytest.skip('Notebook contents require Git LFS')
+        notebook = json.loads(content)
         cells = [c for c in notebook['cells'] if c['cell_type'] == 'code']
         assert any(f'CASE = {case!r}' in ''.join(c['source']) for c in cells)
-        assert all(not c['outputs'] and c['execution_count'] is None for c in cells)
+        # Executed research notebooks are retained; errors are never expected.
+        assert all(o.get('output_type') != 'error' for c in cells for o in c['outputs'])

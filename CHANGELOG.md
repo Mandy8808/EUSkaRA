@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added executed periodic/isolated numerical validation notebooks: independent
+  momentum reconstruction, spectral-tail diagnostics, and net-force comparisons.
+  Preserved completed study outputs; convergence and the cause of momentum
+  drift remain unresolved and are documented explicitly.
+
 - Added a four-case six-soliton notebook study comparing periodic/isolated VGF
   gravity with/without a common polynomial absorber, plus a comparison notebook
   with diagnostics, fluxes, radial profiles and synchronized videos. Verified

@@ -17,6 +17,7 @@ CASE_OPTIONS = {
     'periodic_absorbing': ('periodic', True),
     'isolated_absorbing': ('isolated', True),
 }
+
 # Exploratory defaults, not a converged production or halo-formation guarantee.
 DEFAULTS = dict(seed=20261003, length=80., resolution=160, duration=100.,
                 samples=400, volume_every=4, step_factor=0.5, threads=1,
@@ -36,14 +37,16 @@ def initial_conditions(settings):
     rng = np.random.default_rng(settings['seed'])
     for _ in range(20000):
         p = rng.normal(size=(settings['solitons'], 3))
-        p *= rng.uniform(0.7, 1., size=(len(p), 1))*settings['position_radius']/np.linalg.norm(p, axis=1)[:, None]
+        p *= rng.uniform(0.7, 1., size=(len(p), 1)) * settings['position_radius']/np.linalg.norm(p, axis=1)[:, None]
         p -= p.mean(axis=0)  # Equal isolated masses: zero nominal centre of mass.
+        
         distances = np.linalg.norm(p[:, None]-p[None, :], axis=-1)
         np.fill_diagonal(distances, np.inf)
         if distances.min() >= settings['min_separation'] and np.linalg.norm(p, axis=1).max() <= settings['position_radius']:
             break
     else:
         raise ValueError('Cannot place separated solitons; enlarge position_radius or reduce min_separation')
+    
     # Ballistic trajectories would meet at infall_time; gravity changes this time.
     v = -p/settings['infall_time']
     phases = np.random.default_rng(settings['phase_seed']).uniform(0, 2*np.pi, len(p))
