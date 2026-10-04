@@ -8,15 +8,15 @@ import numpy as np
 class EvolutionState:
     """Initial wavefunction, total density and total gravitational potential.
 
-    Sustituye fields = [phisp, psi, rho] por atributos con nombres.
-    phi equivale a phisp; psi tiene forma (componentes, N, N, N), mientras
-    rho y phi tienen forma (N, N, N).
+    Replaces fields = [phisp, psi, rho] with named attributes.
+    phi corresponds to phisp; psi has shape (components, N, N, N), while
+    rho and phi have shape (N, N, N).
 
-    Conserva referencias a los arrays recibidos, sin copiarlos. Los integradores
-    los toman como estado inicial y trabajan con variables locales: pueden
-    modificar arrays compartidos y reasignar esas variables durante la evolucion.
-    Este objeto no se sincroniza como contenedor del estado final. El retorno
-    de los integradores sigue siendo (rho, phi).
+    Retains references to input arrays without copying. Integrators use them
+    as initial state and work with local variables: they may modify shared
+    arrays and reassign those variables during evolution. This object is not
+    synchronized as a final-state container. Integrators still return
+    (rho, phi).
     """
 
     psi: np.ndarray

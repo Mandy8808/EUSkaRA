@@ -8,13 +8,13 @@ import numpy as np
 class EvolutionGrids:
     """References to the radial grid and complex/real Fourier k-squared grids.
 
-    Sustituye distDat = [distarray, karray2, rkarray2]:
-    radius equivale a distarray, la distancia al origen;
-    k_squared equivale a karray2, para la FFT compleja de la onda;
-    real_fft_k_squared equivale a rkarray2, para la FFT real del potencial.
-    Conserva los arrays originales sin copias ni recalculo. frozen impide
-    reasignar los atributos, pero no hace inmutables los arrays de NumPy.
-    Las coordenadas de Fourier kvec siguen viajando por separado.
+    Replaces distDat = [distarray, karray2, rkarray2]:
+    radius corresponds to distarray, the distance from the origin;
+    k_squared corresponds to karray2 for complex wave FFTs;
+    real_fft_k_squared corresponds to rkarray2 for real potential FFTs.
+    Retains the original arrays without copying or recomputing them. frozen
+    prevents attribute reassignment but does not make NumPy arrays immutable.
+    Fourier coordinates kvec are still supplied separately.
     """
 
     radius: np.ndarray

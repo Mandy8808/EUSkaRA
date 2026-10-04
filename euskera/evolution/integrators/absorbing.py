@@ -55,7 +55,7 @@ def evolve(field_components, state: EvolutionState, params: IntegratorParameters
     resol = params.resol
     lam = params.lambda_value
     phi, psi, rho = state.phi, state.psi, state.rho
-    # Alias para conservar las expresiones numericas y los consumidores actuales.
+    # Aliases preserve numerical expressions and existing consumers.
     distarray = grids.radius
     karray2 = grids.k_squared
     rkarray2 = grids.real_fft_k_squared
@@ -97,9 +97,9 @@ def evolve(field_components, state: EvolutionState, params: IntegratorParameters
                 )
         if info:
             print(f'Absorbing evolution: step {step}/{time_plan.num_steps}, t={time:g}')
-        # Mostrar el avance tambien con info=False, como en la ruta PKP.
+        # Display progress with info=False too, as in the PKP route.
         to.progressbar(step, time_plan.num_steps)
     absorption_balance.sample(time_plan.num_steps, time_plan.num_steps*time_plan.dt, psi, cell_volume)
     finalize_output(data_save_obj=data_save_obj, output_schedule=output_schedule)
-    print()  # Terminar la linea de progreso antes de devolver el control.
+    print()  # End the progress line before returning control.
     return rho, phi

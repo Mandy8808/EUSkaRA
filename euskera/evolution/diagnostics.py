@@ -10,9 +10,9 @@ from euskera.observables import simulation_conserv_quant as cq
 class SampleDiagnostics:
     """Equivalent results for legacy writers and selective output.
 
-    values equivale a cData, en el orden de las banderas habilitadas.
-    by_name asocia cada resultado con su nombre para OutputSchedule.
-    Sin diagnosticos solicitados se devuelve None y un diccionario vacio.
+    values corresponds to cData, in enabled-flag order.
+    by_name maps each result to its name for OutputSchedule.
+    With no requested diagnostics, return None and an empty dictionary.
     """
 
     values: np.ndarray | None
@@ -25,10 +25,10 @@ def compute_sample_diagnostics(*, psi, rho, phi, grids, kvec,
                                selected=None) -> SampleDiagnostics:
     """Evaluate requested diagnostics using the integrator's existing FFT plans.
 
-    Recibe los arrays locales actuales, no el contenedor del estado inicial.
-    El integrador debe sincronizar el estado antes de llamar: PKP completa su
-    medio paso pendiente; la ruta absorbente entrega un paso completo.
-    No selecciona tiempos, escribe archivos ni crea planes FFT.
+    Receives current local arrays, not the initial-state container.
+    The integrator must synchronize the state first: PKP completes its pending
+    half-kick; the absorbing route supplies a full completed step.
+    This function does not select times, write files or create FFT plans.
     """
     flags = (output_schedule.diagnostic_flags(selected)
              if output_schedule is not None else comp_conserv)

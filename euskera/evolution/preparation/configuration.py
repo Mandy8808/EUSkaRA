@@ -1,14 +1,14 @@
 """Resolve legacy and typed configuration before numerical preparation.
 
-Equivalencias con los nombres de la interfaz anterior:
+Mappings from the previous interface:
 - simulation_parameters / simulation_parameters_update -> EvolutionConfig
 - salva_data / salva_data_update -> OutputConfig
 - comp_conserv / comp_conserv_update -> DiagnosticsConfig
 
-Orden: defaults -> update antiguo -> entrada nueva -> validar.
-Un dict nuevo modifica solo sus claves; una instancia aporta todos sus campos,
-incluidos los defaults. La entrada nueva tiene prioridad. Los diccionarios
-resultantes se conservan para los consumidores existentes.
+Order: defaults -> legacy update -> new input -> validation.
+A new dictionary updates only supplied keys; an instance supplies all fields,
+including defaults. New input takes priority. Resulting dictionaries are
+retained for existing consumers.
 """
 
 from dataclasses import dataclass
@@ -24,8 +24,8 @@ from euskera.tools import tools as to
 class ResolvedConfiguration:
     """Named settings consumed by evolution and the output scheduler.
 
-    output conserva la seleccion exacta de data_save del diccionario recibido.
-    output_config conserva las reglas validadas para OutputSchedule.
+    output preserves the input dictionary's exact data_save selection.
+    output_config retains validated rules for OutputSchedule.
     """
 
     evolution: dict[str, Any]
@@ -36,7 +36,7 @@ class ResolvedConfiguration:
 
 def _resolve_evolution(simulation_parameters_update, evolution_config):
     """Combine and validate numerical evolution settings."""
-    # EvolutionConfig define los defaults de simulation_parameters.
+    # EvolutionConfig defines the defaults for simulation_parameters.
     simulation_parameters = EvolutionConfig().to_dict()
 
     if simulation_parameters_update:  # updating the default simulation parameters
@@ -60,7 +60,7 @@ def _resolve_evolution(simulation_parameters_update, evolution_config):
 
 def _resolve_output(salva_data_update, output_config):
     """Resolve output settings while preserving explicit data_save selections."""
-    # OutputConfig define los defaults del antiguo diccionario salva_data.
+    # OutputConfig defines the defaults for the legacy salva_data dictionary.
     salva_data = OutputConfig().to_dict()
     if salva_data_update:
         salva_data = to.update_simulation_parameters(salva_data_update, salva_data)
@@ -75,11 +75,11 @@ def _resolve_output(salva_data_update, output_config):
             raise TypeError("output_config must be a dict or an OutputConfig")
 
     output_validated = OutputConfig.from_legacy(salva_data)
-    # data_save es una seleccion completa: si aparece en un update, reemplaza
-    # la seleccion anterior. Si se omite, se conserva la seleccion previa.
-    # El constructor de OutputConfig completa defaults en data_save; restauramos
-    # aqui la seleccion del diccionario para no activar salidas no solicitadas.
-    # Las instancias recibidas ya contienen los defaults de su constructor.
+    # data_save is a complete selection: an update replaces the old selection.
+    # Omitting it retains the previous selection.
+    # OutputConfig fills in data_save defaults; restore the dictionary selection
+    # here to avoid enabling outputs that were not requested.
+    # Supplied instances already contain their constructor defaults.
     requested_data_save = dict(salva_data["data_save"])
     salva_data = output_validated.to_dict()
     salva_data["data_save"] = requested_data_save
@@ -89,7 +89,7 @@ def _resolve_output(salva_data_update, output_config):
 
 def _resolve_diagnostics(comp_conserv_update, diagnostics_config):
     """Combine and validate diagnostic flags."""
-    # DiagnosticsConfig define los defaults de las banderas comp_conserv.
+    # DiagnosticsConfig defines the defaults for comp_conserv flags.
     comp_conserv = DiagnosticsConfig().to_dict()
     if comp_conserv_update:
         comp_conserv = to.update_simulation_parameters(comp_conserv_update, comp_conserv)

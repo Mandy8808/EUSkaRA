@@ -12,12 +12,12 @@ from euskera.models.models import Models
 class InitialConditions:
     """Named outputs of model evaluation and Fourier grid preparation.
 
-    psi es la onda inicial; component_densities equivale a rho_i (densidades
-    por componente, no la densidad total rho). x, y, z conservan las coordenadas
-    espaciales dispersas y fourier_coordinates equivale a kvec.
-    grids contiene las referencias radiales y de k² que usan los integradores.
-    No se copian arrays ni se calcula el potencial. EvolutionState se construye
-    despues, cuando el coordinador obtiene phi y la densidad total.
+    psi is the initial wavefunction; component_densities corresponds to rho_i
+    (per-component densities, not total density rho). x, y, z retain sparse
+    spatial coordinates; fourier_coordinates corresponds to kvec.
+    grids holds the radial and k² references used by integrators.
+    Arrays are not copied and the potential is not calculated here. EvolutionState
+    is built later, when the coordinator obtains phi and total density.
     """
 
     psi: np.ndarray
@@ -33,8 +33,8 @@ def prepare_initial_conditions(model: Models, field_components: int,
                                evolution: dict) -> InitialConditions:
     """Evaluate the prepared model, then build real and complex FFT grids.
 
-    El coordinador valida y construye el modelo antes de esta llamada. Aqui se
-    conserva el orden original: call_model, KGrid real, KGrid compleja.
+    The coordinator validates and constructs the model before this call.
+    Preserve the original order: call_model, real KGrid, complex KGrid.
     """
     (x, y, z, radius), (psi, component_densities) = model.call_model(
         field_components=field_components, parameters_simulation=evolution,

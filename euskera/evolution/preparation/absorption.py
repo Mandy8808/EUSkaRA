@@ -14,10 +14,10 @@ from .time_plan import TimePlan
 class PreparedAbsorption:
     """Damping operator, initial component masses and unopened history context.
 
-    absorber e initial_masses conservan los nombres usados por el coordinador.
-    history_context equivale a balance_context: evolve controla su apertura y
-    cierre con with, despues de validar los campos y reservar la salida.
-    Sin absorcion, los dos primeros son None y el contexto devuelve None.
+    absorber and initial_masses retain the coordinator's existing names.
+    history_context corresponds to balance_context: evolve enters and exits
+    it using with after validating fields and reserving output.
+    Without absorption, the first two are None and the context yields None.
     """
 
     absorber: Absorber | None
@@ -36,7 +36,7 @@ def prepare_absorption(initial: InitialConditions, evolution: dict,
 
     cell_volume = (evolution["gridlength"] / evolution["resol"])**3
     initial_masses = component_masses(initial.psi, cell_volume)
-    # El constructor valida las masas; el CSV se abre solo al entrar al contexto.
+    # The constructor validates masses; the CSV opens only on context entry.
     history = AbsorptionHistory(
         output["address"], initial_masses,
         balance_tolerance=evolution["absorber_balance_tolerance"],

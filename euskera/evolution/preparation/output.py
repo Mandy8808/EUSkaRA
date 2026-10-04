@@ -12,11 +12,11 @@ from .initial_conditions import InitialConditions
 class PreparedOutput:
     """Validated scheduling choice; constructing this object creates no files.
 
-    schedule equivale a output_schedule. None selecciona los escritores
-    tradicionales definidos por data_save; un calendario usa las reglas nuevas.
-    El coordinador llama initialize_writers solo dentro de reserve_output,
-    despues de validar los campos y escribir los metadatos. El guardado de
-    muestras y el cierre siguen perteneciendo al flujo existente.
+    schedule corresponds to output_schedule. None selects the legacy writers
+    defined by data_save; a schedule uses the new output rules.
+    The coordinator calls initialize_writers only inside reserve_output,
+    after validating fields and writing metadata. Sample writing and closing
+    remain part of the existing workflow.
     """
 
     config: ResolvedConfiguration
@@ -25,8 +25,8 @@ class PreparedOutput:
     def initialize_writers(self, initial: InitialConditions) -> dict:
         """Create legacy writers or prepare scheduled axes after reservation.
 
-        Devuelve data_save_obj para los integradores. Con reglas, los escritores
-        pertenecen al calendario y este diccionario queda vacio.
+        Returns data_save_obj for the integrators. With rules, the schedule
+        owns the writers and this dictionary is empty.
         """
         if self.schedule is not None:
             self.schedule.prepare([

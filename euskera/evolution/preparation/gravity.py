@@ -19,12 +19,12 @@ class PreparedGravity:
 def prepare_gravity(initial: InitialConditions, evolution: dict) -> PreparedGravity:
     """Construct the selected solver and evaluate the initial total potential.
 
-    evolution/gravity implementa los metodos; este modulo solo los prepara.
-    Upotential conserva la suma de densidades por componente y la contribucion
-    externa de cmass. state.phi equivale a phisp y state.rho a la densidad total;
-    state.psi conserva la referencia inicial sin copiarla.
-    El coordinador registra solver.method y solver.backend en los metadatos:
-    esta funcion no modifica la configuracion ni escribe archivos.
+    evolution/gravity implements the methods; this module only prepares them.
+    Upotential retains the component-density sum and external cmass term.
+    state.phi corresponds to phisp and state.rho to total density;
+    state.psi retains the initial reference without copying.
+    The coordinator records solver.method and solver.backend in metadata:
+    this function neither modifies configuration nor writes files.
     """
     resol = evolution["resol"]
     threads = evolution["num_threads"]

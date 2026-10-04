@@ -8,14 +8,14 @@ from typing import Sequence, SupportsIndex
 class IntegratorParameters:
     """Settings prepared from validated configuration and initial fields.
 
-    Sustituye la lista param, sin introducir nuevos valores predeterminados.
-    opening_half_kick equivale a halfstepornot al iniciar PKP; su estado durante
-    la evolucion sigue siendo local al integrador. La ruta absorbente no usa
-    esta bandera porque siempre aplica pasos sincronizados completos.
-    sample_positions equivale a max_pos: un indice (i, j, k) por componente
-    para medir la frecuencia, o None si ese diagnostico esta desactivado.
-    SupportsIndex admite tanto indices Python como enteros de NumPy.
-    Los parametros temporales se reciben por separado mediante TimePlan.
+    Replaces the param list without introducing additional defaults.
+    opening_half_kick corresponds to halfstepornot at PKP startup; its evolving
+    state remains local to the integrator. The absorbing route does not use
+    this flag because it always applies complete synchronized steps.
+    sample_positions corresponds to max_pos: one (i, j, k) index per component
+    for frequency sampling, or None when that diagnostic is disabled.
+    SupportsIndex accepts both Python indices and NumPy integers.
+    Temporal parameters are supplied separately through TimePlan.
     """
 
     opening_half_kick: bool

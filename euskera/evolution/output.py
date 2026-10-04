@@ -9,10 +9,10 @@ def save_sample(*, sample_index, physical_time, psi, rho, phi,
                 output_schedule=None, selected=None, coordinates=None):
     """Write an already selected, synchronized sample using existing writers.
 
-    El integrador decide cuando muestrear y sincroniza los campos antes de llamar.
-    diagnostics.values equivale al cData tradicional; by_name se usa con reglas.
-    coordinates se proporciona solo para la muestra inicial; las demas
-    muestras pasan tres None para conservar el formato tradicional.
+    The integrator selects sample times and synchronizes fields before calling.
+    diagnostics.values corresponds to legacy cData; rules use by_name.
+    Only the initial sample supplies coordinates; subsequent samples pass
+    three None values to preserve the legacy format.
     """
     if output_schedule is None:
         sv.fdata_save(
@@ -28,9 +28,9 @@ def save_sample(*, sample_index, physical_time, psi, rho, phi,
 def finalize_output(*, data_save_obj, output_schedule=None):
     """Consolidate legacy output or close scheduled streams after success.
 
-    Se llama al terminar normalmente, no desde finally: un error debe conservar
-    las muestras recuperables sin consolidar una evolucion incompleta.
-    El historial de absorcion sigue bajo control de su propio contexto.
+    Call on normal completion, not from finally: errors must leave recoverable
+    snapshots without consolidating an incomplete evolution.
+    The absorption history remains managed by its own context.
     """
     if output_schedule is None:
         sv.fdata_save(

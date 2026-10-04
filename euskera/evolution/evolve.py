@@ -52,7 +52,7 @@ def evolve(model_parameters,
         comp_conserv_update=comp_conserv_update,
         diagnostics_config=diagnostics_config,
     )
-    # Equivalencias con los nombres usados por los consumidores existentes.
+    # Map named configuration fields to the existing consumer names.
     simulation_parameters = config.evolution
     salva_data = config.output
     comp_conserv = config.diagnostics
@@ -64,7 +64,7 @@ def evolve(model_parameters,
     time_plan = prepare_time_plan(config.evolution, config.output)
 
 
-    # Preparar el calendario valida reglas, pero no crea archivos.
+    # Preparing the schedule validates rules without creating files.
     output = prepare_output(config)
     output_schedule = output.schedule
 
@@ -86,7 +86,7 @@ def evolve(model_parameters,
 
 
     initial = prepare_initial_conditions(model_used, field_components, config.evolution)
-    # Equivalencias para los consumidores actuales, conservando referencias.
+    # Keep existing consumer names and preserve array references.
     psi = initial.psi
     xarray, yarray, zarray = initial.x, initial.y, initial.z
     grids = initial.grids
@@ -97,11 +97,11 @@ def evolve(model_parameters,
     absorption = prepare_absorption(initial, config.evolution, config.output, time_plan)
     absorber = absorption.absorber
     initial_masses = absorption.initial_masses
-    # Contexto preparado y validado, todavia sin abrir archivos.
+    # Prepared and validated context; no files have been opened yet.
     balance_context = absorption.history_context
 
     gravity = prepare_gravity(initial, config.evolution)
-    # Equivalencias: obj es el solver reutilizable; phisp es el potencial total.
+    # Aliases: obj is the reusable solver; phisp is the total potential.
     obj = gravity.solver
     state = gravity.state
     phisp, rho = state.phi, state.rho
@@ -126,7 +126,7 @@ def evolve(model_parameters,
     else:
         max_pos = None
 
-    # El diagnostico inicial conserva la ruta NumPy original, sin planes de onda.
+    # Initial diagnostics retain the original NumPy path without wave plans.
     initial_diagnostics = compute_sample_diagnostics(
         psi=psi, rho=rho, phi=phisp, grids=grids, kvec=kvec,
         simulation_parameters=simulation_parameters, comp_conserv=comp_conserv,
@@ -157,7 +157,7 @@ def evolve(model_parameters,
                                "gravity_boundary": obj.boundary,
                                "mass_units": "field norm in code units",
                            })
-        # Crear escritores solo tras reservar la salida y guardar metadatos.
+        # Create writers only after reserving output and saving metadata.
         data_save_obj = output.initialize_writers(initial)
 
         save_sample(
@@ -170,7 +170,7 @@ def evolve(model_parameters,
 
         ######################### Initialize simulation fields and parameters
         lambda_value = simulation_parameters.get("lambda_value")
-        # Ajustes con nombres; los tiempos viajan por separado en TimePlan.
+        # Named settings; temporal values are supplied separately in TimePlan.
         params = IntegratorParameters(
             opening_half_kick=True, num_threads=num_threads, cmass=cmass,
             resol=resol, lambda_value=lambda_value, sample_positions=max_pos,

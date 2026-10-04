@@ -1,110 +1,109 @@
-# Gravedad y absorción: comparación de cuatro simulaciones
+# Gravity and absorption: four-simulation comparison
 
-[Catálogo](../README.md) · [Solvers gravitatorios](../../docs/temporal-evolution/gravity-solvers.md)
+[Notebook catalogue](../README.md) · [Gravity solvers](../../docs/temporal-evolution/gravity-solvers.md)
 
-Estudio manual de seis solitones, siguiendo el análisis de
-[absorbing_boundary_study](../absorbing_boundary_study/README.md). No modifica ese
-estudio ni reutiliza sus directorios de resultados. Usa el kernel **ciencia**.
-Las simulaciones físicas completas todavía no se han ejecutado.
+A manual six-soliton study following the analysis in
+[absorbing_boundary_study](../absorbing_boundary_study/README.md). It does not modify
+that study or reuse its output directories. Use the **ciencia** kernel.
+The full physical simulations have not been executed.
 
 ## Notebooks
 
-| Orden | Notebook | Potencial | Capa absorbente |
+| Order | Notebook | Potential | Absorbing layer |
 | --- | --- | --- | --- |
-| 1 | [Periódico](01_periodic.ipynb) | Periódico | No |
-| 2 | [Aislado](02_isolated.ipynb) | Aislado VGF | No |
-| 3 | [Periódico + frontera](03_periodic_absorbing.ipynb) | Periódico | Polinómica |
-| 4 | [Aislado + frontera](04_isolated_absorbing.ipynb) | Aislado VGF | Polinómica |
-| 5 | [Comparación](05_compare.ipynb) | Los cuatro casos | — |
+| 1 | [Periodic](01_periodic.ipynb) | Periodic | None |
+| 2 | [Isolated](02_isolated.ipynb) | Isolated VGF | None |
+| 3 | [Periodic + absorber](03_periodic_absorbing.ipynb) | Periodic | Polynomial |
+| 4 | [Isolated + absorber](04_isolated_absorbing.ipynb) | Isolated VGF | Polynomial |
+| 5 | [Comparison](05_compare.ipynb) | All four cases | — |
 
-Los primeros cuatro pueden ejecutarse en cualquier orden, preferiblemente uno
-por uno. La comparación requiere sus cuatro marcadores de finalización.
-“Localizado” se interpreta como **aislado VGF**; “frontera” como capa absorbente.
-El potencial aislado no cambia la periodicidad de las FFT cinéticas de la onda:
-sin absorción, la materia todavía puede atravesar la caja y reaparecer al otro lado.
+Run the first four in any order, preferably sequentially. The comparison requires
+all four completion markers. Here, “localized” means **isolated VGF**, and
+“boundary” means an absorbing layer. Isolated gravity does not change the
+periodicity of the wavefunction's kinetic FFTs: without absorption, matter can
+still cross the box and reappear on the opposite side.
 
-## Condiciones compartidas
+## Shared initial conditions
 
-`_gravity_study.py` conserva el montaje de seis perfiles escalares n=0 del archivo
-confiable `profiles/profiles_const_lam_0_n_0_1.npz`, entrada cero. Se superponen
-coherentemente en un componente con autointeracción nula, alpha=1, posiciones y
-fases reproducibles, y velocidades hacia el centro. Las condiciones y el hash
-del perfil se congelan en `study.json`; cambiar parámetros requiere otra carpeta.
+`_gravity_study.py` preserves the six scalar n=0 profiles from entry zero of the
+trusted archive `profiles/profiles_const_lam_0_n_0_1.npz`. They are coherently
+superposed in one component, with zero self-interaction, alpha=1, reproducible
+positions and phases, and inward velocities. The conditions and profile hash
+are frozen in `study.json`; changed parameters require a new directory.
 
-| Parámetro | Valor exploratorio |
+| Parameter | Exploratory value |
 | --- | --- |
-| Caja / resolución / dx | 80 / 160³ / 0,5 |
-| Duración / factor de paso | 100 / 0,5 |
-| Número de solitones / separación mínima | 6 / 10 |
-| Radio de posiciones / tiempo balístico de encuentro | 14 / 40 |
-| Semilla de posiciones / fases | 20261003 / 173 |
-| Capa polinómica: ancho / intensidad / esquema | 8 / 1 / simétrico |
-| Semiancho del cubo de observación | 22 |
-| Apertura del núcleo / radio máximo de perfiles | 4 / 20 |
-| Diagnósticos y planos / volúmenes complejos | 401 / 101 muestras |
-| Backend gravitatorio | auto: pyFFTW si está disponible, NumPy si no |
+| Box / resolution / dx | 80 / 160³ / 0.5 |
+| Duration / step factor | 100 / 0.5 |
+| Soliton count / minimum separation | 6 / 10 |
+| Position radius / ballistic encounter time | 14 / 40 |
+| Position seed / phase seed | 20261003 / 173 |
+| Polynomial layer: width / strength / scheme | 8 / 1 / symmetric |
+| Observation cube half-width | 22 |
+| Core aperture / maximum profile radius | 4 / 20 |
+| Diagnostic and plane samples / complex volumes | 401 / 101 |
+| Gravity backend | auto: pyFFTW when available, otherwise NumPy |
 
-La capa es idéntica en los dos casos con absorción. Solo se varían las condiciones
-gravitatorias y la activación de esa capa. Los valores son exploratorios; no
-aseguran convergencia, formación de un halo ni resolución del núcleo final.
+Both absorbing cases use the same layer. Only the gravitational boundary and
+layer activation vary. These exploratory values do not establish convergence,
+halo formation or adequate resolution of the final core.
 
-La carpeta predeterminada es `runs/gravity_boundary_study/six_solitons_v1`.
-Se puede cambiar con `EUSKERA_GRAVITY_STUDY`, igual en los cinco notebooks.
-Configura `EUSKERA_PROJECT_ROOT` si ejecutas fuera del repositorio. Revisa los
-valores de `DEFAULTS` antes de empezar y reinicia el kernel si editas el helper.
-No se sobrescriben casos con datos. Los logs muestran también el avance en vivo;
-la preparación de VGF ocurre antes de la barra de integración.
+The default directory is `runs/gravity_boundary_study/six_solitons_v1`.
+Override it with `EUSKERA_GRAVITY_STUDY`, consistently across all five notebooks.
+Set `EUSKERA_PROJECT_ROOT` when running outside the repository. Review `DEFAULTS`
+before starting and restart the kernel after editing the helper. Nonempty case
+directories are protected. Progress is displayed live and written to logs;
+VGF preparation happens before the integration progress bar starts.
 
-## Recursos y datos
+## Resources and saved data
 
-Cada caso guarda HDF5 mediante la API pública `euskera.evolve`: masa, energía,
-momento, planos de densidad xy/xz/yz y volúmenes de psi para reconstruir densidad
-y corriente. Los casos absorbentes añaden el historial de masa retirada.
-`study_case.json` se escribe únicamente después de completar la evolución.
+Each case saves HDF5 through the public `euskera.evolve` API: mass, energy,
+momentum, xy/xz/yz density planes and psi volumes for reconstructing density
+and current. Absorbing cases add a removed-mass history. `study_case.json` is
+written only after evolution completes successfully.
 
-Estimaciones actuales por caso: **6,404 GiB finales y 14,088 GiB de pico en disco**.
-Los arrays de trabajo estimados ocupan 0,550/0,672 GiB para periódico sin/con capa,
-y 10,316/10,438 GiB para VGF sin/con capa. FFT, Python y modelos añaden memoria.
-El kernel VGF se prepara en 4N y usa planes persistentes en 2N.
+Current per-case estimates: **6.404 GiB final output and 14.088 GiB peak disk**.
+Estimated working arrays occupy 0.550/0.672 GiB for periodic gravity without/with
+absorption, and 10.316/10.438 GiB for VGF without/with absorption. FFT, Python and
+model overhead are additional. VGF prepares its kernel on 4N and retains 2N plans.
 
-Los cuatro resultados suman unos 25,6 GiB; conservar tres mientras se consolida
-el cuarto requiere unos 33,3 GiB antes de figuras y vídeos. Deja margen adicional.
-Los límites configurados son 12 GiB de salida por caso y 16 GiB de memoria estimada;
-no representan memoria disponible detectada ni un tope exacto de RAM. Consulta
-la estimación en cada notebook antes de ejecutar. No corras los cuatro a la vez.
+Four completed cases use about 25.6 GiB; retaining three while consolidating the
+fourth requires about 33.3 GiB before figures and videos. Leave additional margin.
+Configured limits are 12 GiB output per case and 16 GiB estimated memory; they
+are neither detected available memory nor exact RAM caps. Inspect each notebook's
+resource estimate before running. Do not run all four cases concurrently.
 
-## Comparación
+## Comparison
 
-El notebook 05 comprueba la identidad del estudio, las configuraciones efectivas,
-los hashes de psi inicial y los tiempos guardados. Lee un volumen a la vez para
-los análisis volumétricos. Produce y guarda:
+Notebook 05 checks study identity, effective configurations, initial psi hashes
+and saved times. Volumetric analyses read one volume at a time. It displays and
+saves:
 
-- Masa restante, absorbida y balance; cambio de energía respecto al valor inicial
-  de cada caso y cambio de momento.
-- Flujos entrantes y salientes por caras del cubo interior y residual de continuidad.
-- Perfiles angulares y promedios temporales, masa en una apertura fija, máximo de
-  densidad y desplazamiento del pico.
-- Vídeos sincronizados de cuatro columnas para xy, xz y yz, con escala común.
-  HTML se muestra y exporta; MP4 es opcional y requiere ffmpeg.
-- CSV y NPZ reducidos en `comparison/`.
+- Remaining and absorbed mass and their balance; energy change from each case's
+  own initial value and momentum change.
+- Incoming/outgoing fluxes through the observation cube and continuity residuals.
+- Angular profiles and temporal averages, fixed-aperture core mass, peak density
+  and peak displacement.
+- Synchronized four-column videos for xy, xz and yz, using a common scale.
+  HTML is displayed and exported; optional MP4 export requires ffmpeg.
+- Reduced CSV and NPZ products under `comparison/`.
 
-La energía inicial absoluta puede diferir entre los potenciales. Un absorbedor
-retira energía y momento sin un registro exacto de esas cantidades retiradas;
-solo se lleva un balance de masa. El flujo interior puede mezclar infall,
-reflexión y reentrada. Una apertura fija no sigue al núcleo si se desplaza.
-El notebook no concluye estabilidad ni relajación sin pruebas de convergencia.
+Absolute initial energies can differ between potentials. Absorption removes
+energy and momentum without an exact ledger for those removed quantities;
+only mass has such a ledger. Interior flux can mix infall, reflection and
+re-entry. A fixed aperture does not follow a moving core. The notebook does
+not establish stability or relaxation without convergence checks.
 
-## Verificación pequeña
+## Small verification run
 
-Para verificar el flujo, establece `EUSKERA_GRAVITY_STUDY_SMOKE=1` y un directorio
-nuevo explícito con `EUSKERA_GRAVITY_STUDY`. Los notebooks usarán 16³, duración
-0,02 y cinco muestras. Este modo conserva las seis condiciones iniciales, pero
-**no tiene resolución ni duración para estudiar su física**. No mezcles sus
-resultados con los predeterminados. Los notebooks se entregan sin outputs.
+Set `EUSKERA_GRAVITY_STUDY_SMOKE=1` and explicitly select a fresh directory using
+`EUSKERA_GRAVITY_STUDY` to verify the workflow. Notebooks then use 16³, duration
+0.02 and five samples. This mode retains the six initial profiles but **has
+neither the resolution nor duration needed to interpret their physics**.
+Do not mix these results with the default experiment. Delivered notebooks have
+no saved outputs.
 
-
-Verificado el 2026-10-04 en `ciencia`: se ejecutaron todas las celdas de los
-cinco notebooks mediante IPython en modo pequeño, incluyendo cuatro evoluciones,
-análisis, figuras y tres vídeos HTML. Los campos iniciales y calendarios
-coincidieron. Los resultados de esta prueba se guardaron fuera del repositorio;
-no constituyen resultados del experimento físico completo.
+Verified on 2026-10-04 in `ciencia`: all cells of the five notebooks executed
+through IPython in small-run mode, including four evolutions, analysis, figures
+and three HTML videos. Initial fields and calendars matched. Verification outputs
+were stored outside the repository and are not full physical experiment results.

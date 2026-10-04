@@ -70,17 +70,17 @@ def PKP(field_components, state: EvolutionState, params: IntegratorParameters,
     """
     tinit = time.time()
 
-    # Alias locales para conservar las expresiones NumExpr y el estado PKP.
+    # Local aliases preserve NumExpr expressions and PKP state.
     halfstepornot = params.opening_half_kick
     num_threads = params.num_threads
     cmass = params.cmass
     resol = params.resol
     lambda_value = params.lambda_value
-    # NumExpr resuelve el nombre local ht en las expresiones originales.
-    # Es un alias del plan, no un parametro temporal independiente.
+    # NumExpr resolves the local name ht in the original expressions.
+    # This aliases the plan value rather than defining another timestep.
     ht = time_plan.dt
     phisp, psi, rho = state.phi, state.psi, state.rho
-    # Alias para conservar las expresiones numericas y los consumidores actuales.
+    # Aliases preserve numerical expressions and existing consumers.
     distarray = grids.radius
     karray2 = grids.k_squared
     rkarray2 = grids.real_fft_k_squared
