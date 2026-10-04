@@ -154,3 +154,16 @@ Verification on 2026-10-04 in `ciencia`: 398 passed with pyFFTW available;
 Both runs reported 29 warnings. These counts include the working tree's
 existing spectral tests; the evolution-only commit excludes unrelated spectral
 work. The six direct evolution comparisons passed at `rtol=atol=1e-11`.
+
+### Static checks for evolution modules
+
+With Ruff available, check unused imports/locals/arguments and ineffective
+expressions before reviewing a refactor:
+
+```bash
+python -m ruff check euskera/evolution --select F,ARG,B018
+```
+
+NumExpr can read locals from expression strings, so apparent unused-variable
+reports need manual review. PKP passes its kinetic multiplier inputs explicitly
+through `local_dict`; do not remove values referenced by NumExpr expressions.

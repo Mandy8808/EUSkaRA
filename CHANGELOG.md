@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Removed unused evolution aliases/imports and made NumExpr kinetic inputs
+  explicit for static analysis. Both integration routes now report completed
+  step percentages with flushed output, even without verbose logging.
+
 - Reorganized time evolution into preparation helpers and named integrator
   inputs (`TimePlan`, `IntegratorParameters`, `EvolutionState`, `EvolutionGrids`).
   Legacy module imports remain aliases; direct integrator signatures have

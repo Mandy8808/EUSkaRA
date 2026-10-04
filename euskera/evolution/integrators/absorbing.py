@@ -8,6 +8,7 @@ from .. import potential as pt
 from ..absorber import apply_absorber
 from ..diagnostics import compute_sample_diagnostics
 from ..output import save_sample, finalize_output
+from euskera.tools import tools as to
 
 try:
     import pyfftw
@@ -96,6 +97,9 @@ def evolve(field_components, state: EvolutionState, params: IntegratorParameters
                 )
         if info:
             print(f'Absorbing evolution: step {step}/{time_plan.num_steps}, t={time:g}')
+        # Mostrar el avance tambien con info=False, como en la ruta PKP.
+        to.progressbar(step, time_plan.num_steps)
     absorption_balance.sample(time_plan.num_steps, time_plan.num_steps*time_plan.dt, psi, cell_volume)
     finalize_output(data_save_obj=data_save_obj, output_schedule=output_schedule)
+    print()  # Terminar la linea de progreso antes de devolver el control.
     return rho, phi

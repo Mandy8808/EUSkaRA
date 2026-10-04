@@ -18,7 +18,7 @@ def validate_selection(boundary, method, backend):
     return method
 
 
-def build_potential_solver(grid, *, boundary="periodic", method="auto",
+def build_potential_solver(grid: GravityGrid, *, boundary="periodic", method="auto",
                            backend="auto", threads=1):
     method = validate_selection(boundary, method, backend)
     if isinstance(threads, bool) or not isinstance(threads, int) or threads < 1:

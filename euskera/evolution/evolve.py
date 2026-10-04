@@ -1,4 +1,4 @@
-"""MAIN FILE FOR EVOLUTION ROUTINES"""
+"""Coordinate validated preparation, initial output and time integration."""
 
 import numexpr as ne
 import numpy as np
@@ -40,8 +40,7 @@ def evolve(model_parameters,
            diagnostics_config=None,
            info=False):
 
-    ######### CHECKING IF THE MODEL EXIST IN PALET OF MODEL
-    #model_used = md.Models(modelo_name=model, parameters_update=model_parameters, info=info)
+    # Validate the requested models before resolving the run configuration.
     validate_models(model_parameters, field_components)
     model_used = md.Models(info=info, **model_parameters)
 
@@ -58,7 +57,7 @@ def evolve(model_parameters,
     salva_data = config.output
     comp_conserv = config.diagnostics
 
-    ######################### Saving the parameters
+    # Validate model-dependent constraints and prepare the temporal plan.
     if any(name != "gaussian_function" for name in model_parameters):
         if simulation_parameters["Boverlap"] and simulation_parameters["Plim"] >= simulation_parameters["rmax"]:
             raise ValueError("Plim must be less than rmax when Boverlap is enabled")
@@ -82,7 +81,7 @@ def evolve(model_parameters,
     num_threads = simulation_parameters.get('num_threads')
     ne.set_num_threads(num_threads)
 
-    ######################### Generating the save objects asociated to data_save
+    # Output location; writers are created later, inside reserve_output.
     address = salva_data.get("address")
 
 
@@ -91,8 +90,6 @@ def evolve(model_parameters,
     psi = initial.psi
     xarray, yarray, zarray = initial.x, initial.y, initial.z
     grids = initial.grids
-    distarray = grids.radius
-    karray2 = grids.k_squared
     kvec = initial.fourier_coordinates
     gridlength = simulation_parameters["gridlength"]
     resol = simulation_parameters["resol"]
@@ -180,7 +177,7 @@ def evolve(model_parameters,
         )
 
         # Evolve the system
-        rho, phisp = ev.run_evolution(field_components, state, params, grids,
+        ev.run_evolution(field_components, state, params, grids,
                             obj, kvec, simulation_parameters,
                             comp_conserv, data_save_obj=data_save_obj,
                             info=info, output_schedule=output_schedule, time_plan=time_plan,

@@ -245,7 +245,7 @@ def progressbar(current_value, total_value, bar_length=20, progress_char='#'):
     :param progress_char: Character used to fill the progress bar.
     """
     if total_value == 0:
-        print("[####################] 100%", end='\r')
+        print("[####################] 100%", end='\r', flush=True)
         # print("Error: total_value cannot be 0")
         return
     
@@ -257,7 +257,7 @@ def progressbar(current_value, total_value, bar_length=20, progress_char='#'):
     loadbar = f"Progress: [{progress_char * progress}{'.' * (bar_length - progress)}] {percentage}%"
     
     # Print the progress bar
-    print(loadbar, end='\r')
+    print(loadbar, end='\r', flush=True)
     
 ########### Save parameters
 #############################################################################

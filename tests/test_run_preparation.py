@@ -273,3 +273,21 @@ def test_output_preparation_rejects_disabled_diagnostic_before_files(tmp_path):
     with pytest.raises(ValueError, match='must also be enabled'):
         prepare_output(config)
     assert not target.exists()
+
+
+@pytest.mark.parametrize('absorbing', [False, True])
+def test_evolution_reports_completed_steps_without_verbose_info(tmp_path, capsys, absorbing):
+    euskera.evolve(
+        MODEL,
+        evolution_config={'resol': 4, 'gridlength': 4., 'tmax': .02,
+                          'absorber_enabled': absorbing, 'absorber_width': 1.,
+                          'absorber_strength': .2, 'absorber_min_width_cells': None},
+        output_config={'address': str(tmp_path), 'save_number': 2,
+                       'data_save': {'save_rho': True}},
+        diagnostics_config={'Numb_Part': False, 'Energ': False}, info=False,
+    )
+    lines = [line for line in capsys.readouterr().out.splitlines()
+             if line.startswith('Progress:')]
+    assert len(lines) == 2
+    assert lines[0].endswith('50%')
+    assert lines[1].endswith('100%')

@@ -1,4 +1,5 @@
 """Shared FFT preparation; complex wave transforms and real potential transforms."""
+from importlib import import_module
 import numpy as np
 
 
@@ -9,7 +10,8 @@ def resolve_backend(backend):
     if backend == "numpy":
         return backend
     try:
-        import pyfftw
+        # Import the optional module to detect a genuinely usable installation.
+        import_module("pyfftw")
     except ImportError as exc:
         if backend == "pyfftw":
             raise ImportError("backend='pyfftw' requires the optional pyfftw package") from exc

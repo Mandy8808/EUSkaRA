@@ -4,7 +4,6 @@ from .state import EvolutionState
 from .grids import EvolutionGrids
 
 import time
-import numpy as np
 from ..fft_backend import ComplexFFT
 import numexpr as ne
 
@@ -91,7 +90,8 @@ def PKP(field_components, state: EvolutionState, params: IntegratorParameters,
     fft_psi, ifft_funct = wave_fft.forward, wave_fft.inverse
 
     # Precompute exponential term for k-space evolution
-    exp_k = ne.evaluate("exp(-1j * 0.5 * ht * karray2)")
+    exp_k = ne.evaluate("exp(-1j * 0.5 * ht * karray2)",
+                        local_dict={"ht": ht, "karray2": karray2})
 
     # Time evolution loop
     systema0 = "exp(-1j * 0.5 * ht * (0.5 * lambda_value * rho + phisp)) * psi" if lambda_value else "exp(-1j * 0.5 * ht * phisp) * psi"
@@ -102,7 +102,8 @@ def PKP(field_components, state: EvolutionState, params: IntegratorParameters,
         psi, halfstepornot = (ne.evaluate(systema0), False) if halfstepornot else (ne.evaluate(systema), False)
 
         funct = fft_psi(psi)
-        funct = ne.evaluate("funct * exp_k")
+        funct = ne.evaluate("funct * exp_k",
+                            local_dict={"funct": funct, "exp_k": exp_k})
         psi = ifft_funct(funct)
         rho_i = ne.evaluate("real(abs(psi)**2)")
 
@@ -141,7 +142,7 @@ def PKP(field_components, state: EvolutionState, params: IntegratorParameters,
         tinit = time.time()
 
         # Update progress bar
-        to.progressbar(i, time_plan.num_steps-1, bar_length=20, progress_char='#')
+        to.progressbar(i + 1, time_plan.num_steps, bar_length=20, progress_char='#')
 
     # Intervals can exclude the endpoint; always finish with a synchronized field.
     if not halfstepornot:

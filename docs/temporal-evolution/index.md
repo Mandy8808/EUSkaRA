@@ -92,7 +92,7 @@ does not apply an additional operation.
 | `Upotential` | Combine self-gravity, central potential and total density | [Source](../../euskera/evolution/potential.py#L11) |
 | `run_evolution` | Select the original or absorbing integrator | [Source](../../euskera/evolution/integrators/dispatcher.py) |
 | `absorbing_step` | Complete a step with damping and return component losses | [Source](../../euskera/evolution/integrators/absorbing.py) |
-| `PKP` | Advance fields without absorption and sample results | [Source](../../euskera/evolution/integrators/pkp.py#L29) |
+| `PKP` | Advance fields without absorption and sample results | [Source](../../euskera/evolution/integrators/pkp.py#L28) |
 | `Conserv` | Dispatch requested diagnostics | [Source](../../euskera/observables/simulation_conserv_quant.py#L15) |
 | `StoreSolution` | Persist simulation samples | [Source](../../euskera/io/save_data.py#L123) |
 
@@ -151,3 +151,12 @@ absorber settings require physical and numerical validation.
 
 The [saved-simulation analysis guide](../analysis.md) connects inspection, radial
 profiles, frequencies, multi-run comparison and visualization notebooks.
+
+
+### Progress display
+
+Both PKP and absorbing evolution print a progress bar after each completed
+integration step, including with `info=False`. The percentage is completed
+steps divided by total steps. Output is flushed immediately; `info=True` adds
+route-specific timing/step messages. Preparation of fields, FFT plans and VGF
+kernels happens before this integration progress bar starts.
