@@ -10,6 +10,7 @@ Los notebooks se organizan por etapa del trabajo y tipo de modelo.
 | [simulations/scalar](simulations/scalar/) | Gaussianas, solitones, halos y sus combinaciones. |
 | [simulations/vector](simulations/vector/) | Proca, multifrecuencia y colisiones de campos vectoriales. |
 | [simulations/multicomponent](simulations/multicomponent/) | ℓ-bosón. |
+| [gravity_boundary_study](gravity_boundary_study/README.md) | Cuatro casos: gravedad periódica/aislada VGF, sin/con absorción, y comparación. |
 | [absorbing_boundary_study](absorbing_boundary_study/README.md) | Estudio de seis solitones: control periódico, tanh, polinómico y comparación. |
 | [analysis](analysis/) | Frecuencias y visualización de simulaciones guardadas. |
 | [spectral](spectral/) | Estabilidad espectral de perfiles de fondo. |

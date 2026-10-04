@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a four-case six-soliton notebook study comparing periodic/isolated VGF
+  gravity with/without a common polynomial absorber, plus a comparison notebook
+  with diagnostics, fluxes, radial profiles and synchronized videos. Verified
+  all five notebooks on a small grid; full physical runs remain manual.
+
 - Removed unused evolution aliases/imports and made NumExpr kinetic inputs
   explicit for static analysis. Both integration routes now report completed
   step percentages with flushed output, even without verbose logging.
