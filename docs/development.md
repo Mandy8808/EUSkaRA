@@ -1,5 +1,7 @@
 # Development and validation
 
+See [release preparation](releasing.md) for distribution checks and publication prerequisites.
+
 Install the editable package with the test extra:
 
 ```bash

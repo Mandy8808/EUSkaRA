@@ -1,0 +1,4 @@
+include CHANGELOG.md CITATION.cff THIRD_PARTY_NOTICES.md
+# Repository integration tests need notebooks and reference data from Git LFS.
+# Keep the source distribution focused on the installable package.
+prune tests

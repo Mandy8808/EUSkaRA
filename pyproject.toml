@@ -8,7 +8,8 @@ version = "1.2.0rc1"
 description = "Numerical tools for stationary solutions, spectral stability, and time evolution of self-gravitating quantum fields"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT"
+license = "MIT AND BSD-3-Clause"
+license-files = ["LICENSE.txt", "THIRD_PARTY_NOTICES.md"]
 dependencies = [
     "cycler",
     "h5py",

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed CI inputs from Git LFS and links to local-only report exports. Added
+  distribution builds, strict metadata checks, installed-archive tests, and
+  bundled third-party license notices. Documented remaining release decisions.
+
 - Added executed periodic/isolated numerical validation notebooks: independent
   momentum reconstruction, spectral-tail diagnostics, and net-force comparisons.
   Preserved completed study outputs; convergence and the cause of momentum

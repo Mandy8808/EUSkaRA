@@ -8,8 +8,7 @@ Reviewed on 3 October 2026 from existing user-executed outputs. All 12 cases com
 
 The full report includes equations, diagrams, tables and a six-step simulation workflow:
 
-- [English PDF](../../output/pdf/absorber-3d-report.pdf) · [editable LaTeX](../../output/pdf/absorber-3d-report.tex).
-- [Spanish PDF](../../output/pdf/absorber-3d-report-es.pdf) · [editable LaTeX](../../output/pdf/absorber-3d-report-es.tex).
+- PDF and LaTeX exports are local artifacts under `output/pdf/`; they are not included in the repository.
 - [Executable protocol](../../notebooks/workflows/absorber_incidence_3d.ipynb).
 
 ## Setup and geometry

@@ -6,8 +6,7 @@ Revisión del 3 de octubre de 2026 de las salidas ejecutadas por el usuario. Las
 
 **El ensayo está completo, pero los parámetros aún no están validados para todas las direcciones.**
 
-- [Informe completo en español, PDF](../../output/pdf/absorber-3d-report-es.pdf) · [LaTeX editable](../../output/pdf/absorber-3d-report-es.tex).
-- [Informe en inglés, PDF](../../output/pdf/absorber-3d-report.pdf) · [LaTeX editable](../../output/pdf/absorber-3d-report.tex).
+- PDF and LaTeX exports are local artifacts under `output/pdf/`; they are not included in the repository.
 - [Notebook del ensayo](../../notebooks/workflows/absorber_incidence_3d.ipynb).
 
 ## Configuración y geometría
