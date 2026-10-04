@@ -241,6 +241,7 @@ This navigable tree lists Python modules under `euskera/` and their public, loca
       - [`Reference_row`](../euskera/spectral/analysis.py#L20)
       - [`Organize_row`](../euskera/spectral/analysis.py#L32)
       - [`sep`](../euskera/spectral/analysis.py#L68)
+      - [`classify_modes`](../euskera/spectral/analysis.py#L91)
     - [`euskera/spectral/blocks.py`](../euskera/spectral/blocks.py)
       - [`linBlock`](../euskera/spectral/blocks.py#L9)
       - [`circBlock`](../euskera/spectral/blocks.py#L56)

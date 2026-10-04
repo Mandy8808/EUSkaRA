@@ -86,3 +86,41 @@ def sep(Auto_Valores, Auto_Funciones, Imag=False):
       return dataR, dataRV, dataI, dataIV
    else:
       return dataR, dataRV
+
+
+def classify_modes(eigenvalues, absolute_residuals, residual_tol, near_zero_threshold,
+                   *, oscillation_tol=1e-8):
+    """Return boolean masks for modes with time dependence exp(lambda*t).
+
+    Real(lambda) is the growth rate; imaginary(lambda) is the angular frequency.
+    Growing/decaying use +/-near_zero_threshold independently of frequency.
+    Near-zero means abs(lambda) < near_zero_threshold, not a symmetry claim.
+    Oscillatory means abs(imag(lambda)) >= oscillation_tol and can overlap any
+    reliable category. Nonfinite eigenvalues/residuals are always unreliable.
+    Residuals must be nonnegative, one-dimensional and aligned with eigenvalues;
+    all three tolerances must be positive and finite. Threshold equality belongs
+    to unreliable, growing/decaying or oscillatory, respectively.
+    """
+    for name, value in (("residual_tol", residual_tol),
+                        ("near_zero_threshold", near_zero_threshold),
+                        ("oscillation_tol", oscillation_tol)):
+        if isinstance(value, (bool, np.bool_)) or not np.isscalar(value):
+            raise ValueError(f"{name} must be positive and finite")
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be positive and finite")
+    values = np.asarray(eigenvalues, dtype=complex)
+    residuals = np.asarray(absolute_residuals, dtype=float)
+    if values.ndim != 1 or residuals.shape != values.shape:
+        raise ValueError("Eigenvalues and residuals must be aligned one-dimensional arrays")
+    if np.any(residuals < 0):
+        raise ValueError("Residuals must be nonnegative")
+    unreliable = (~np.isfinite(values) | ~np.isfinite(residuals)
+                  | (residuals >= residual_tol))
+    reliable = ~unreliable
+    return {
+        "unreliable": unreliable,
+        "near_zero": reliable & (np.abs(values) < near_zero_threshold),
+        "oscillatory": reliable & (np.abs(values.imag) >= oscillation_tol),
+        "growing": reliable & (values.real >= near_zero_threshold),
+        "decaying": reliable & (values.real <= -near_zero_threshold),
+    }

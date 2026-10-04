@@ -16,6 +16,11 @@
   normalization and buffer ownership. NumPy remains the optional-FFTW fallback.
 - Absorption metadata now records the prepared gravitational boundary.
 
+- Centralized `spectral.classify_modes`: complex oscillatory growth/decay is now
+  detected independently of frequency; nonfinite modes are unreliable. Updated
+  the three spectral notebooks, plot priorities, magnitude-based convergence
+  filtering and documentation; cleared obsolete spectral outputs.
+
 - Applied the selected FFT backend to VGF kernel preparation as well as
   evolution. FFTW uses a temporary ESTIMATE plan for the 4N inverse transform
   and reuses its persistent 2N forward plan for the kernel, keeping an owned

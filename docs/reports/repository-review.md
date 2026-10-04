@@ -12,8 +12,17 @@ Tras esta revisión se implementaron las prioridades de recursos y lectura:
 - Los análisis volumétricos y gráficos opcionales se omiten cuando faltan sus datos.
 
 Ver [la guía de recursos y lectura](../output-planning.md). Las observaciones
-originales que siguen describen el estado de la revisión inicial; la clasificación
-espectral, la extracción de outputs incrustados y las otras propuestas siguen pendientes.
+originales que siguen describen el estado de la revisión inicial; la extracción de outputs incrustados y las otras propuestas siguen pendientes.
+
+## Seguimiento: clasificador espectral centralizado
+
+El clasificador se trasladó a `euskera.spectral.classify_modes` y se corrigió
+para detectar crecimiento y oscilación independientemente. Los tres notebooks
+espectrales usan la función compartida, priorizan crecimiento/decaimiento en las
+gráficas y filtran convergencia por magnitud completa. Se retiraron sus salidas
+antiguas; los espectros físicos requieren nueva ejecución. Véase
+[la guía actual](../spectral-stability/index.md#shared-mode-classification).
+El punto 5 original documenta el comportamiento anterior.
 
 ## Alcance y cambios realizados
 

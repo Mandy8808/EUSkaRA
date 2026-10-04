@@ -50,3 +50,7 @@ constructed background. The spectral calculation therefore belongs after the
 background workflow and before any interpretation of stability. It does not
 replace the radial solver and it does not fit the background data.
 
+
+For the `exp(lambda*t)` convention, growth and oscillation are independent.
+See [shared mode classification](../spectral-stability/index.md#shared-mode-classification)
+for thresholds, overlapping masks and convergence checks.
