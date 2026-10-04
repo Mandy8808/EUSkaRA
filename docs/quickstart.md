@@ -37,7 +37,7 @@ from euskera.observables import DiagnosticsConfig
 euskera.evolve(
     model_parameters,
     evolution_config=EvolutionConfig(gridlength=4, resol=32, tmax=0.1),
-    output_config=OutputConfig(address="runs/quickstart", save_number=2),
+    output_config=OutputConfig(address="runs/quickstart_typed", save_number=2),
     diagnostics_config=DiagnosticsConfig(),
 )
 ```

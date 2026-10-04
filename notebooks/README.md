@@ -1,103 +1,103 @@
-# Notebooks de Euskera
+# Euskera notebooks
 
-Los notebooks se organizan por etapa del trabajo y tipo de modelo.
+Notebooks are organized by workflow stage and model. Start with the small
+[workflows](workflows/README.md) for package usage or the
+[didactic experiments](didactics/README.md) for physical concepts.
 
-| Carpeta | Contenido |
+| Folder | Contents |
 | --- | --- |
-| [didactics](didactics/README.md) | Simulaciones con Euskera para contrastar Kepler, interferencia y dispersión gaussiana. |
-| [workflows](workflows/README.md) | Ejemplos breves que generan y analizan sus propios datos. |
-| [backgrounds](backgrounds/) | Construcción de perfiles iniciales. |
-| [simulations/scalar](simulations/scalar/) | Gaussianas, solitones, halos y sus combinaciones. |
-| [simulations/vector](simulations/vector/) | Proca, multifrecuencia y colisiones de campos vectoriales. |
-| [simulations/multicomponent](simulations/multicomponent/) | ℓ-bosón. |
-| [gravity_boundary_study](gravity_boundary_study/README.md) | Four cases: periodic/isolated VGF gravity, without/with absorption, and comparison. |
-| [absorbing_boundary_study](absorbing_boundary_study/README.md) | Estudio de seis solitones: control periódico, tanh, polinómico y comparación. |
-| [analysis](analysis/) | Frecuencias y visualización de simulaciones guardadas. |
-| [spectral](spectral/) | Estabilidad espectral de perfiles de fondo. |
+| [didactics](didactics/README.md) | Kepler motion, interference and Gaussian dispersion. |
+| [workflows](workflows/README.md) | Short examples that generate and analyse their own data. |
+| [backgrounds](backgrounds/) | Initial radial-profile construction. |
+| [simulations/scalar](simulations/scalar/) | Gaussians, solitons, halos and combinations. |
+| [simulations/vector](simulations/vector/) | Proca, multifrequency and vector-field collisions. |
+| [simulations/multicomponent](simulations/multicomponent/) | ℓ-boson examples. |
+| [gravity_boundary_study](gravity_boundary_study/README.md) | Periodic/isolated gravity with/without absorption, comparison and numerical validation. |
+| [absorbing_boundary_study](absorbing_boundary_study/README.md) | Six-soliton periodic, tanh and polynomial absorber comparison. |
+| [analysis](analysis/README.md) | Saved-data inspection, profiles, frequencies and visualization. |
+| [spectral](spectral/) | Spectral stability of background profiles. |
 
-Para aprender los conceptos físicos, empieza por los [ejercicios didácticos](didactics/README.md).
+## Suggested starting sequence
 
-## Por dónde empezar
+1. Run [Gaussian simulation](workflows/gaussian_simulation.ipynb).
+2. Read [background profile](workflows/background_profile.ipynb) and the
+   [profile index](backgrounds/profile.ipynb) before constructing your own profile.
+3. Choose a simulation and inspect which files it loads from `profiles/`.
+4. Analyse simulation data with `analysis/`, or background stability with `spectral/`.
 
-1. Ejecuta [gaussian_simulation](workflows/gaussian_simulation.ipynb) para recorrer una simulación completa.
-2. Consulta [background_profile](workflows/background_profile.ipynb) y el [índice de perfiles](backgrounds/profile.ipynb) antes de construir un perfil propio.
-3. Elige una simulación y revisa los archivos que carga desde `profiles/`.
-4. Analiza los datos generados con los notebooks de `analysis/`, o un perfil de fondo con los de `spectral/`.
+## Catalogue
 
-## Catálogo
+### Complete workflows
 
-### Flujos completos
+- [Background profile](workflows/background_profile.ipynb).
+- [Gaussian simulation](workflows/gaussian_simulation.ipynb).
+- [Generated-data visualization](workflows/visualize_generated_data.ipynb).
+- [Selective output](workflows/selective_output.ipynb).
 
-- [Perfil de fondo](workflows/background_profile.ipynb).
-- [Simulación gaussiana](workflows/gaussian_simulation.ipynb).
-- [Visualización de datos generados](workflows/visualize_generated_data.ipynb).
-- [Guardado selectivo](workflows/selective_output.ipynb).
+### Initial profiles
 
-### Perfiles iniciales
+- [Index](backgrounds/profile.ipynb).
+- [Linear polarization](backgrounds/profile_linear.ipynb).
+- [Radial polarization](backgrounds/profile_radial.ipynb).
+- [Multifrequency](backgrounds/profile_multifrequency.ipynb).
+- [Self-interaction](backgrounds/profile_self_interaction.ipynb).
 
-- [Índice](backgrounds/profile.ipynb).
-- [Polarización lineal](backgrounds/profile_linear.ipynb).
-- [Polarización radial](backgrounds/profile_radial.ipynb).
-- [Multifrecuencia](backgrounds/profile_multifrequency.ipynb).
-- [Autointeracción](backgrounds/profile_self_interaction.ipynb).
+### Simulations
 
-### Simulaciones
+- [Gaussian](simulations/scalar/gaussian.ipynb).
+- [Soliton without self-interaction](simulations/scalar/soliton_lambda_0.ipynb).
+- [Soliton and Gaussian](simulations/scalar/soliton_gaussian.ipynb).
+- [Soliton halo](simulations/scalar/soliton_halo.ipynb).
+- [Linear Proca](simulations/vector/proca_linear.ipynb).
+- [Circular Proca](simulations/vector/proca_circular.ipynb).
+- [Radial Proca](simulations/vector/proca_radial.ipynb).
+- [Multifrequency](simulations/vector/multifrequency.ipynb).
+- [Radial/linear Proca collision](simulations/vector/collision_proca_radial_linear.ipynb).
+- [ℓ-boson](simulations/multicomponent/ell_boson.ipynb).
 
-- [Gaussiana](simulations/scalar/gaussian.ipynb).
-- [Solitón sin autointeracción](simulations/scalar/soliton_lambda_0.ipynb).
-- [Solitón y gaussiana](simulations/scalar/soliton_gaussian.ipynb).
-- [Halo de solitones](simulations/scalar/soliton_halo.ipynb).
-- [Proca lineal](simulations/vector/proca_linear.ipynb).
-- [Proca circular](simulations/vector/proca_circular.ipynb).
-- [Proca radial](simulations/vector/proca_radial.ipynb).
-- [Multifrecuencia](simulations/vector/multifrequency.ipynb).
-- [Colisión de Proca radial y lineal](simulations/vector/collision_proca_radial_linear.ipynb).
-- [ℓ-bosón](simulations/multicomponent/ell_boson.ipynb).
+### Analysis and stability
 
-### Análisis y estabilidad
+- [Soliton frequency](analysis/03_frequency_analysis.ipynb).
+- [Simulation visualization](analysis/05_visualization_and_videos.ipynb).
+- [Proca stability](spectral/proca.ipynb).
+- [Radial Proca stability](spectral/proca_radial.ipynb).
+- [Multifrequency stability](spectral/proca_multifrequency.ipynb).
 
-- [Frecuencia del solitón](analysis/03_frequency_analysis.ipynb).
-- [Visualización de simulaciones](analysis/05_visualization_and_videos.ipynb).
-- [Estabilidad de Proca](spectral/proca.ipynb).
-- [Estabilidad de Proca radial](spectral/proca_radial.ipynb).
-- [Estabilidad multifrecuencia](spectral/proca_multifrequency.ipynb).
+Earlier analysis notebooks remain in [legacy](analysis/legacy/README.md) as
+historical examples. Use the current analysis sequence for new work.
 
-## Rutas y resultados
+## Paths and outputs
 
-Instala el proyecto desde su raíz con `python -m pip install -e ".[notebooks]"`.
-Abre los notebooks dentro de este repositorio. Las celdas de preparación localizan
-la raíz sin depender de la profundidad de la carpeta; para los flujos ejecutados
-fuera del repositorio se puede establecer `EUSKERA_PROJECT_ROOT`.
+Install from the repository root with `python -m pip install -e ".[notebooks]"`.
+Fetch notebook/profile contents with Git LFS as described in
+[installation](../docs/installation.md). Bootstrap cells search parent folders
+for the repository; set `EUSKERA_PROJECT_ROOT` when running elsewhere.
 
-Los perfiles de referencia permanecen en [`profiles/`](../profiles/). Los notebooks
-de construcción de perfiles mantienen allí su destino de guardado para conservar
-su conexión con los ejemplos que los cargan.
+Reference profiles remain in [profiles](../profiles/README.md). Profile-building
+notebooks retain that output location to remain compatible with consumers.
+Reference simulations are listed in [runs](../runs/README.md).
 
-Los experimentos didácticos guardan nuevas simulaciones en `runs/didactics/<notebook>/`,
-con una carpeta distinta en cada ejecución; también aceptan `EUSKERA_EXAMPLE_OUTPUT`.
+New simulations use `runs/local/`; workflows use `runs/workflows/<notebook>/`
+or `EUSKERA_EXAMPLE_OUTPUT`. Didactic runs use separate directories under
+`runs/didactics/<notebook>/` and also accept `EUSKERA_EXAMPLE_OUTPUT`.
+Study-specific paths and overrides are documented in each study's README.
+Generated data are ignored by Git; curated reference data have explicit exceptions.
 
-Los datos de referencia están en [`runs/`](../runs/README.md), en la raíz del proyecto.
-Las simulaciones nuevas guardan sus resultados en `runs/local/` para no sobrescribirlos.
-Los notebooks de simulación analizan la ruta efectiva de su configuración, también
-cuando termina en `_selective`. Los flujos completos usan `runs/workflows/<notebook>/`
-o `EUSKERA_EXAMPLE_OUTPUT`. Las salidas nuevas están excluidas de Git; los archivos
-de referencia conservan excepciones explícitas en `.gitignore`.
+The n=0 frequency analysis expects `runs/local/profile_soliton_n_0_selective/`;
+generate that run first or select compatible data with `EUSKERA_ANALYSIS_OUTPUT`.
+The visualization sequence starts with the n=1 reference soliton and then radial
+Proca. Volumetric averages are skipped when 3D density data are unavailable.
 
-El análisis de frecuencia n=0 espera `runs/local/profile_soliton_n_0_selective/`;
-regenera esa simulación primero o elige otra compatible con `EUSKERA_ANALYSIS_OUTPUT`.
-La visualización empieza con el solitón n=1 de referencia y después muestra Proca
-radial. Los promedios volumétricos se omiten si no hay densidades 3D.
+Review disk and memory estimates before running. The default output budget is
+2 GiB and nonempty simulation directories are rejected. In selective examples,
+`VOLUME_SAMPLES=8` retains eight density volumes; zero disables them. See
+[output planning](../docs/output-planning.md).
 
-Antes de ejecutar, revisa la estimación de disco y memoria. El límite de salida
-predeterminado es 2 GiB y se rechazan directorios con resultados anteriores.
-En modo selectivo, `VOLUME_SAMPLES=8` conserva ocho densidades 3D; ponlo a cero
-para no guardar volúmenes. Consulta la [guía de recursos y lectura](../docs/output-planning.md).
-
-Para verificar los cuatro flujos en kernels nuevos y directorios temporales:
+Check the automatic workflows and didactic notebooks in fresh kernels with:
 
 ```bash
-python scripts/run_notebook_smoke.py
+python scripts/run_notebook_smoke.py --collection all
 ```
 
-La reorganización sustituye la antigua carpeta de ejemplos por `notebooks/` y elimina los prefijos
-`example_` de los nombres. Los cálculos y parámetros científicos se conservan.
+Full research studies remain manual. Saved notebook outputs document a run;
+they do not establish physical convergence.

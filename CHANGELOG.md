@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Removed unused locals, an unused import and obsolete commented diagnostics;
+  made NumExpr inputs and visualization re-exports explicit. Preserved legacy
+  import aliases and scientific archives. Consolidated gallery placement and
+  clarified English notebook navigation, historical reports and quickstart paths.
+
 - Fixed CI inputs from Git LFS and links to local-only report exports. Added
   distribution builds, strict metadata checks, installed-archive tests, and
   bundled third-party license notices. Documented remaining release decisions.

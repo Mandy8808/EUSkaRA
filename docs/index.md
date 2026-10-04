@@ -25,7 +25,8 @@ explained in the theory pages linked from each scientific area.
 - [Development and validation](development.md).
 - [Generated module and symbol reference](package-map.md).
 - [Reference profiles](../profiles/README.md) and [simulation datasets](../runs/README.md).
-- [Repository review](reports/repository-review.md).
+- [Release preparation](releasing.md).
+- [Historical reviews and experiment reports](reports/README.md).
 
 The [saved-simulation analysis guide](analysis.md) connects inspection, radial
 profiles, frequencies, multi-run comparison and visualization notebooks.

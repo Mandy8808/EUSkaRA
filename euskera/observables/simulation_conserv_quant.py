@@ -51,7 +51,6 @@ def Conserv(data, comp_conserv, simulation_parameters,
         "Frequency": "psiData(psi, max_pos)"
     }
 
-    indx = indy = indz = None
     # Restrict eval() to known functions
     safe_globals = {"Npar": Npar, 
                     "Energ": Energ, 
@@ -75,8 +74,6 @@ def Conserv(data, comp_conserv, simulation_parameters,
 
 ########### Particle Number
 ################################################################################
-#def Npar(rho, Vcell):
-#    return Vcell * np.sum(rho)
 
 def Npar(psi, Vcell):
     """
@@ -152,16 +149,6 @@ def centpotetE(rho, distarray, simulation_parameters):
                              local_dict={"cmass": cmass, "radio": radio, "rho": rho,},)
     return np.sum(dens_centE, dtype=np.float64)
 
-#def centpotetE(rho, distarray, simulation_parameters):
-#    """
-#    Compute the gravitational potential energy density.
-#    """
-#    # parameters used
-#    cmass = simulation_parameters["cmass"]
-#    with np.errstate(divide='ignore', invalid='ignore'):
-#        dens_centE = ne.evaluate("real((-cmass/distarray) * rho)")
-#
-#    return np.sum(dens_centE, dtype=np.float64)
 
 def selfinterCondensateE(rho, phisp, distarray, simulation_parameters):
     """
@@ -188,7 +175,8 @@ def selfinterFieldE(rho, simulation_parameters):
     lambda_value = simulation_parameters["lambda_value"]
 
     # Calculate energy density associated with the field self-interaction
-    dens_lambd = ne.evaluate("0.25 * lambda_value * rho**2")
+    dens_lambd = ne.evaluate("0.25 * lambda_value * rho**2",
+                            local_dict={"lambda_value": lambda_value, "rho": rho})
 
     # Return the sum of energy densities
     return np.sum(dens_lambd, dtype=np.float64)

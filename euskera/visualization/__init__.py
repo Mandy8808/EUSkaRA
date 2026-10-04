@@ -2,12 +2,12 @@
 from .configuration import *
 from .plot_tools import *
 from .simulation_plots import *
-from .spectral_plot import plotImag
+from .spectral_plot import plotImag as plotImag
 from .background_plots import (
-    plotUsingPerf,
-    plotUsingDiscSol,
-    plotUsingSol,
-    plotPerf,
+    plotUsingPerf as plotUsingPerf,
+    plotUsingDiscSol as plotUsingDiscSol,
+    plotUsingSol as plotUsingSol,
+    plotPerf as plotPerf,
 )
-from .video_make import Visualization
-from .selected_output import plot_output
+from .video_make import Visualization as Visualization
+from .selected_output import plot_output as plot_output

@@ -49,8 +49,6 @@ def MultFreq_solveG2_vO(Ini0, Uintrs, rmax, rmin=0, LambT=1, nodos=[0, 0, 0],
 
     arg = [LambT]
     Uintrs = np.array([[Uminx, Umaxx], [Uminy, Umaxy], [Uminz, Umaxz]])
-    sigModifold = None
-    UintrOrig = np.copy(Uintrs)
     out = 0
     while True:
         u0 = np.array([shoot(*i) for i in Uintrs])
@@ -79,7 +77,6 @@ def MultFreq_solveG2_vO(Ini0, Uintrs, rmax, rmin=0, LambT=1, nodos=[0, 0, 0],
                 u0 = [V0[6], V0[8], V0[10]]
                 return u0, rTemp, sol.t_events[::2]
             else:
-                #Uintrs = np.copy(UintrOrig) # reinicio los que  ya no son iguales
                 Uintrs[sigModif] = [iInterv[0]-delta, iInterv[1]+delta]
                 out += 1
         else:

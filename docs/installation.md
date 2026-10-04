@@ -29,5 +29,21 @@ Verify the installation with:
 python -c "import euskera; print(euskera.evolve)"
 ```
 
+## Notebook and reference data
+
+The Python package can be installed without downloading research data. To use
+repository notebooks that load reference profiles, install Git LFS and fetch
+the required paths from the repository root:
+
+```bash
+git lfs install
+git lfs pull --include="profiles/*,notebooks/*" --exclude=""
+python -m pip install -e ".[notebooks]"
+```
+
+Executed notebooks may contain large embedded videos. Fetch narrower paths when
+you only need one study. Historical videos in `galleries/` and simulation data
+in `runs/` are separate from the installable package.
+
 Continue with the [quickstart](quickstart.md), or install the test extra and
 read [development](development.md).

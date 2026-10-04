@@ -1,6 +1,5 @@
 """Reusable plotting utilities shared by simulation visualizations."""
 
-import warnings
 import numpy as np
 import matplotlib.colors as mcolors
 from matplotlib.colors import LinearSegmentedColormap

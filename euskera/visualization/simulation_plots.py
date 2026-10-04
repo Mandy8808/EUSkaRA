@@ -216,7 +216,7 @@ def Plot3DCorrProf(X, Y, Z, profile, minpsi=1e-8, save=False):
     color_values = norm(profile[ind])  # Normalize only valid data
 
     # Scatter plot with proper colormap
-    sc = ax.scatter(X[ind], Y[ind], Z[ind], c=color_values, cmap=cmap, norm=norm, s=0.01)
+    ax.scatter(X[ind], Y[ind], Z[ind], c=color_values, cmap=cmap, norm=norm, s=0.01)
 
     # Labels
     ax.set_xlabel(r'$x$')

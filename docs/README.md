@@ -20,7 +20,7 @@ For documentation checks, see [development](development.md).
 
 The [completed 3D absorber report](reports/absorber-3d-report.md) connects measured
 results with a recommended simulation workflow. It includes English and
-[Spanish](reports/absorber-3d-report-es.md) editions, PDFs and editable LaTeX.
+[Spanish](reports/absorber-3d-report-es.md) editions. PDF and LaTeX exports are local artifacts, not repository downloads.
 
 The [saved-simulation analysis guide](analysis.md) connects inspection, radial
 profiles, frequencies, multi-run comparison and visualization notebooks.
