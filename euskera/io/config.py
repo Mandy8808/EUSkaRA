@@ -8,12 +8,10 @@ from .consolidation import validate_cleanup
 __all__ = ["OutputConfig"]
 
 
-_DEFAULT_DATA_SAVE = {
-    "grid": True, "save_rho": False, "save_psi": False, "save_phi": False,
-    "save_plane_rho": False, "save_plane_psi": False, "save_plane_phi": False,
-    "save_line_rho": True, "save_line_psi": True, "save_line_phi": True,
-    "save_energies": True,
-}
+_DEFAULT_DATA_SAVE = {"grid": True, "save_rho": False, "save_psi": False, "save_phi": False,
+                      "save_plane_rho": False, "save_plane_psi": False, "save_plane_phi": False,
+                      "save_line_rho": True, "save_line_psi": True, "save_line_phi": True,
+                      "save_energies": True,}
 
 
 @dataclass
@@ -31,10 +29,12 @@ class OutputConfig:
 
     def __post_init__(self) -> None:
         validate_cleanup(self.cleanup_policy, self.consolidation_batch_size)
+
         for name in ("max_output_bytes", "max_memory_bytes"):
             value = getattr(self, name)
             if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value <= 0):
                 raise ValueError(f"{name} must be a positive integer or None")
+        
         if self.rules is not None:
             if not isinstance(self.rules, (list, tuple)):
                 raise TypeError("rules must be a sequence of SaveRule objects")
@@ -43,6 +43,7 @@ class OutputConfig:
                 raise TypeError("rules must contain SaveRule objects")
             for rule in self.rules:
                 rule.__post_init__()
+        
         if not isinstance(self.format, str) or not self.format:
             raise ValueError("format must be a non-empty string")
         if not isinstance(self.address, str) or not self.address:
@@ -60,6 +61,7 @@ class OutputConfig:
             raise TypeError("copy_profiles must be boolean")
         if set(self.data_save) - set(_DEFAULT_DATA_SAVE):
             raise ValueError("Unknown data_save keys")
+        
         merged_data_save = dict(_DEFAULT_DATA_SAVE)
         merged_data_save.update(self.data_save)
         self.data_save = merged_data_save

@@ -17,8 +17,7 @@ MODEL_REGISTRY = {
     "proca": proc_m.proca_Model
 }
 
-########### Models Class (to choosed the model) #############################
-#############################################################################
+# Models Class (to choosed the model) =======================
 class Models():
     """ 
     Main class used to composable physical models
