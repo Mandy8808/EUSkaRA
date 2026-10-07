@@ -17,6 +17,10 @@ Notebooks are organized by workflow stage and model. Start with the small
 | [analysis](analysis/README.md) | Saved-data inspection, profiles, frequencies and visualization. |
 | [spectral](spectral/) | Spectral stability of background profiles. |
 
+See the [simulation migration guide](simulations/README.md) for the new typed
+notebooks and their preserved legacy versions. The migrated simulations have
+not yet been executed.
+
 ## Suggested starting sequence
 
 1. Run [Gaussian simulation](workflows/gaussian_simulation.ipynb).

@@ -110,35 +110,30 @@ def test_video_loader_uses_common_reader_without_ffmpeg(tmp_path, fmt, selective
 
 @pytest.mark.parametrize('fmt', ['npz', 'hdf5'])
 @pytest.mark.parametrize('selective', [False, True])
-def test_notebook_configuration_and_analysis_follow_the_effective_run(tmp_path, fmt, selective):
-    """Execute the real notebook cells around a tiny simulation, not a copied reader."""
-    import os
+def test_simulation_analysis_helper_reads_classic_and_selective_outputs(tmp_path, fmt, selective):
+    """Exercise shared analysis without executing a research notebook."""
+    import importlib.util
     root = Path(__file__).resolve().parents[1]
-    source = (root/'notebooks/simulations/scalar/gaussian.ipynb').read_text()
-    if source.startswith('version https://git-lfs.github.com/spec/v1'):
-        pytest.skip('Download the Gaussian notebook with Git LFS to run notebook integration checks')
-    notebook = json.loads(source)
-    cells = [''.join(c['source']) for c in notebook['cells'] if c['cell_type'] == 'code']
-    scope = dict(np=np, os=os, Path=Path, compfield=1,
-                 comp_conserv={'Numb_Part': True, 'Energ': True, 'Pi': False, 'Frequency': False},
-                 simulation_parameters={'resol': 5, 'gridlength': 4., 'tmax': .02},
-                 salva_data={'address': str(tmp_path/'experiment'), 'format': fmt, 'save_number': 2,
-                             'data_save': {'save_plane_rho': True}})
-    configure = next(c for c in cells if 'MAX_OUTPUT_GIB =' in c)
-    configure = configure.replace('USE_SELECTIVE_OUTPUT = False', f'USE_SELECTIVE_OUTPUT = {selective}')
-    exec(configure, scope)
-    euskera.evolve(MODEL, evolution_config=scope['simulation_parameters'],
-                   output_config=scope['effective_output'], diagnostics_config=scope['comp_conserv'])
-    setup = next(c for c in cells if 'run_parameters = read_run_parameters' in c)
-    load = next(c for c in cells if '# One reader for classic/selective' in c)
-    exec(setup, scope)
-    exec(load, scope)
-    assert scope['address'] == str(tmp_path/('experiment_selective' if selective else 'experiment'))
-    assert scope['names_plane']['end_save_plane_rho.npz'].shape == (3, 5, 5)
-    np.testing.assert_allclose(scope['field_times'], [0., .01, .02])
-    np.testing.assert_allclose(scope['conserv_times']['Numb_Part'], scope['field_times'])
-    assert len(scope['conserv']['Numb_Part']) == 3
-    assert ("volume_rho" in scope['available']) == selective
+    spec = importlib.util.spec_from_file_location(
+        "simulation_notebook_common", root / "notebooks/simulations/_common.py")
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    address = tmp_path / ("experiment_selective" if selective else "experiment")
+    output = OutputConfig(
+        address=str(address), format=fmt, save_number=2,
+        data_save={"save_plane_rho": True},
+        rules=[SaveRule("plane", ["rho"], ["xy"]),
+               SaveRule("volume", ["rho"]),
+               SaveRule("diagnostics", ["Numb_Part", "Energ"])] if selective else None)
+    euskera.evolve(MODEL, evolution_config={"resol": 5, "gridlength": 4., "tmax": .02},
+                   output_config=output)
+    analysis = helper.load_diagnostics(address)
+    assert analysis["address"] == address
+    np.testing.assert_allclose(analysis["Numb_Part"]["time"], [0., .01, .02])
+    assert analysis["Numb_Part"]["data"]["mass_components"].shape == (3, 1)
+    assert ("volume_rho" in analysis["available"]) == selective
+    plane = read_output(address, "plane_xy_rho", last=1)
+    assert plane["data"].shape == (1, 5, 5)
 
 
 def test_ambiguous_classic_formats_are_rejected(tmp_path):

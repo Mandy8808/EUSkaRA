@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Archived the ten original simulation notebooks byte for byte and prepared
+  unexecuted replacements with typed configurations, explicit output rules and
+  shared diagnostics. Added component-independent mass plots and guarded energy
+  normalization; retained physical settings and documented missing profile input.
+
 - Removed unused locals, an unused import and obsolete commented diagnostics;
   made NumExpr inputs and visualization re-exports explicit. Preserved legacy
   import aliases and scientific archives. Consolidated gallery placement and
