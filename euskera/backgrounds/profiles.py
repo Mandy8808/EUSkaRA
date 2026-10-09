@@ -12,7 +12,10 @@ def profilesFromSolut(datos, mult=False, rmin=0, fac=4*np.pi, Nptos=2000, info=F
     Parameters:
     -----------
     datos : tuple
-        Solution data, with different structures depending on the `mult` value.
+        For mult=False: (f0, rmax, gamma, LambT, nodes, unused,
+        met, Rtol, Atol, u0). These embedded integration settings override
+        the corresponding keyword defaults. For mult=True:
+        (*u0, rmax, f0, nodes, LambT), with one u0 and f0 per field.
     mult : bool, optional
         Indicates whether it involves multiple fields (default `False`).
     rmin : float, optional
@@ -24,15 +27,21 @@ def profilesFromSolut(datos, mult=False, rmin=0, fac=4*np.pi, Nptos=2000, info=F
 
     Returns:
     --------
-    dict with the following keys:
-        - "energy": Computed energy.
-        - "mass": Computed mass.
-        - "profiles_f": Profiles of `f`.
-        - "profiles_df": Derivatives of `f`.
-        - "profiles_u": Profiles of `u`.
-        - "profiles_du": Derivatives of `u`.
-        - "LambT": LambdaT parameter.
-        - "gamma": Gamma parameter.
+    tuple
+        (energy, mass, r, profiles_f, profiles_df, profiles_u, profiles_du,
+        LambT, gamma). Profile groups are lists of one-dimensional arrays,
+        one per field, aligned with r. Successful integration gives Nptos
+        radii; this routine does not explicitly reject premature termination.
+        energy and mass are lists. Each mass entry integrates the same total
+        density sum(f_i**2), weighted by r**(2*(gamma+1)); entries are not
+        individual component masses. For mult=True, gamma is fixed to zero.
+
+    Notes
+    -----
+    Integrates the supplied central values; it does not perform shooting or
+    verify the outer boundary conditions. No files are written. The returned
+    u profile is the background variable used by the radial equations, not
+    automatically the gravitational potential phi of a dynamical run.
     """
 
     # Extracting data

@@ -1,5 +1,7 @@
 # Plan output and read the correct run
 
+**English** · [Español](es/output-planning.md)
+
 ## Preview resources before starting
 
 ```python

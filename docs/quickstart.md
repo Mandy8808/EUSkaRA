@@ -1,5 +1,7 @@
 # Quickstart
 
+**English** · [Español](es/quickstart.md)
+
 The stable simulation entry point is `euskera.evolve`. Model selection keeps
 the existing dictionary format:
 

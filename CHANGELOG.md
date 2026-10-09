@@ -2,6 +2,111 @@
 
 ## Unreleased
 
+- Fetch collision and momentum research notebooks explicitly from Git LFS in CI
+  so their static validation reads notebook content rather than pointer files.
+
+- Closed the local documentation/code audit with a dated status and remaining-work
+  record, linked from both guide editions and the report index. Distinguished
+  resolved initial findings from retained compatibility, research limitations and
+  release decisions; preserved the chronological audit evidence.
+
+- Shared cell-centered grid and initial-wave construction across the four built-in
+  models. Preserved model-local allocation/backend selection, reuse of supplied
+  grids/waves and existing thread-configuration order. Added twelve grid/reuse
+  contract cases and bilingual guidance explaining why thread setup stays local.
+
+- Made storage-policy and halo-analysis warnings explicit test contracts, checking
+  full messages, categories, counts and no-warning cases. Added a centered-peak
+  halo case and bilingual guidance for treating uncaught warnings as errors.
+  Closed three CSV readers in absorption tests exposed by strict ResourceWarning
+  checks. Preserved production notices and scientific/storage behavior.
+
+- Shared zero-field allocation across all four initial models and contribution
+  shape checks across the three radial models through internal helpers. Kept
+  model methods, local backend flags, partial direct validation and numerical
+  kernels intact. Added allocation/backend regression coverage and bilingual
+  extension guidance without introducing a model class hierarchy.
+
+- Prepared centers and sampled radial profiles as NumPy arrays at the soliton,
+  ell-boson and Proca builder boundaries, avoiding Numba reflected-list warnings
+  while preserving sequence inputs, kernel signatures and numerical formulas.
+  Added six analytic regression cases and bilingual extension guidance.
+
+- Made all package exports explicit, replacing wildcard imports in backgrounds
+  and visualization. Preserved scientific exports and all 89 root names; removed
+  eight accidentally exposed plotting-dependency names from visualization.
+  Added per-package Public/Advanced/Internal counts, bilingual import guidance
+  and checks for wildcard boundaries, unique exports and dependency leakage.
+
+- Removed four obsolete evolution/FFT module aliases and the dispatcher's two
+  old module attributes. Migrated three workflow notebooks to canonical absorber
+  imports, preserving their outputs and metadata. Removed four alias-identity
+  test cases; kept integrator behavior, backend coverage and public entry points.
+  Documented the import-path break and replacements in both languages.
+
+- Removed the unused nearest-value helper and old multiprocessing ZIP writer
+  with its in-memory extractor and compatibility tests. Documented NumPy
+  nearest-sample selection and canonical archive consolidation in both languages.
+  Kept payload/name checks in storage tests and historical archive readers.
+
+- Removed unused single-parameter text helpers and their root/tools exports,
+  compatibility tests and obsolete documentation. Use `read_run_parameters`
+  with a run directory and select keys from its mapping. Preserved direct
+  coverage of text literals, missing keys and JSON precedence in reader tests.
+  Historical text metadata remains supported.
+
+- Removed the unused legacy 2D plotting implementation, its two compatibility
+  test cases and documentation references. Use `imagshow2D`; the main axis is
+  returned as `axes[0]`. Regenerated the API inventory and package map.
+
+- Closed the two research-notebook test failures while preserving saved results:
+  static checks now compile code and reject saved errors. Added legacy contract
+  checks for ZIP member names, parameter parsing and nearest
+  values, plus shared FFT alias state. VGF and absorber backend tests now use
+  canonical imports; existing compatibility paths and readers remain available.
+  Recorded a prioritized cleanup plan in both API-policy editions.
+
+- Added 35 connected English/Spanish guide pairs, including the three
+  pipelines and extension instructions, and an English mathematical manual.
+  Added language navigation, checks for links, section anchors, reachability,
+  matching executable examples and manual equations, plus eight navigation
+  tests. Both languages' six pipeline examples run with NumPy and pyFFTW.
+  Historical reports and specialized studies retain their original language.
+
+- Added a Spanish theoretical/mathematical manual, with equation-to-function
+  mapping and explicit background/evolution normalization conversion. Added
+  20 coefficient and mass-conversion checks, rebuilt both versioned PDFs and
+  corrected quadrature, Fourier and propagator errata in the original SP text.
+  Added a reproducible TeX build with isolated auxiliary files and documented
+  the separation between practical Markdown guides and mathematical PDFs.
+
+- Centralized initial-model constructors, schemas and validation in
+  `ModelDefinition`/`MODEL_DEFINITIONS`; new models no longer require name
+  branches in evolution validation. Kept `dict_type` and the compatibility
+  constructor map. Removed only the shadowed duplicate ZIP consolidator body,
+  preserving the remaining legacy callable and historical readers.
+
+- Added a code guide covering background, spectral and evolution pipelines,
+  array/return contracts, executable examples and current extension points.
+  Corrected profile-return and real-FFT documentation and documented evolve.
+  Package-map checks now detect stale documentation without rewriting it.
+
+- Defined Public, Advanced and Internal API boundaries and a compatibility
+  matrix, with explicit future cleanup candidates and no new removals or
+  deprecation warnings. Added a source-based definition/export/consumer
+  inventory and a reproducible checker with focused validation of re-exports,
+  notebook imports across cells and shadowed definitions.
+
+- Corrected radial mass to a single density-input implementation across all
+  public imports; removed the root/tools amplitude-squaring implementation.
+  Updated current simulation notebooks to pass squared amplitudes explicitly.
+  This changes the old root/tools contract; see the radial-mass migration note.
+  Replaced removed NumPy trapezoidal integration with SciPy, validated methods
+  and input samples, and added analytic radial-mass and evolution-phase tests.
+- Corrected the time-derivative sign in the dimensionless theoretical source
+  to match the unchanged numerical integrators; the PDF export now includes
+  the correction.
+
 - Archived the ten original simulation notebooks byte for byte and prepared
   unexecuted replacements with typed configurations, explicit output rules and
   shared diagnostics. Added component-independent mass plots and guarded energy

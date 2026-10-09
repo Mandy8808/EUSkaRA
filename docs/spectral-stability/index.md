@@ -2,8 +2,13 @@
 
 # Spectral stability
 
+**English** · [Español](../es/spectral-stability/index.md)
+
 Study linear perturbations around a stationary background by discretizing radial
 operators and solving the resulting eigenvalue problem.
+
+The [spectral code walkthrough](../code-guide/spectral.md) specifies operator
+dimensions, return alignment and the conversion from matrix eigenvalues to modes.
 
 ## Quick start
 

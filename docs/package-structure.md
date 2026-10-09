@@ -2,6 +2,11 @@
 
 # Package structure
 
+**English** · [Español](es/package-structure.md)
+
+Follow the [code guide](code-guide/index.md) for array contracts, complete
+pipeline examples and extension recipes alongside this module reference.
+
 Use this map to move from a scientific workflow to its modules and implementations.
 Arrows show conceptual data flow and shared services, not an exhaustive Python
 import graph. Stationary profiles are optional inputs to temporal evolution;
@@ -23,7 +28,7 @@ flowchart TD
     click B "https://github.com/Mandy8808/Euskera/blob/main/docs/stationary-solutions/index.md" "Stationary solutions"
     click S "https://github.com/Mandy8808/Euskera/blob/main/docs/spectral-stability/index.md" "Spectral stability"
     click E "https://github.com/Mandy8808/Euskera/blob/main/docs/temporal-evolution/index.md" "Temporal evolution"
-    click M "https://github.com/Mandy8808/Euskera/blob/main/euskera/models/models.py" "Model registry"
+    click M "https://github.com/Mandy8808/Euskera/blob/main/euskera/models/registry.py" "Model definitions"
     click G "https://github.com/Mandy8808/Euskera/blob/main/euskera/core/grids.py" "Grid implementation"
     click O "https://github.com/Mandy8808/Euskera/blob/main/euskera/observables/__init__.py" "Observables exports"
     click I "https://github.com/Mandy8808/Euskera/blob/main/euskera/io/__init__.py" "I/O exports"
@@ -40,13 +45,18 @@ local reading and viewers without interactive Mermaid support.
 | `spectral` | Chebyshev operators, perturbation blocks and eigensolvers | [Scientific guide](spectral-stability/index.md), [source](../euskera/spectral/) |
 | `evolution` | Potential solving and time stepping | [Scientific guide](temporal-evolution/index.md), [source](../euskera/evolution/) |
 | `core` | Spatial and Fourier grids | [Grid routines](../euskera/core/grids.py) |
-| `models` | Initial fields and model registry | [API](api.md#initial-models), [source](../euskera/models/models.py) |
+| `models` | Initial fields and model definitions | [API](api.md#initial-models), [registry](../euskera/models/registry.py), [composition](../euskera/models/models.py) |
 | `observables` | Radial and three-dimensional diagnostics | [Radial quantities](stationary-solutions/index.md#physical-quantities-definition-and-calculation), [evolution diagnostics](temporal-evolution/index.md#conserved-quantities-and-diagnostics), [averages](radial-averages.md) |
 | `io` | Resource planning, saving and reading | [Output guide](output-planning.md), [source](../euskera/io/) |
 | `visualization` | Background, spectral and simulation plots | [Plotting guide](visualization.md), [source](../euskera/visualization/) |
 | `tools` | Parameter, time-step and supporting utilities | [Source](../euskera/tools/tools.py) |
 
 ## Function and class reference
+
+Use the [API policy](api-policy.md) to select a supported entry point and the
+[definition and consumer inventory](api-inventory.md) to inspect its exports,
+static consumers and proposed cleanup decision. Importability is distinct from
+recommended direct use.
 
 Each scientific guide includes a table linking principal routines directly to
 source definitions. The generated [package map](package-map.md) lists all modules

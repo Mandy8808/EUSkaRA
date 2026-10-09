@@ -2,6 +2,8 @@
 
 # Analysing saved simulations
 
+**English** · [Español](es/analysis.md)
+
 The [analysis notebook suite](../notebooks/analysis/README.md) provides five
 independent entry points for existing Euskera results. It supports classic and
 selective NPZ/HDF5 through common readers. It does not launch evolution.

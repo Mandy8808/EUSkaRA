@@ -1,6 +1,7 @@
 # modulo/models/__init__.py
 
 from .models import Models, update_parameters, dict_type, solitonProf
+from .registry import ModelDefinition, MODEL_DEFINITIONS
 from .soliton_model import Soli_Model, build_soliton, initsoliton_kernel
 from .ell_model import ell_Model, build_ell, compute_sph_harm_grid, initell_kernel
 from .gaussiana_model import Gaussiana_Model, build_1d_gaussian, add_gaussian
@@ -10,6 +11,7 @@ from .proca_model import proca_Model, build_proca, compute_polarization_vec, ini
 __all__ = [
     # main
     'Models', 'update_parameters', 'dict_type', 'solitonProf',
+    'ModelDefinition', 'MODEL_DEFINITIONS',
     
     # soliton
     'Soli_Model', 'build_soliton', 'initsoliton_kernel',

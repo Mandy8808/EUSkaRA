@@ -1,11 +1,14 @@
 # Documentation overview
 
+**English** · [Español](es/README.md)
+
 Start at the [documentation home](index.md). The main sections are:
 
 - [Stationary solutions](stationary-solutions/index.md).
 - [Spectral stability](spectral-stability/index.md).
 - [Temporal evolution](temporal-evolution/index.md).
 - [Package structure](package-structure.md).
+- [Code guide: pipelines, contracts and extensions](code-guide/index.md).
 
 The temporal-evolution section includes [absorbing boundaries](temporal-evolution/absorbing-boundaries.md),
 with the step sequence, profiles and saved mass balance.

@@ -1,0 +1,41 @@
+# Fuentes teóricas y ediciones PDF
+
+[English](README.md) · **Español**
+
+Conservamos fuentes y PDF juntos. GitHub contiene la [guía práctica](../docs/es/code-guide/index.md),
+contratos y extensión; los PDF ofrecen la explicación matemática continua.
+
+| Documento | Fuente | Propósito |
+| --- | --- | --- |
+| [Manual español](Euskera_manual.pdf) | [euskera_manual.tex](euskera_manual.tex) | Convenciones, ecuaciones, conversión entre pipelines, espectro, integración, observables y funciones. |
+| [English manual](Euskera_manual_en.pdf) | [euskera_manual_en.tex](euskera_manual_en.tex) | Misma estructura matemática, ecuaciones numeradas y enlaces a implementación. |
+| [Derivación SP original, EN](SP_system.pdf) | [main.tex](main.tex), [bibliografía](bibliografía.bib) | Texto complementario con autoría conservada y erratas corregidas. |
+
+Para el sector de densidad usado en notebooks: `r_E=r_B/sqrt(2)`,
+`psi_E=r_B**gamma*f_B/sqrt(2*pi)`, `lambda_E=4*pi*LambT`. No identifica todos los
+acoplamientos vectoriales con `lambda_value`. Consulta [convenciones](../docs/es/theory/conventions.md).
+
+## Regenerar los PDF
+
+Instala TeX Live/MacTeX con `latexmk`, pdfLaTeX y BibTeX. Desde raíz:
+
+```bash
+conda run -n ciencia python scripts/build_theory.py
+```
+
+Genera ambos manuales y derivación original. Auxiliares/logs en `build/theory/`,
+ignorado por Git. Copia PDF correctos a `references/`; rechaza referencias/citas
+pendientes, etiquetas duplicadas y cajas desbordadas. Manuales autónomos; original
+requiere bibliografía externa. Constructor sin dependencias científicas Python.
+
+Fija fechas para edición 2026-10-08. Igualdad byte a byte entre máquinas exige
+misma distribución TeX, fuentes y paquetes. Actualiza fechas y `SOURCE_DATE_EPOCH`
+juntos al cambiar edición. Regenerar no sustituye revisión visual ni numérica.
+
+## Mantenimiento
+
+Edita fuentes, regenera y revisa PDF. Recetas/contratos permanecen en Markdown.
+Actualiza ambos idiomas juntos. `python scripts/check_documentation.py` verifica
+navegación, ejemplos y ecuaciones compartidas. Registra cambios en la
+[auditoría](../docs/reports/documentation-code-audit-2026-10-07.md).
+Consulta [alcance bilingüe](../docs/es/languages.md).

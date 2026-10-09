@@ -1,0 +1,57 @@
+{
+  "paired_pages": [
+    "README.md",
+    "analysis.md",
+    "api-policy.md",
+    "api.md",
+    "architecture.md",
+    "backgrounds.md",
+    "code-guide/backgrounds.md",
+    "code-guide/evolution.md",
+    "code-guide/extensions.md",
+    "code-guide/index.md",
+    "code-guide/spectral.md",
+    "development.md",
+    "index.md",
+    "installation.md",
+    "languages.md",
+    "methods/boundary-value-method.md",
+    "migration.md",
+    "output-planning.md",
+    "package-structure.md",
+    "quickstart.md",
+    "radial-averages.md",
+    "releasing.md",
+    "selective-output.md",
+    "simulations.md",
+    "spectral-stability/index.md",
+    "stationary-solutions/index.md",
+    "temporal-evolution/index.md",
+    "theory/background-solutions.md",
+    "theory/conventions.md",
+    "theory/spectral-method.md",
+    "visualization.md",
+    "workflows.md",
+    "workflows/background-fitting.md",
+    "workflows/background-shooting.md",
+    "workflows/simulation.md"
+  ],
+  "shared_references": [
+    "api-inventory.md",
+    "package-map.md"
+  ],
+  "specialized_originals": [
+    "temporal-evolution/absorbing-boundaries.md",
+    "temporal-evolution/gravity-solvers.md"
+  ],
+  "manuals": {
+    "en": {
+      "source": "references/euskera_manual_en.tex",
+      "pdf": "references/Euskera_manual_en.pdf"
+    },
+    "es": {
+      "source": "references/euskera_manual.tex",
+      "pdf": "references/Euskera_manual.pdf"
+    }
+  }
+}

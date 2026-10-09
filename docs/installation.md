@@ -1,5 +1,7 @@
 # Installation
 
+**English** · [Español](es/installation.md)
+
 Euskera supports Python 3.10 or newer. From a clone of the repository:
 
 ```bash

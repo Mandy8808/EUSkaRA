@@ -1,5 +1,7 @@
 # Release preparation
 
+**English** · [Español](es/releasing.md)
+
 Euskera currently declares version `1.2.0rc1`. Preparing a distribution does not
 publish it, create a tag, or change repository visibility.
 

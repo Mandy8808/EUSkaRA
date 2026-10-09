@@ -1,5 +1,7 @@
 # Selective simulation output
 
+**English** · [Español](es/selective-output.md)
+
 Output rules select **variables, geometry, orientation, and time** before evolution begins. The simulation remains three-dimensional: saving a plane does not change the equations or the integration grid.
 
 ## Example: complete plane histories and the last 100 volumes

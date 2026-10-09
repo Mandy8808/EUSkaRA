@@ -1,21 +1,11 @@
 """MODELS REGISTRY AND HANDLER FOR EUSKERA SIMULATIONS"""
 
-from euskera.models import ell_model as ell_m
-from euskera.models import gaussiana_model as gm
-from euskera.models import proca_model as proc_m
-from euskera.models import soliton_model as sm
+from .registry import MODEL_DEFINITIONS, _get_definition
 
-###################################################################################################
-
-# Registry of available models
-#############################################################################
-
-MODEL_REGISTRY = {
-    "soliton": sm.Soli_Model,
-    "gaussian_function": gm.Gaussiana_Model,
-    "ell_boson": ell_m.ell_Model,
-    "proca": proc_m.proca_Model
-}
+# Compatibility constructor map. Built-in names and schemas are declared only
+# in registry.py. Existing constructor overrides for known models remain usable.
+MODEL_REGISTRY = {name: definition.constructor
+                  for name, definition in MODEL_DEFINITIONS.items()}
 
 # Models Class (to choosed the model) =======================
 class Models():
@@ -45,26 +35,22 @@ class Models():
         """
         if not kwargs: raise ValueError("At least one model must be specified.")
 
-        # extracting the names
-        self.name = [name.lower() for name in kwargs.keys()]
-        
-        # Creating type-data model dictionary
-        models_type = {name: dict_type(name) for name in self.name}
-        
-        # Checking type and updating parameters
-        self.parameters_mod = {} 
+        self.name = list(kwargs)
+        self.parameters_mod = {}
         for name in self.name:
-            if name == "gaussian_function" and isinstance(kwargs[name], (list, tuple)):
-                for configuration in kwargs[name]:
+            definition = _get_definition(name)
+            configurations = kwargs[name]
+            if isinstance(configurations, (list, tuple)):
+                for configuration in configurations:
                     if isinstance(configuration, dict):
-                        missing = {"positions_gaussiana", "amplitude", "sigma"} - configuration.keys()
+                        missing = set(definition.required_parameters) - configuration.keys()
                         if missing:
-                            raise ValueError(f"Gaussian configuration is missing: {sorted(missing)}")
-            self.parameters_mod[name] = update_parameters(kwargs[name],  # parameters_update
-                                                          models_type[name])  # model_type
-        # Instance attributes
+                            raise ValueError(f"Model configuration is missing: {sorted(missing)}")
+            self.parameters_mod[name] = update_parameters(
+                configurations, definition.parameter_types,
+            )
         self.model = {
-            name: MODEL_REGISTRY[name](self.parameters_mod.get(name, {}))
+            name: MODEL_REGISTRY.get(name, _get_definition(name).constructor)(self.parameters_mod[name])
             for name in self.name
         }
 
@@ -74,14 +60,23 @@ class Models():
             
     def call_model(self, field_components, parameters_simulation):
         """
-        Calls the appropriate model sequentially applies models in user-defined order..            
+        Apply model contributions in insertion order on one shared cubic grid.
 
         Parameters:
             field_components: number of the components of the field.
             parameters_simulation: Simulation parameters.
 
         Returns:
-            grid_data, [psi, rho_i]
+            grid_data, [psi, rho_i]. grid_data is [x, y, z, radius], where
+            coordinates have sparse shapes (N,1,1), (1,N,1), (1,1,N) and
+            radius has shape (N,N,N). psi and rho_i have shape (C,N,N,N),
+            with C=field_components and N=resol. psi is complex amplitude;
+            rho_i is abs(psi)**2 per component, not total density.
+
+        Notes:
+            Each model receives the preceding grid and wave by reference and
+            may update the wave in place. Density is recomputed from the
+            combined wave. No files are written by this coordinator.
         """
 
         grid_data = None
@@ -139,39 +134,9 @@ def dict_type(name):
     based on the given model name.
     """
     
-    # Using dictionary comprehension for clarity and consistency
-    param_soliton = ("profiles", "positions", "velocities", "betas", "phases", "alphas", "dr")
-    dict_soliton_type = {key: (tuple, list) for key in param_soliton}
-    
-    param_gauss = ("positions_gaussiana", "sigma")
-    dict_gauss_func_type = {key: (tuple, list) for key in param_gauss}
-    
-    dict_gauss_func_type.update({
-        "amplitude": (int, float)
-    })
+    # Return an independent dictionary, preserving the historical return type.
+    return dict(_get_definition(name).parameter_types)
 
-    dict_ell_boson_type = {key: (tuple, list) for key in param_soliton}
-    dict_ell_boson_type.update({
-        "ell": (tuple, list)
-    })
-
-    dict_proca_type = {key: (tuple, list) for key in param_soliton}
-    dict_proca_type.update({
-        "polarization": (tuple, list)
-    })
-    
-    # Mapping model names to their respective type dictionaries
-    default_parameters_type = {
-        "soliton": dict_soliton_type,
-        "gaussian_function": dict_gauss_func_type,
-        "ell_boson": dict_ell_boson_type,
-        "proca": dict_proca_type
-    }
-    dict_prop = default_parameters_type.get(name)
-    
-    # checking
-    if dict_prop is None: raise ValueError(f"Unknown model. Available models: {list(default_parameters_type.keys())}.")
-    return dict_prop
 
 def solitonProf(field_components, parameters_sol, simulation_parameters):
     """

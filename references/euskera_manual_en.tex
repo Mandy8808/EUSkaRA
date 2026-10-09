@@ -1,0 +1,531 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,amsmath,amssymb,booktabs,longtable,array}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{155E75}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\source}[2]{\href{https://github.com/Mandy8808/Euskera/blob/main/#1}{\nolinkurl{#2}}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\R}{\mathbb{R}}
+\title{\textcolor{accent}{Euskera}\\[0.5em]
+Theoretical and mathematical manual\\[0.4em]\large Conventions, methods and correspondence with the code}
+\author{Euskera repository documentation}
+\date{Audited edition: 8 October 2026}
+\hypersetup{pdftitle={Euskera: theoretical and mathematical manual},pdfauthor={Euskera}}
+\begin{document}
+\maketitle
+\begin{abstract}
+This manual explains the equations actually used by Euskera's three numerical
+pipelines: radial backgrounds, spectral perturbations and three-dimensional
+evolution. It distinguishes their normalizations, derives their connection and
+identifies the functions responsible for each operation. Installation,
+configuration and extension recipes remain in the GitHub guides. The original
+research text, \code{main.tex}, remains a complementary derivation.
+\end{abstract}
+\vspace{1em}
+\textbf{Scope.} Evolution implements an interaction depending on total density.
+Including Proca polarizations among initial models does not mean that the
+integrator implements every term of the vector theory with two couplings.
+Spectral parameters must not automatically be identified with evolution parameters.
+
+\textbf{Provenance.} Implementation formulas were checked against repository
+sources and numerical tests. Scientific references provide derivations and
+context; this document neither reproduces nor validates all physical results
+of the papers or notebooks.
+
+\textbf{Practical route.}
+\href{https://github.com/Mandy8808/Euskera/blob/main/docs/code-guide/index.md}{Three-pipeline code guide}
+\quad and \quad
+\href{https://github.com/Mandy8808/Euskera/blob/main/docs/code-guide/extensions.md}{Extension guide}.
+
+\textbf{Language.}
+\href{https://github.com/Mandy8808/Euskera/blob/main/references/Euskera_manual.pdf}{Espa\~nol}
+\quad | \quad English (this edition).
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{Conventions and units}
+\subsection{Three related representations}
+\begin{tabular}{@{}p{.22\textwidth}p{.32\textwidth}p{.38\textwidth}@{}}
+\toprule
+Pipeline & Main variables & Relevant normalization\\
+\midrule
+Evolution & $\psi_a(t,\mathbf{x})$, $\rho$, $\phi$ & Kinetic $-\nabla^2/2$;
+Poisson with $4\pi$; interaction $\lambda_E\rho/2$.\\
+Backgrounds & $f_a(r)$, $u_a(r)$, $\gamma$, $\Lambda_B$ & Physical radial amplitude
+$s_a=r^\gamma f_a$; background Poisson without $4\pi$.\\
+Spectrum & Background functions, $J$, $N$, $R$, $(\lambda_n,\lambda_s)$ &
+Radial operators and polarization blocks; $\Lambda=\ii\mu$.\\
+\bottomrule
+\end{tabular}
+
+Subscripts $E$ and $B$ distinguish evolution and background conventions.
+$\lambda_E$ corresponds to \code{lambda_value}; $\Lambda_B$ to \code{LambT}.
+Amplitude and density are different objects:
+\begin{equation}
+ \rho_a=|\psi_a|^2,\qquad \rho=\sum_{a=1}^{C}|\psi_a|^2.
+ \label{eq:density}
+\end{equation}
+Coherent contributions to the same component are summed before taking the
+modulus. Independent components contribute densities without cross terms.
+In the code, $\psi$ has shape $(C,N,N,N)$; $\rho$ and $\phi$ have shape
+$(N,N,N)$. Spatial axes follow $(x,y,z)$.
+
+\subsection{An explicit physical scale}
+The API receives numbers in code units; it neither attaches units nor converts
+physical inputs. For the system without physical self-interaction,
+\begin{equation}
+ \ii\hbar\partial_{t_p}\Psi_p=
+ -\frac{\hbar^2}{2m}\nabla_p^2\Psi_p+mU_p\Psi_p,
+ \qquad \nabla_p^2U_p=4\pi Gm|\Psi_p|^2,
+\end{equation}
+an independently chosen length $\ell$ gives the scales
+\begin{align}
+ x_p&=\ell x,&t_p&=\frac{m\ell^2}{\hbar}t,\nonumber\\
+ U_p&=\frac{\hbar^2}{m^2\ell^2}\phi,&
+ \Psi_p&=\frac{\hbar}{\sqrt{Gm^3}\,\ell^2}\psi.
+ \label{eq:physical-scales}
+\end{align}
+Substitution produces kinetic $-\nabla^2/2$ and Poisson $4\pi\rho$.
+When $\Psi_p$ is a particle-number amplitude, physical number is
+$N_p=\hbar^2N_E/(Gm^3\ell)$ and physical mass is $mN_p$.
+A physical amplitude normalized to mass density needs a different identification.
+For the physical interaction $g_p|\Psi_p|^2\Psi_p$, with $g_p$ defined in this
+equation, $\lambda_E=2g_p/(Gm^2\ell^2)$. Identifying $g_p$ with relativistic
+constants requires a separately derived reduction and normalization.
+
+\clearpage
+\section{Evolution equations and observables}
+\subsection{Implemented system}
+Writing $\phi=\phi_{\mathrm{self}}+\phi_{\mathrm{ext}}$, evolution uses
+\begin{align}
+ \ii\partial_t\psi_a&=
+ \left[-\frac12\nabla^2+\phi+\frac{\lambda_E}{2}\rho\right]\psi_a,
+ \label{eq:evolution}\\
+ \nabla^2\phi_{\mathrm{self}}&=4\pi\rho,
+ &\phi_{\mathrm{ext}}&=-\frac{M_c}{r}.
+ \label{eq:poisson}
+\end{align}
+The central potential is prescribed and does not evolve. At a cell with $r=0$,
+the code sets its contribution to zero by replacing $r$ with infinity in the
+division. This discrete convention does not resolve the continuous singularity.
+An even cell-centered grid does not contain the origin.
+
+\textbf{Temporal sign.} A stationary solution has factor $\ee^{-\ii Et}$.
+A free plane wave has $E=|\mathbf{k}|^2/2$, so its kinetic multiplier is
+$\ee^{-\ii h|\mathbf{k}|^2/2}$ with $h=\Delta t$.
+\code{test_evolution_phase_convention.py} checks this sign for both integration
+routes and FFT backends; correcting the theory text did not change the algorithm.
+
+\subsection{Norm, energy and momentum}
+Without absorption, the continuous equation conserves each component's norm.
+On the uniform grid the measurement is
+\begin{equation}
+ N_a=\Delta V\sum_{\mathbf{j}}|\psi_{a,\mathbf{j}}|^2,
+ \qquad N_E=\sum_aN_a,\qquad \Delta V=(L/N)^3.
+ \label{eq:norm}
+\end{equation}
+\code{Npar} takes amplitude; \code{massVal} takes density.
+For a time-independent external potential, the corresponding functional is
+\begin{align}
+ H={}&\frac12\sum_a\int|\nabla\psi_a|^2\dd^3x
+ +\frac12\int\rho\phi_{\mathrm{self}}\dd^3x\nonumber\\
+ &+\int\rho\phi_{\mathrm{ext}}\dd^3x
+ +\frac{\lambda_E}{4}\int\rho^2\dd^3x.
+ \label{eq:energy}
+\end{align}
+The gravitational $1/2$ avoids double counting self-interaction; it does not
+apply to the prescribed external potential. Since \code{phisp} contains both,
+\code{selfinterCondensateE} subtracts half the central contribution before adding
+it with full weight separately. The last term's variational derivative is
+$(\lambda_E\rho/2)\psi_a$, consistent with \eqref{eq:evolution}.
+The two \code{kintE} routes use normalized FFTs to compute
+$\frac12\operatorname{Re}\int\psi^*(-\nabla^2)\psi$ or
+$\frac12\int|\nabla\psi|^2$.
+
+The linear momentum recorded by \code{Pi} is
+\begin{equation}
+ \mathbf{P}=\sum_a\int\operatorname{Re}
+ [\psi_a^*(-\ii\nabla)\psi_a]\dd^3x.
+\end{equation}
+Conservation requires translation symmetry; a prescribed central potential or
+absorption can break it. Testing energy or norm does not replace physical
+convergence checks or checks of boundary conditions.
+
+\clearpage
+\section{Stationary backgrounds and boundary problem}
+\subsection{Radial system actually integrated}
+In \code{systemMultifrequency}, let $S(r)=\sum_a f_a(r)^2$. For $r>0$,
+\begin{align}
+ f_a''+\frac{2(1+\gamma)}r f_a'
+ &=\Lambda_B r^{2\gamma}S f_a-u_af_a,\label{eq:radial-f}\\
+ u_a''+\frac2r u_a'&=-r^{2\gamma}S.\label{eq:radial-u}
+\end{align}
+The state alternates $(f_a,f_a')$ for all fields, then $(u_a,u_a')$.
+Multiple fields require $\gamma=0$; one field also permits $\gamma=1$, the
+reduced radial-polarization profile. With $s_a=r^\gamma f_a$, the amplitude
+operator contains barrier $\gamma(\gamma+1)/r^2$. A reduced profile must not
+be transferred as though it were already a physical amplitude.
+
+Regularity imposes $f_a'(0)=u_a'(0)=0$. The origin branch evaluates
+\begin{align}
+ f_a''(0)&=\frac{\Lambda_B S(0)0^{2\gamma}f_a(0)-u_a(0)f_a(0)}{2\gamma+3},
+ &u_a''(0)&=-\frac{0^{2\gamma}S(0)}3.
+\end{align}
+For $\gamma=0$ take $0^0=1$; for $\gamma=1$ those source terms vanish.
+These limits avoid division by $r$ at the origin.
+
+\subsection{Shooting, correction and sampling}
+\code{MultFreq_solveG2} adjusts central $u_a$ using integration, zeros of
+amplitudes/derivatives and interval reduction. A narrow interval is an algorithmic
+criterion, not by itself evidence of decay or background convergence. Check
+nodes, outer residual, tolerances and stability under truncation-radius changes.
+
+The sensitivity correction in \code{fitting} uses
+\begin{equation}
+ F(\mathbf{c})=\mathbf{y}_{\mathrm{sel}}(R;\mathbf{c})-\mathbf{b},
+ \qquad A\,\delta\mathbf{c}=-F,\qquad
+ \mathbf{c}_{\mathrm{new}}=\mathbf{c}+\delta\mathbf{c}.
+\end{equation}
+Here $A=\partial\mathbf{y}_{\mathrm{sel}}(R)/\partial\mathbf{c}$ comes from
+variational equations. The code equivalently solves
+$A\mathbf{c}_{\mathrm{new}}=A\mathbf{c}-F$. The \code{active} mask reduces
+the algebraic system for structurally zero fields while keeping the full ODE
+state. This is not a statistical curve fit.
+
+\code{profilesFromSolut} integrates a supplied seed and returns nine objects:
+energies, masses, radii, four profile groups, coupling and $\gamma$.
+It does not perform shooting or guarantee success up to the requested radius;
+consumers must check the endpoint and sample count.
+
+\subsection{Background mass and frequency}
+\begin{align}
+ M_B&=4\pi\int_{r_{\min}}^R r^{2\gamma+2}S(r)\dd r,
+ \label{eq:radial-mass}\\
+ E_{B,a}^{(R)}&=u_a(0)-\int_{r_{\min}}^R r^{2\gamma+1}S(r)\dd r.
+ \label{eq:radial-frequency}
+\end{align}
+The first formula is \code{massVal}; the second is \code{energEng}.
+The second estimates the asymptotic shift with $u_a=E_{B,a}-\phi_B$, assuming
+regularity and a potential reference at infinity. It is not functional $H$ in
+\eqref{eq:energy}. If $r_{\min}>0$ or the exterior tail is absent, explicitly
+account for omitted parts of the truncated integral.
+
+\code{massVal} interpolates density before integrating and does not square it
+again. Simpson and trapezoidal methods integrate weighted samples; quadratic
+interpolation does not guarantee positivity between nodes. The mass list from
+\code{profilesFromSolut} repeats total mass for each component, not individual
+masses. Those require separate integration of each $|f_a|^2$.
+
+\section{Bridge between backgrounds and evolution}
+For the density-dependent sector with the same angular structure, background
+equations can be written
+\begin{equation}
+ E_{B,a}s_a=[-\nabla_B^2+\phi_B+\Lambda_B\rho_B]s_a,
+ \qquad \nabla_B^2\phi_B=\rho_B,\qquad \rho_B=\sum_a|s_a|^2,
+\end{equation}
+where the angular Laplacian includes the appropriate centrifugal barrier.
+To preserve these equations when moving to \eqref{eq:evolution}, set
+\begin{equation}
+ x_E=a r_B,\quad \psi_{E,a}=b s_a,\quad
+ \phi_E=d\phi_B,\quad E_{E,a}=dE_{B,a}.
+\end{equation}
+Comparing the kinetic, Poisson and nonlinear coefficients gives
+\begin{equation}
+ d=\frac1{2a^2},\qquad b^2=\frac1{8\pi a^4},\qquad
+ \lambda_E=8\pi a^2\Lambda_B.
+ \label{eq:bridge-general}
+\end{equation}
+Current notebooks use $a=1/\sqrt2$, hence
+\begin{align}
+ r_E&=r_B/\sqrt2,&\psi_E&=s_B/\sqrt{2\pi},\nonumber\\
+ \phi_E&=\phi_B=E_B-u_B,& E_E&=E_B,\nonumber\\
+ \lambda_E&=4\pi\Lambda_B,& M_E&=\frac{M_B}{(2\pi)(\sqrt2)^3}.
+ \label{eq:bridge-notebook}
+\end{align}
+The mass relation includes the volume Jacobian as well as amplitude scaling.
+For $\gamma=1$, reconstruct $s_B=r_Bf_B$ first. These relations follow from
+equation coefficients, not similar names. An effective coupling already including
+polarization, or a spin-interacting family, requires reviewing its reduction.
+
+\subsection{Continuous profile versus initial table}
+The notebook interpolates profiles to radial spacing \code{dr}. The soliton
+kernel looks up integer table indices, clamps them to the endpoint and truncates
+at \code{Plim}; it does not perform continuous high-order radial interpolation.
+A converged profile can lose accuracy when resampled or truncated on the
+Cartesian grid. Study both errors.
+
+For base profile $s$, the builder's \code{alpha} scale produces
+\begin{equation}
+ \psi_\alpha(\mathbf{x})=\alpha s(\sqrt\alpha\,|\mathbf{x}-\mathbf{x}_0|)
+ \ee^{\ii(\mathbf{v}\cdot\mathbf{x}+\theta)}\quad(t_0=0).
+\end{equation}
+In the continuum, $N_\alpha=\sqrt\alpha N$ for this three-dimensional scaling.
+At fixed nonzero coupling it is no longer an equation symmetry: radial builders
+force \code{alpha=1} when \code{lambda_value} is nonzero. Physical-unit scaling
+and transforming a profile are different operations.
+
+\clearpage
+\section{Spectral discretization and stability}
+\subsection{Radial operators}
+For order $N$ on $[0,R]$, the nodes are
+\begin{equation}
+ x_j=\cos(j\pi/N),\qquad r_j=\frac R2(1-x_j),\qquad j=0,\ldots,N.
+\end{equation}
+If $D_x$ differentiates in $x$, then $D_r=-2D_x/R$ and $D_r^2=4D_x^2/R^2$.
+\code{chevQuant} returns $D_x$, not $D_r$. \code{backgroundOper} builds the
+second operator and removes endpoint rows/columns for homogeneous Dirichlet
+perturbations. There are $N-1$ interior radii. Define diagonal matrices as follows:
+\begin{align}
+ \Sigma_a&=\operatorname{diag}(s_a(r_j)),&
+ Q&=\operatorname{diag}(r_j^{-2}),\nonumber\\
+ U_a&=\operatorname{diag}(u_a(r_j))-J(J+1)Q,&
+ G_J&=[D_{r,\mathrm{int}}^2-J(J+1)Q]^{-1}.
+\end{align}
+Input callables must supply amplitudes and effective potentials in this convention
+over the entire collocation domain. Do not replace $u$ with gravitational
+potential $\phi$ without conversion.
+
+Blocks use couplings normalized by
+\begin{equation}
+ \lambda_* = |\lambda_n+\alpha^2\lambda_s|,
+ \qquad (\bar\lambda_n,\bar\lambda_s)
+ = (\lambda_n,\lambda_s)/\lambda_*.
+\end{equation}
+When the absolute expression is zero, the code sets $\lambda_*=1$.
+Spectral $\alpha$ selects polarization; it is not the evolution builder's scale.
+
+\subsection{Example linear block and assembly}
+For linear polarization, the first sector is
+\begin{equation}
+ M_{11}=\begin{pmatrix}
+ 0&D_r^2+U-\bar\lambda_n\Sigma^2\\
+ D_r^2+U-3\bar\lambda_n\Sigma^2-2\Sigma G_J\Sigma&0
+ \end{pmatrix}.
+\end{equation}
+The other two sectors are equal; their crossed blocks vanish in \code{linBlock}.
+Circular, radial and multifrequency variants are in \code{circBlock},
+\code{radBlock}, \code{multBlock}. Couplings and barriers follow polarization.
+The current implementation assembles three sector pairs, yielding complex
+$M$ of size $6(N-1)\times6(N-1)$. A different sector count requires changing
+that assembly contract.
+
+\subsection{Eigenvalues, residuals and convergence}
+The solver computes $Mv=\mu v$ and returns $\Lambda=\ii\mu$.
+The documented perturbation convention is $\delta\psi\propto\ee^{\Lambda t}$:
+real part is growth rate, imaginary part angular frequency. This sign does not
+contradict stationary-background factor $\ee^{-\ii Et}$.
+
+For each column $v_j$, residual diagnostics are
+\begin{equation}
+ r_j=\|Mv_j-\mu_jv_j\|_2,\qquad
+ r_{j,\mathrm{rel}}=r_j/\|v_j\|_2,\qquad
+ r_{j,\mathrm{esc}}=r_j/(\|v_j\|_2\|M\|_2).
+\end{equation}
+Eigenvectors and residuals align with first return \code{LambdaSorted}; the
+second return retains original order. \code{classify_modes} uses aligned
+absolute residuals and explicit tolerances. A mode can oscillate and grow
+simultaneously. \code{LamJval(real=True)} filters an exactly nonzero real part;
+it neither applies a threshold nor simply extracts real parts. For complete
+classification use \code{real=False}.
+
+A small residual validates the matrix problem, not the continuum limit.
+Physical interpretation needs varying $N$, $R$, background precision and matching
+modes across calculations. Eigenvectors are radial sectors, not ready-made
+three-dimensional initial fields.
+
+\section{Time integration, gravity and absorption}
+\subsection{Kick--drift--kick}
+Let $V=\phi+\lambda_E\rho/2$ and $h$ be the fixed step. The conservative sequence is
+\begin{align}
+ \psi^{(1)}&=\ee^{-\ii hV[\rho^n]/2}\psi^n,\nonumber\\
+ \psi^{(2)}&=\mathcal F^{-1}
+ [\ee^{-\ii h k^2/2}\mathcal F[\psi^{(1)}]],\nonumber\\
+ \rho^{n+1}&=\sum_a|\psi_a^{(2)}|^2,\qquad
+ \psi^{n+1}=\ee^{-\ii hV[\rho^{n+1}]/2}\psi^{(2)}.
+ \label{eq:kdk}
+\end{align}
+A real-potential phase rotation preserves density pointwise, so the closing
+potential requires no additional implicit solve. Symmetric composition is
+second order globally under the necessary smoothness/resolution assumptions.
+The code combines adjacent half-kicks between samples and completes the closure
+before diagnostics.
+
+For a smooth time-dependent external potential, quadrature approximations must
+include the duration factor:
+\begin{align}
+ \int_t^{t+h}V(s)\dd s&=\frac h2[V(t)+V(t+h)]+O(h^3),\nonumber\\
+ \int_t^{t+h}V(s)\dd s&=hV(t+h/2)+O(h^3).
+\end{align}
+These formulas correct errata in the complementary text. The formal external
+potential argument does not replace nonlinear splitting analysis.
+
+The Cartesian grid is cell-centered with $\Delta x=L/N$. Angular wave numbers
+are $2\pi\,\code{fftfreq}(N,\Delta x)$. Wave FFTs transform only the three
+spatial axes. \code{dtime} rounds step count for compatibility with
+\code{save_number}, then sets $h=t_{\max}/n_{\mathrm{steps}}$. Time starts
+at zero. Output rules select from this calendar without changing the step.
+A saved index is not a physical time.
+
+\subsection{Periodic and isolated Poisson}
+The periodic route uses
+\begin{equation}
+ \widehat\phi(\mathbf{k})=-\frac{4\pi\widehat\rho(\mathbf{k})}{k^2}
+ \quad(k\ne0),\qquad \widehat\phi(0)=0.
+\end{equation}
+On a torus the integrated Laplacian vanishes. For nonzero mean density this
+prescription really solves $\nabla^2\phi=4\pi(\rho-\langle\rho\rangle)$,
+fixing mean potential to zero. It is not the isolated potential at infinity.
+
+VGF approximates free space with density zero outside the cube using a truncated
+kernel and embedded convolution. It prepares weights on $4N$ and reuses FFTs
+on $2N$. Weights already incorporate quadrature normalization; do not multiply
+again by $\Delta V$. Wave kinetics still use periodic Fourier transforms even
+with isolated gravity. VGF does not impose an open wave boundary. NumPy and
+pyFFTW implement the same operators; gravity backend selection is independent
+of the automatic wave backend.
+
+\subsection{Absorption and norm balance}
+A static real rate $\Gamma(\mathbf{x})\ge0$ adds $-\ii\Gamma\psi$ to the
+right-hand side of \eqref{eq:evolution}. Its exact substep is
+\begin{equation}
+ \psi_{\mathrm{out}}=\ee^{-\Gamma\tau}\psi_{\mathrm{in}},\quad
+ \Delta N_a=\Delta V\sum_{\mathbf j}
+ (1-\ee^{-2\Gamma_{\mathbf j}\tau})|\psi_{a,\mathbf j}^{\mathrm{in}}|^2.
+\end{equation}
+The symmetric route places half damping steps before/after the conservative step.
+\code{post_step} places a full step afterwards and generally lacks the same
+symmetric order. The polynomial rate uses
+$q=\operatorname{clip}((|x|-(L/2-w))/w,0,1)$ and $q^3(10-15q+6q^2)$ per axis.
+The tanh rate sums smooth transitions from six faces and is not exactly zero
+inside. Validate width in cells and reflection, not maximum rate alone.
+
+The ledger compares remaining plus accumulated removed norm with initial norm.
+It does not promise energy or momentum conservation of the remaining field.
+Absorption and gravitational boundaries are independent choices.
+
+\section{Correspondence between equations and functions}
+Links point to the repository's main branch. For a reproducible experiment also
+retain revision and configuration in metadata. These paths describe this edition.
+
+\begin{longtable}{@{}p{.38\textwidth}p{.55\textwidth}@{}}
+\toprule
+Mathematical operation & Implementation\\\midrule\endhead
+Radial equations and regularity &
+\source{euskera/backgrounds/systems.py}{system, systemMultifrequency}\\
+Shooting and events &
+\source{euskera/backgrounds/solvers.py}{MultFreq_solveG2};
+\source{euskera/backgrounds/shooting.py}{identify, freq_shoot}\\
+Sensitivities and correction &
+\source{euskera/backgrounds/systems.py}{systemMultFreqTot};
+\source{euskera/backgrounds/fitting.py}{fitting, algebSyst}\\
+Sampling and radial mass &
+\source{euskera/backgrounds/profiles.py}{profilesFromSolut};
+\source{euskera/observables/background_conserv_quant.py}{massVal, energEng}\\
+Auxiliary radial functionals &
+\source{euskera/observables/background_conserv_quant.py}{Tf, Ff, EnFuncion}\\
+Collocation and operators &
+\source{euskera/spectral/chebyshev.py}{cheb, chevQuant};
+\source{euskera/spectral/operators.py}{backgroundOper}\\
+Polarization blocks &
+\source{euskera/spectral/blocks.py}{linBlock, circBlock, radBlock, multBlock}\\
+Eigenvalues and classification &
+\source{euskera/spectral/eigensolver.py}{spectrum, LamJval};
+\source{euskera/spectral/analysis.py}{classify_modes}\\
+Initial field composition &
+\source{euskera/models/models.py}{Models};
+\source{euskera/models/registry.py}{ModelDefinition, MODEL_DEFINITIONS}\\
+Gravity and total potential &
+\source{euskera/evolution/potential.py}{Upotential};
+\source{euskera/evolution/gravity/periodic.py}{PeriodicSolver};
+\source{euskera/evolution/gravity/vgf.py}{VGFSolver}\\
+Time stepping &
+\source{euskera/evolution/integrators/pkp.py}{PKP};
+\source{euskera/evolution/integrators/absorbing.py}{evolve}\\
+Norm, energy and momentum &
+\source{euskera/observables/simulation_conserv_quant.py}{Npar, Energ, Pi}\\
+Damping substep &
+\source{euskera/evolution/absorber.py}{build_absorber, apply_absorber}\\
+Coordination and result reading &
+\source{euskera/evolution/evolve.py}{evolve};
+\source{euskera/io/selected_output.py}{read_output}\\
+\bottomrule
+\end{longtable}
+
+\subsection{Auxiliary radial functionals}
+For $s=r^\gamma f$, helpers calculate
+\begin{equation}
+ T_B=2\pi\int r^2[(s')^2+2\gamma s^2/r^2]\dd r,\qquad
+ F_B=\pi\int r^2s^4\dd r,
+\end{equation}
+and \code{EnFuncion} returns $(-T_B-2\Lambda_BF_B,T_B,F_B)$.
+This combination uses equilibrium identities in its radial convention, but the
+routine evaluates it even for a supplied nonequilibrium profile. It does not
+replace direct evaluation of the gravitational functional for an arbitrary
+state. $T_B$ also uses discrete derivatives and interpolation; assess its error
+under radial refinement.
+
+\clearpage
+\section{Validation and practical limits}
+\begin{enumerate}
+\item Check dimensions and units between pipelines: reconstruct reduced
+amplitudes and use \eqref{eq:bridge-notebook} only in its compatible sector.
+\item Verify temporal sign with a plane wave and constant potential; check
+energy with external and self-gravitational terms separated.
+\item Check radial mass against an analytic density. For unit density and
+$\gamma=0$ on $[0,R]$, $M=4\pi R^3/3$.
+\item For spectra, check polynomial differentiation, eigenvector residuals and
+mode persistence under resolution/domain changes.
+\item For evolution, study timestep, grid, box, profile resampling, gravitational
+boundary and absorber reflection when applicable.
+\item Retain parameters, revision, physical times and output schema. A notebook
+that finishes successfully does not establish convergence.
+\end{enumerate}
+
+Repository tests cover these identities and contracts in small cases. The audit
+records exactly which checks ran. Complete physical studies need their own
+tolerances, durations and controls. General vector theory, stability proofs for
+all families and conversion of every relativistic coupling remain in scientific
+references; they are not automatically properties of the evolution integrator.
+
+\section*{References and edition}
+\addcontentsline{toc}{section}{References and edition}
+\begin{enumerate}
+\item E. Ch\'avez Nambo et al., \emph{Nonrelativistic Proca stars: Spherical
+stationary and multi-frequency states},
+\href{https://arxiv.org/abs/2412.06901v2}{arXiv:2412.06901v2}.
+Background and vector-theory sector context.
+\item E. Ch\'avez Nambo et al., \emph{Linear stability of nonrelativistic Proca
+stars}, \href{https://arxiv.org/abs/2512.04376v2}{arXiv:2512.04376v2}.
+Perturbation and polarization context.
+\item \emph{Shooting method for solving two-point boundary value problems in ODEs
+numerically}, \href{https://arxiv.org/abs/2208.13221}{arXiv:2208.13221}.
+Boundary-correction reference.
+\item F. Edwards et al., \emph{PyUltraLight: a pseudo-spectral solver for
+ultralight dark matter dynamics}, JCAP 2018(10), 027.
+\item M. Jain and M. A. Amin, \emph{i-SPin: an integrator for multicomponent
+Schr\"odinger-Poisson systems with self-interactions}, JCAP 2023(04), 053.
+\item F. Vico, L. Greengard and M. Ferrando, \emph{Fast convolution with free-space
+Green's functions}, \href{https://arxiv.org/abs/1604.03155}{arXiv:1604.03155}.
+\item Euskera source, code guides and repository tests, audited edition of
+8 October 2026. Correspondence formulas derive from implementation coefficients;
+they are not a transcription of papers.
+\end{enumerate}
+
+\textbf{Rebuild.} From the repository root: \code{python scripts/build_theory.py}.
+Requires TeX Live/MacTeX with \code{latexmk}, pdfLaTeX and BibTeX. Auxiliary files
+remain in \code{build/theory/}; publishable PDFs go in \code{references/}.
+The standalone manuals can also be checked with the desktop LaTeX editor's
+compiler. The original text additionally needs its bibliography file.
+\end{document}

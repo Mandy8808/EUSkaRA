@@ -36,11 +36,13 @@ def test_invalid_model_before_output(tmp_path,sigma):
 @pytest.mark.parametrize('fmt',['npz','hdf5'])
 @pytest.mark.parametrize('policy',['after_success','incremental'])
 @pytest.mark.parametrize('typed',[True,False])
-def test_saved_physical_times_and_metadata(tmp_path,fmt,policy,typed):
+def test_saved_physical_times_and_metadata(tmp_path,fmt,policy,typed, expect_cleanup_warnings):
     output = OutputConfig(address=str(tmp_path), format=fmt, save_number=2,
                           cleanup_policy=policy, consolidation_batch_size=1)
     kwargs = {'output_config': output} if typed else {'salva_data_update': output.to_dict()}
-    euskera.evolve(MODEL,evolution_config={'resol':4,'gridlength':4.,'tmax':.2}, **kwargs)
+    # Grid, three line streams and diagnostics each consolidate once.
+    with expect_cleanup_warnings(policy, count=5):
+        euskera.evolve(MODEL,evolution_config={'resol':4,'gridlength':4.,'tmax':.2}, **kwargs)
     path=tmp_path/f'end_save_line_rho.{fmt}'
     archive=np.load(path) if fmt=='npz' else h5py.File(path)
     with archive as data:

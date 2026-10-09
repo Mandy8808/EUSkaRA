@@ -23,10 +23,10 @@ def run(path, *, enabled=True, strength=.7, scheme='symmetric', fmt='npz', rules
 @pytest.fixture(params=['numpy','pyfftw'])
 def backend(request,monkeypatch):
     if request.param=='numpy':
-        for name in ['evolve','potential','evolut_routines']:
+        for name in ['evolve','potential','integrators.pkp']:
             mod=importlib.import_module('euskera.evolution.'+name)
             monkeypatch.setattr(mod,'pyfftwOpt',False)
-        mod=importlib.import_module('euskera.evolution.absorbing_evolution')
+        mod=importlib.import_module('euskera.evolution.integrators.absorbing')
         monkeypatch.setattr(mod,'pyfftw',None)
     else:
         pytest.importorskip('pyfftw')
@@ -64,7 +64,8 @@ def test_sparse_fields_and_diagnostics_match_full(tmp_path,fmt):
 def test_history_exists_without_final_field_snapshot(tmp_path):
     run(tmp_path,rules=[euskera.SaveRule('volume',['psi'],selection=euskera.TimeRange(0,.03))])
     assert euskera.read_output(tmp_path,'volume_psi')['time'][-1] < .08
-    rows=list(csv.DictReader((tmp_path/'absorption_history.csv').open()))
+    with (tmp_path/'absorption_history.csv').open() as stream:
+        rows=list(csv.DictReader(stream))
     assert len(rows)==5 and float(rows[-1]['time'])==pytest.approx(.08)
     assert abs(float(rows[-1]['mass_balance_error']))<1e-12
 
@@ -78,7 +79,8 @@ def test_history_accumulation_components_and_exception(tmp_path):
             history.write(2,.1,[1.7,0,2.7])
             raise RuntimeError('interrupted')
     assert history.file.closed
-    rows=list(csv.DictReader((tmp_path/'absorption_history.csv').open()))
+    with (tmp_path/'absorption_history.csv').open() as stream:
+        rows=list(csv.DictReader(stream))
     assert len(rows)==2 and rows[-1]['step']=='2'
     assert float(rows[-1]['mass_absorbed_total'])==pytest.approx(.6)
     assert float(rows[-1]['mass_balance_error_abs_1'])==0

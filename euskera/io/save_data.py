@@ -3,7 +3,6 @@
 import os
 import h5py
 import glob
-import zipfile
 import numpy as np
 
 from .consolidation import consolidate, validate_cleanup
@@ -289,80 +288,3 @@ def read_hdf5_diagnostics(path):
             snapshots[int(name.rsplit("_", 1)[1])] = {
                 key: dataset[()] for key, dataset in group.items()}
     return snapshots
-
-
-################ Old versions
-
-def JoinFilesInOneZip_old(file_list, output_zip):
-    """
-    Uniendo todos los archivos en un .zip
-
-    IN:
-    output_zip -> nombre que daremos al .zip
-    file_list -> lista o tupla de datos, o dirección donde encontraremos los datos
-
-    Out:
-    Crea un archivo: archive_name.zip
-    """
-
-    # creando el .zip
-    archive = zipfile.ZipFile(output_zip, mode='w', compression=zipfile.ZIP_DEFLATED, allowZip64=True)
-
-    # identificando los archivos a comprimir
-    if isinstance(file_list, (list, tuple)):
-        filenames = file_list
-    elif isinstance(file_list, str):
-        filenames = glob.glob(file_list)
-
-    # Open each archive and write to the common archive
-    for filename in filenames:
-        f = zipfile.ZipFile(filename, mode='r', compression=zipfile.ZIP_DEFLATED)
-        for name in f.namelist():
-            data = f.open(name, 'r')
-            # Save under name without .npy
-            archive.writestr(name[:-4], data.read())
-        f.close()
-
-        # Remove original files
-        os.remove(filename)
-    archive.close()
-
-def extract_zip_to_memory(filename):
-    """
-    Extrae los archivos desde un zip a un diccionario en memoria
-    """
-    extracted = []
-    with zipfile.ZipFile(filename, 'r') as f:
-        for name in f.namelist():
-            data = f.read(name)
-            # Save under name without .npy
-            extracted.append((name[:-4], data))
-    return (filename, extracted)
-
-def JoinFilesInOneZip_old(file_list, output_zip):
-    """
-    Une todos los archivos de múltiples .zip en un solo .zip, usando multiprocesamiento
-    """
-    from concurrent.futures import ProcessPoolExecutor
-
-    # Identificar los archivos a comprimir
-    if isinstance(file_list, (list, tuple)):
-        filenames = file_list
-    elif isinstance(file_list, str):
-        filenames = glob.glob(file_list)
-
-    # Extraer en paralelo
-    results = []
-    with ProcessPoolExecutor() as executor:
-        for result in executor.map(extract_zip_to_memory, filenames):
-            results.append(result)
-
-    # Escribir en un solo zip de forma secuencial
-    with zipfile.ZipFile(output_zip, mode='w', compression=zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
-        for original_file, extracted_files in results:
-            for name, data in extracted_files:
-                archive.writestr(name, data)
-
-    # Eliminar los zips originales
-    for f in filenames:
-        os.remove(f)

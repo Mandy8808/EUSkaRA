@@ -1,5 +1,3 @@
-import importlib
-import pytest
 import numpy as np
 from euskera.evolution.integrators import dispatcher, IntegratorParameters, EvolutionState, EvolutionGrids
 from euskera.evolution.preparation import TimePlan
@@ -44,17 +42,6 @@ def test_dispatcher_selects_only_requested_integrator(monkeypatch):
     assert calls[-1][1]['absorption_balance']=='history'
     assert [c[0] for c in calls]==['old','new']
     assert all(options['time_plan'] is plan for _, options in calls)
-
-
-@pytest.mark.parametrize('legacy,canonical', [
-    ('evolut_routines', 'pkp'),
-    ('absorbing_evolution', 'absorbing'),
-    ('dispatcher', 'dispatcher'),
-])
-def test_legacy_integrator_imports_share_canonical_modules(legacy, canonical):
-    old = importlib.import_module('euskera.evolution.' + legacy)
-    new = importlib.import_module('euskera.evolution.integrators.' + canonical)
-    assert old is new  # Includes backend flags and cached module state.
 
 
 def test_public_pkp_exports_remain_the_canonical_function():

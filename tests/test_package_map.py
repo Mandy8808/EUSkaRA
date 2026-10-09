@@ -12,13 +12,6 @@ MAP = ROOT / "docs" / "package-map.md"
 
 
 def test_package_map_is_current():
-    generated = subprocess.run(
-        [sys.executable, "scripts/generate_package_map.py"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
-    assert generated.returncode == 0, generated.stdout + generated.stderr
     result = subprocess.run(
         [sys.executable, "scripts/generate_package_map.py", "--check"],
         cwd=ROOT,

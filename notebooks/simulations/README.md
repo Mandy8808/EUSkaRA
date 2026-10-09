@@ -79,3 +79,10 @@ use, execute reduced cases in fresh kernels with NumPy and pyFFTW, then perform
 resolution and time-step checks for the intended full runs. Multifrequency also
 needs its missing compatible input profile and a check of radial support before
 interpolation. CI's ordinary workflow runner does not execute these manual studies.
+
+Radial mass calls now form density explicitly as `np.abs(sd)**2` before calling
+`massVal`. All import paths use the same density integral; see the
+[migration note](../../docs/migration.md#radial-mass-one-density-contract).
+The archived notebooks retain the old amplitude calls and must be adapted in a
+working copy before execution. The new density interpolation can slightly change
+reported radial masses on a finite grid; the evolution's initial fields are unchanged.

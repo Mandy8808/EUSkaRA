@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Fetch reference profile and notebooks used by tests
-        run: git lfs pull --include="profiles/profiles_const_lam_0_n_0_1.npz,notebooks/spectral/*.ipynb,notebooks/gravity_boundary_study/0[1-4]*.ipynb,notebooks/simulations/scalar/gaussian.ipynb" --exclude=""
+        run: git lfs pull --include="profiles/profiles_const_lam_0_n_0_1.npz,notebooks/spectral/*.ipynb,notebooks/gravity_boundary_study/0[1-4]*.ipynb,notebooks/simulations/scalar/gaussian.ipynb,notebooks/frontal_collisions/*.ipynb,notebooks/momentum_study/*.ipynb" --exclude=""
 
       - name: Set up Python
         uses: actions/setup-python@v6

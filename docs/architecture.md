@@ -1,13 +1,18 @@
 # Architecture and simulation flow
 
+**English** · [Español](es/architecture.md)
+
 ## Package boundaries
 
-Euskera is one scientific package with two primary workflows:
+Euskera is one scientific package with three related numerical workflows.
+The [code guide](code-guide/index.md) follows their function calls and data
+contracts, including [how to extend them](code-guide/extensions.md).
 
 | Namespace | Responsibility |
 | --- | --- |
 | `euskera.evolution` | Three-dimensional field evolution and potential solving |
 | `euskera.backgrounds` | Radial background solutions, shooting and profile construction |
+| `euskera.spectral` | Linear perturbation operators and eigenvalue analysis |
 
 These workflows are related but independent:
 
@@ -15,9 +20,12 @@ These workflows are related but independent:
 flowchart LR
     Backgrounds[Background construction]
     Simulations[Dynamical simulation]
+    Spectral[Spectral stability]
     Shared[Shared observables and visualization]
 
     Backgrounds --> Shared
+    Backgrounds -. interpolated profiles .-> Spectral
+    Spectral --> Shared
     Simulations --> Shared
     Backgrounds -. optional profile .-> Simulations
 ```
@@ -161,13 +169,21 @@ isolated gravity. `absorber.py` prepares and applies a damping operator; it is
 not a separate time integrator. `evolve.py` builds these components and passes
 them to the selected route.
 
-The old `evolut_routines.py`, `absorbing_evolution.py` and `dispatcher.py` files
-at the evolution root are small compatibility aliases. Their numerical code
-exists only under `integrators/`; new imports should use that package. The
-aliases share module state, so legacy backend overrides still reach the same
-implementation. See [migration](migration.md#evolution-integrator-imports).
+Integrator implementations live only under `integrators/`; the former root
+compatibility modules have been removed. Direct callers must use the canonical
+paths in [migration](migration.md#evolution-integrator-imports).
 
 ## Model registry
+
+The single source of built-in model definitions is
+[models/registry.py](../euskera/models/registry.py). Each `ModelDefinition` brings
+together a constructor, accepted parameter types, a contribution validator,
+early required keys and optional constraints on resolved evolution settings.
+`Models` composes them; `validate_models` validates contributions and
+`validate_model_evolution` applies run constraints without model-name branches
+in `evolve`. `dict_type` returns a copy of the registered schema, and the old
+constructor map remains a compatibility access derived at import. See the
+[extension recipe](code-guide/extensions.md#add-an-initial-model).
 
 The built-in model names are:
 
@@ -213,6 +229,6 @@ output is invoked by `evolve.py`; writer preparation stays in `preparation/outpu
 `RealFFT`/`ComplexFFT`. Complex wave transforms use axes `(1, 2, 3)`; real
 potential transforms use `(0, 1, 2)` with explicit inverse shape. Periodic
 Poisson retains its lazy plan creation and original NumExpr arithmetic. VGF
-retains a temporary 4N ESTIMATE inverse and persistent 2N plans. The old
-`gravity.fft_backend` path is a module alias. Compatibility backend flags in
-legacy integrator modules are retained; their plan construction is shared.
+retains a temporary 4N ESTIMATE inverse and persistent 2N plans. Gravity solvers
+import the shared `evolution.fft_backend` directly. Backend overrides in the
+canonical integrator modules remain available; their plan construction is shared.

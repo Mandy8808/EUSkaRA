@@ -1,5 +1,7 @@
 # Scientific background
 
+**English** · [Español](es/backgrounds.md)
+
 Euskera evolves self-gravitating fields on a three-dimensional Cartesian
 grid. The Schrödinger–Poisson (SP) system describes a non-relativistic
 self-gravitating scalar field; the Gross–Pitaevskii–Poisson (GPP) extension
@@ -32,13 +34,13 @@ The main scientific references are:
 - [arXiv:2208.13221](https://arxiv.org/pdf/2208.13221) for the numerical
   boundary-value methodology implemented by the fitting helper.
 
-For additional equations, derivations and bibliography, see
-[`references/main.tex`](../references/main.tex) and
-[`references/bibliografía.bib`](../references/bibliografía.bib).
-The repository also contains the generated
-[`SP_system.pdf`](../references/SP_system.pdf) when available. Numerical
-helpers and public names are listed in the [API guide](api.md); the data flow
-is described in [architecture](architecture.md).
+The [mathematical manual](../references/Euskera_manual_en.pdf) explains current
+conventions and connects equations to functions. Its [LaTeX source and the
+complementary SP derivation](../references/README.md) are versioned alongside
+both regenerated PDFs. See [normalizations and verification](theory/conventions.md)
+before passing profiles between pipelines. Numerical helpers and public names
+are listed in the [API guide](api.md); the data flow is described in
+[architecture](architecture.md).
 
 Background solvers do not own plotting configuration. For diagnostic plots,
 use `euskera.visualization.background_plots`; this keeps solver modules

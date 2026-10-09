@@ -5,7 +5,7 @@ sections 2 and 4. Cubic grids only; density is zero outside the box.
 """
 import numpy as np
 from .base import validate_density
-from .fft_backend import RealFFT, inverse_real_once, resolve_backend
+from ..fft_backend import RealFFT, inverse_real_once, resolve_backend
 
 
 class VGFSolver:

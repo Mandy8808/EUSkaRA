@@ -3,6 +3,10 @@
 import numpy as np
 import numexpr as ne
 
+from ._initialization import allocate_wavefunction as _allocate_wavefunction
+from ._initialization import create_grid_and_wavefunction as _create_grid_and_wavefunction
+from ._initialization import validate_radial_parameter_shapes as _validate_radial_parameter_shapes
+
 from numba import njit, prange, set_num_threads
 
 try:
@@ -12,7 +16,6 @@ except ImportError:
     pyfftwOpt = False  
 
 
-from euskera.core import grids as gd
 from euskera.tools import tools as to
 ###################################################################################################
 
@@ -30,33 +33,13 @@ class Soli_Model():
         self.parameters_mod = parameters_mod
     
     def validate_parameters(self, field_components):
-        """Validates the input parameters for configuration and component correctness."""
-        param_config = {"positions": 3, "velocities": 3, "phases": 1, "alphas": 1, "dr": 1}
-        param_components = {"profiles": field_components, "betas": field_components}
-        
-        # Validate configuration parameters
-        for name, expected in param_config.items():
-            for element in self.parameters_mod.get(name, []):
-                if len(element) != expected:
-                    raise ValueError(f"Parameter '{name}' must have {expected} elements, but got {len(element)}.")
-        
-        # Validate component parameters
-        for name, expected in param_components.items():
-            for element in self.parameters_mod.get(name, []):
-                if len(element) != expected:
-                    raise ValueError(f"Parameter '{name}' must have {expected} elements, but got {len(element)}.")
+        """Validate contribution-vector and component lengths for this model."""
+        _validate_radial_parameter_shapes(self.parameters_mod, field_components)
     
     def initialize_wavefunction(self, resol, field_components=None):
-        """Allocates memory for the wavefunction psi."""
-        # Create aligned zero-filled arrays for the temporal funct components
-        # Use pyFFTW if available, otherwise fallback to NumPy
-
-        shape = (resol, resol, resol)
-        if field_components: 
-            shape = (field_components,) + shape
-
-        out = pyfftw.zeros_aligned(shape, dtype='complex128') if self.pyfftwOpt else np.zeros(shape, dtype='complex128')
-        return out
+        """Allocate a zero complex128 field using this model's selected backend."""
+        zeros = pyfftw.zeros_aligned if self.pyfftwOpt else np.zeros
+        return _allocate_wavefunction(resol, field_components, zeros=zeros)
 
     def add_soliton(self, psi, coord, field_components, parameters_simulation):
         """Computes the initial soliton profiles and updates psi."""
@@ -98,24 +81,19 @@ class Soli_Model():
     def apply(self, field_components, parameters_simulation, grid_data=None, psi=None):
         """Initializes an soliton-boson field in a 3D grid"""
 
-        if (psi is None) != (grid_data is None): raise ValueError("psi and grid arrays must be both provided or both None")
+        if (psi is None) != (grid_data is None):
+            raise ValueError("psi and grid arrays must be both provided or both None")
 
         build_grid = psi is None
         
         # Grid generation
         if build_grid:
-            # Extract simulation parameters from dictionary
-            resol = parameters_simulation.get("resol", 128)
-            gridlength = parameters_simulation.get("gridlength", 1.0)
-
-            # Generate spatial grids and distance array
-            [xarray, yarray, zarray], distarray = gd.RealGrid(gridlength=gridlength, resol=resol)
-            grid_data = [xarray, yarray, zarray, distarray]
-
-            # Allocate wavefunction
-            psi = self.initialize_wavefunction(parameters_simulation["resol"], field_components)
-        else:
-            xarray, yarray, zarray, distarray = grid_data
+            grid_data, psi = _create_grid_and_wavefunction(
+                parameters_simulation["resol"],
+                parameters_simulation.get("gridlength", 1.0),
+                field_components, self.initialize_wavefunction,
+            )
+        xarray, yarray, zarray, distarray = grid_data
         
         # Apply Soliton
         # Puting the soliton profiles on Psi
@@ -147,18 +125,20 @@ def build_soliton(funct, psi, radial_profile,
     Parameters:
     - psi: Configuration Wavefunction.
     - funct: wave function
-    - fInt: Function that computes the soliton profile.
+    - radial_profile: One-dimensional sampled amplitudes (sequence or NumPy array).
     - grid: Tuple containing (xarray, yarray, zarray).
     - velocity: Tuple (velx, vely, velz).
-    - param: Tuple (beta, phase, positionCen, alpha).
+    - param: Tuple (beta, phase, positionCen, alpha); the center accepts a sequence or array.
     - Plim: Utilises soliton profile array out to dimensionless radius (default: 5.6).
     
     Returns:
     - psi: Wavefunction.
-    - funct: Soliton profile before multiuply by the factor: exp(i(alpha beta t +vect{v}*vect{x}-1/2|v|^2 t))
     """
     
     beta, phase, positionCen, alpha = param 
+    # Keep Python sequences at the API boundary, not inside compiled kernels.
+    positionCen = np.asarray(positionCen)
+    radial_profile = np.asarray(radial_profile)
     xarray, yarray, zarray = grid
     velx, vely, velz = velocity
 
@@ -181,9 +161,10 @@ def initsoliton_kernel(funct, xarray, yarray, zarray, position,
     - funct: 3D NumPy array to store the soliton function values.
     - xarray, yarray, zarray: 3D NumPy arrays representing spatial coordinates.
     - position: NumPy array (x, y, z) indicating the soliton center.
-    - fInt: Tuple (dr, sigV) for interpolation.
-    - rmax: Maximum radius for the soliton (default 5.6).
-    - alpha: Scaling factor (default None).
+    - radial_profile: One-dimensional NumPy array of uniformly sampled amplitudes.
+    - Plim: Cutoff in the scaled radial coordinate (default 5.6).
+    - alpha: Amplitude/radius scaling factor (default 1.0); None disables scaling.
+    - delta_x: Radial sample spacing (default 1e-5).
 
     Returns:
     - Updated `funct` array with soliton values.

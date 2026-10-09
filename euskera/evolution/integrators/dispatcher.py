@@ -4,11 +4,6 @@ from .state import EvolutionState
 from .grids import EvolutionGrids
 from . import pkp, absorbing
 
-# Old dispatcher attributes still refer to the same canonical modules.
-evolut_routines = pkp
-absorbing_evolution = absorbing
-
-
 def run_evolution(field_components, state: EvolutionState, params: IntegratorParameters, grids: EvolutionGrids, obj,
                   kvec, simulation_parameters, comp_conserv, data_save_obj,
                   info=False, output_schedule=None, *, time_plan, absorber=None, absorption_balance=None):

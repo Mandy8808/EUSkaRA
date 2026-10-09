@@ -33,6 +33,7 @@ def angular_average(density, coordinates, radial_edges, center=(0, 0, 0)):
     axes = [coordinates[a] for a in "xyz"] if isinstance(coordinates, Mapping) else coordinates
     if len(axes) != 3:
         raise ValueError("coordinates must contain three axes")
+
     vectors = []
     for i, axis in enumerate(axes):
         axis = np.asarray(axis, dtype=float)
@@ -41,27 +42,33 @@ def angular_average(density, coordinates, radial_edges, center=(0, 0, 0)):
         ):
             raise ValueError("coordinates must be vectors or sparse ij grids")
         axis = axis.reshape(-1)
+
         delta = np.diff(axis)
         if (axis.size < 2 or not np.isfinite(axis).all() or np.any(delta <= 0)
                 or not np.allclose(delta, delta[0], rtol=1e-7, atol=0)):
             raise ValueError("each coordinate axis must be finite, increasing and uniform")
         vectors.append(axis)
+
     center = np.asarray(center, dtype=float)
     if center.shape != (3,) or not np.isfinite(center).all():
         raise ValueError("center must contain three finite coordinates")
+
     edges = np.asarray(radial_edges, dtype=float)
     if (edges.ndim != 1 or edges.size < 2 or not np.isfinite(edges).all()
             or edges[0] < 0 or np.any(np.diff(edges) <= 0)):
         raise ValueError("radial_edges must be finite, nonnegative and strictly increasing")
+
     limit = min(min(v[-1] - c, c - v[0]) for v, c in zip(vectors, center))
     if edges[-1] > limit:
         raise ValueError("radial_edges extend beyond complete spheres inside the grid")
+
     values = np.asarray(density)
     shape = tuple(v.size for v in vectors)
     if values.ndim not in (3, 4) or values.shape[-3:] != shape:
         raise ValueError("density must have shape (nx, ny, nz) or (nt, nx, ny, nz)")
     if np.iscomplexobj(values) or not np.isfinite(values).all():
         raise ValueError("density must be real and finite; compute abs(psi)**2 first")
+
     xyz = np.meshgrid(*vectors, indexing="ij", sparse=True)
     radius = np.sqrt(sum((a - c)**2 for a, c in zip(xyz, center))).ravel()
     indices = np.searchsorted(edges, radius, side="right") - 1
@@ -72,6 +79,7 @@ def angular_average(density, coordinates, radial_edges, center=(0, 0, 0)):
     counts = np.bincount(indices, minlength=nr)
     snapshots = values[None] if values.ndim == 3 else values
     profiles = np.full((len(snapshots), nr), np.nan)
+
     for i, snapshot in enumerate(snapshots):
         sums = np.bincount(indices, weights=snapshot.ravel()[selected], minlength=nr)
         np.divide(sums, counts, out=profiles[i], where=counts > 0)
@@ -99,6 +107,7 @@ def temporal_average(profiles, times, *, t_start=None, t_end=None, cumulative=Fa
         raise ValueError("profiles leading axis must match times")
     if np.iscomplexobj(values) or np.isinf(values).any():
         raise ValueError("profiles must be real without infinities")
+
     values = values.astype(float)
     start = times[0] if t_start is None else float(t_start)
     end = times[-1] if t_end is None else float(t_end)
@@ -119,6 +128,7 @@ def temporal_average(profiles, times, *, t_start=None, t_end=None, cumulative=Fa
     areas = widths * (samples[:-1] + samples[1:]) / 2
     if not cumulative:
         return np.sum(areas, axis=0) / (end - start)
+
     means = np.full(samples.shape, np.nan)
     durations = (sample_times[1:] - start).reshape((-1,) + (1,) * (values.ndim - 1))
     means[1:] = np.cumsum(areas, axis=0) / durations

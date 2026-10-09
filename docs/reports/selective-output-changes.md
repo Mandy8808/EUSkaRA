@@ -111,6 +111,10 @@ The tables compare against a snapshot taken **at the start of this implementatio
 
 ### `euskera/evolution/evolut_routines.py`
 
+Historical source location for this report. The implementation now lives in
+`euskera/evolution/integrators/pkp.py`; the compatibility module was removed
+during the subsequent audit.
+
 +41 / −18 lines relative to the start of this implementation.
 
 | Previous lines | Current lines |
@@ -350,4 +354,3 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | Previous lines | Current lines |
 | --- | --- |
 | insertion after 1351222 | 1351223–1351232 |
-

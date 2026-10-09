@@ -1,5 +1,123 @@
 # Migration and compatibility
 
+**English** · [Español](es/migration.md)
+
+The [API policy and compatibility matrix](api-policy.md#compatibility-matrix)
+distinguish supported adapters from future cleanup candidates. Candidate status
+does not introduce a deprecation warning or removal date. This page records
+actual interface changes and how to adapt existing code.
+
+## Explicit package exports
+
+All package namespaces declare `__all__`. Existing Euskera functions/classes
+remain available, including the 89 root names, advanced model kernels and direct
+preparation services. The background package now uses explicit imports with the
+same 22 declared names. This change does not narrow the scientific API.
+
+Visualization exposes 21 explicit Euskera helpers. Its accidental dependency
+names `np`, `plt`, `mpl`, `font_manager`, `mcolors`, `cycler`,
+`LinearSegmentedColormap` and `LineCollection` have been removed from that
+package namespace. Import the dependencies directly:
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+import matplotlib.font_manager as font_manager
+import matplotlib.colors as mcolors
+from cycler import cycler
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.collections import LineCollection
+```
+
+`from euskera.visualization import *` now imports only its declared helper
+functions/classes, excluding dependencies and submodule objects. Direct submodule
+imports such as `from euskera.visualization import simulation_plots` remain
+available. See the [API guide](api.md#choosing-an-import) for recommended usage
+and the [generated export table](api-inventory.md#exports-by-package) for levels.
+
+## Nearest sampled value
+
+For a nonempty one-dimensional array of finite real samples, use NumPy directly.
+The first minimum is selected on a tie; keep the value and index separately:
+
+```python
+import numpy as np
+
+values = np.asarray([2., 4., 4.])
+target = 3.
+index = int(np.argmin(np.abs(values - target)))
+nearest = values[index]
+```
+
+The unused standalone nearest-value helper has been removed. This recipe is
+for sampled values, not interpolation, and assumes the input conditions above.
+
+## Archive consolidation
+
+Use `JoinFilesInOneZip` from `euskera.io` to consolidate NPZ snapshots. The
+unused multiprocessing writer and in-memory extractor have been removed.
+The current writer verifies the archive, publishes it and then deletes source
+snapshots by default (`cleanup_policy="after_success"`). On failure, keep sources
+and recovery files and retry with the same destination and policy. Duplicate
+members are rejected. See [storage tests](../tests/test_save_data.py).
+
+NPY members lose the `.npy` suffix while their payload bytes are preserved;
+other suffixes are retained. Code expecting every member name to be shortened
+by four characters must adapt to these actual names. The current writer does
+not reproduce that old transformation for arbitrary ZIP contents. The optional
+`incremental` policy deletes verified batches before publication and has weaker
+recovery guarantees if the partial archive becomes corrupt.
+
+Reading historical result archives remains supported. Retiring an unused writer
+does not require rewriting existing research files.
+
+## Run parameters
+
+Use `read_run_parameters` from `euskera.io` (also exported at the package root).
+The unused single-parameter text helpers and their root/tools exports have been
+removed. Pass the run directory, then select a key from the returned mapping:
+
+```python
+from euskera.io import read_run_parameters
+
+parameters = read_run_parameters("runs/my_simulation")
+resolution = parameters["resol"]
+optional_value = parameters.get("optional_key")
+```
+
+The reader prefers `run_metadata.json` and falls back to `parameters.txt` when
+JSON is absent. It parses text literals, preserving fractional values and lists;
+it does not force integer conversion from a fixed key table. Missing keys are
+absent from the mapping; indexing raises `KeyError`, while `.get()` returns its
+default. A run with neither metadata file returns an empty mapping. Supported
+historical text metadata remains readable.
+
+## 2D plotting
+
+Use `imagshow2D` from `euskera.visualization` (also exported at the package root).
+The unused legacy 2D implementation has been removed. The supported function
+returns `(fig, axes)`; the main axis is `axes[0]`, including single-panel plots.
+Use `filename`, `dpi` and `v_vals` to configure saving and color limits.
+
+## Central model definitions
+
+Built-in model names, configuration dictionaries, ordered composition and
+numerical builders are unchanged. `ModelDefinition` and `MODEL_DEFINITIONS`
+are new advanced exports from `euskera.models`; model-specific validation and
+run constraints now live beside each constructor/schema in
+[registry.py](../euskera/models/registry.py).
+
+For a new initial model, follow the
+[extension recipe](code-guide/extensions.md#add-an-initial-model): add one
+definition rather than independent name branches in `dict_type`, model
+validation and `evolve`. `dict_type(name)` remains available and returns a new
+dictionary. The legacy `models.models.MODEL_REGISTRY` is derived at import and
+preserves constructor overrides for known models; editing it alone does not
+register a complete model schema. Restart the interpreter after source changes.
+Direct builders retain their own checks for specialist use; full pre-allocation
+validation is performed by `evolve`.
+
 This release does **not** migrate the model API. `model_parameters` continues
 to be a dictionary mapping existing model names to lists of model-specific
 parameter dictionaries:
@@ -49,19 +167,24 @@ Integrator implementations now live together under `euskera.evolution.integrator
 The public `euskera.evolve`, `euskera.PKP`, and `euskera.Upotential` calls remain
 available. For direct module imports, use:
 
-| Existing import | Canonical import |
+| Removed import | Canonical import |
 | --- | --- |
 | `euskera.evolution.evolut_routines` | `euskera.evolution.integrators.pkp` |
 | `euskera.evolution.absorbing_evolution` | `euskera.evolution.integrators.absorbing` |
 | `euskera.evolution.dispatcher` | `euskera.evolution.integrators.dispatcher` |
+| `euskera.evolution.gravity.fft_backend` | `euskera.evolution.fft_backend` |
 
-The existing paths remain aliases to the same module objects, including their
-backend state. They do not contain separate implementations. The integration
-algorithms are preserved.
+The four old module paths have been removed in the current `1.2.0rc1` working
+version. Update direct imports before using this checkout. The dispatcher's old
+module attributes have also been removed: import `pkp` or `absorbing` from
+`euskera.evolution.integrators` directly. Apply backend overrides to the canonical
+modules. Three maintained absorber notebooks now use the canonical imports;
+their saved results and metadata were preserved. Numerical algorithms and
+public convenience calls are unchanged.
 
 The redundant standalone `num_steps` argument has been removed from `PKP`,
-`integrators.absorbing.evolve` and `run_evolution`, including their old module
-aliases. Direct callers must omit the argument between `distDat` and `obj`;
+`integrators.absorbing.evolve` and `run_evolution`. Direct callers must omit the
+argument between `distDat` and `obj`;
 temporal values now come from a required keyword argument `time_plan`.
 Direct callers of `PKP`, `integrators.absorbing.evolve` and `run_evolution`
 should supply `TimePlan(dt=ht, num_steps=num_steps, save_every=its_per_save)`
@@ -178,3 +301,37 @@ budget explicitly for large experiments, or `None` to disable this limit.
 include consolidation scratch space. See [output planning](output-planning.md).
 `read_output` now accepts classic NPZ/HDF5 and legacy field-name aliases as well
 as selective output. Its existing selections and result fields remain supported.
+
+## Radial mass: one density contract
+
+`euskera.massVal`, `euskera.observables.massVal` and the compatibility imports
+`euskera.tools.massVal` / `euskera.tools.tools.massVal` now refer to the **same
+function**, defined in `observables/background_conserv_quant.py`. It integrates
+`sigtot` as density without squaring it. The separate amplitude-squaring
+implementation has been removed.
+
+This is a deliberate correction to the root/tools API. If an old call passed a
+radial amplitude `s`, change it to:
+
+```python
+mass = euskera.massVal(r, np.abs(s)**2)
+```
+
+If it already passed density, do **not** square it again. For independent field
+components use `np.sum(np.abs(profiles)**2, axis=0)`, with profiles shaped
+`(components, radii)`. For coherent contributions to one component, sum their
+amplitudes before forming density. Use `gamma=1` only for reduced radial profiles
+whose physical amplitude is `r*s(r)`; an already physical density uses `gamma=0`.
+
+`quad` interpolates the density samples. This can differ at finite resolution
+from the removed implementation, which squared an interpolated amplitude.
+Recompute any derived mass values and check radial convergence when comparing
+old and new results. Current simulation notebooks now form density explicitly;
+archived notebooks retain their original bytes and require this migration before
+execution. Background profile construction already supplied squared profiles.
+
+`integrationMetho` accepts `quad`, `simpson`, `trapz` and `trapezoid`; the last two
+select the same SciPy trapezoidal implementation. Unknown methods now raise
+`ValueError`. Radii must be finite, nonnegative and strictly increasing; density
+must be finite, real, nonnegative and match the radial array. The default
+quadratic interpolator requires at least three samples.

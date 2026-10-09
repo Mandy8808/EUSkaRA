@@ -1,5 +1,7 @@
 # Running simulations
 
+**English** · [Español](es/simulations.md)
+
 Configure the physical model with dictionary-based `model_parameters`, then
 choose numerical evolution and output settings. The four model names are
 documented in [architecture](architecture.md) and their parameter shapes are

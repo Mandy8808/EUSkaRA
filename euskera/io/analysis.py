@@ -35,6 +35,7 @@ def iter_output(run, stream, *, start=0, stop=None, stride=1):
     """Yield one saved field sample at a time, selecting before loading payloads."""
     if start < 0 or stride <= 0 or (stop is not None and stop < start):
         raise ValueError('Invalid saved-sample selection')
+
     i = start
     previous = None
     while stop is None or i < stop:

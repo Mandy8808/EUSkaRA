@@ -10,7 +10,6 @@
 \usepackage{hyperref}
 \usepackage{amssymb}
 \usepackage{amsmath}
-\usepackage{physics}
 \usepackage{latexsym}
 \usepackage{float}
 \usepackage{booktabs}
@@ -33,6 +32,7 @@
 \usepackage{xfrac}
 \usepackage{xcolor}
 \usepackage{multirow}
+\setlength{\emergencystretch}{2em}
 
 \newcommand{\ket}[1]{ \left|#1\right>}
 \newcommand{\braket}[2]{\left< #1 | #2 \right>}
@@ -59,6 +59,11 @@ Universidad Autónoma Metropolitana-Cuajimalpa,
 \begin{document}
 
 \maketitle
+\begin{center}
+\small Corrected repository edition, 8 October 2026.\\
+For the current implementation, normalizations and limitations, see\\
+\texttt{euskera\_manual.tex} and \texttt{Euskera\_manual.pdf} in this directory.
+\end{center}
 
 
 \section*{Schrödinger-Poisson System}
@@ -136,7 +141,7 @@ However, when verifying whether this form satisfies the Schrödinger equation, i
 \end{equation}
 When expressing the solution in the eigenbasis of the position operator \( \hat{X} \), we obtain:
 \begin{equation}
-\label{eqn:Sch_solformal}
+\label{eqn:Sch_solformal_time}
     \Psi(t,\vec{x}) = \braket{\vec{x}}{\hat{U}(t,t_0) \big| \Psi(t_0)} = \int d^3 x' \, K(t,\vec{x}; t_0,\vec{x}') \, \Psi(t_0,\vec{x}'),
 \end{equation}
 where the propagator is defined as:
@@ -161,7 +166,9 @@ With this, the problem is formally solved for both the Schrödinger field \( \Ps
     \Psi(t,\vec{x}) &= \int d^3 x' \, K(t,\vec{x}; t_0,\vec{x}') \Psi(t_0,\vec{x}'), \quad \text{with } K(t,\vec{x}; t_0,\vec{x}') = \braket{\vec{x}}{\hat{U}(t,t_0) \big| \vec{x}'} \label{eqn:PsiSP} \\
     U(t,\vec{x}) &= \int d^3 x' \, G(\vec{x},\vec{x}') \, 4\pi G m |\Psi(t,\vec{x}')|^2, \quad \text{with } \nabla^2_{\vec{x}} G(\vec{x},\vec{x}') = \delta^{(3)}(\vec{x} - \vec{x}') \label{eqn:USP}
 \end{align}
-This is the furthest one can go in solving the system analytically and exactly.
+These are formal self-consistency relations: the propagator depends on the
+unknown field through its potential. They are not an explicit closed-form
+solution of the nonlinear initial-value problem.
 
 \section*{Adaptation of the Formal Solution for Implementation on a Computer}
 
@@ -175,7 +182,11 @@ This expression evolves the field $\Psi$ from an instant $t$ to an instant $t+\e
     \hat{U}(t+\epsilon,t)&=\hat{T}\left(e^{-\frac{i}{\hbar}\int_{t}^{t+\epsilon}\hat{H}(\overline{t})\,d\overline{t}} \right) \\
     \hat{U}(t+\epsilon,t)&=\mathbb{I}+\left(\frac{-i}{\hbar} \right)\int_{t}^{t+\epsilon}\hat{H}(t_1)\, dt_1+\left(\frac{-i}{\hbar} \right)^2\int_{t}^{t+\epsilon}dt_{1}\int_{t}^{t_{1}}dt_{2} \, \hat{H}(t_{1})\hat{H}(t_{2})+...
 \end{align}
-Recall that the time-ordering operator is required because, in general, $[\hat{H}(t_1),\hat{H}(t_2)]\neq 0$. However, this issue only appears at order $\mathcal{O}(\epsilon^2)$. If we use the expression without the time-ordering operator and commute the Hamiltonians, the Schrödinger equation is still satisfied. Since $[\hat{H}(t_1),\hat{H}(t_2)]\sim \mathcal{O}(\epsilon)$, the discrepancy between the incorrect and correct expressions is of order $\epsilon^3$. As we are taking $\epsilon \rightarrow 0$, if we allow for an error of order $\epsilon^3$, we can use the incorrect expression:
+For a smooth time-dependent external Hamiltonian, time ordering is required
+because $[\hat H(t_1),\hat H(t_2)]$ need not vanish. On a short interval the
+first neglected commutator contribution in the Magnus expansion is formally
+$\mathcal O(\epsilon^3)$. Under the corresponding regularity assumptions this
+justifies a local second-order approximation, rather than an exact identity:
 \begin{equation}
     \hat{U}(t+\epsilon,t)=e^{-\frac{i}{\hbar}\int_{t}^{t+\epsilon}\hat{H}(\overline{t}) \, d\overline{t}}+\mathcal{O}(\epsilon^3)
 \end{equation}
@@ -187,11 +198,11 @@ Performing the integral of the exponential and noting that in the Schrödinger p
 We have different forms for performing this integral of the gravitational potential energy, if we calculate the area under the curve in the limit $t+\epsilon \rightarrow t$, we can do a Taylor expansion of the integrand around $t$, the result is:
 \begin{equation}
 \label{eqn:IntVPyUltraLight}
-    \int_{t}^{t+\epsilon}V(\overline{t},\hat{x})d\overline{t}=\frac{1}{2}\left[V(t,\hat{x}+V(t+\epsilon,\hat{x}) \right]+\mathcal{O}(\epsilon^3)
+    \int_{t}^{t+\epsilon}V(\overline{t},\hat{x})d\overline{t}=\frac{\epsilon}{2}\left[V(t,\hat{x})+V(t+\epsilon,\hat{x}) \right]+\mathcal{O}(\epsilon^3)
 \end{equation}
 This is the identity that PyUltraLight\cite{edwards2018pyultralight} uses. Nevertheless, i-Spin\cite{jain2023spin} uses a different identity, it expands the integrand around $t+\frac{\epsilon}{2}$ and the result is:
 \begin{equation}
-    \label{eqn:IntViSpin}\int_{t}^{t+\epsilon}V(\overline{t},\hat{x})d\overline{t}=V\left(t+\frac{\epsilon}{2},\hat{x}\right)+\mathcal{O}(\epsilon^3)
+    \label{eqn:IntViSpin}\int_{t}^{t+\epsilon}V(\overline{t},\hat{x})d\overline{t}=\epsilon V\left(t+\frac{\epsilon}{2},\hat{x}\right)+\mathcal{O}(\epsilon^3)
 \end{equation}
 Using the PyUltraLight's way, we use the identity of the equation \ref{eqn:IntVPyUltraLight} to perform the integral, the time-evolution operator is:
 \begin{equation}
@@ -246,7 +257,7 @@ Applying the Laplacian to the Green’s function gives:
 \begin{align}
     \nabla^2_{x} G(\vec{x},\vec{x}')&= \delta^{(3)}(\vec{x}-\vec{x}') \\
     \nabla^2_{x} \int \frac{d^{3}k}{(2\pi)^{3/2}} \overline{G}(\vec{k},\vec{x}')e^{i\vec{k}\cdot\vec{x}}&=\int \frac{d^{3}k}{(2\pi)^3}e^{i\vec{k}\cdot (\vec{x}-\vec{x}')} \\
-    \nabla^2_{x} \int \frac{d^{3}k}{(2\pi)^{3/2}} \overline{G}(\vec{k},\vec{x}')(-|\vec{k}|^2)e^{i\vec{k}\cdot\vec{x}} &= \int \frac{d^{3}k}{(2\pi)^3}e^{i\vec{k}\cdot (\vec{x}-\vec{x}')}
+    \int \frac{d^{3}k}{(2\pi)^{3/2}} \overline{G}(\vec{k},\vec{x}')(-|\vec{k}|^2)e^{i\vec{k}\cdot\vec{x}} &= \int \frac{d^{3}k}{(2\pi)^3}e^{i\vec{k}\cdot (\vec{x}-\vec{x}')}
 \end{align}
 Comparing both expressions, we obtain:
 \begin{equation}
@@ -254,7 +265,7 @@ Comparing both expressions, we obtain:
 \end{equation}
 Substituting this into the formal solution and identifying Fourier transforms:
 \begin{align}
-    U(t,\vec{x})&=\left(\int \frac{d^{3}k}{(2\pi)^{3/2}}e^{i\vec{k}\cdot \vec{x}}\left[-\frac{1}{|\vec{k}|^2} \right]\int \frac{d^{3}x'}{(2\pi)^{3/2}}e^{-i\vec{k}\cdot \vec{x}'}4\pi G m \Psi(t,\vec{x}')|^2 \right) \label{eqn:UTE}\\
+    U(t,\vec{x})&=\left(\int \frac{d^{3}k}{(2\pi)^{3/2}}e^{i\vec{k}\cdot \vec{x}}\left[-\frac{1}{|\vec{k}|^2} \right]\int \frac{d^{3}x'}{(2\pi)^{3/2}}e^{-i\vec{k}\cdot \vec{x}'}4\pi G m |\Psi(t,\vec{x}')|^2 \right) \label{eqn:UTE}\\
     U(t,\vec{x})&=\mathcal{F}^{-1}_{\vec{k},\vec{x}}\left( -\frac{1}{|\vec{k}|^2} \mathcal{F}_{\vec{k},\vec{x}'}\left(4 \pi G m |\Psi(t,\vec{x}')|^2 \right) \right)
 \end{align}
 Using forward and inverse Fourier transforms, this expression allows us to compute the gravitational potential $U(t,\vec{x})$ associated with a configuration $\Psi(t,\vec{x})$.
@@ -274,24 +285,34 @@ In our dimensionless convention, we retain the factor \( \frac{1}{2} \) in the k
 \end{align}
 We denote dimensionless quantities without subscript and physical quantities with the subscript "phys". The SP system in this dimensionless convention becomes:
 \begin{align}
-    -i\frac{\partial \Psi}{\partial t}&=-\frac{1}{2}\nabla^2 \Psi+U\Psi \\
+    i\frac{\partial \Psi}{\partial t}&=-\frac{1}{2}\nabla^2 \Psi+U\Psi \\
     \nabla^2 U&=4\pi |\Psi|^2
 \end{align}
+In a periodic numerical box, the zero Fourier mode is fixed to zero. The
+Poisson solve then uses the source $4\pi(|\Psi|^2-\langle|\Psi|^2\rangle)$;
+the free-space formulas above have a different boundary condition.
+The sign convention is $i\partial_t\Psi=H\Psi$, hence a stationary mode
+has time dependence $\exp(-iEt)$. The kinetic multiplier used by Euskera is
+$\exp(-i\Delta t\,|\vec{k}|^2/2)$ and a potential half-step multiplies the
+field by $\exp(-i\Delta t\,U/2)$. The earlier minus sign on the left-hand
+side of the dimensionless equation was a typographical error; the numerical
+integrator uses the convention written here.
+
 \subsection*{Functioning of the PyUltraLight code}
 In physical variables, the expression for \( \Psi_{\text{phys}}(t+\epsilon,\vec{x}) \) is known (equation \ref{eqn:psiTE}). To express it in dimensionless variables, we note:
 \begin{align}
    \epsilon&=4\pi \frac{G^2 m_0^5}{\hbar^3}\epsilon_{\text{phys}} \\
    \vec{p}&=\frac{1}{\sqrt{4\pi}}\frac{\hbar}{Gm_0^3}\vec{p}_{\text{phys}}
 \end{align}
-Thus, in dimensionless variables:
+Thus, in dimensionless variables, with $\vec{k}$ the angular wave number:
 \begin{align}
-    \Psi(t+\epsilon,\vec{x}) &= e^{\left[-\frac{i}{\hbar} \frac{\epsilon}{2} V(t+\epsilon,\vec{x}) \right]} 
-    \bigg(\int \frac{d^{3}p}{(2 \pi \hbar)^{3/2}}e^{\frac{i\vec{p}\cdot \vec{x}}{\hbar}}e^{\left[-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{\hat{p}^2}{m}  \right]} \nonumber \\
-    &\quad \int \frac{d^{3}x'}{(2\pi \hbar)^{3/2}}e^{-\frac{i\vec{p}\cdot \vec{x}'}{\hbar}}e^{\left[ -\frac{i}{\hbar}\frac{\epsilon}{2}V(t,\vec{x}')\right]} \Psi(t,\vec{x}') \bigg) \\
-    \Psi(t+\epsilon,\vec{x}) &= \exp\left[-\frac{i}{\hbar}\frac{\epsilon}{2}V(t+\epsilon,\vec{x}) \right] 
-    \mathcal{F}^{-1}_{\vec{p},\vec{x}}\bigg(\exp\left[-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{\hat{p}^2}{m} \right] \nonumber \\
-    &\quad \mathcal{F}_{\vec{p},\vec{x}'} \left( \exp\left[-\frac{i}{\hbar}\frac{\epsilon}{2}V(t,\vec{x}') \right] \Psi(t,\vec{x}') \right) \bigg)
-\label{eqn:Psi PyUltralight}
+ \Psi(t+\epsilon,\vec{x})={}&
+ e^{-i\epsilon U(t+\epsilon,\vec{x})/2}
+ \mathcal{F}^{-1}_{\vec{k},\vec{x}}\Big[
+ e^{-i\epsilon |\vec{k}|^2/2} \nonumber\\
+ &\qquad\mathcal{F}_{\vec{x}',\vec{k}}
+ \big[e^{-i\epsilon U(t,\vec{x}')/2}\Psi(t,\vec{x}')\big]\Big]
+ \label{eqn:Psi PyUltralight}
 \end{align}
 Therefore, to compute the Schrödinger field at time \( t+\epsilon \), we need to know the gravitational potential at times \( t \) and \( t+\epsilon \).\\
 To compute the gravitational potential, we must solve Poisson’s equation. In physical variables, the expression for \( U_{\text{phys}}(t,\vec{x}) \) is known (equation \ref{eqn:UTE}). In dimensionless variables:
@@ -300,7 +321,7 @@ To compute the gravitational potential, we must solve Poisson’s equation. In p
 \end{equation}
 Then:
 \begin{align}
-    U(t,\vec{x})&=\left(\int \frac{d^3 k}{(2\pi)^{3/2}}e^{i\vec{k}\cdot \vec{x}} \left[\frac{-1}{|\vec{k}|^2} \right]\int \frac{d^{3}x'}{(2\pi)^{3/2}}e^{-\vec{k}\cdot \vec{x}'}4\pi |\Psi(t,\vec{x}')|^2 \right) \\
+    U(t,\vec{x})&=\left(\int \frac{d^3 k}{(2\pi)^{3/2}}e^{i\vec{k}\cdot \vec{x}} \left[\frac{-1}{|\vec{k}|^2} \right]\int \frac{d^{3}x'}{(2\pi)^{3/2}}e^{-i\vec{k}\cdot \vec{x}'}4\pi |\Psi(t,\vec{x}')|^2 \right) \\
     U(t,\vec{x})&=\mathcal{F}_{\vec{k},\vec{x}}^{-1}\left(-\frac{1}{|\vec{k}|^2}\mathcal{F}_{\vec{k},\vec{x}'}\left(4\pi |\Psi(t,\vec{x}')|^2 \right) \right) \label{eqn:U PyUltralight}
 \end{align}
 Combining everything discussed so far, we now understand how to study the evolution of the Schrödinger field \( \Psi(t,\vec{x}) \). From equation \ref{eqn:Psi PyUltralight}, we see that starting from \( \Psi(t,\vec{x}) \), we multiply by \( \text{exp}\left[-i\frac{\epsilon}{2}U(t,\vec{x}) \right] \) (after solving Poisson’s equation), and then compute its Fourier transform:
@@ -312,7 +333,7 @@ Then, we multiply by \( \text{exp}\left[-i\frac{\epsilon}{2}|\vec{p}|^2 \right] 
     \mathcal{F}_{\vec{p},\vec{x}}^{-1}\left( \text{exp}\left[-i\frac{\epsilon}{2}|\vec{p}|^2 \right]\mathcal{F}_{\vec{p},\vec{x}'}\left(\text{exp}\left[ -i\frac{\epsilon}{2}U(t,\vec{x})\right] \Psi(t,\vec{x}') \right) \right)=\int \frac{d^{3}p}{(2\pi)^{3/2}}e^{i\vec{p}\cdot \vec{x}} \\ \text{exp}\left[-i\frac{\epsilon}{2}|\vec{p}|^2 \right] \mathcal{F}_{\vec{p},\vec{x}'}\left(\text{exp}\left[ -i\frac{\epsilon}{2}U(t,\vec{x})\right] \Psi(t,\vec{x}') \right)
 \end{multline}
 Finally, we multiply the result by \( \text{exp}\left[ -i\frac{\epsilon}{2}U(t+\epsilon,\vec{x})\right] \) to obtain \( \Psi(t+\epsilon,\vec{x}) \).\\
-This last step may seem problematic, since to calculate \( U(t+\epsilon,\vec{x}) \), we would need to know \( \Psi(t+\epsilon,\vec{x}) \), which is exactly what we seek. However, we must remember that the source of \( U(t+\epsilon,\vec{x}) \) is not \( \Psi(t+\epsilon,\vec{x}) \) but rather \( 4\pi |\Psi(t+\epsilon,\vec{x})|^2 \), so a global phase in \( \Psi(t+\epsilon,\vec{x}) \) does not affect \( U(t+\epsilon,\vec{x}) \). Precisely, \( \text{exp}\left[-i\frac{\epsilon}{2}U(t+\epsilon,\vec{x}) \right] \) is a phase, so to compute \( U(t+\epsilon,\vec{x}) \), we don’t need to know it. It is sufficient to use:
+This last step may seem problematic, since to calculate \( U(t+\epsilon,\vec{x}) \), we would need to know \( \Psi(t+\epsilon,\vec{x}) \), which is exactly what we seek. However, we must remember that the source of \( U(t+\epsilon,\vec{x}) \) is not \( \Psi(t+\epsilon,\vec{x}) \) but rather \( 4\pi |\Psi(t+\epsilon,\vec{x})|^2 \), so a pointwise real-potential phase rotation of \( \Psi(t+\epsilon,\vec{x}) \) does not affect \( U(t+\epsilon,\vec{x}) \). Precisely, \( \text{exp}\left[-i\frac{\epsilon}{2}U(t+\epsilon,\vec{x}) \right] \) is a phase, so to compute \( U(t+\epsilon,\vec{x}) \), we don’t need to know it. It is sufficient to use:
 \begin{equation}
     \mathcal{F}_{\vec{p},\vec{x}}^{-1}\left( \text{exp}\left[-i\frac{\epsilon}{2}|\vec{p}|^2 \right]\mathcal{F}_{\vec{p},\vec{x}'}\left(\text{exp}\left[ -i\frac{\epsilon}{2}U(t,\vec{x})\right] \Psi(t,\vec{x}') \right) \right)
 \end{equation}
@@ -345,14 +366,14 @@ Where:
     \left\{ \begin{array}{rcl}
 \exp\left[-i\epsilon U(t+2\epsilon,\vec{x}) \right] 
     \mathcal{F}_{\vec{p},\vec{x}}^{-1}
-    \exp\left[-i\frac{\epsilon}{2}|\vec{p}|^2 \right] \mathcal{F}_{\vec{p},\vec{x}'} &\rightarrow \text{First step} \\
+    \exp\left[-i\frac{\epsilon}{2}|\vec{p}|^2 \right] \mathcal{F}_{\vec{p},\vec{x}'} &\rightarrow \text{Second step} \\
 \exp\left[-i\epsilon U(t+\epsilon,\vec{x}) \right] 
     \mathcal{F}_{\vec{p}',\vec{x}'}^{-1}
     \exp\left[-i\frac{\epsilon}{2}|\vec{p}|^2 \right] 
-    \mathcal{F}_{\vec{p}',\vec{x}''} &\rightarrow \text{Second step} \\
+    \mathcal{F}_{\vec{p}',\vec{x}''} &\rightarrow \text{First step} \\
 \end{array}\right.
 \end{equation}
-Schematically, we can write:
+Schematically, with the ordered product placing larger j to the left, we can write:
 \begin{multline}
     \Psi(t+n\epsilon)=\text{exp}\left[i\frac{\epsilon}{2}U(t+n\epsilon) \right] \left\{\prod_{j=1}^{n}\text{exp}\left[-i\epsilon U(t+j\epsilon) \right] \mathcal{F}^{-1}\text{exp}\left[-i\frac{\epsilon}{2}|\vec{p}|^2 \right] \mathcal{F}\right\} \\ \text{exp}\left[-i\frac{\epsilon}{2}U(t) \right]\Psi(t)
 \end{multline}
@@ -372,14 +393,17 @@ The time evolution operator in i-Spin then takes the form:
     \hat{U}(t+\epsilon,t)&=\exp\left[-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{\hat{p}^2}{m}-\frac{i}{\hbar}\epsilon V\left(t+\frac{\epsilon}{2},\hat{x} \right) \right]+\mathcal{O}(\epsilon^3) \\
     \hat{U}(t+\epsilon,t)&=\exp \left[-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{\hat{p}^2}{2m} \right] \exp \left[ -\frac{i}{\hbar}\epsilon V\left( t+\frac{\epsilon}{2},\hat{x}\right)\right]\exp \left[-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{\hat{p}^2}{2m} \right]+\mathcal{O}(\epsilon^3) \label{eqn:Ui-Spin}
 \end{align}
-Following the Drift-Kick-Drift structure. The expression in equation \ref{eqn:Ui-Spin} can be verified using the Baker-Campbell-Hausdorff identity (equation \ref{eqn:BCH}). Repeating the previous steps, one can derive the expression for the propagator:
+This follows the Drift-Kick-Drift structure. Equation~\eqref{eqn:Ui-Spin}
+can be checked through the Baker-Campbell-Hausdorff expansion. In one spatial
+dimension, writing $h=\epsilon$ for clarity, its approximate propagator is
 \begin{multline}
- K(t+\epsilon,x;t,\vec{x}')=\frac{1}{(2\pi\hbar)^2}\int dp\,dx''\,dp''\, e^{\frac{ipx}{\hbar}}e^{-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{|\vec{p}|^2}{2m}}e^{-\frac{ipx''}{\hbar}} \\ e^{-\frac{i}{\hbar}\epsilon V\left(t+\frac{\epsilon}{2},\vec{x}''\right)}e^{\frac{ip''x''}{\hbar}}e^{-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{|\vec{p}''^2}{2m}}e^{-\frac{ip''x'}{\hbar}}
+ K(t+h,x;t,x')=\int\frac{dp\,dq\,dy}{(2\pi\hbar)^2}
+ e^{ip(x-y)/\hbar}e^{-ihp^2/(4m\hbar)}\\
+ e^{-ihV(t+h/2,y)/\hbar}e^{iq(y-x')/\hbar}e^{-ihq^2/(4m\hbar)}.
 \end{multline}
-From this, the expression for the Schrödinger field at time \( t+\epsilon \) can be obtained:
-\begin{multline}
-    \Psi(t+\epsilon,\vec{x})=\int\frac{dp}{\sqrt{2\pi\hbar}}e^{\frac{ipx}{\hbar}}e^{-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{p^2}{2m}}\int\frac{dx''}{\sqrt{2\pi\hbar}}e^{-\frac{ipx''}{\hbar}}e^{-\frac{i}{\hbar}\epsilon V\left(t+\frac{\epsilon}{2},x''\right)} \\ \int \frac{dp'}{\sqrt{2\pi \hbar}}e^{ip'x''}{\hbar}e^{-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{p'^2}{2m}}\int \frac{dx'}{\sqrt{2\pi \hbar}}e^{-\frac{ip'x'}{\hbar}}\Psi(t,x')
-\end{multline}
+The approximate next field is $\Psi(t+h,x)=\int dx'\,K(t+h,x;t,x')\Psi(t,x')$.
+The three-dimensional expression replaces all variables by vectors and the
+Fourier measure by the corresponding three-dimensional factors.
 By associating the integrals with forward and inverse Fourier transforms, we arrive at:
 \begin{multline}
     \Psi(t+\epsilon,x)=\mathcal{F}_{p,x}^{-1}\exp\left[-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{p^2}{2m} \right] \mathcal{F}_{p,x''}\exp\left[-\frac{i}{\hbar}\epsilon V\left(t+\frac{\epsilon}{2},x'' \right) \right] \\ \mathcal{F}_{p',x''}^{-1}\exp \left[-\frac{i}{\hbar}\frac{\epsilon}{2}\frac{p'^2}{2m} \right] \mathcal{F}_{p',x'}\Psi(t,x')

@@ -1,0 +1,88 @@
+[Inicio](../index.md) · [Estructura](../package-structure.md)
+
+<a id="stationary-solutions"></a>
+
+# Soluciones estacionarias
+
+[English](../../stationary-solutions/index.md) · **Español**
+
+Construye perfiles radiales, selecciona una familia y evalúa cantidades físicas
+antes de usar el perfil en estabilidad o evolución. El [recorrido de fondos](../code-guide/backgrounds.md)
+explica estado, shooting, retornos y transferencia entre pipelines.
+
+<a id="quick-start"></a>
+
+## Inicio rápido
+
+Empieza por el [notebook de perfiles (original)](../../../notebooks/workflows/background_profile.ipynb):
+integración, observables y gráficos. Es un problema inicial pequeño, no una
+solución ligada convergida. Para construir soluciones sigue los notebooks
+[lineal (original)](../../../notebooks/backgrounds/profile_linear.ipynb),
+[radial (original)](../../../notebooks/backgrounds/profile_radial.ipynb) o
+[multifrecuencia (original)](../../../notebooks/backgrounds/profile_multifrequency.ipynb).
+Consulta [dependencias (original)](../../../notebooks/workflows/README.md).
+
+<a id="theory-and-numerical-methods"></a>
+
+## Teoría y métodos numéricos
+
+- [Teoría de fondos](../theory/background-solutions.md): ecuaciones, familias y fronteras.
+- [Contexto de fondos](../backgrounds.md): referencias y módulos.
+- [Shooting](../workflows/background-shooting.md): frecuencias y nodos.
+- [Fitting](../workflows/background-fitting.md) y [corrección de frontera](../methods/boundary-value-method.md).
+
+<a id="implementation"></a>
+
+## Implementación
+
+```mermaid
+flowchart LR
+    S[Ecuaciones radiales] --> I[Integración y shooting]
+    I --> P[Extracción de perfiles]
+    P -. corrección opcional .-> F[Fitting]
+    P --> A[Extensión asintótica]
+    P --> Q[Cantidades físicas]
+```
+
+El orden exacto y las etapas opcionales dependen del notebook y la familia.
+La tabla ofrece navegación equivalente si el visor no admite enlaces de diagramas.
+
+| Rutina | Papel | Implementación |
+| --- | --- | --- |
+| `system` | Ecuaciones radiales | [Fuente](../../../euskera/backgrounds/systems.py) |
+| `freq_shoot` | Búsqueda de frecuencia | [Fuente](../../../euskera/backgrounds/shooting.py) |
+| `profilesFromSolut` | Extraer perfiles | [Fuente](../../../euskera/backgrounds/profiles.py) |
+| `fitting` | Corrección de frontera | [Fuente](../../../euskera/backgrounds/fitting.py) |
+| `extend` | Extensión | [Fuente](../../../euskera/backgrounds/asymptotics.py) |
+| `massVal` | Integral de masa | [Fuente](../../../euskera/observables/background_conserv_quant.py) |
+| `energEng` | Autovalor energético | [Fuente](../../../euskera/observables/background_conserv_quant.py) |
+
+<a id="physical-quantities-definition-and-calculation"></a>
+
+## Cantidades físicas: definición y cálculo
+
+Para radios `r` y suma de módulos cuadrados `sigtot`, `massVal` calcula
+
+$$M=\mathrm{fac}\int_{r_{min}}^{r_{max}}r^{2(\gamma+1)}\mathrm{sigtot}(r)\,dr.$$
+
+Por defecto `fac=4*pi`. Todos los imports públicos reciben densidad: usa
+`np.abs(s)**2`, o suma de módulos cuadrados de componentes independientes.
+`gamma=1` corresponde al perfil reducido radial con amplitud física `r*s(r)`;
+una densidad ya física usa `gamma=0`, también tras convertir un campo radial.
+Por defecto interpola e integra adaptativamente. `integrationMetho="simpson"`
+o `"trapezoid"` integran muestras; `"trapz"` es alias. Métodos desconocidos
+se rechazan. Consulta [migración](../migration.md#radial-mass-one-density-contract).
+Es integral de dominio finito: varía radio exterior y resolución al validar.
+
+`energEng` calcula $V_0-\int r^{2\gamma+1}\mathrm{sigtot}(r)\,dr$ en el
+intervalo suministrado. Ese autovalor es distinto del funcional de `Tf`, `Ff`
+y `EnFuncion` del mismo módulo.
+
+<a id="validation-and-next-steps"></a>
+
+## Validación y pasos siguientes
+
+Comprueba frontera, nodos y convergencia radial. Consulta [pruebas de fitting](../../../tests/test_background_fitting.py)
+y [workflows científicos](../../../tests/test_scientific_workflows.py).
+Continúa a [estabilidad](../spectral-stability/index.md) o usa un perfil apropiado
+para [evolución](../temporal-evolution/index.md), aplicando las [convenciones](../theory/conventions.md).

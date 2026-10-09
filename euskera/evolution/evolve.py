@@ -17,7 +17,7 @@ from euskera.evolution.integrators import dispatcher as ev, IntegratorParameters
 from euskera.models import models as md
 from euskera.visualization import simulation_plots as pl
 from euskera.tools import tools as to
-from euskera.models.validation import validate_models
+from euskera.models.validation import validate_models, validate_model_evolution
 from euskera.io.provenance import write_run_metadata
 from euskera.evolution.preparation import (
     resolve_configuration, prepare_time_plan, prepare_initial_conditions, prepare_gravity,
@@ -39,6 +39,42 @@ def evolve(model_parameters,
            output_config=None,
            diagnostics_config=None,
            info=False):
+    """Prepare, evolve and save a three-dimensional multicomponent field.
+
+    Parameters
+    ----------
+    model_parameters : dict[str, list[dict]]
+        Model names mapped to contributions, applied in insertion order.
+        Models builds complex128 psi with shape (field_components, N, N, N)
+        and real component densities; gravity uses their sum, shape (N, N, N).
+    field_components : int, optional
+        Positive number of independent field components; defaults to one.
+    salva_data_update, simulation_parameters_update, comp_conserv_update : dict, optional
+        Compatibility updates for output, evolution and diagnostics.
+    evolution_config, output_config, diagnostics_config : config object or mapping, optional
+        Canonical settings, taking precedence over the corresponding compatibility
+        updates. See EvolutionConfig, OutputConfig and DiagnosticsConfig.
+        Time starts at zero; tmax is a duration in code units.
+    info : bool, optional
+        Print model and integration information.
+
+    Returns
+    -------
+    None
+        Read saved results with euskera.io.read_output. The coordinator does not
+        return the final wavefunction or a synchronized EvolutionState.
+
+    Notes
+    -----
+    Creates parameters, provenance and selected output under OutputConfig.address.
+    Existing run output is protected by reserve_output. Writers consolidate on
+    success; a failed run may leave recoverable snapshots. Initial plotting is
+    optional. Model builders can update supplied wave arrays in place; preparation
+    containers retain array references. NumExpr/Numba thread settings may change.
+    Gravity boundary selection is independent of absorption. potential_backend
+    selects gravity FFTs; wave FFTs use pyFFTW when available, otherwise NumPy.
+    See docs/code-guide/evolution.md for shapes, time sampling and source flow.
+    """
 
     # Validate the requested models before resolving the run configuration.
     validate_models(model_parameters, field_components)
@@ -58,9 +94,7 @@ def evolve(model_parameters,
     comp_conserv = config.diagnostics
 
     # Validate model-dependent constraints and prepare the temporal plan.
-    if any(name != "gaussian_function" for name in model_parameters):
-        if simulation_parameters["Boverlap"] and simulation_parameters["Plim"] >= simulation_parameters["rmax"]:
-            raise ValueError("Plim must be less than rmax when Boverlap is enabled")
+    validate_model_evolution(model_parameters, simulation_parameters)
     time_plan = prepare_time_plan(config.evolution, config.output)
 
 

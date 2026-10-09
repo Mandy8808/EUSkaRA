@@ -26,6 +26,11 @@ def RealGrid(gridlength=10, resol=128):
         tuple: A tuple containing:
             - A list of 3 arrays (xarray, yarray, zarray) representing the grid coordinates.
             - An array (distarray) containing the radial distances from the origin for each point.
+
+        For N=resol, coordinate shapes are (N,1,1), (1,N,1), (1,1,N),
+        while distarray has shape (N,N,N). Coordinates are cell-centered,
+        spaced by gridlength/N, with half a cell excluded at each boundary.
+        New arrays are returned; there are no file effects.
     """
     # Generate a vector of grid points centered around zero
     gridvec = np.linspace(
@@ -51,12 +56,16 @@ def KGrid(gridlength=10, resol=128, realspace=False):
     Parameters:
         gridlength (float): Physical length of the grid in one dimension.
         resol (int): Resolution of the grid (number of points in each dimension).
-        realspace (boold -> default False): Reserved for future functionality (currently unused).
+        realspace (bool, default False): If True, use rfftfreq on the final
+            axis for real-input FFTs; otherwise use fftfreq on all axes.
 
     Returns:
         tuple: A tuple containing:
             - A list of 3 arrays (kxarray, kyarray, kzarray) representing the k-space coordinates.
             - An array (karray2) containing the squared magnitudes of the k-space vectors.
+              Shape (N, N, N) normally, or (N, N, N//2+1) for realspace=True.
+              Coordinates are sparse arrays in FFT order, in angular inverse
+              length units. No fftshift is applied. N is resol.
     """
     # Calculate the spacing in real space
     razonNum = float(gridlength/resol)

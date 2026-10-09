@@ -1,5 +1,7 @@
 # Boundary-value numerical method
 
+**English** · [Español](../es/methods/boundary-value-method.md)
+
 ## Reference
 
 The iterative boundary-value methodology implemented by the background

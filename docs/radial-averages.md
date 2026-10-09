@@ -1,5 +1,7 @@
 # Angular and temporal density averages
 
+**English** · [Español](es/radial-averages.md)
+
 Use `angular_average` and `temporal_average` from `euskera.observables`
 (or the package root) to turn full Cartesian density snapshots into radial
 profiles and a time-averaged profile. See the

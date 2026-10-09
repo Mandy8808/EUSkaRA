@@ -1,0 +1,68 @@
+[Inicio](index.md)
+
+<a id="package-structure"></a>
+
+# Estructura del paquete
+
+[English](../package-structure.md) · **Español**
+
+La [guía de código](code-guide/index.md) complementa este mapa con contratos,
+ejemplos completos y extensión. Flechas indican flujo conceptual y servicios
+compartidos, no todos los imports. Perfiles estacionarios son entradas opcionales
+a evolución; Gaussianas se construyen independientemente.
+
+```mermaid
+flowchart TD
+    B[Soluciones estacionarias: backgrounds] --> S[Estabilidad espectral: spectral]
+    B -. perfil .-> M[Campos iniciales: models]
+    M --> E[Evolución temporal: evolution]
+    G[Mallas: core] --> M
+    G --> E
+    B --> O[Cantidades físicas: observables]
+    E --> O
+    E --> I[Almacenamiento y lectores: io]
+    B --> V[Visualización]
+    S --> V
+    I --> V
+    click B "https://github.com/Mandy8808/Euskera/blob/main/docs/es/stationary-solutions/index.md" "Stationary solutions"
+    click S "https://github.com/Mandy8808/Euskera/blob/main/docs/es/spectral-stability/index.md" "Spectral stability"
+    click E "https://github.com/Mandy8808/Euskera/blob/main/docs/es/temporal-evolution/index.md" "Temporal evolution"
+    click M "https://github.com/Mandy8808/Euskera/blob/main/euskera/models/registry.py" "Model definitions"
+    click G "https://github.com/Mandy8808/Euskera/blob/main/euskera/core/grids.py" "Grid implementation"
+    click O "https://github.com/Mandy8808/Euskera/blob/main/euskera/observables/__init__.py" "Observables exports"
+    click I "https://github.com/Mandy8808/Euskera/blob/main/euskera/io/__init__.py" "I/O exports"
+    click V "https://github.com/Mandy8808/Euskera/blob/main/euskera/visualization/__init__.py" "Visualization exports"
+```
+
+Mermaid usa URLs GitHub completas para no resolver rutas fuera del documento.
+La tabla permite navegación local y visores sin diagramas interactivos.
+
+| Namespace | Responsabilidad | Explicación e implementación |
+| --- | --- | --- |
+| `backgrounds` | Sistemas, shooting, fitting, perfiles | [Guía](stationary-solutions/index.md), [fuente](../../euskera/backgrounds) |
+| `spectral` | Chebyshev, bloques, autovalores | [Guía](spectral-stability/index.md), [fuente](../../euskera/spectral) |
+| `evolution` | Potencial y pasos temporales | [Guía](temporal-evolution/index.md), [fuente](../../euskera/evolution) |
+| `core` | Mallas espaciales/Fourier | [Rutinas](../../euskera/core/grids.py) |
+| `models` | Campos iniciales y definiciones | [API](api.md#initial-models), [registro](../../euskera/models/registry.py), [composición](../../euskera/models/models.py) |
+| `observables` | Diagnósticos radiales/3D | [Radiales](stationary-solutions/index.md#physical-quantities-definition-and-calculation), [evolución](temporal-evolution/index.md#conserved-quantities-and-diagnostics), [promedios](radial-averages.md) |
+| `io` | Recursos, escritura, lectura | [Salida](output-planning.md), [fuente](../../euskera/io) |
+| `visualization` | Gráficos | [Guía](visualization.md), [fuente](../../euskera/visualization) |
+| `tools` | Parámetros, tiempo y auxiliares | [Fuente](../../euskera/tools/tools.py) |
+
+<a id="function-and-class-reference"></a>
+
+## Referencia de funciones y clases
+
+Usa [política API](api-policy.md) para elegir entradas y [inventario (referencia compartida, EN)](../api-inventory.md)
+para exportaciones, consumidores y limpieza propuesta. Poder importar no equivale
+a uso recomendado. Cada área enlaza rutinas a fuentes. El [mapa generado (referencia compartida, EN)](../package-map.md)
+lista módulos y símbolos públicos locales. Consulta [API](api.md) y
+[arquitectura](architecture.md). Firmas fuente son referencia de bajo nivel.
+
+<a id="maintaining-the-map"></a>
+
+## Mantener el mapa
+
+Regenera con `python scripts/generate_package_map.py` tras cambiar código.
+Actualiza área científica si cambia responsabilidad/contrato y comprueba enlaces
+según [desarrollo](development.md).

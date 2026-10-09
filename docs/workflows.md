@@ -1,5 +1,11 @@
 # Practical workflows
 
+**English** · [Español](es/workflows.md)
+
+For a function-by-function explanation before starting a research notebook,
+read the [code guide](code-guide/index.md). It includes complete small examples
+and the contracts needed to extend each pipeline.
+
 ## Start from a notebook
 
 The recommended workflow is to copy one of the notebooks in

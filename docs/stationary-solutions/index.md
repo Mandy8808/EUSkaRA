@@ -2,8 +2,13 @@
 
 # Stationary solutions
 
+**English** · [Español](../es/stationary-solutions/index.md)
+
 Construct radial background profiles, select a solution family and evaluate
 physical quantities before using the profile in a stability or evolution study.
+
+The [background code walkthrough](../code-guide/backgrounds.md) explains state
+ordering, shooting, profile returns and the hand-off to other pipelines.
 
 ## Quick start
 
@@ -54,10 +59,16 @@ computes
 
 $$M = \mathrm{fac}\int_{r_{min}}^{r_{max}}r^{2(\gamma+1)}\,\mathrm{sigtot}(r)\,dr.$$
 
-The default factor is $4\pi$. The radial-polarization representation uses
-$\gamma=1$; the other supported representations use $\gamma=0$.
+The default factor is $4\pi$. All public `massVal` imports use this density
+contract: pass `np.abs(s)**2` for one amplitude, or the sum of squared magnitudes
+for independent components. The reduced radial-polarization representation uses
+$\gamma=1$ (physical amplitude $r s(r)$); already physical density uses
+$\gamma=0$, including density computed from an already converted radial field.
 The default integration interpolates the samples and uses adaptive quadrature;
-Simpson and trapezoidal alternatives are also implemented. This is a finite-domain
+Use `integrationMetho="simpson"` or `"trapezoid"` for sampled quadrature
+(`"trapz"` is a supported alias). Unknown methods are rejected. See
+[migration](../migration.md#radial-mass-one-density-contract) for root/tools calls
+that previously passed amplitudes. This is a finite-domain
 integral, so changing the outer radius and resolution is part of validation.
 
 `energEng` evaluates $V_0-\int r^{2\gamma+1}\mathrm{sigtot}(r)\,dr$

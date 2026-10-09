@@ -1,5 +1,7 @@
 # Background solutions
 
+**English** · [Español](../es/theory/background-solutions.md)
+
 ## Scope
 
 This page documents the radial background problem used by Euskera. The
@@ -9,6 +11,8 @@ physical equations and background families follow
 The background workflow is independent from the three-dimensional dynamical
 simulation workflow. A computed profile can later be used as an initial model,
 but constructing the profile does not require running a simulation.
+Before transferring profiles, consult [normalizations and verification](conventions.md)
+and the [mathematical manual](../../references/Euskera_manual_en.pdf).
 
 ## Mathematical problem
 

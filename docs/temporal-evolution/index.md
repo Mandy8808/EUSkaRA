@@ -2,8 +2,13 @@
 
 # Temporal evolution
 
+**English** · [Español](../es/temporal-evolution/index.md)
+
 Prepare a three-dimensional initial field, evolve it and inspect physical
 diagnostics and saved outputs.
+
+The [evolution code walkthrough](../code-guide/evolution.md) traces preparation,
+stepping and storage, with array contracts and a complete executable example.
 
 ## Quick start
 
@@ -160,3 +165,27 @@ integration step, including with `info=False`. The percentage is completed
 steps divided by total steps. Output is flushed immediately; `info=True` adds
 route-specific timing/step messages. Preparation of fields, FFT plans and VGF
 kernels happens before this integration progress bar starts.
+
+## Time and phase convention
+
+The conservative evolution uses
+
+$$i\partial_t\psi_a = \left[-\frac12\nabla^2 + \phi
+  + \frac{\lambda}{2}\rho\right]\psi_a,\qquad
+  \rho=\sum_a|\psi_a|^2.$$
+
+Thus a Fourier mode with constant effective potential `V` evolves as
+`exp(-i*(k_squared/2 + V)*t)`. A potential half-kick has multiplier
+`exp(-i*dt*V/2)`. Both conservative and absorbing integration routes use this
+sign; absorption adds damping, not a reversal of phase rotation.
+
+The dimensionless SP equation in [the theoretical source](../../references/main.tex)
+had an erroneous minus sign on its left-hand side; it is corrected to `+i`.
+The integrators' numerical multipliers have not changed. Both the
+[regenerated derivation](../../references/SP_system.pdf) and the new
+[mathematical manual](../../references/Euskera_manual_en.pdf) include the correction.
+See [normalizations and verification](../theory/conventions.md) when connecting
+backgrounds and evolution. Analytic plane-wave checks in
+[phase-convention tests](../../tests/test_evolution_phase_convention.py) cover
+kinetic and constant-potential phases, self-interaction, both FFT backends and
+both absorbing schemes at zero damping, including different sampling cadences.

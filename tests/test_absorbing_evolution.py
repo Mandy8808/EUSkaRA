@@ -46,7 +46,8 @@ def test_run_saves_consistent_fields_and_balance(tmp_path, scheme, profile):
             output_config=euskera.OutputConfig(address=str(path),save_number=2,
                 data_save={'save_psi':True,'save_rho':True,'save_phi':True}),
             diagnostics_config={'Numb_Part':False,'Energ':False})
-    rows=list(csv.DictReader((path/'absorption_history.csv').open()))
+    with (path/'absorption_history.csv').open() as stream:
+        rows=list(csv.DictReader(stream))
     assert len(rows)==3
     assert float(rows[-1]['time'])==pytest.approx(.2)
     assert float(rows[-1]['mass_absorbed_total'])>0

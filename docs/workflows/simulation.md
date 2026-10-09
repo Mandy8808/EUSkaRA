@@ -1,5 +1,7 @@
 # Dynamical simulation workflow
 
+**English** · [Español](../es/workflows/simulation.md)
+
 The simulation workflow evolves a three-dimensional initial configuration in
 time. It is independent from the radial background workflow, although a
 background profile can be used to build the initial model.
@@ -54,7 +56,9 @@ Use the existing `EvolutionConfig` to select an absorbing layer. The
 the step sequence, both profiles, configuration and saved mass balance. The
 [executable notebook](../../notebooks/workflows/absorbing_boundaries.ipynb) runs a
 small case and reads its outputs. Absorption acts every integration step; field
-output selection controls only what is recorded. The Poisson solver remains periodic.
+output selection controls only what is recorded. Gravity can be periodic or
+isolated VGF, independently of absorption; see
+[gravity selection](../temporal-evolution/gravity-solvers.md).
 
 ## Output by variable, geometry, and time
 

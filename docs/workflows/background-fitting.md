@@ -1,5 +1,7 @@
 # Background fitting workflow
 
+**English** · [Español](../es/workflows/background-fitting.md)
+
 Fitting is a separate operation from shooting. It starts with a numerical
 solution or an initial parameter vector and corrects unknown initial values so
 that selected conditions are satisfied at the outer boundary.

@@ -15,6 +15,8 @@
 </p>
 
 
+[English documentation](docs/index.md) · [Documentación en español](docs/es/index.md)
+
 **Euskera** is a Python package for the numerical study of self-gravitating quantum fields governed by the Schrödinger–Poisson and Gross–Pitaevskii–Poisson equations.
 
 It provides a common framework for studying stationary configurations, their linear spectral stability, and their nonlinear time evolution.
@@ -70,6 +72,10 @@ Each area connects practical notebooks with the underlying theory, numerical met
 ## Documentation
 
 The complete documentation starts at the [documentation home](docs/index.md).
+
+The [mathematical manual](references/Euskera_manual_en.pdf) explains equations and
+normalizations in English and Spanish. [Versioned sources and PDF build instructions](references/README.md)
+complement the practical [code and extension guide](docs/code-guide/index.md).
 
 Additional guides include:
 

@@ -54,51 +54,6 @@ def imagshow2D(data, datl=None, xlim=(-0.45, 0.45), ylim=(-0.45, 0.45),
 
     return fig, axes
 
-def old_imagshow2D(data, datl=None, xlim=(-0.45, 0.45), ylim=(-0.45, 0.45), contour=True, imshow=True,
-               cmapint=['#050505', '#f0784d'], xlimE=(-1, 1), ylimE=(-1, 1),
-               levels=4, alpha=0.5, save=False, out=False):
-    """
-    Function to visualize 2D data using contour and imshow.
-    """
-
-    [xminE, xmaxE], [yminE, ymaxE] = xlimE, ylimE
-    vmax = np.abs(data).max()
-    vmin = np.abs(data).min()
-
-    # Convert color list to colormap
-    cmap, norm = colorBar_and_normaliz(vmax, vmin, cmapStr=False, cmapint=cmapint)
-
-    fig, axT = plt.subplots(figsize=(8, 8)) if not datl else plt.subplots(1, 2, figsize=(8, 3.5))  # (width=6, height=8)
-    ax = axT if  not datl else axT[0]
-
-    if contour:
-        ax.contour(data, cmap=cmap, norm=norm, origin='lower', alpha=alpha,
-                   extent=(xminE, xmaxE, yminE, ymaxE), levels=levels, zorder=2)
-
-    if imshow:
-        ax.imshow(data, cmap=cmap, extent=(xminE, xmaxE, yminE, ymaxE), norm=norm, origin='lower', zorder=1)
-
-    ax.set_axis_off()
-    ax.set_xlim(xlim)
-    ax.set_ylim(ylim)
-
-    if datl:
-        x, y = datl
-        ymax = max(y)
-        axT[1].plot(x, y/ymax, ls=' ', lw=.5, c='k', zorder=1)
-        color = y/ymax
-        colored_line(x, y/ymax, color, axT[1], linewidth=2, cmap=cmap, zorder=10)
-        axT[1].set_xticks([])
-        axT[1].set_yticks([])
-
-    if save:
-        fig.savefig('rho2D.pdf', format='pdf', pad_inches=0.1, dpi=1000, bbox_inches='tight')
-    else:
-        if not out:
-            plt.show()
-
-    return fig, axT
-
 ########### 3D-plot
 #############################################################################
 def ShowPlaneProf(profData, X=None, Y=None, Z=None, indX=None, indY=None, indZ=None, save=False):

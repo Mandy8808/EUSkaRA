@@ -1,5 +1,7 @@
 # Background shooting workflow
 
+**English** · [Español](../es/workflows/background-shooting.md)
+
 This workflow constructs radial background solutions from the equations and
 boundary conditions described in [Background solutions](../theory/background-solutions.md).
 

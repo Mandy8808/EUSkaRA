@@ -50,6 +50,17 @@ def _eigenvalue_residuals(operator, eigenvalues, eigenvectors, atol=1e-08):
 def spectrum(datFunc, util, lamV, alp, polariz, info=False, fplot=False, diagnostics=False):
    r"""Computes the spectrum of a system.
 
+   datFunc=(amplitude_callables, effective_potential_callables), each evaluated
+   on interior radii. util=[J,Nptos,rMax], lamV=(ln,ls), and alp selects the
+   background polarization parameter. Endpoint removal imposes the homogeneous
+   Dirichlet perturbation conditions. The assembled matrix is complex with
+   shape (6*(Nptos-1), 6*(Nptos-1)). No simulation files are written.
+
+   Returns (LambdaSorted, Lambda, eigenvectorsSorted, rInner), where
+   Lambda=1j*mu for matrix eigenvalues mu. Columns of eigenvectorsSorted align
+   with LambdaSorted, ordered by magnitude, not with the unsorted second return.
+   rInner has Nptos-1 entries. For exp(Lambda*t), Re(Lambda) is the growth rate.
+
    Type of polarizations:
    i. $\gamma=0$, $\alpha=0$ if the polarization is linear,
    ii. $\gamma=0$, $\alpha=1$ if the polarization is circular, and
@@ -170,6 +181,9 @@ def LamJval(datFunc, rMax, lamV, alp, polariz,
             info=False, fplot=False, diagnostics=False):
   """
   Computing the spectro for a set of J-values.
+
+  real=True selects eigenvalues with exactly nonzero real part; it does not
+  extract real parts or apply a tolerance. Use real=False for the full spectrum.
 
   If ``diagnostics`` is True, a third element ``diagnosticsExtra`` is
   returned alongside ``lambdaVal`` and ``dataExtra``: a list of

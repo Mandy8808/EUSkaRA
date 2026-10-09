@@ -1,6 +1,7 @@
 """Regression tests for HDF5/npz output consolidation in euskera.io.save_data."""
 
 import json
+from io import BytesIO
 import zipfile
 from pathlib import Path
 
@@ -10,7 +11,30 @@ import pytest
 
 from euskera.io import OutputConfig
 from euskera.io import consolidation as cs
-from euskera.io.save_data import StoreSolution, data_Objgenerator
+from euskera.io.save_data import StoreSolution, data_Objgenerator, JoinFilesInOneZip
+
+
+@pytest.mark.parametrize('extra_member', [False, True])
+def test_zip_members_preserve_payloads_and_non_npy_suffixes(tmp_path, extra_member):
+    buffer = BytesIO()
+    values = np.arange(4.)
+    np.save(buffer, values)
+    source = tmp_path / 'snapshot.npz'
+    with zipfile.ZipFile(source, 'w') as archive:
+        archive.writestr('rho0.npy', buffer.getvalue())
+        if extra_member:
+            archive.writestr('metadata.txt', b'example')
+    output = tmp_path / 'combined.npz'
+    JoinFilesInOneZip([str(source)], str(output))
+    assert not source.exists()
+    with zipfile.ZipFile(output) as archive:
+        assert archive.read('rho0') == buffer.getvalue()
+        np.testing.assert_array_equal(np.load(BytesIO(archive.read('rho0'))), values)
+        expected = {'rho0'}
+        if extra_member:
+            assert archive.read('metadata.txt') == b'example'
+            expected.add('metadata.txt')
+        assert set(archive.namelist()) == expected
 
 
 def test_hdf5_close_file_consolidates_single_result(tmp_path):
@@ -87,7 +111,7 @@ def read_values(output, fmt):
 
 
 @pytest.mark.parametrize("policy", ["after_success", "incremental"])
-def test_cleanup_timing_and_content(snapshots, monkeypatch, policy):
+def test_cleanup_timing_and_content(snapshots, monkeypatch, policy, expect_cleanup_warnings):
     store, sources, output = snapshots
     store.cleanup_policy = policy
     original = cs._copy_batch
@@ -101,7 +125,8 @@ def test_cleanup_timing_and_content(snapshots, monkeypatch, policy):
         return original(path, batch, fmt)
 
     monkeypatch.setattr(cs, "_copy_batch", observe)
-    store.close_file("end_save_rho")
+    with expect_cleanup_warnings(policy):
+        store.close_file("end_save_rho")
     values = read_values(output, store.format)
     for step in range(3):
         key = f"save_rho{step}" if store.format == "npz" else f"save_rho_{step}"
@@ -113,7 +138,7 @@ def test_cleanup_timing_and_content(snapshots, monkeypatch, policy):
 
 
 @pytest.mark.parametrize("policy", ["after_success", "incremental"])
-def test_copy_failure_preserves_old_output_and_resumes(snapshots, monkeypatch, policy):
+def test_copy_failure_preserves_old_output_and_resumes(snapshots, monkeypatch, policy, expect_cleanup_warnings):
     store, sources, output = snapshots
     output.write_bytes(b"previous result")
     copy = cs._copy_batch
@@ -127,19 +152,20 @@ def test_copy_failure_preserves_old_output_and_resumes(snapshots, monkeypatch, p
         return copy(*args)
 
     monkeypatch.setattr(cs, "_copy_batch", fail_second)
-    with pytest.raises(OSError, match="disk full"):
+    with expect_cleanup_warnings(policy), pytest.raises(OSError, match="disk full"):
         cs.consolidate(sources, output, store.format, policy, 1)
     assert output.read_bytes() == b"previous result"
     assert sources[0].exists() == (policy == "after_success")
     assert sources[1].exists() and sources[2].exists()
     monkeypatch.setattr(cs, "_copy_batch", copy)
-    cs.consolidate(sources, output, store.format, policy, 1)
+    with expect_cleanup_warnings(policy):
+        cs.consolidate(sources, output, store.format, policy, 1)
     assert len(read_values(output, store.format)) == 3
     assert all(not source.exists() for source in sources)
 
 
 @pytest.mark.parametrize("policy", ["after_success", "incremental"])
-def test_verification_failure_does_not_delete_batch(snapshots, monkeypatch, policy):
+def test_verification_failure_does_not_delete_batch(snapshots, monkeypatch, policy, expect_cleanup_warnings):
     store, sources, output = snapshots
     verify = cs._verify
 
@@ -149,17 +175,18 @@ def test_verification_failure_does_not_delete_batch(snapshots, monkeypatch, poli
         return verify(path, fmt, expected, exact)
 
     monkeypatch.setattr(cs, "_verify", fail_new_batch)
-    with pytest.raises(ValueError, match="verification failure"):
+    with expect_cleanup_warnings(policy), pytest.raises(ValueError, match="verification failure"):
         cs.consolidate(sources, output, store.format, policy, 1)
     assert all(source.exists() for source in sources)
     assert not output.exists()
     monkeypatch.setattr(cs, "_verify", verify)
-    cs.consolidate(sources, output, store.format, policy, 1)
+    with expect_cleanup_warnings(policy):
+        cs.consolidate(sources, output, store.format, policy, 1)
     assert len(read_values(output, store.format)) == 3
 
 
 @pytest.mark.parametrize("policy", ["after_success", "incremental"])
-def test_publication_failure_can_retry_with_new_store(snapshots, monkeypatch, policy):
+def test_publication_failure_can_retry_with_new_store(snapshots, monkeypatch, policy, expect_cleanup_warnings):
     store, sources, output = snapshots
     store.cleanup_policy = policy
     output.write_bytes(b"previous result")
@@ -171,14 +198,15 @@ def test_publication_failure_can_retry_with_new_store(snapshots, monkeypatch, po
         return replace(source, destination)
 
     monkeypatch.setattr(cs.os, "replace", fail_publish)
-    with pytest.raises(OSError, match="publication interrupted"):
+    with expect_cleanup_warnings(policy), pytest.raises(OSError, match="publication interrupted"):
         store.close_file("end_save_rho")
     assert output.read_bytes() == b"previous result"
     assert all(source.exists() == (policy == "after_success") for source in sources)
     monkeypatch.setattr(cs.os, "replace", replace)
     fresh = StoreSolution(str(output.parent), "save_rho", format=store.format,
                           cleanup_policy=policy)
-    fresh.close_file("end_save_rho")
+    with expect_cleanup_warnings(policy):
+        fresh.close_file("end_save_rho")
     values = read_values(output, store.format)
     np.testing.assert_array_equal(values["time"], [0, .25, .5])
 
@@ -201,7 +229,7 @@ def test_cleanup_failure_after_publication_resumes(snapshots, monkeypatch):
     assert all(not source.exists() for source in sources)
 
 
-def test_corrupt_checkpoint_stops_without_more_deletions(snapshots, monkeypatch):
+def test_corrupt_checkpoint_stops_without_more_deletions(snapshots, monkeypatch, expect_cleanup_warnings):
     store, sources, output = snapshots
     copy = cs._copy_batch
     count = 0
@@ -214,13 +242,13 @@ def test_corrupt_checkpoint_stops_without_more_deletions(snapshots, monkeypatch)
         return copy(*args)
 
     monkeypatch.setattr(cs, "_copy_batch", fail_second)
-    with pytest.raises(OSError):
+    with expect_cleanup_warnings("incremental"), pytest.raises(OSError):
         cs.consolidate(sources, output, store.format, "incremental", 1)
     state = json.loads((output.parent / (output.name + ".consolidation.json")).read_text())
     with open(state["temporary"], "wb") as stream:
         stream.write(b"broken")
     monkeypatch.setattr(cs, "_copy_batch", copy)
-    with pytest.raises((OSError, ValueError, zipfile.BadZipFile)):
+    with expect_cleanup_warnings("incremental"), pytest.raises((OSError, ValueError, zipfile.BadZipFile)):
         cs.consolidate([], output, store.format, "incremental", 1)
     assert sources[1].exists() and sources[2].exists()
 
@@ -281,9 +309,9 @@ def test_changed_source_is_not_deleted_on_retry(snapshots, monkeypatch):
     assert not output.exists()
 
 
-def test_incremental_warning_is_explicit(snapshots):
+def test_incremental_warning_is_explicit(snapshots, expect_cleanup_warnings):
     store, sources, output = snapshots
-    with pytest.warns(RuntimeWarning, match="corruption can lose"):
+    with expect_cleanup_warnings("incremental"):
         cs.consolidate(sources, output, store.format, "incremental")
 
 

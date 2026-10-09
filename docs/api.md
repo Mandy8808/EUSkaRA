@@ -1,7 +1,15 @@
 # Public API guide
 
-The public API is re-exported from `euskera`. Imports are organized by
-workflow and use only the canonical namespaces.
+**English** · [Español](es/api.md)
+
+Start with the [API boundaries and compatibility policy](api-policy.md) to
+distinguish recommended public entry points, specialist interfaces and internal
+services. The [definition and consumer inventory](api-inventory.md) lists each
+function/class, its current exports and repository consumers.
+
+Many evolution helpers are re-exported from `euskera`; other workflows and
+saved-run analysis also have namespace or direct-module entry points. An
+exported name alone does not establish its level of support.
 
 ```python
 from euskera.evolution import evolve
@@ -12,6 +20,31 @@ from euskera.backgrounds import system
 from euskera.core import RealGrid
 from euskera.observables import massVal
 ```
+
+## Choosing an import
+
+Choose by responsibility and required preparation:
+
+| Level | Intended use | Examples |
+| --- | --- | --- |
+| Public | Configure runs, compose models, read results and compute selected quantities | `evolution.evolve`, `models.Models`, `io.read_output`, `observables.massVal`, `spectral.classify_modes` |
+| Advanced | Work directly with scientific solvers, builders, prepared integrators or plots | `backgrounds.system`, `spectral.spectrum`, `models.build_soliton`, `evolution.integrators.PKP`, `visualization.imagshow2D` |
+| Internal | Coordinate preparation, buffers and output lifecycle | `evolution.preparation.prepare_initial_conditions`, `evolution.preparation.prepare_output` |
+
+All examples are prefixed by `euskera.`. Advanced methods remain supported;
+their caller must supply the shapes, conventions and lifecycle described in the
+[code guide](code-guide/index.md). Internal preparation exports remain available
+for existing coordination and tests; use `evolve` for a complete run.
+
+The root has 89 declared names: 22 Public and 59 Advanced function/class
+bindings, seven workflow namespaces and version metadata. It remains a
+convenience surface, not the complete API. For example, `classify_modes` is
+available from `euskera.spectral`. The generated
+[package export table](api-inventory.md#exports-by-package) records all 13
+packages. Every package now declares `__all__` explicitly; the 21 visualization
+helpers are Euskera functions/classes, not re-exports of NumPy or Matplotlib.
+Import those external libraries directly as described in
+[migration](migration.md#explicit-package-exports).
 
 ## Running a simulation
 
@@ -78,7 +111,8 @@ the dictionaries consumed by the numerical kernels.
 Important simulation options include `lambda_value`, `num_threads`,
 `gridlength`, `resol`, `step_factor`, `t0`, `tmax`, `rmax`, `Plim`,
 `cmass`, `plott0`, `Boverlap` and `methodEnerg`. The defaults are defined in
-`euskera.evolution.evolve`.
+`EvolutionConfig`, `OutputConfig` and `DiagnosticsConfig`; the preparation
+resolver combines these defaults with supplied inputs.
 
 ## Initial models
 
@@ -102,6 +136,21 @@ The lower-level builders `build_soliton`, `build_ell`, `build_proca` and
 `build_1d_gaussian` are available for specialised workflows. Use the model
 registry when possible so parameter validation remains consistent.
 
+New initial models are defined once in `euskera.models.registry.MODEL_DEFINITIONS`
+using `ModelDefinition` (also exported from `euskera.models`). Its schema and
+validators feed composition and pre-allocation evolution checks. See the
+[model extension recipe](code-guide/extensions.md#add-an-initial-model).
+
+## Radial mass
+
+`massVal(r, sigtot, gamma=0, fac=4*np.pi, kind="quadratic",
+fill_value="extrapolate", integrationMetho="quad")` integrates **density**, not
+amplitude. All public import paths share the same implementation. For a radial
+amplitude `s`, pass `np.abs(s)**2`; for independent components, sum their squared
+magnitudes. Methods are `quad`, `simpson`, `trapezoid` (alias `trapz`).
+See [mass conventions](stationary-solutions/index.md#physical-quantities-definition-and-calculation)
+and the [breaking root/tools correction](migration.md#radial-mass-one-density-contract).
+
 ## Grids, potentials and diagnostics
 
 The main numerical helpers are:
@@ -116,9 +165,12 @@ The main numerical helpers are:
 - `main_frequency(...)`, `frequMet1(...)` and `frequMet2(...)` for frequency
   analysis.
 
-These functions operate on NumPy arrays produced by the grid and model
-stages. Their exact array shapes are best illustrated by the notebooks in
-[`notebooks/`](../notebooks/).
+These functions operate on arrays produced by the grid and model stages.
+The [evolution walkthrough](code-guide/evolution.md) specifies their shapes,
+units, ownership, time sampling and saved-output contracts. The
+[background](code-guide/backgrounds.md) and [spectral](code-guide/spectral.md)
+walkthroughs cover the other numerical pipelines. Use the notebooks for full
+research configurations after reading those contracts.
 
 Gravity is configured with `EvolutionConfig(potential_boundary="isolated",
 potential_solver="vgf", potential_backend="auto")` for VGF; periodic gravity
@@ -139,8 +191,10 @@ main entry points include:
   systems;
 - `shoot` and `freq_shoot` for shooting procedures;
 - `profilesFromSolut` for extracting profiles;
-- `cheb` and the spectral-operator helpers for Chebyshev discretisation;
-- `energEng` and `massVal` for energy and mass calculations.
+
+Chebyshev discretisation (`cheb`) and spectral operators belong to
+`euskera.spectral`. Radial `energEng` and `massVal` belong to
+`euskera.observables`; these are distinct namespaces from the background solvers.
 
 The canonical modules are `euskera.backgrounds.systems`, `.solvers`,
 `.shooting`, `.asymptotics`, `.profiles` and `.fitting`:

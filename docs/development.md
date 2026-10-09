@@ -1,5 +1,37 @@
 # Development and validation
 
+**English** · [Español](es/development.md)
+
+Read the [code guide](code-guide/index.md) before changing a pipeline. Its three
+examples are executed directly from Markdown, without separate copies:
+
+```bash
+conda run -n ciencia python scripts/run_code_guide.py
+```
+
+Use `.venv/bin/python scripts/run_code_guide.py` for the local NumPy fallback.
+These small examples verify contracts, not physical convergence. Regenerate
+the package map after source changes, then check it without writing:
+
+```bash
+python scripts/generate_package_map.py
+python scripts/generate_package_map.py --check
+```
+
+The package-map test only checks freshness; it does not regenerate its input.
+
+Follow the [API boundaries](api-policy.md) when adding or changing entry points.
+After such a change, regenerate and review the definition/consumer inventory:
+
+```bash
+python scripts/audit_api_surface.py
+python scripts/audit_api_surface.py --check
+```
+
+The generator parses source and notebook cells without importing Euskera or
+executing notebooks. Its classifications describe intended usage; they do not
+remove exports. Review the compatibility matrix before withdrawing an interface.
+
 See [release preparation](releasing.md) for distribution checks and publication prerequisites.
 
 Install the editable package with the test extra:
@@ -30,6 +62,35 @@ dictionary-based model API, link to notebooks without moving them, and avoid
 committing generated simulation output. The CI workflow is documented in
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
+
+CI explicitly fetches the collision and momentum notebooks from Git LFS for
+static source/error checks. These checks preserve saved research outputs and do
+not rerun the full studies.
+
+## Expected warnings
+
+Tests check the two intentional warning contracts explicitly, without adding
+ignore filters or changing runtime behavior:
+
+- Incremental consolidation emits a `RuntimeWarning` about deleting snapshots
+  before final publication. Storage and run tests check the full message and
+  count for each publication/retry; `after_success` must emit no warning.
+- Halo analysis emits a `UserWarning` when the detected density peak leaves the
+  fixed core aperture. Synthetic saved-stream tests check both the warning and
+  a centered peak without it. A uniform field has no unique peak: `argmax`
+  selects a corner, deliberately exercising the outside-core branch.
+
+The shared [storage expectation](../tests/conftest.py) records every warning
+inside each checked call and fails on missing, additional or different notices.
+[Halo tests](../tests/test_absorber_halo_study.py) likewise check the complete
+warning list. These assertions do not remove the data-loss risk of incremental
+cleanup or validate core-mass interpretation when its peak lies outside.
+
+To make uncaught warnings fail the suite, run:
+
+```bash
+python -m pytest -W error
+```
 
 ## Scientific regression checks
 
@@ -83,7 +144,7 @@ for resolution studies of a physical solution.
 
 ## Executable notebook examples
 
-Install the notebook extra and run all four small workflows:
+Install the notebook extra and run the seven automatic workflows:
 
 ```bash
 python -m pip install -e ".[test,notebooks]"
@@ -92,7 +153,7 @@ python scripts/run_notebook_smoke.py
 python scripts/run_notebook_smoke.py --output-dir notebook-results
 ```
 
-The runner executes every cell of each notebook under `notebooks/workflows/`
+The runner executes every cell of each automatic notebook under `notebooks/workflows/`
 in a fresh kernel using the current Python interpreter, with a 120-second
 per-cell timeout. `EUSKERA_SMOKE_TEST=1` reduces numerical parameters only.
 Each notebook gets a separate temporary working/output directory. The runner
@@ -103,7 +164,9 @@ command and retains executed notebooks and output files as artifacts.
 These new self-contained examples complement the existing research notebooks;
 the runner does not claim to execute the large research notebooks. The
 background example illustrates initial-value profile integration, not a
-converged bound-state solution. No video encoder or external datasets are needed.
+converged bound-state solution. No video encoder is needed. The self-gravity
+calibration requires the trusted radial profile shipped through Git LFS; see the
+[workflow catalogue](../notebooks/workflows/README.md).
 
 ## Output planning and reader regression checks
 
@@ -117,7 +180,7 @@ present; the notebook CI job downloads that notebook and runs them explicitly.
 
 ## Manual absorption studies
 
-The convergence and warning-analysis notebooks under `notebooks/workflows` are
+The convergence, warning-analysis and 3D-incidence notebooks under `notebooks/workflows` are
 marked with `metadata.euskera.execution = "manual"`. The notebook smoke runner
 skips them by default. Use `--include-manual` only when explicitly intending to
 run the full study, or open them with the `ciencia` kernel and execute chosen
@@ -169,3 +232,27 @@ python -m ruff check euskera/evolution --select F,ARG,B018
 NumExpr can read locals from expression strings, so apparent unused-variable
 reports need manual review. PKP passes its kinetic multiplier inputs explicitly
 through `local_dict`; do not remove values referenced by NumExpr expressions.
+
+## Mathematical documentation
+
+Keep operational recipes and API contracts in Markdown, and mathematical
+explanations in the [versioned theory sources](../references/README.md).
+To rebuild all three PDFs with TeX Live/MacTeX installed:
+
+```bash
+conda run -n ciencia python scripts/build_theory.py
+```
+
+Review all rendered pages after changing LaTeX. The builder rejects overfull
+boxes and unresolved references, but cannot judge mathematical correctness or
+page composition. The coefficient bridge has independent checks:
+
+```bash
+conda run -n ciencia python -m pytest tests/test_theory_conventions.py -q
+```
+
+These tests check transformations against the radial equations and radial mass;
+they do not replace physical convergence studies or validate every theory sector.
+
+[Bilingual navigation and maintenance](languages.md). Run
+`python scripts/check_documentation.py` after editing either language.

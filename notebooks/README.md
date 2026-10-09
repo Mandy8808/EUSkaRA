@@ -12,6 +12,7 @@ Notebooks are organized by workflow stage and model. Start with the small
 | [simulations/scalar](simulations/scalar/) | Gaussians, solitons, halos and combinations. |
 | [simulations/vector](simulations/vector/) | Proca, multifrequency and vector-field collisions. |
 | [simulations/multicomponent](simulations/multicomponent/) | ℓ-boson examples. |
+| [momentum_study](momentum_study/README.md) | Production Euskera momentum diagnostics, periodic conservative evolution, spatial/temporal convergence. |
 | [gravity_boundary_study](gravity_boundary_study/README.md) | Periodic/isolated gravity with/without absorption, comparison and numerical validation. |
 | [absorbing_boundary_study](absorbing_boundary_study/README.md) | Six-soliton periodic, tanh and polynomial absorber comparison. |
 | [analysis](analysis/README.md) | Saved-data inspection, profiles, frequencies and visualization. |
@@ -105,3 +106,5 @@ python scripts/run_notebook_smoke.py --collection all
 
 Full research studies remain manual. Saved notebook outputs document a run;
 they do not establish physical convergence.
+
+- [Colisiones frontales](frontal_collisions/README.md): dos solitones con fase relativa configurable; cuatro combinaciones de potencial periódico/aislado y pared tanh desactivada/activada, más comparación y vídeos 2D.

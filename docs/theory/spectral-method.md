@@ -1,5 +1,7 @@
 # Spectral method and stability
 
+**English** · [Español](../es/theory/spectral-method.md)
+
 ## Scope
 
 The spectral formulation used for radial operators and perturbation spectra

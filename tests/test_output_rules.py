@@ -123,13 +123,15 @@ def test_animation_aligns_sparse_streams(monkeypatch):
 
 @pytest.mark.parametrize('fmt', ['npz', 'hdf5'])
 @pytest.mark.parametrize('policy', ['after_success', 'incremental'])
-def test_selected_output_recovery_preserves_samples(tmp_path, monkeypatch, fmt, policy):
+def test_selected_output_recovery_preserves_samples(tmp_path, monkeypatch, fmt, policy, expect_cleanup_warnings):
     from euskera.io import consolidation
     config = OutputConfig(address=str(tmp_path), format=fmt, save_number=1,
                           cleanup_policy=policy, consolidation_batch_size=1,
                           rules=[SaveRule('volume', ['psi'], selection=Final())])
     schedule = OutputSchedule(config, 1., {})
-    schedule.prepare([np.arange(2)]*3)
+    # Grid publication also uses the selected cleanup policy.
+    with expect_cleanup_warnings(policy):
+        schedule.prepare([np.arange(2)]*3)
     writer = schedule.streams['volume_psi']['writer']
     assert writer.cleanup_policy == policy
     assert writer.consolidation_batch_size == 1
@@ -142,11 +144,12 @@ def test_selected_output_recovery_preserves_samples(tmp_path, monkeypatch, fmt, 
             raise OSError('simulated publication failure')
         return original_replace(source, destination)
     monkeypatch.setattr(consolidation.os, 'replace', fail_publish)
-    with pytest.raises(OSError, match='publication failure'):
+    with expect_cleanup_warnings(policy), pytest.raises(OSError, match='publication failure'):
         schedule.close()
     assert (tmp_path / f'end_volume_psi.{fmt}.consolidation.json').exists()
     monkeypatch.setattr(consolidation.os, 'replace', original_replace)
-    schedule.close()
+    with expect_cleanup_warnings(policy):
+        schedule.close()
     result = read_output(tmp_path, 'volume_psi')
     np.testing.assert_array_equal(result['snapshot_index'], [1])
     np.testing.assert_array_equal(result['time'], [1.])

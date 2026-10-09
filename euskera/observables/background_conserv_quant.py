@@ -4,7 +4,7 @@ The referred equations can be found at https://arxiv.org/pdf/2412.06901.
 
 import numpy as np
 
-from scipy.integrate import quad, simpson
+from scipy.integrate import quad, simpson, trapezoid
 from scipy.interpolate import interp1d
 
 ## ENERGY'S EINGEVALUE
@@ -58,53 +58,70 @@ def energEng(r, sigtot, V0, gamma=0, kind='quadratic', fill_value="extrapolate")
 def massVal(r, sigtot, gamma=0, fac=4*np.pi,
             kind='quadratic', fill_value="extrapolate",
             integrationMetho='quad'):
+    """Integrate radial DENSITY without squaring it again.
+
+    Computes ``fac * integral(r**(2*(gamma+1)) * sigtot(r), dr)`` over
+    [r[0], r[-1]]. No exterior tail or physical-unit conversion is inferred.
+
+    Parameters
+    ----------
+    r : array-like, shape (N,)
+        Finite, nonnegative, strictly increasing radial coordinates.
+    sigtot : array-like, shape (N,)
+        Finite, real, nonnegative density. For one amplitude s, pass abs(s)**2;
+        for independent components pass sum(abs(s_j)**2). Coherent contributions
+        to the same component must be summed BEFORE taking their modulus.
+    gamma : {0, 1}
+        Representation exponent. Use 0 for physical radial density. Use 1 only
+        for squared reduced profiles whose physical amplitude is r*s(r).
+    fac : positive float
+        Angular/normalization factor, normally 4*pi. Mass units are those of
+        sigtot times radius**(2*gamma+3), multiplied by fac.
+    kind, fill_value : interpolation settings
+        Passed to interp1d for 'quad' only. Quadratic interpolation needs at
+        least three samples; it need not preserve positivity between samples.
+    integrationMetho : {'quad', 'simpson', 'trapz', 'trapezoid'}
+        'quad' integrates interpolated density; Simpson and trapezoidal methods
+        integrate weighted samples. 'trapz' remains an alias for 'trapezoid'.
+
+    Returns
+    -------
+    float
+        Finite-domain mass. Input arrays are not modified.
+
+    Notes
+    -----
+    Density is formed BEFORE interpolation. This differs from the removed
+    tools implementation, which interpolated amplitude and then squared it.
     """
-    Calculates the configuration mass based on the radial density profiles sigtot.
-
-    Parameters:
-    - r: array-like, radial positions where `sigtot` is evaluated.
-    - sigtot: array-like, density profiles as a function of `r`.
-    - gamma: int parameter, 1 for radial polarization, 0 for the rest (default is 0).
-    - kind: string, interpolation method for `sigtot` (default is 'quadratic').
-    - integrationMetho: 'quad', 'simpson', 'trapz'
-
-    Returns:
-    - Mas: float, calculated mass after integration.
-
-    Note:
-    For multifrequency cases:
-    sigtot = sigs[0]**2 + sigs[1]**2 + sigs[2]**2
-    """
-
-    # Ensure r and sigtot are sorted
-    if not all(r[i] < r[i+1] for i in range(len(r)-1)):
-        raise ValueError("Input array `r` must be strictly increasing.")
-
-    # Ensure that gamma is either 0 or 1
-    if gamma not in [0, 1]:
-        raise ValueError("gamma value must be 0 or 1.")
-
+    r = np.asarray(r)
+    sigtot = np.asarray(sigtot)
+    if (r.ndim != 1 or r.size < 2 or r.dtype.kind not in "ifu"
+            or not np.isfinite(r).all() or np.any(r < 0)
+            or np.any(np.diff(r.astype(float)) <= 0)):
+        raise ValueError("r must contain at least two finite, nonnegative, strictly increasing radii")
+    if (sigtot.shape != r.shape or sigtot.dtype.kind not in "ifu"
+            or not np.isfinite(sigtot).all() or np.any(sigtot < 0)):
+        raise ValueError("sigtot must be finite, real, nonnegative density matching r")
+    if isinstance(gamma, (bool, np.bool_)) or gamma not in (0, 1):
+        raise ValueError("gamma must be 0 or 1")
+    if (isinstance(fac, (bool, np.bool_)) or not isinstance(fac, (int, float, np.integer, np.floating))
+            or not np.isfinite(fac) or fac <= 0):
+        raise ValueError("fac must be a positive finite real scalar")
+    if integrationMetho not in ("quad", "simpson", "trapz", "trapezoid"):
+        raise ValueError("integrationMetho must be 'quad', 'simpson', 'trapz' or 'trapezoid'")
+    r = r.astype(float)
+    sigtot = sigtot.astype(float)
+    power = 2 * (gamma + 1)
     if integrationMetho == 'quad':
-        # Interpolate sigtot
-        sigF = interp1d(r, sigtot, kind=kind, fill_value=fill_value)
-
-        # Define the integrand Bf(r)
-        Bf = lambda r: r**(2 * (gamma + 1)) * sigF(r)
-        # Integration limits
-        rmin, rmax = r[0], r[-1]
-        # Perform the numerical integration
-        integral_result, error = quad(Bf, rmin, rmax)
-
-        if error > 1e-5:  # Large error margin, can be adjusted
+        density = interp1d(r, sigtot, kind=kind, fill_value=fill_value)
+        integral_result, error = quad(lambda radius: radius**power * density(radius), r[0], r[-1])
+        if error > 1e-5:
             print(f"Warning: The integral may not have converged well. Error estimate: {error}")
-    elif integrationMetho == 'simpson':
-        integral_result = simpson(r**(2 * (gamma + 1))*sigtot, r)
     else:
-        integral_result = np.trapz(r**(2 * (gamma + 1))*sigtot, r)
-
-    # Calculate the mass (Mas)
-    Mas = fac * integral_result  # masa: c*hb/(G*m*Lambda^(1/2))  -> Lambda=4pi m^3/Mp^2
-    return Mas
+        integrate = simpson if integrationMetho == 'simpson' else trapezoid
+        integral_result = integrate(r**power * sigtot, x=r)
+    return float(fac * integral_result)
 
 
 ########################################################
@@ -158,13 +175,3 @@ def EnFuncion(datos, arg, rlim=None):
 
     Enf = - Tfval - 2 * LambT * Ffval
     return Enf, Tfval, Ffval
-
-
-def find_nearest(array, value):
-    """
-    Encontrando el valor más cercano
-    """
-    n = [abs(i - value) for i in array]
-    idx = n.index(min(n))
-    #print(idx)
-    return (array[idx], idx)

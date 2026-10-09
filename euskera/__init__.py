@@ -1,4 +1,9 @@
-"""Public API for Euskera's numerical evolution workflows."""
+"""Convenience imports for general and advanced scientific workflows.
+
+The root retains existing scientific entry points. Use the owning namespaces
+and docs/api-policy.md to distinguish general use from specialist interfaces;
+membership in __all__ alone does not establish a Public support level.
+"""
 
 __version__ = "1.2.0rc1"
 
@@ -10,11 +15,14 @@ from .evolution.potential import Upotential
 from .observables.simulation_conserv_quant import Conserv, Npar, Energ, centpotetE, selfinterCondensateE, selfinterFieldE, kintE, Pi
 from .observables.frequency import main_frequency, frequMet1, frequMet2
 
-# Video visualization (optional import)
+# Video visualization
 from .visualization.video_make import Visualization
 
+# Canonical radial density integral
+from .observables.background_conserv_quant import massVal
+
 # Tools
-from .tools.tools import update_simulation_parameters, dtime, overlap, overlap_check, progressbar, massVal, read_parameter, give_parameter
+from .tools.tools import update_simulation_parameters, dtime, overlap, overlap_check, progressbar
 
 # Data saving
 from .io.save_data import data_Objgenerator, fdata_save, nameData, JoinFilesInOneZip, StoreSolution
@@ -51,9 +59,8 @@ __all__ = [
     # Video visualization
     'Visualization',
     
-    # Tools
-    'update_simulation_parameters', 'dtime', 'overlap', 'overlap_check', 'progressbar', 'massVal', 'read_parameter',
-    'give_parameter',
+    # Tools and radial mass
+    'update_simulation_parameters', 'dtime', 'overlap', 'overlap_check', 'progressbar', 'massVal',
     
     # Data saving
     'data_Objgenerator', 'fdata_save', 'nameData', 'JoinFilesInOneZip', 'StoreSolution',

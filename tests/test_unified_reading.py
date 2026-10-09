@@ -13,6 +13,21 @@ MODEL = {'gaussian_function': [{'positions_gaussiana': [0., 0., 0.],
                                 'sigma': [1., 1., 1.], 'amplitude': 1.}]}
 
 
+def test_run_parameters_preserve_text_literals_and_prefer_json(tmp_path):
+    assert read_run_parameters(tmp_path) == {}
+    (tmp_path / 'parameters.txt').write_text(
+        'lambda_value >>> 0.5\nresol >>> 8\ncustom >>> [1, 2]\n')
+    parameters = read_run_parameters(tmp_path)
+    assert parameters == {'lambda_value': .5, 'resol': 8, 'custom': [1, 2]}
+    assert parameters.get('unknown') is None
+    (tmp_path / 'run_metadata.json').write_text(json.dumps({
+        'evolution': {'lambda_value': .25, 'resol': 16},
+        'output': {'data_save': {'save_rho': True}},
+        'diagnostics': {'Pi': False}}))
+    assert read_run_parameters(tmp_path) == {
+        'lambda_value': .25, 'resol': 16, 'save_rho': True, 'Pi': False}
+
+
 @pytest.mark.parametrize('fmt', ['npz', 'hdf5'])
 def test_classic_matches_selective_including_diagnostics_and_aliases(tmp_path, fmt):
     for mode in ['classic', 'selective']:

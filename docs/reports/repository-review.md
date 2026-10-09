@@ -102,10 +102,6 @@ no se reinterpretaron ni recalcularon. Se preservaron los cambios previos del us
 - Extraer lectores y gráficos repetidos de los notebooks hacia funciones probadas.
   Usar `time` y `snapshot_index` guardados; reconstruir tiempo solo para archivos
   antiguos cuyo convenio se conozca.
-- Eliminar/deprecar con pruebas las dos definiciones del mismo nombre
-  `JoinFilesInOneZip_old` en [save_data.py](../../euskera/io/save_data.py)
-  (líneas 296 y 342). La segunda oculta la primera, carga archivos en memoria
-  y borra originales; la implementación recuperable moderna ya existe.
 - Sustituir cadenas con `eval` por tablas de funciones en
   [diagnósticos](../../euskera/observables/simulation_conserv_quant.py) y
   [guardado](../../euskera/io/save_data.py). Es una mejora de trazabilidad y
