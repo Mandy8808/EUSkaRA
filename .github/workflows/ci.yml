@@ -73,6 +73,8 @@ jobs:
         run: git lfs pull --include="notebooks/workflows/*.ipynb,notebooks/didactics/*.ipynb,notebooks/simulations/scalar/gaussian.ipynb,profiles/profiles_const_lam_0_n_0_1.npz" --exclude=""
       - name: Validate notebook output routing and common readers
         run: python -m pytest tests/test_unified_reading.py -q
+      - name: Execute bilingual pipeline and extension guides
+        run: python scripts/run_code_guide.py
       - name: Execute workflow and didactic notebooks
         run: python scripts/run_notebook_smoke.py --collection all --output-dir notebook-results
       - uses: actions/upload-artifact@v4
@@ -111,3 +113,23 @@ jobs:
         with:
           name: distributions
           path: dist/
+
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Download mathematical manuals
+        run: git lfs pull --include="references/*.pdf" --exclude=""
+      - name: Install documentation dependencies
+        run: python -m pip install -r docs/site/requirements.txt
+      - name: Check Markdown and build the bilingual website
+        run: |
+          python scripts/check_documentation.py
+          python scripts/build_docs.py --revision "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-website
+          path: build/documentation/html/

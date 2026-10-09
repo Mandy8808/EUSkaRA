@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Added source-generated API reference pages for all 23 audited public entries,
+  with bilingual navigation, real signatures, dataclass fields, public methods
+  and implementation links. Expanded configuration docstrings; numerical behavior
+  is unchanged and website generation does not import the numerical package.
+
+- Added four executable bilingual extension tutorials for initial models, reference
+  time integration, gravitational boundaries and absorbing profiles. Linked them
+  into website navigation and extended guide execution/CI to validate both editions.
+
+- Added a visual bilingual home page using the existing simulation montage and
+  three lightweight, documented frames from historical videos, with links to
+  the original exports and prominent entry points for use and extension.
+
+- Added a bilingual Sphinx/MyST website preview from the existing Markdown guides,
+  with search, diagrams, PDF downloads, strict link validation and Read the Docs
+  build configuration. Publication requires connecting the repository to an account.
+
 - Fetch collision and momentum research notebooks explicitly from Git LFS in CI
   so their static validation reads notebook content rather than pointer files.
 

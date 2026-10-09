@@ -223,3 +223,10 @@ python scripts/run_code_guide.py
 Ejecuta pruebas de la etapa y verificaciones requeridas. Cambios de significado
 numérico o esquemas guardados necesitan migración. Los candidatos legacy siguen
 disponibles hasta migrar consumidores; consulta inventario antes de retirar nombres.
+
+## Tutoriales prácticos de extensión
+
+- [Modelo inicial](tutorials/new-model.md).
+- [Integrador temporal](tutorials/new-integrator.md).
+- [Frontera gravitatoria](tutorials/new-gravity-boundary.md).
+- [Perfil absorbente](tutorials/new-absorber-profile.md).

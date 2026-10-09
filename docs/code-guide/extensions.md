@@ -226,3 +226,10 @@ Run the focused tests for the changed stage, then the required project checks.
 Changes to numerical meaning or saved schemas also need migration notes.
 Compatibility candidates remain available until their users are migrated;
 consult the inventory before removing an old name.
+
+## Worked extension tutorials
+
+- [Initial model](tutorials/new-model.md).
+- [Time integrator](tutorials/new-integrator.md).
+- [Gravitational boundary](tutorials/new-gravity-boundary.md).
+- [Absorbing profile](tutorials/new-absorber-profile.md).

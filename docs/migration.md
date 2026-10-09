@@ -93,6 +93,8 @@ absent from the mapping; indexing raises `KeyError`, while `.get()` returns its
 default. A run with neither metadata file returns an empty mapping. Supported
 historical text metadata remains readable.
 
+<a id="2d-plotting"></a>
+
 ## 2D plotting
 
 Use `imagshow2D` from `euskera.visualization` (also exported at the package root).

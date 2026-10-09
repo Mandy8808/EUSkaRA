@@ -65,9 +65,10 @@ Euskera is installed:
 conda run -n ciencia python scripts/run_code_guide.py
 ```
 
-By default the runner executes the actual Python fences from all three pages
-in both languages, each in a separate process. Use `--language en` or
-`--language es` to select one edition. Evolution writes into a temporary directory and reads its
+By default the runner executes the actual Python fences from the three pipeline pages
+and four extension tutorials in both languages, each in a separate process. Use `--language en` or
+`--language es` to select one edition. Use `--section extensions` or
+`--section pipelines` to select a group. Evolution writes into a temporary directory and reads its
 results before cleanup. It does not execute research notebooks or write into
 existing runs. The small examples check array contracts, finite values and
 numerical invariants/residuals; their parameters do not constitute a physical
@@ -78,3 +79,10 @@ For changing code, consult the [development checks](../development.md), the
 [API levels](../api-policy.md) and [compatibility migrations](../migration.md).
 The [architecture](../architecture.md) describes module organization; the
 walkthroughs here describe the data passed through it.
+
+## Worked extension tutorials
+
+- [Initial model](tutorials/new-model.md).
+- [Time integrator](tutorials/new-integrator.md).
+- [Gravitational boundary](tutorials/new-gravity-boundary.md).
+- [Absorbing profile](tutorials/new-absorber-profile.md).

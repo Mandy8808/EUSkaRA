@@ -4,8 +4,7 @@
 
 [English](../development.md) · **Español**
 
-Lee la [guía de código](code-guide/index.md) antes de cambiar pipelines. Sus tres
-ejemplos se ejecutan directamente desde Markdown:
+Lee la [guía de código](code-guide/index.md) antes de cambiar pipelines. Sus tres ejemplos de pipelines y cuatro tutoriales de extensión se ejecutan directamente desde Markdown:
 
 ```bash
 conda run -n ciencia python scripts/run_code_guide.py

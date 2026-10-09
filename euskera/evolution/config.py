@@ -15,6 +15,67 @@ __all__ = ["EvolutionConfig"]
 
 @dataclass
 class EvolutionConfig:
+    """Validated settings for a three-dimensional time evolution.
+
+    Parameters
+    ----------
+    lambda_value : float
+        Self-interaction coupling in the dimensionless evolution equation.
+    num_threads : int
+        Positive thread count requested by the numerical backend.
+    gridlength : float
+        Physical side length of the cubic, cell-centered computational box.
+    resol : int
+        Number of cells along each spatial axis.
+    step_factor : float
+        Positive factor used by the time-step planner.
+    t0 : float
+        Initial time; must be zero. Restart evolution is not implemented here.
+    tmax : float
+        Positive simulation duration in dimensionless physical time.
+    rmax : float
+        Positive radius used for the initial-profile overlap check.
+    Plim : float
+        Positive cutoff in the scaled radial profile coordinate. With overlap
+        checks enabled it must be smaller than rmax.
+    cmass : float
+        Central point-mass parameter used in the external potential.
+    potential_boundary : str
+        Gravitational boundary, ``periodic`` or ``isolated``. This does not
+        change the FFT wave-field boundary condition.
+    potential_solver : str
+        Gravitational solver selection; ``auto`` chooses the boundary default.
+    potential_backend : str
+        Gravitational transform backend, validated against the chosen solver.
+    plott0 : bool
+        Plot the prepared initial density before evolution.
+    Boverlap : bool
+        Enable the initial-profile overlap check.
+    methodEnerg : int
+        Energy diagnostic method, either 1 or 2.
+    info : bool
+        Print evolution information.
+    absorber_enabled : bool
+        Enable wave-field damping near the box edges.
+    absorber_profile : str
+        Damping profile: ``wavedm_tanh`` or ``polynomial``.
+    absorber_scheme : str
+        Damping placement: ``symmetric`` or ``post_step``.
+    absorber_width : float or None
+        Layer width in physical length units; required when damping is enabled
+        and strictly between zero and half the box length.
+    absorber_strength : float
+        Nonnegative damping-rate scale in inverse time units.
+    absorber_min_width_cells : float or None
+        Advisory minimum layer width in cells; None disables this check.
+    absorber_balance_tolerance : float or None
+        Positive advisory mass-balance tolerance; None disables this check.
+
+    Notes
+    -----
+    Construction validates these settings without allocating the wave field or
+    creating output files. Further model and resource checks run in ``evolve``.
+    """
     lambda_value: float = 0
     num_threads: int = 1
     gridlength: float = 10
@@ -96,10 +157,12 @@ class EvolutionConfig:
                 raise TypeError(f"{name} must be a boolean")
 
     def to_dict(self) -> dict[str, Any]:
+        """Return a new dictionary of all configuration fields."""
         return asdict(self)
 
     @classmethod
     def from_legacy(cls, values: Mapping[str, Any] | None = None) -> "EvolutionConfig":
+        """Build a validated configuration from a mapping; reject unknown keys."""
         values = {} if values is None else dict(values)
         allowed = {field.name for field in fields(cls)}
         unknown = set(values) - allowed

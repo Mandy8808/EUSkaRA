@@ -258,3 +258,7 @@ examples using full density volumes and physical output times.
 See [output planning](output-planning.md) for `estimate_resources`, configurable
 output/RAM budgets, protection of existing results, and a common reader for
 classic/selective NPZ and HDF5 output.
+
+## Source reference
+
+See the [generated API reference](reference-api.md) for signatures, defaults, docstrings and source links.

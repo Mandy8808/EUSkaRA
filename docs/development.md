@@ -2,8 +2,8 @@
 
 **English** · [Español](es/development.md)
 
-Read the [code guide](code-guide/index.md) before changing a pipeline. Its three
-examples are executed directly from Markdown, without separate copies:
+Read the [code guide](code-guide/index.md) before changing a pipeline. Its three pipeline examples and four extension tutorials
+are executed directly from Markdown, without separate copies:
 
 ```bash
 conda run -n ciencia python scripts/run_code_guide.py

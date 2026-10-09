@@ -16,6 +16,37 @@ _DEFAULT_DATA_SAVE = {"grid": True, "save_rho": False, "save_psi": False, "save_
 
 @dataclass
 class OutputConfig:
+    """Validated output settings; construction does not create files.
+
+    Parameters
+    ----------
+    format : str
+        Archive format, ``npz`` or ``hdf5`` (case insensitive).
+    address : str
+        Run directory. Evolution protects existing results during preflight.
+    save_number : int
+        Positive number of intervals in the common output calendar.
+    data_save : dict[str, bool]
+        Classic output switches. A fresh default mapping is made per instance.
+        Explicit selective rules use their own geometry and variable selection.
+    copy_profiles : bool
+        Copy input radial profiles into the run for provenance.
+    rules : list[SaveRule] or None
+        Selective output rules; None selects the classic output path.
+    cleanup_policy : str
+        Snapshot cleanup policy used during archive consolidation.
+    consolidation_batch_size : int
+        Positive maximum number of snapshots processed in a consolidation batch.
+    max_output_bytes : int or None
+        Positive estimated output budget in bytes; None disables this budget.
+    max_memory_bytes : int or None
+        Positive estimated working-memory budget in bytes; None disables it.
+
+    Notes
+    -----
+    Budgets use approximate resource estimates, not hard process-memory limits.
+    Selective rules are validated again before evolution creates output.
+    """
     format: str = "npz"
     address: str = "Data"
     save_number: int = 10
@@ -67,10 +98,12 @@ class OutputConfig:
         self.data_save = merged_data_save
 
     def to_dict(self) -> dict[str, Any]:
+        """Return a new dictionary, recursively converting dataclass rules."""
         return asdict(self)
 
     @classmethod
     def from_legacy(cls, values: Mapping[str, Any] | None = None) -> "OutputConfig":
+        """Build a validated configuration from a mapping; reject unknown keys."""
         values = {} if values is None else dict(values)
         allowed = {field.name for field in fields(cls)}
         unknown = set(values) - allowed

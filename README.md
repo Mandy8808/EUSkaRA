@@ -124,3 +124,5 @@ For questions about the code or its scientific applications:
 - alberto.diez(at)fisica.ugto.mx
 - arestrada(at)fisica.uaz.edu.mx
 - arestrada(at)fisica.ugto.mx
+
+Build a searchable English/Spanish documentation website locally: [website guide](docs/website.md).

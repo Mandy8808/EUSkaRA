@@ -151,7 +151,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`EvolutionConfig`](../euskera/evolution/config.py#L17) | **Public** — Validated evolution settings | `euskera.EvolutionConfig`, `euskera.evolution.EvolutionConfig` | 3 / 19 / 15 / 0 | Retain public contract |
+| [`EvolutionConfig`](../euskera/evolution/config.py#L17) | **Public** — Validated settings for a three-dimensional time evolution. | `euskera.EvolutionConfig`, `euskera.evolution.EvolutionConfig` | 3 / 19 / 15 / 0 | Retain public contract |
 | Consumer examples | package: [euskera/evolution/absorber.py](../euskera/evolution/absorber.py) (+2); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+18); tests: [tests/test_absorber.py](../tests/test_absorber.py) (+14) | | | |
 
 ## `euskera.evolution.diagnostics`
@@ -406,7 +406,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`OutputConfig`](../euskera/io/config.py#L18) | **Public** — Validated output settings | `euskera.OutputConfig`, `euskera.io.OutputConfig` | 2 / 21 / 17 / 11 | Retain public contract |
+| [`OutputConfig`](../euskera/io/config.py#L18) | **Public** — Validated output settings; construction does not create files. | `euskera.OutputConfig`, `euskera.io.OutputConfig` | 2 / 21 / 17 / 11 | Retain public contract |
 | Consumer examples | package: [euskera/evolution/preparation/configuration.py](../euskera/evolution/preparation/configuration.py) (+1); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+20); tests: [tests/test_absorbing_evolution.py](../tests/test_absorbing_evolution.py) (+16); archive: [notebooks/simulations/legacy/multicomponent/ell_boson.ipynb cell 16](../notebooks/simulations/legacy/multicomponent/ell_boson.ipynb) (+10) | | | |
 
 ## `euskera.io.consolidation`
@@ -646,7 +646,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`DiagnosticsConfig`](../euskera/observables/config.py#L10) | **Public** — Validated diagnostic selection | `euskera.DiagnosticsConfig`, `euskera.observables.DiagnosticsConfig` | 2 / 14 / 7 / 0 | Retain public contract |
+| [`DiagnosticsConfig`](../euskera/observables/config.py#L10) | **Public** — Select diagnostics evaluated at synchronized evolution samples. | `euskera.DiagnosticsConfig`, `euskera.observables.DiagnosticsConfig` | 2 / 14 / 7 / 0 | Retain public contract |
 | Consumer examples | package: [euskera/evolution/preparation/configuration.py](../euskera/evolution/preparation/configuration.py) (+1); notebooks: [notebooks/simulations/multicomponent/ell_boson.ipynb cell 13](../notebooks/simulations/multicomponent/ell_boson.ipynb) (+13); tests: [tests/test_absorption_output.py](../tests/test_absorption_output.py) (+6) | | | |
 
 ## `euskera.observables.frequency`

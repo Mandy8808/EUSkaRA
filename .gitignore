@@ -157,3 +157,6 @@ example_output/
 !/runs/profile_soliton_n_1/end_save_line_rho.npz
 !/runs/profile_soliton_n_1/end_save_plane_rho.npz
 !/runs/profile_soliton_n_1/parameters.txt
+
+# Isolated documentation environment
+.venv-docs/

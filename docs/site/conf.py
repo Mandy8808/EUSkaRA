@@ -1,0 +1,52 @@
+"""Sphinx configuration copied into the generated documentation source tree."""
+project = "Euskera"
+author = "Euskera contributors"
+extensions = ["myst_parser", "sphinx.ext.mathjax", "sphinxcontrib.mermaid"]
+source_suffix = {".md": "markdown"}
+root_doc = "index"
+exclude_patterns = ["site/**"]
+html_theme = "furo"
+html_title = "Euskera"
+html_static_path = ["_static"]
+html_css_files = ["euskera.css"]
+html_theme_options = {
+    "light_css_variables": {"color-brand-primary": "#176b70", "color-brand-content": "#176b70"},
+    "dark_css_variables": {"color-brand-primary": "#71d5c4", "color-brand-content": "#71d5c4"},
+}
+myst_enable_extensions = ["colon_fence", "dollarmath", "amsmath"]
+myst_heading_anchors = 6
+myst_fence_as_directive = ["mermaid"]
+# Existing documents use GitHub-style anchors; preserve them in the web edition.
+html_copy_source = False
+html_show_sourcelink = False
+mermaid_version = "11.12.0"
+mermaid_height = "auto"
+
+# Markdown anchors remain local HTML IDs; the builder validates all destinations.
+myst_all_links_external = True
+
+templates_path = ["_templates"]
+html_sidebars = {"**": [
+    "sidebar/brand.html", "sidebar/search.html", "sidebar/scroll-start.html",
+    "sidebar/euskera-navigation.html", "sidebar/scroll-end.html",
+]}
+
+
+def setup(app):
+    import json
+    from pathlib import Path
+
+    navigation = json.loads((Path(__file__).parent / "_navigation.json").read_text())
+
+    def page_context(app, pagename, templatename, context, doctree):
+        locale = "es" if pagename.startswith("es/") else "en"
+        other = pagename.removeprefix("es/") if locale == "es" else "es/" + pagename
+        if other not in app.env.found_docs:
+            other = "index" if locale == "es" else "es/index"
+        context.update(
+            euskera_locale=locale, euskera_other=other,
+            euskera_home="es/index" if locale == "es" else "index",
+            euskera_navigation=navigation[locale], language=locale,
+        )
+
+    app.connect("html-page-context", page_context)

@@ -69,8 +69,10 @@ el intérprete donde esté instalado Euskera:
 conda run -n ciencia python scripts/run_code_guide.py
 ```
 
-Por defecto ejecuta los bloques Python de las tres páginas en ambos idiomas,
-en procesos separados. Usa `--language en` o `--language es` para una edición. La evolución escribe temporalmente, lee sus resultados y elimina
+Por defecto ejecuta los bloques Python de los tres pipelines y cuatro tutoriales
+de extensión en ambos idiomas,
+en procesos separados. Usa `--language en` o `--language es` para una edición y `--section extensions` o `--section pipelines` para un grupo.
+La evolución escribe temporalmente, lee sus resultados y elimina
 la salida temporal. No ejecuta notebooks de investigación ni escribe en runs
 existentes. Los ejemplos comprueban contratos, valores finitos e invariantes o
 residuos; no constituyen estudios de convergencia física. Con `.venv/bin/python`
@@ -80,3 +82,10 @@ Para cambiar código, consulta [desarrollo](../development.md),
 [niveles API](../api-policy.md) y [migración](../migration.md).
 La [arquitectura](../architecture.md) describe módulos; los recorridos describen
 los datos que intercambian.
+
+## Tutoriales prácticos de extensión
+
+- [Modelo inicial](tutorials/new-model.md).
+- [Integrador temporal](tutorials/new-integrator.md).
+- [Frontera gravitatoria](tutorials/new-gravity-boundary.md).
+- [Perfil absorbente](tutorials/new-absorber-profile.md).

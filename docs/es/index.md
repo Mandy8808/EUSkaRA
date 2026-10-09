@@ -8,12 +8,73 @@ Euskera conecta fondos estacionarios, sus perturbaciones lineales y su evolució
 tridimensional. Elige la tarea científica; cada área enlaza ejemplos prácticos,
 teoría, métodos numéricos e implementación.
 
+<div class="landing-visual">
+
+![Montaje histórico de visualizaciones de Euskera](../../galleries/encabezado.png)
+
+*Campos, potenciales y perfiles: una muestra visual de la galería histórica.*
+
+</div>
+
+<div class="landing-actions">
+
+[Primera simulación](quickstart.md) · [Entender el código](code-guide/index.md) · [Extender Euskera](code-guide/extensions.md)
+
+</div>
+
 | Área | Punto de partida |
 | --- | --- |
 | [Soluciones estacionarias](stationary-solutions/index.md) | Construir perfiles radiales y calcular sus cantidades físicas. |
 | [Estabilidad espectral](spectral-stability/index.md) | Construir operadores de perturbación e inspeccionar autovalores y modos. |
 | [Evolución temporal](temporal-evolution/index.md) | Preparar campos iniciales, evolucionarlos y analizar resultados guardados. |
 | [Estructura del paquete](package-structure.md) | Recorrer módulos, flujo de datos e implementaciones. |
+
+<a id="simulation-gallery"></a>
+
+## Simulaciones en imágenes
+
+Fotogramas de vídeos conservados en el repositorio. Son ejemplos históricos;
+no certifican la reproducibilidad con los parámetros actuales.
+
+<div class="simulation-grid">
+
+<div class="simulation-card">
+
+![Colisión frontal](../assets/simulations/collision.webp)
+
+**Colisión frontal**
+
+Encuentro de configuraciones de Proca y solitón.
+
+[Ver vídeo original](../../galleries/Videos/front_coll_proca_solit.mp4)
+
+</div>
+
+<div class="simulation-card">
+
+![Halo escalar](../assets/simulations/halo.webp)
+
+**Halo escalar**
+
+Estructura espacial durante la evolución de un halo.
+
+[Ver vídeo original](../../galleries/Videos/halo_boson.mp4)
+
+</div>
+
+<div class="simulation-card">
+
+![Proca circular](../assets/simulations/proca.webp)
+
+**Proca circular**
+
+Configuración con polarización circular.
+
+[Ver vídeo original](../../galleries/Videos/proca_circularP_0.mp4)
+
+</div>
+
+</div>
 
 <a id="introduction"></a>
 
@@ -51,3 +112,7 @@ La [guía de análisis](analysis.md) conecta inspección, perfiles radiales,
 frecuencias, comparación de runs y notebooks de visualización.
 
 [Panorama de documentación](README.md) · [Alcance bilingüe y mantenimiento](languages.md).
+
+[Vista previa y publicación de la web](website.md).
+
+- [Referencia API desde el código](reference-api.md)

@@ -54,8 +54,17 @@ outside the checkout. See [release preparation](../docs/releasing.md).
 ## Bilingual documentation checks
 
 Run `python scripts/check_documentation.py` to check local file/section links,
-reciprocal language selectors, reachability of all 35 maintained EN/ES page pairs,
+reciprocal language selectors, reachability of all maintained EN/ES page pairs,
 Python/shell example parity, and matching manual equation/source-link environments.
 Language coverage is recorded in `docs/languages.json`; see the
 [maintenance guide](../docs/languages.md). Historical/specialized originals and
 generated references are explicitly distinguished from translated guides.
+
+- `build_docs.py`: build the bilingual Sphinx/MyST website and validate generated local links. See the [website guide](../docs/website.md).
+- `generate_api_reference.py`: called by the website builder to extract the audited
+  public signatures, dataclass fields and docstrings without importing Euskera.
+  See the [API reference](../docs/reference-api.md). Edit source docstrings to update
+  the pages; keep the public symbol list in `audit_api_surface.py` current.
+
+`run_code_guide.py` executes the three pipeline examples and four extension tutorials
+in both languages; use `--section extensions` for the extension group alone.

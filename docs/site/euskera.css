@@ -1,0 +1,34 @@
+/* Keep the scientific content readable on both desktop and mobile. */
+.content { max-width: 56rem; }
+.sidebar-brand-text { font-weight: 700; }
+table.docutils { font-size: .94em; }
+.mermaid { overflow-x: auto; }
+
+/* Home page imagery stays separate from the dense technical reference. */
+.landing-visual { margin: 1.8rem 0 1.2rem; }
+.landing-visual img {
+  display: block; width: 100%; border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(10, 34, 44, .12);
+}
+.landing-visual p:last-child { font-size: .85rem; color: var(--color-foreground-secondary); }
+.landing-actions p { display: flex; flex-wrap: wrap; gap: .65rem; font-size: 0; }
+.landing-actions a {
+  font-size: .9rem; font-weight: 600; padding: .65rem .95rem;
+  border: 1px solid var(--color-brand-primary); border-radius: 8px; text-decoration: none;
+}
+.landing-actions a:first-child { background: var(--color-brand-primary); color: var(--color-background-primary); }
+.landing-actions a:hover { box-shadow: 0 3px 12px rgba(10, 34, 44, .15); }
+.simulation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.4rem 0 2.5rem; }
+.simulation-card { border: 1px solid var(--color-background-border); border-radius: 12px; overflow: hidden; padding: 0 1rem 1rem; background: var(--color-background-secondary); }
+.simulation-card p { font-size: .85rem; margin: .7rem 0; }
+.simulation-card p:first-child { margin: 0 -1rem .9rem; background: white; }
+.simulation-card img { display: block; width: 100%; }
+.simulation-card strong { font-size: 1rem; }
+.simulation-card a { font-weight: 600; }
+@media (max-width: 720px) {
+  .simulation-grid { grid-template-columns: 1fr; }
+  .landing-actions a { flex: 1 1 auto; text-align: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-actions a { transition: box-shadow .15s ease; }
+}

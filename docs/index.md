@@ -6,12 +6,71 @@ Euskera connects stationary backgrounds, their linear perturbations and their
 three-dimensional time evolution. Choose the scientific task you want to explore;
 each area links practical examples, theory, numerical methods and implementation.
 
+<div class="landing-visual">
+
+![Historical montage of Euskera visualizations](../galleries/encabezado.png)
+
+*Fields, potentials and profiles: a visual sample from the historical gallery.*
+
+</div>
+
+<div class="landing-actions">
+
+[First simulation](quickstart.md) · [Understand the code](code-guide/index.md) · [Extend Euskera](code-guide/extensions.md)
+
+</div>
+
 | Area | Start here |
 | --- | --- |
 | [Stationary solutions](stationary-solutions/index.md) | Construct radial profiles and calculate their physical quantities. |
 | [Spectral stability](spectral-stability/index.md) | Build perturbation operators and inspect eigenvalues and modes. |
 | [Temporal evolution](temporal-evolution/index.md) | Prepare initial fields, evolve them and analyse saved results. |
 | [Package structure](package-structure.md) | Navigate modules, data flow and source implementations. |
+
+## Simulation gallery
+
+Frames from videos preserved in the repository. These are historical examples;
+they do not certify reproducibility with current parameters.
+
+<div class="simulation-grid">
+
+<div class="simulation-card">
+
+![Frontal collision](assets/simulations/collision.webp)
+
+**Frontal collision**
+
+An encounter of Proca and soliton configurations.
+
+[Watch original video](../galleries/Videos/front_coll_proca_solit.mp4)
+
+</div>
+
+<div class="simulation-card">
+
+![Scalar halo](assets/simulations/halo.webp)
+
+**Scalar halo**
+
+Spatial structure during halo evolution.
+
+[Watch original video](../galleries/Videos/halo_boson.mp4)
+
+</div>
+
+<div class="simulation-card">
+
+![Circular Proca](assets/simulations/proca.webp)
+
+**Circular Proca**
+
+A configuration with circular polarization.
+
+[Watch original video](../galleries/Videos/proca_circularP_0.mp4)
+
+</div>
+
+</div>
 
 ## Introduction
 
@@ -46,3 +105,7 @@ The [saved-simulation analysis guide](analysis.md) connects inspection, radial
 profiles, frequencies, multi-run comparison and visualization notebooks.
 
 [Documentation overview](README.md) · [Language coverage and maintenance](languages.md).
+
+[Website preview and publication](website.md).
+
+- [API reference from source](reference-api.md)

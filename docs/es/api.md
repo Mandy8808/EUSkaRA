@@ -239,3 +239,7 @@ Consulta [promedios](radial-averages.md): funciones, cálculo y volúmenes con t
 
 Consulta [planificación](output-planning.md): `estimate_resources`, presupuestos,
 protección de resultados y lectura clásica/selectiva NPZ/HDF5.
+
+## Referencia desde el código
+
+Consulta la [referencia API generada](reference-api.md) para ver firmas, valores predeterminados, docstrings y enlaces al código.
