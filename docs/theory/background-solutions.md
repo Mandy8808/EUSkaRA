@@ -53,3 +53,5 @@ the corresponding total density.
 - The spectral stability formulation is documented separately in
   [Spectral method](spectral-method.md).
 
+
+See the [API reference contracts](../reference-api.md#advanced-functionals) for signatures, shapes and limitations of these functions.

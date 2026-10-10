@@ -23,7 +23,7 @@ def test_dataclass_constructor_matches_runtime_parameters(reference):
     from dataclasses import MISSING, fields
 
     _, definitions, _, _, _ = reference.inspect_sources()
-    for name in reference.PUBLIC:
+    for name in reference.PUBLIC | reference.ADVANCED_REFERENCE.keys():
         path, node = definitions[name]
         if not isinstance(node, ast.ClassDef) or not any(ast.unparse(d).split('(')[0] == 'dataclass' for d in node.decorator_list):
             continue
@@ -57,3 +57,59 @@ def test_public_signatures_and_docstrings_exist(reference):
         _, node = definitions[name]
         assert ast.get_docstring(node), name
         assert reference.signature(node).startswith('('), name
+
+
+def test_curated_reference_rejects_missing_documentation(reference):
+    import copy
+
+    _, definitions, _, _, _ = reference.inspect_sources()
+    reference.validate_reference(definitions)
+    name = 'euskera.evolution.gravity.base.GravityGrid'
+    path, node = definitions[name]
+    missing_doc = copy.deepcopy(node)
+    missing_doc.body.pop(0)
+    definitions[name] = path, missing_doc
+    with pytest.raises(ValueError, match='Missing reference docstring'):
+        reference.validate_reference(definitions)
+    del definitions[name]
+    with pytest.raises(ValueError, match='Unknown reference entry'):
+        reference.validate_reference(definitions)
+
+
+def test_bilingual_curated_pages_connect_to_guides_and_preserve_levels(reference, tmp_path, monkeypatch):
+    # Exercise page/navigation generation without requiring Sphinx in runtime CI.
+    # The real Napoleon conversion is exercised by the strict website build.
+    monkeypatch.setattr(reference, 'docstring', lambda node: ast.get_docstring(node) or '')
+    for prefix in ('', 'es/'):
+        index = tmp_path / prefix / 'reference-api.md'
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text((ROOT / 'docs' / prefix / 'reference-api.md').read_text())
+    reference.generate(ROOT, tmp_path, 'test-revision', 'https://github.com/Mandy8808/Euskera')
+    _, _, exports, _, _ = reference.inspect_sources()
+    assert len(reference.ADVANCED_REFERENCE) == 21
+    selected = reference.PUBLIC | reference.ADVANCED_REFERENCE.keys()
+    for prefix in ('', 'es/'):
+        index = (tmp_path / prefix / 'reference-api.md').read_text()
+        pages = list((tmp_path / prefix / 'api-reference').glob('*.md'))
+        assert len(pages) == len(selected)
+        assert '<!-- api-reference:' not in index
+        for name in selected:
+            page = (tmp_path / prefix / 'api-reference' / (name + '.md')).read_text()
+            assert f'api-reference/{name}.html' in index
+            assert f'**{reference.classify(name, exports)}**' in page
+            assert 'blob/test-revision/euskera/' in page
+            if name in reference.ADVANCED_REFERENCE:
+                group = reference.ADVANCED_REFERENCE[name]
+                guide = reference.REFERENCE_GROUPS[group][2]
+                assert f'../{guide}.html' in page
+                assert f'#advanced-{group}' in page
+        for name, issue in [('euskera.backgrounds.solvers.MultFreq_solveG2', 'R1'),
+                            ('euskera.backgrounds.fitting.fitting', 'R2')]:
+            page = (tmp_path / prefix / 'api-reference' / (name + '.md')).read_text()
+            assert issue in page
+            assert 'repository-package-audit-2026-10-10.html' in page
+            relative = '../../reports/' if prefix else '../reports/'
+            assert relative + 'repository-package-audit-2026-10-10.html' in page
+        grid = (tmp_path / prefix / 'api-reference/euskera.evolution.gravity.base.GravityGrid.md').read_text()
+        assert '.. py:attribute:: euskera.evolution.gravity.base.GravityGrid.shape\n' in grid
+        assert 'GravityGrid.shape()' not in grid

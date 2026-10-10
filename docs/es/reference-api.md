@@ -11,9 +11,9 @@ dataclasses, los campos del constructor.
 Usa la [guía práctica API](api.md) para aprender a llamar a Euskera, las
 [guías de los pipelines](code-guide/index.md) para comprender el flujo y los
 [tutoriales de extensión](code-guide/extensions.md) para añadir capacidades. La
-referencia generada complementa estas explicaciones. Los símbolos avanzados e
-internos permanecen en el inventario y sus guías correspondientes; esto no implica
-que toda función importable sea una API pública estable.
+referencia generada complementa estas explicaciones. Una selección de 21 funciones científicas y contratos de extensión adicionales
+también dispone de fichas generadas. Conservan su nivel Public/Advanced/Internal
+del inventario; documentarlos no convierte toda función importable en API estable.
 
 La referencia se crea al [construir la web](website.md). Se analiza el código Python
 sin importar Euskera ni ejecutar cálculos numéricos. Cambiar una firma pública o
@@ -23,3 +23,86 @@ y las explicaciones introductorias están en inglés y español.
 
 En GitHub puedes consultar el [inventario API](../api-inventory.md) y los archivos
 fuente enlazados. Las fichas generadas están disponibles en la edición web.
+
+<a id="curated-advanced-reference"></a>
+
+## Referencia avanzada seleccionada
+
+Estas secciones conectan el pipeline numérico con sus contratos individuales.
+Cada ficha web enlaza su guía e implementación. Los docstrings describen formas,
+convenciones de unidades del código, resultados, efectos y limitaciones; su texto
+en inglés se comparte entre ediciones. No se incluyen las 124 entradas Advanced
+del inventario completas; los contratos internos siguen marcados Internal.
+
+<a id="advanced-backgrounds"></a>
+
+### Fondos radiales
+
+<!-- api-reference:backgrounds -->
+
+`MultFreq_solveG2`, `fitting` y `profilesFromSolut` conectan shooting, ajuste de
+frontera y muestreo. Consulta el [pipeline de fondos](code-guide/backgrounds.md).
+**R1 y R2 siguen pendientes:** los eventos pueden fallar con tres campos y el
+ajuste puede aceptar una integración incompleta. El muestreo tampoco rechaza
+terminaciones prematuras. Consulta la [auditoría](../reports/repository-package-audit-2026-10-10.md).
+
+<a id="advanced-spectral"></a>
+
+### Análisis espectral
+
+<!-- api-reference:spectral -->
+
+`spectrum` construye un sector angular; `LamJval` repite sectores. Consulta el
+[pipeline espectral](code-guide/spectral.md) para interpolación del fondo,
+convenciones de autovalores y residuos. Los residuos discretos no sustituyen
+la convergencia respecto a resolución y radio.
+
+<a id="advanced-models"></a>
+
+### Contrato de modelos iniciales
+
+<!-- api-reference:models -->
+
+`ModelDefinition` describe constructores, esquemas y validación. El registro
+`MODEL_DEFINITIONS` es un diccionario, no una función adicional; su papel y un
+ejemplo completo están en el [tutorial de modelos](code-guide/tutorials/new-model.md).
+Añadir condiciones iniciales no añade una ecuación de evolución.
+
+<a id="advanced-gravity"></a>
+
+### Fronteras gravitatorias
+
+<!-- api-reference:gravity -->
+
+`GravityGrid`, `PotentialSolver.solve` y `build_potential_solver` describen
+geometría, propiedad de arrays y selección. El
+[tutorial de fronteras](code-guide/tutorials/new-gravity-boundary.md) explica el
+registro `SOLVERS` y los cambios de validación. Elegir frontera gravitatoria
+no cambia las FFT periódicas de la cinética.
+
+<a id="advanced-integrators"></a>
+
+### Integración temporal
+
+<!-- api-reference:integrators -->
+
+`run_evolution`, `PKP`, `evolve` de absorción y `absorbing_step` describen selección
+y pasos. `EvolutionState`, `EvolutionGrids`, `IntegratorParameters` y `TimePlan`
+describen sus entradas. Consulta el
+[tutorial de integradores](code-guide/tutorials/new-integrator.md), el
+[pipeline de evolución](code-guide/evolution.md) y el
+[tutorial de absorción](code-guide/tutorials/new-absorber-profile.md).
+No hay un selector general de integradores; el resultado `(rho, phi)` no es el
+resultado de `evolve` de alto nivel, y `EvolutionState` no contiene el estado final.
+
+<a id="advanced-functionals"></a>
+
+### Funcionales de energía radial
+
+<!-- api-reference:functionals -->
+
+`energEng`, `Tf`, `Ff` y `EnFuncion` distinguen autovalor del fondo, funcionales
+cinético/cuártico e identidad de energía estacionaria. Consulta la
+[teoría de fondos](theory/background-solutions.md) y la
+[guía de normalización](theory/conventions.md). No convierten automáticamente
+a energía de evolución ni a unidades físicas.

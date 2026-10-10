@@ -114,3 +114,5 @@ Un residuo pequeño solo valida el problema discreto. Aumenta resolución y domi
 empareja modos y valida precisión del fondo antes de interpretar crecimiento u
 oscilación. Consulta [notebooks espectrales](../../../notebooks/spectral) y
 [criterios de clasificación](../spectral-stability/index.md#shared-mode-classification).
+
+Consulta los [contratos de referencia API](../reference-api.md#advanced-spectral) para firmas, formas y limitaciones de estas funciones.

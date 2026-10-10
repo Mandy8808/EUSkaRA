@@ -108,3 +108,5 @@ resolution and radial domain, compare matched modes and validate background
 accuracy before interpreting growth or oscillation. See the
 [spectral notebooks](../../notebooks/spectral/) and
 [classification criteria](../spectral-stability/index.md#shared-mode-classification).
+
+See the [API reference contracts](../reference-api.md#advanced-spectral) for signatures, shapes and limitations of these functions.

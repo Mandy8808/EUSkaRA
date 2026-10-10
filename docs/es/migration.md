@@ -165,7 +165,7 @@ Las implementaciones están en `euskera.evolution.integrators`. Siguen disponibl
 | `euskera.evolution.gravity.fft_backend` | `euskera.evolution.fft_backend` |
 
 Se retiraron las cuatro rutas antiguas en la versión de trabajo actual
-`1.2.0rc1`. Actualiza los imports directos antes de usar este checkout. También
+`1.2.0rc2`. Actualiza los imports directos antes de usar este checkout. También
 se retiraron los atributos de módulo antiguos del dispatcher: importa `pkp`
 o `absorbing` directamente de `euskera.evolution.integrators`. Aplica overrides
 de backend a los módulos canónicos. Tres notebooks de absorción mantenidos ya

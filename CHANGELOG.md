@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- Prepared automatic GitHub Pages publication after successful documentation
+  builds on main, with deployment-only permissions. Activation is pending because
+  the current GitHub plan does not support Pages for this private repository.
+  Upload and deployment require the repository variable EUSKERA_PAGES_ENABLED=true;
+  unset/false keeps publication skipped while documentation checks still run.
+
+## 1.2.0rc2 — 2026-10-10 (prepared; not published)
+
+- Extended source-generated reference with 21 curated scientific and extension
+  entries, preserving inventory stability levels, bilingual pipeline/tutorial
+  links and explicit unresolved R1/R2 limitations. Completed radial-functional,
+  shooting, gravity and integrator contracts without changing numerical code.
+
+- Declared NumPy >=1.26.1 and SciPy >=1.15, required by the ell-model
+  spherical-harmonic API and NumPy 2 reference-profile pickle compatibility.
+  Added a Python 3.10 CI job exercising these exact
+  lower bounds with and without optional pyFFTW.
+- Synchronized package and citation versions and added release consistency
+  checks. Citation authors remain pending at the maintainer's request.
+- This candidate retains the background-solver failures R1/R2 documented in
+  `docs/reports/repository-package-audit-2026-10-10.md`; they must be resolved
+  before a final release. Preparation does not create a tag or publish artifacts.
+
 - Added source-generated API reference pages for all 23 audited public entries,
   with bilingual navigation, real signatures, dataclass fields, public methods
   and implementation links. Expanded configuration docstrings; numerical behavior

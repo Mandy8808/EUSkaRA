@@ -183,3 +183,5 @@ with TemporaryDirectory() as directory:
     np.testing.assert_allclose(masses, masses[0], rtol=1e-12)
 print("Integrator: exact phase and synchronized pipeline outputs passed.")
 ```
+
+Consulta los [contratos de referencia API](../../reference-api.md#advanced-integrators) para firmas, formas y limitaciones de estas funciones.

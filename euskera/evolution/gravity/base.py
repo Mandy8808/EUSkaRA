@@ -7,6 +7,13 @@ import numpy as np
 
 @dataclass(frozen=True)
 class GravityGrid:
+    """Uniform cubic grid metadata in evolution code units.
+
+    resolution is a positive Python int, length a positive finite box side.
+    shape is (resolution, resolution, resolution); spacing is length/resolution.
+    Invalid metadata raises ValueError. No coordinates or field arrays are
+    allocated, and no physical-unit conversion is performed.
+    """
     resolution: int
     length: float
 
@@ -18,10 +25,12 @@ class GravityGrid:
 
     @property
     def shape(self):
+        """Spatial density/potential shape (N, N, N); access without calling."""
         return (self.resolution,) * 3
 
     @property
     def spacing(self):
+        """Cell size length/resolution in evolution length units."""
         return self.length / self.resolution
 
 
@@ -36,7 +45,16 @@ class PotentialSolver(Protocol):
     method: str
     boundary: str
 
-    def solve(self, rho: np.ndarray) -> np.ndarray: ...
+    def solve(self, rho: np.ndarray) -> np.ndarray:
+        """Map real finite density of shape grid.shape to owned float64 phi.
+
+        Both arrays have shape (N, N, N), with axes (x, y, z) and no component
+        axis. Density is sum(abs(psi)**2, axis=0). Implementations define their
+        gravitational boundary convention and must not return a reused FFT
+        scratch buffer. Built-in solvers reject invalid density with ValueError.
+        No external/central potential or extra cell-volume factor is added here.
+        """
+        ...
 
 
 def validate_density(rho, grid):

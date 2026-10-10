@@ -163,3 +163,5 @@ componentes. Los diagnósticos retornan un diccionario de arreglos. Usa `last=` 
 `samples=` para limitar memoria. En salidas clásicas antiguas el tiempo puede
 inferirse o estar ausente: comprueba `time_source`. Continúa con
 [análisis de runs guardados](../analysis.md).
+
+Consulta los [contratos de referencia API](../reference-api.md#advanced-integrators) para firmas, formas y limitaciones de estas funciones.

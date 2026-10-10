@@ -106,3 +106,5 @@ shooting return automatically. Check the amplitude reconstruction, component
 count, tail behavior and resolution before calling the model. Keep plotting
 and saved output in the calling notebook/script; radial RHS functions should
 remain numerical functions without file effects.
+
+See the [API reference contracts](../reference-api.md#advanced-backgrounds) for signatures, shapes and limitations of these functions.

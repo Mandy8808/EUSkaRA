@@ -22,6 +22,14 @@ class ModelDefinition:
     count is known. validate_evolution optionally checks resolved run settings.
     Parameter types are copied into a read-only mapping. Definitions describe
     initial conditions, not a new evolution equation or storage format.
+
+    Register a definition in MODEL_DEFINITIONS and document parameter shapes,
+    units and component constraints. The constructor follows the model tutorial:
+    it builds/reuses cubic grids and a complex wave of shape (C, N, N, N).
+    Configuration validators must reject invalid contributions before allocation;
+    evolution validators receive resolved run settings. Required parameters not
+    present in parameter_types raise ValueError at definition construction.
+    This class does not convert units, run an integrator or write output.
     """
 
     constructor: Callable

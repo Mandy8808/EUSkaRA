@@ -69,6 +69,18 @@ def spectrum(datFunc, util, lamV, alp, polariz, info=False, fplot=False, diagnos
    If ``diagnostics`` is True, an extra dict of residual diagnostics for the
    eigenproblem $Mv=\mu v$ (see :func:`_eigenvalue_residuals`) is returned as
    a fifth element, sorted to match ``LambdaSorted``/``eig_vectors_sorted``.
+
+   Parameters use background/spectral dimensionless units; no evolution
+   normalization or physical-unit conversion is inferred. Nptos is the
+   Chebyshev degree (Nptos+1 points before endpoint removal), J the angular
+   sector and rMax the finite outer radius. lamV holds the two interaction
+   coefficients used by the selected blocks. Background callables must cover
+   the interior collocation radii; multifrequency requires three components.
+   Circular polarization requires nonzero alp; all other choices require zero.
+   Invalid polarization/parameter layouts raise ValueError; interpolation,
+   matrix inversion and dense eigensolver errors propagate. Dense storage grows
+   quadratically with Nptos. Residuals test the discrete eigenproblem, not
+   convergence in degree/rMax or the quality of the supplied background.
    """
    ############################################################################
    # Cheking the in put parameters:
@@ -182,6 +194,17 @@ def LamJval(datFunc, rMax, lamV, alp, polariz,
   """
   Computing the spectro for a set of J-values.
 
+  datFunc, lamV, alp and polariz follow spectrum's callable, coupling and
+  polarization contracts. rMax is the finite background-code radius; Nptos
+  is the Chebyshev degree, and Jval supplies angular sectors to compute.
+  info enables diagnostics and fplot background plots. No files or physical
+  conversion are produced; progress is printed even with info=False.
+
+  Returns (lambdaVal, dataExtra): lists of [J, eigenvalues] and
+  [J, [interior_radii, eigenvalues, eigenvectors]], respectively. Eigenvector
+  columns match each filtered eigenvalue array and have 6*(Nptos-1) rows;
+  interior_radii has Nptos-1 entries. Eigenvalues use exp(Lambda*t).
+
   real=True selects eigenvalues with exactly nonzero real part; it does not
   extract real parts or apply a tolerance. Use real=False for the full spectrum.
 
@@ -189,6 +212,10 @@ def LamJval(datFunc, rMax, lamV, alp, polariz,
   returned alongside ``lambdaVal`` and ``dataExtra``: a list of
   ``[J, residual_diagnostics]`` pairs (see :func:`_eigenvalue_residuals`),
   filtered/ordered to match the eigenvalues and eigenvectors in ``dataExtra``.
+
+  spectrum's validation and numerical errors propagate. Neither the exact
+  real-part filter nor small residuals establishes instability/convergence;
+  compare degree/radius and use classify_modes for tolerance-based labels.
   """
   if info:
     print('Computing the spectro for the polarizacion ', polariz)

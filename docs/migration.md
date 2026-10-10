@@ -176,7 +176,7 @@ available. For direct module imports, use:
 | `euskera.evolution.dispatcher` | `euskera.evolution.integrators.dispatcher` |
 | `euskera.evolution.gravity.fft_backend` | `euskera.evolution.fft_backend` |
 
-The four old module paths have been removed in the current `1.2.0rc1` working
+The four old module paths have been removed in the current `1.2.0rc2` working
 version. Update direct imports before using this checkout. The dispatcher's old
 module attributes have also been removed: import `pkp` or `absorbing` from
 `euskera.evolution.integrators` directly. Apply backend overrides to the canonical

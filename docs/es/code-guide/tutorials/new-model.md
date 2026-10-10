@@ -160,3 +160,5 @@ with patch.dict(MODEL_DEFINITIONS, {"uniform_example": definition}):
         assert not invalid.exists()
 print("Model: composition, validation and exact uniform evolution passed.")
 ```
+
+Consulta los [contratos de referencia API](../../reference-api.md#advanced-models) para firmas, formas y limitaciones de estas funciones.

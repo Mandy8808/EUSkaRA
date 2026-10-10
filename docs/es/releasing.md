@@ -4,7 +4,7 @@
 
 [English](../releasing.md) · **Español**
 
-Versión declarada `1.2.0rc1`. Preparar distribución no publica, etiqueta ni cambia
+Versión candidata declarada `1.2.0rc2`. Preparar distribución no publica, etiqueta ni cambia
 visibilidad del repositorio.
 
 <a id="verification"></a>
@@ -18,6 +18,7 @@ Estudios completos siguen manuales. Validación local:
 
 ```bash
 python -m pip install ".[test,notebooks,fftw]" build twine
+python scripts/check_release.py
 python -m pytest
 python scripts/check_markdown_links.py
 python scripts/generate_package_map.py --check
@@ -32,12 +33,18 @@ una instalación editable ocultaría. Distribuciones incluyen licencia del proye
 y aviso BSD PyUltraLight. No incluyen pruebas de integración, notebooks, perfiles
 ni runs: obténlos del repositorio/LFS. El archivo fuente puede construir el paquete.
 
+La [guía de instalación](installation.md) explica la prueba separada en Python
+3.10 con NumPy 1.26.1 / SciPy 1.15.0. El verificador de identidad exige que
+proyecto, versión importable, cita y changelog coincidan; la validación de
+archivos también compara las versiones empaquetadas. Conserva intacta la etiqueta
+`v1.2.0rc1`. Crea `v1.2.0rc2` solo tras CI correcta para el commit elegido.
+
 <a id="release-decisions-still-requiring-maintainer-input"></a>
 
 ## Decisiones que requieren al mantenedor
 
 - Completar autores en `CITATION.cff`; placeholders no son cita terminada. Aplazado.
-- Elegir candidata/final y sincronizar pyproject, `euskera/__init__.py`, CITATION.
+- La candidata preparada es `1.2.0rc2`; decidir cuándo etiquetarla y publicarla.
 - Elegir canal/visibilidad. En revisión de 2026-10-05 era privado sin releases.
 - Configurar credenciales/publicador confiable; CI solo crea artefactos descargables.
 
@@ -47,6 +54,10 @@ No reutilices versión publicada para archivos distintos.
 <a id="scientific-scope"></a>
 
 ## Alcance científico
+
+La [auditoría del 2026-10-10](../reports/repository-package-audit-2026-10-10.md)
+registra fallos pendientes R1/R2 de los solvers de fondo. Esta candidata no los
+corrige; deben resolverse antes de promoverla a versión final.
 
 Pasar pruebas valida sus casos, no convergencia de cualquier run. El estudio
 completo de seis solitones muestra deriva de momento reproducida por diagnósticos

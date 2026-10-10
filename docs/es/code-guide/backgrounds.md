@@ -112,3 +112,5 @@ retorno de shooting. Comprueba reconstrucción, componentes, cola y resolución
 antes de llamar al modelo. Mantén gráficos y guardado en el notebook/script
 consumidor; los lados derechos radiales deben seguir siendo funciones numéricas
 sin efectos sobre archivos.
+
+Consulta los [contratos de referencia API](../reference-api.md#advanced-backgrounds) para firmas, formas y limitaciones de estas funciones.

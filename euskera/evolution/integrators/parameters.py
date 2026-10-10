@@ -16,6 +16,12 @@ class IntegratorParameters:
     for frequency sampling, or None when that diagnostic is disabled.
     SupportsIndex accepts both Python indices and NumPy integers.
     Temporal parameters are supplied separately through TimePlan.
+
+    resol is the cubic-grid N, num_threads the FFT/NumExpr thread count,
+    cmass the central mass parameter and lambda_value the evolution coupling
+    in phi + lambda_value*rho/2. All use evolution code units; no radial
+    coupling conversion is applied. Configuration validation occurs upstream,
+    not in this dataclass. Construction does not allocate fields or write files.
     """
 
     opening_half_kick: bool

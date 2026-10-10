@@ -22,6 +22,18 @@ def absorbing_step(psi, rho, phi, *, dt, absorber, fft, ifft, exp_k,
 
     update_potential accepts psi and returns (rho, phi). With post_step the
     input density/potential must already correspond to the input field.
+
+    psi is a complex array of shape (C, N, N, N); rho and phi are real arrays
+    of shape (N, N, N), all in evolution code units. fft/ifft operate on the
+    three spatial axes; exp_k is exp(-i*dt*k_squared/2). lambda_value enters
+    the potential as phi + lambda_value*rho/2. cell_volume is (L/N)**3.
+    absorber supplies prepared factors, loss weights, dt and scheme.
+
+    Returns (psi, rho, phi, loss), where loss has shape (C,) and contains
+    removed component masses for this step. Input psi may be modified in place;
+    always use the returned arrays. No samples are written. Mismatched dt or
+    unsupported scheme raises ValueError. Second-order symmetric damping and
+    post-step damping have distinct splitting errors; convergence is not checked.
     """
     if dt != absorber.dt:
         raise ValueError('Absorber factors were prepared for a different timestep')
@@ -49,6 +61,21 @@ def evolve(field_components, state: EvolutionState, params: IntegratorParameters
 
     params supplies named non-temporal settings and sampling positions.
     The opening-kick flag is unused by this synchronized integrator.
+
+    The shared argument contract is documented by PKP and run_evolution:
+    state.psi has shape (field_components, N, N, N), rho/phi (N, N, N),
+    grids matches those arrays, obj supplies self-gravity, and kvec supplies
+    Fourier coordinates. Configuration/diagnostic mappings and output writers
+    must already be prepared. All values use evolution code units.
+
+    absorber must match time_plan.dt; absorption_balance receives per-component
+    losses and samples on the base calendar. output_schedule can restrict
+    field/diagnostic samples without changing that calendar or the timestep.
+    Returns final (rho, phi), not psi. Shared initial arrays may be modified;
+    EvolutionState is not synchronized as a final-state container. Scheduled
+    output is written and finalized on successful completion; exceptions
+    propagate without consolidating an incomplete run. No convergence check
+    or physical-unit conversion is performed.
     """
     threads = params.num_threads
     cmass = params.cmass

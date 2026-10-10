@@ -5,52 +5,73 @@ from scipy.integrate import solve_ivp
 def fitting(syst, V0, indck, indXc, BCind, inddXc, limit, argf=None, info=False,
             tol=1e-14, met='RK45', Rtol=1e-07, Atol=1e-8, npt=100, klim=500,
             active=None):
-    """
-    syst -> System of equation with the structure: f(r, yV, arg)
-            yV = [x1, x2, ..., xn, dx1c1, dx2c1, ..., dxnc1, ..., dx1cn, dx2cn, ..., dxncn]
-            arg: arguments that will be passed to the system
+    """Fit central values using an augmented ODE sensitivity system.
 
-    limit -> iteration limit: [rmin, rmax]
+    Parameters
+    ----------
+    syst : callable
+        Right-hand side syst(r, y, argf), returning a state-length derivative.
+        The augmented state contains physical variables followed by sensitivity
+        blocks for the unknown central values.
+    V0 : array-like, shape (n,)
+        Initial augmented state and guesses, copied into a float64 array.
+    indck : boolean sequence, shape (n,)
+        Mask selecting unknown central values in V0.
+    indXc : boolean sequence, shape (n,)
+        Mask selecting the variables constrained at the outer boundary.
+    BCind : array-like
+        Boundary targets, one per selected indXc variable.
+    inddXc : boolean sequence, shape (n,)
+        Mask selecting sensitivities for those equations/unknowns. Selected values
+        reshape to (number of boundary equations, number of unknowns), then the
+        matrix is transposed for the correction system.
+    limit : pair of float
+        (rmin, rmax), requested integration interval, not an iteration limit.
+    argf : object, optional
+        Third argument passed unchanged to syst.
+    info : bool
+        Enable correction-system diagnostics. Stop messages print regardless.
+    tol : float
+        Absolute tolerance on every selected boundary residual.
+    met, Rtol, Atol : integration settings
+        Method and local ODE error tolerances for solve_ivp.
+    npt : int
+        Requested uniform radial samples, including both endpoints.
+    klim : int
+        Iteration stop index; exhaustion does not raise or return a status flag.
+    active : boolean sequence, optional
+        One entry per selected unknown and boundary equation, in their shared
+        order. Inactive unknowns are set to zero. Their physical fields must be
+        identically zero in the supplied initial state. None solves the full system.
 
-    V0 -> Vector with the Boundary conditions (BC).
-          For example: V0 = [x1(0), c1, c2,
-                             dx1c1(0), dx2c1(0), dx3c1(0),
-                             dx1c2(0), dx2c2(0), dx3c2(0)]
-          In this case, c1, c2 are the initial guesses or seeds for x2(0) and x3(0) respectively
+    Returns
+    -------
+    numpy.ndarray, shape (n,)
+        Updated full initial state V0, including sensitivity seeds. A return
+        alone does not establish convergence or successful integration.
 
-    BCind -> A vector with the BC values at the right side which are used to fit the c1, ..., cn values
+    Raises
+    ------
+    ValueError
+        Invalid active mask, or mismatched boundary/unknown count when it is used.
+    numpy.linalg.LinAlgError
+        Singular correction matrix; linear-algebra failures propagate.
 
-    indck -> A boolean vector with only True values on the c's positions on the vector V0.
-            From the previous example we have:
-            indck = [False, True, True,
-                     False, False, False,
-                     False, False, False]
+    Notes
+    -----
+    All radii, states and targets use the supplied system's code units; no physical
+    conversion is applied. No files are written. Unresolved audit R2:
+    solve_ivp.success and final-radius coverage are not checked. The last available
+    point can be accepted as the outer boundary after a failed integration.
+    Independently verify coverage and residuals before using a returned background.
 
-    indXc -> A boolean vector with only True values on the position in yV associated to the xi variables
-            with BC values at the right side.
+    For three physical variables and two unknowns, sensitivity blocks follow the
+    physical state. A mask-layout example (not a converged numerical solution)::
 
-            For example, if we have a system with the structure:
-              yV = [x1, x2, x3, dx1c1, dx2c1, dx3c1, dx1c2, dx2c2, dx3c2]
-            the BC:
-              V0 = [x1(0), c1, c2, 0, 0, 0, 0, 0, 0]
-            and:
-              BCind = [x1(1), x2(1)]  notice that the x1 and x2 variables have associated a BC at the right side
-
-            For this example:
-             indXc = [True, True, False, False, False, False, False, False, False]
-            the True corresponds to the respective positions in yV of the variables x1, x2
-
-    inddXc -> A boolean vector with only True values on the position in yV associated to the derivatives of xi variables
-            with BC values at the right side. From the previous example we have:
-            inddXc = [False, False, False, True, True, False, True, True, False]
-
-    argf -> arguments that will be passed to the system
-    info -> Print some extra info
-    active -> Optional boolean mask for active fields, in the same order as
-              the selected unknowns and boundary equations. None solves the
-              full system. Inactive unknowns are set to zero; their fields
-              must be identically zero by the supplied initial conditions.
-              This mask does not change the augmented ODE state or its masks.
+        V0 = [x1_0, c1, c2, dx1_c1, dx2_c1, dx3_c1, dx1_c2, dx2_c2, dx3_c2]
+        indck = [False, True, True, False, False, False, False, False, False]
+        indXc = [True, True, False, False, False, False, False, False, False]
+        inddXc = [False, False, False, True, True, False, True, True, False]
     """
 
     # discrete points

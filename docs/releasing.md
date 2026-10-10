@@ -2,7 +2,7 @@
 
 **English** · [Español](es/releasing.md)
 
-Euskera currently declares version `1.2.0rc1`. Preparing a distribution does not
+Euskera currently declares candidate version `1.2.0rc2`. Preparing a distribution does not
 publish it, create a tag, or change repository visibility.
 
 ## Verification
@@ -17,6 +17,7 @@ For local validation:
 
 ```bash
 python -m pip install ".[test,notebooks,fftw]" build twine
+python scripts/check_release.py
 python -m pytest
 python scripts/check_markdown_links.py
 python scripts/generate_package_map.py --check
@@ -30,6 +31,12 @@ fallback. The distribution CI job installs the wheel and then the source
 archive outside the source checkout and runs analytic/gravity tests there.
 This prevents an editable source installation from masking missing files.
 
+The [installation guide](installation.md) describes the separate Python 3.10
+lower-bound check for NumPy 1.26.1 / SciPy 1.15.0. The release identity checker
+requires the project, runtime, citation and changelog to agree; archive validation
+also compares their packaged versions. Keep the existing `v1.2.0rc1` tag intact.
+Only create a new `v1.2.0rc2` tag after CI succeeds for the chosen commit.
+
 The wheel and source archive include both the project license and the existing
 PyUltraLight BSD notice. Repository integration tests, notebooks, profiles and
 simulation outputs are not part of the distribution; obtain them from the
@@ -39,8 +46,7 @@ repository with Git LFS. Source archives can build the package independently.
 
 - Complete the author list in `CITATION.cff`; placeholder names must not be
   presented as a finished software citation. The maintainer has deferred this.
-- Choose whether to release the current candidate or a final version, and keep
-  `pyproject.toml`, `euskera/__init__.py`, and `CITATION.cff` consistent.
+- The prepared candidate is `1.2.0rc2`; decide when to tag and publish it.
 - Decide the distribution channel and repository visibility. The repository
   was private when reviewed on 2026-10-05; no GitHub releases existed.
 - Configure publication credentials or a trusted publisher if publishing to
@@ -51,6 +57,10 @@ then tag and publish the exact checked artifacts. Do not reuse a published
 version number for changed files.
 
 ## Scientific scope
+
+The [2026-10-10 audit](reports/repository-package-audit-2026-10-10.md) records
+unresolved background-solver failures R1/R2. This candidate does not fix them;
+resolve them before promoting it to a final release.
 
 Passing tests establishes the checks encoded by the tests, not convergence of
 arbitrary research runs. The completed six-soliton study exhibits momentum

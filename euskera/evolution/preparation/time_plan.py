@@ -14,6 +14,11 @@ class TimePlan:
     save_every counts steps between samples in the base calendar. OutputSchedule
     rules select their outputs from that calendar; they do not define
     another timestep. The initial state is saved separately.
+
+    dt uses evolution time units; num_steps and save_every are step counts.
+    This is a prepared contract, not an adaptive integrator or an independent
+    convergence criterion. The dataclass does not validate its scalar fields;
+    normal runs obtain it from the resolved configuration via prepare_time_plan.
     """
 
     dt: float

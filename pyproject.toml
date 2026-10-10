@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "euskera"
-version = "1.2.0rc1"
+version = "1.2.0rc2"
 description = "Numerical tools for stationary solutions, spectral stability, and time evolution of self-gravitating quantum fields"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -17,9 +17,9 @@ dependencies = [
     "matplotlib",
     "numba",
     "numexpr",
-    "numpy",
+    "numpy>=1.26.1",
     "pandas",
-    "scipy",
+    "scipy>=1.15",
 ]
 authors = [
     {name = "Euskera contributors"}

@@ -58,9 +58,9 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`algebSyst`](../euskera/backgrounds/fitting.py#L100) | **Advanced** — Solve the boundary correction system (equation 22 of 2208.13221v1). | `euskera.backgrounds.algebSyst` | 0 / 0 / 1 / 0 | Retain for specialist use |
+| [`algebSyst`](../euskera/backgrounds/fitting.py#L121) | **Advanced** — Solve the boundary correction system (equation 22 of 2208.13221v1). | `euskera.backgrounds.algebSyst` | 0 / 0 / 1 / 0 | Retain for specialist use |
 | Consumer examples | tests: [tests/test_background_fitting.py](../tests/test_background_fitting.py) | | | |
-| [`fitting`](../euskera/backgrounds/fitting.py#L5) | **Advanced** — syst -> System of equation with the structure: f(r, yV, arg) | `euskera.backgrounds.fitting` | 0 / 1 / 1 / 0 | Retain for specialist use |
+| [`fitting`](../euskera/backgrounds/fitting.py#L5) | **Advanced** — Fit central values using an augmented ODE sensitivity system. | `euskera.backgrounds.fitting` | 0 / 1 / 1 / 0 | Retain for specialist use |
 | Consumer examples | notebooks: [notebooks/backgrounds/profile_multifrequency.ipynb cell 10](../notebooks/backgrounds/profile_multifrequency.ipynb); tests: [tests/test_background_fitting.py](../tests/test_background_fitting.py) | | | |
 
 ## `euskera.backgrounds.profiles`
@@ -95,7 +95,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`MultFreq_solveG2`](../euskera/backgrounds/solvers.py#L99) | **Advanced** — Multi-frequency solver using solve_ivp. | `euskera.backgrounds.MultFreq_solveG2` | 0 / 3 / 0 / 0 | Retain for specialist use |
+| [`MultFreq_solveG2`](../euskera/backgrounds/solvers.py#L99) | **Advanced** — Shoot central background potentials by matching radial node events. | `euskera.backgrounds.MultFreq_solveG2` | 0 / 3 / 0 / 0 | Retain for specialist use |
 | Consumer examples | notebooks: [notebooks/backgrounds/profile_linear.ipynb cell 7](../notebooks/backgrounds/profile_linear.ipynb) (+2) | | | |
 | [`MultFreq_solveG2_vO`](../euskera/backgrounds/solvers.py#L8) | **Advanced** — In: | `euskera.backgrounds.MultFreq_solveG2_vO` | 0 / 1 / 0 / 0 | Retain for specialist use |
 | Consumer examples | notebooks: [notebooks/backgrounds/profile_multifrequency.ipynb cell 8](../notebooks/backgrounds/profile_multifrequency.ipynb) | | | |
@@ -199,11 +199,11 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`GravityGrid`](../euskera/evolution/gravity/base.py#L9) | **Advanced** — Numerical support for this module; see source contract | `euskera.evolution.gravity.GravityGrid` | 2 / 1 / 1 / 0 | Retain for specialist use |
+| [`GravityGrid`](../euskera/evolution/gravity/base.py#L9) | **Advanced** — Uniform cubic grid metadata in evolution code units. | `euskera.evolution.gravity.GravityGrid` | 2 / 1 / 1 / 0 | Retain for specialist use |
 | Consumer examples | package: [euskera/evolution/gravity/factory.py](../euskera/evolution/gravity/factory.py) (+1); notebooks: [notebooks/gravity_boundary_study/06_numerical_validation.ipynb cell 23](../notebooks/gravity_boundary_study/06_numerical_validation.ipynb); tests: [tests/test_gravity_solvers.py](../tests/test_gravity_solvers.py) | | | |
-| [`PotentialSolver`](../euskera/evolution/gravity/base.py#L28) | **Advanced** — solve returns an owned float64 array; solves ∇²φ = 4πρ (G=1). | `euskera.evolution.gravity.PotentialSolver` | 1 / 0 / 0 / 0 | Retain for specialist use |
+| [`PotentialSolver`](../euskera/evolution/gravity/base.py#L37) | **Advanced** — solve returns an owned float64 array; solves ∇²φ = 4πρ (G=1). | `euskera.evolution.gravity.PotentialSolver` | 1 / 0 / 0 / 0 | Retain for specialist use |
 | Consumer examples | package: [euskera/evolution/preparation/gravity.py](../euskera/evolution/preparation/gravity.py) | | | |
-| [`validate_density`](../euskera/evolution/gravity/base.py#L42) | **Internal** — Numerical support for this module; see source contract | Direct module path only | 2 / 0 / 0 / 0 | Keep implementation detail; no direct-use guarantee |
+| [`validate_density`](../euskera/evolution/gravity/base.py#L60) | **Internal** — Numerical support for this module; see source contract | Direct module path only | 2 / 0 / 0 / 0 | Keep implementation detail; no direct-use guarantee |
 | Consumer examples | package: [euskera/evolution/gravity/periodic.py](../euskera/evolution/gravity/periodic.py) (+1) | | | |
 
 ## `euskera.evolution.gravity.factory`
@@ -212,7 +212,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`build_potential_solver`](../euskera/evolution/gravity/factory.py#L21) | **Advanced** — Numerical support for this module; see source contract | `euskera.evolution.gravity.build_potential_solver` | 1 / 0 / 1 / 0 | Retain for specialist use |
+| [`build_potential_solver`](../euskera/evolution/gravity/factory.py#L21) | **Advanced** — Prepare a reusable solver for Laplacian(phi) = 4*pi*rho (G=1). | `euskera.evolution.gravity.build_potential_solver` | 1 / 0 / 1 / 0 | Retain for specialist use |
 | Consumer examples | package: [euskera/evolution/preparation/gravity.py](../euskera/evolution/preparation/gravity.py); tests: [tests/test_gravity_solvers.py](../tests/test_gravity_solvers.py) | | | |
 | [`validate_selection`](../euskera/evolution/gravity/factory.py#L11) | **Internal** — Numerical support for this module; see source contract | Direct module path only | 1 / 0 / 0 / 0 | Keep implementation detail; no direct-use guarantee |
 | Consumer examples | package: [euskera/evolution/config.py](../euskera/evolution/config.py) | | | |
@@ -245,7 +245,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | --- | --- | --- | --- | --- |
 | [`absorbing_step`](../euskera/evolution/integrators/absorbing.py#L19) | **Advanced** — Return synchronized psi/rho/phi and component losses after one full step. | `euskera.evolution.integrators.absorbing_step` | 0 / 3 / 1 / 0 | Retain for specialist use |
 | Consumer examples | notebooks: [notebooks/workflows/absorber_incidence_3d.ipynb cell 13](../notebooks/workflows/absorber_incidence_3d.ipynb) (+2); tests: [tests/test_absorbing_evolution.py](../tests/test_absorbing_evolution.py) | | | |
-| [`evolve`](../euskera/evolution/integrators/absorbing.py#L45) | **Internal** — Evolve synchronized states using the timestep and cadence in time_plan. | Direct module path only | 1 / 0 / 1 / 0 | Keep implementation detail; no direct-use guarantee |
+| [`evolve`](../euskera/evolution/integrators/absorbing.py#L57) | **Internal** — Evolve synchronized states using the timestep and cadence in time_plan. | Direct module path only | 1 / 0 / 1 / 0 | Keep implementation detail; no direct-use guarantee |
 | Consumer examples | package: [euskera/evolution/integrators/dispatcher.py](../euskera/evolution/integrators/dispatcher.py); tests: [tests/test_evolution_phase_convention.py](../tests/test_evolution_phase_convention.py) | | | |
 
 ## `euskera.evolution.integrators.dispatcher`
@@ -254,7 +254,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`run_evolution`](../euskera/evolution/integrators/dispatcher.py#L7) | **Advanced** — Numerical support for this module; see source contract | `euskera.evolution.integrators.run_evolution` | 1 / 0 / 1 / 0 | Retain for specialist use |
+| [`run_evolution`](../euskera/evolution/integrators/dispatcher.py#L7) | **Advanced** — Dispatch a prepared run to PKP or synchronized absorbing evolution. | `euskera.evolution.integrators.run_evolution` | 1 / 0 / 1 / 0 | Retain for specialist use |
 | Consumer examples | package: [euskera/evolution/evolve.py](../euskera/evolution/evolve.py); tests: [tests/test_evolution_dispatcher.py](../tests/test_evolution_dispatcher.py) | | | |
 
 ## `euskera.evolution.integrators.grids`
@@ -373,7 +373,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | --- | --- | --- | --- | --- |
 | [`TimePlan`](../euskera/evolution/preparation/time_plan.py#L10) | **Advanced** — Fixed timestep and base output cadence for a simulation. | `euskera.evolution.preparation.TimePlan` | 1 / 0 / 3 / 0 | Retain for specialist use |
 | Consumer examples | package: [euskera/evolution/preparation/absorption.py](../euskera/evolution/preparation/absorption.py); tests: [tests/test_evolution_dispatcher.py](../tests/test_evolution_dispatcher.py) (+2) | | | |
-| [`prepare_time_plan`](../euskera/evolution/preparation/time_plan.py#L24) | **Internal** — Build a plan from resolved settings, preserving dtime's arithmetic. | `euskera.evolution.preparation.prepare_time_plan` | 1 / 1 / 1 / 0 | Keep implementation detail; no direct-use guarantee |
+| [`prepare_time_plan`](../euskera/evolution/preparation/time_plan.py#L29) | **Internal** — Build a plan from resolved settings, preserving dtime's arithmetic. | `euskera.evolution.preparation.prepare_time_plan` | 1 / 1 / 1 / 0 | Keep implementation detail; no direct-use guarantee |
 | Consumer examples | package: [euskera/evolution/evolve.py](../euskera/evolution/evolve.py); notebooks: [notebooks/momentum_study/_momentum.py](../notebooks/momentum_study/_momentum.py); tests: [tests/test_run_preparation.py](../tests/test_run_preparation.py) | | | |
 
 ## `euskera.io.absorption`
@@ -632,9 +632,9 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`EnFuncion`](../euskera/observables/background_conserv_quant.py#L171) | **Advanced** — Radial mass, energy and functional quantities | Direct module path only | 0 / 0 / 0 / 0 | Retain for specialist use |
-| [`Ff`](../euskera/observables/background_conserv_quant.py#L151) | **Advanced** — Radial mass, energy and functional quantities | Direct module path only | 0 / 0 / 0 / 0 | Retain for specialist use |
-| [`Tf`](../euskera/observables/background_conserv_quant.py#L130) | **Advanced** — Radial mass, energy and functional quantities | Direct module path only | 0 / 0 / 0 / 0 | Retain for specialist use |
+| [`EnFuncion`](../euskera/observables/background_conserv_quant.py#L223) | **Advanced** — Combine radial functionals using the implemented stationary identity. | Direct module path only | 0 / 0 / 0 / 0 | Retain for specialist use |
+| [`Ff`](../euskera/observables/background_conserv_quant.py#L177) | **Advanced** — Integrate the quartic radial functional without its coupling coefficient. | Direct module path only | 0 / 0 / 0 / 0 | Retain for specialist use |
+| [`Tf`](../euskera/observables/background_conserv_quant.py#L130) | **Advanced** — Integrate the radial kinetic functional in background code units. | Direct module path only | 0 / 0 / 0 / 0 | Retain for specialist use |
 | [`energEng`](../euskera/observables/background_conserv_quant.py#L11) | **Advanced** — Calculates the energy eigenvalue (En) corresponding to the radial density profiles sigtot | `euskera.observables.energEng` | 2 / 0 / 1 / 0 | Retain for specialist use |
 | Consumer examples | package: [euskera/backgrounds/asymptotics.py](../euskera/backgrounds/asymptotics.py) (+1); tests: [tests/test_scientific_workflows.py](../tests/test_scientific_workflows.py) | | | |
 | [`massVal`](../euskera/observables/background_conserv_quant.py#L58) | **Public** — Integrate radial DENSITY without squaring it again. | `euskera.massVal`, `euskera.observables.massVal`, `euskera.tools.massVal` | 2 / 10 / 3 / 11 | Retain public contract |
@@ -741,7 +741,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`LamJval`](../euskera/spectral/eigensolver.py#L179) | **Advanced** — Computing the spectro for a set of J-values. | `euskera.spectral.LamJval` | 0 / 12 / 1 / 0 | Retain for specialist use |
+| [`LamJval`](../euskera/spectral/eigensolver.py#L191) | **Advanced** — Computing the spectro for a set of J-values. | `euskera.spectral.LamJval` | 0 / 12 / 1 / 0 | Retain for specialist use |
 | Consumer examples | notebooks: [notebooks/spectral/proca.ipynb cell 13](../notebooks/spectral/proca.ipynb) (+11); tests: [tests/test_spectral_numerics.py](../tests/test_spectral_numerics.py) | | | |
 | [`spectrum`](../euskera/spectral/eigensolver.py#L50) | **Advanced** — Computes the spectrum of a system. | `euskera.spectral.spectrum` | 0 / 0 / 3 / 0 | Retain for specialist use |
 | Consumer examples | tests: [tests/test_scientific_regressions.py](../tests/test_scientific_regressions.py) (+2) | | | |

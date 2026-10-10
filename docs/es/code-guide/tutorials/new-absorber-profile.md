@@ -133,3 +133,5 @@ for scheme in ("symmetric", "post_step"):
                                component_masses(initial, cell_volume), rtol=1e-13)
 print("Absorber: profile, exact loss and synchronized full steps passed.")
 ```
+
+Consulta los [contratos de referencia API](../../reference-api.md#advanced-integrators) para firmas, formas y limitaciones de estas funciones.

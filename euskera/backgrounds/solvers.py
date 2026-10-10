@@ -100,7 +100,58 @@ def MultFreq_solveG2(Ini0, numFields, Uintrs, rmax, rmin=0, LambT=0, gamma=0, no
                      met='RK45', Rtol=1e-09, Atol=1e-10, lim=1e-14, info=False,
                      klim=500, outval=13, delta=0.4, part=None, inv=False):
     """
-    Multi-frequency solver using solve_ivp.
+    Shoot central background potentials by matching radial node events.
+
+    Parameters
+    ----------
+    Ini0 : sequence, length 3*numFields
+        Interleaved central amplitudes/derivatives (f_i, df_i), followed by
+        numFields potential derivatives. Central potentials are trial unknowns.
+    numFields : int
+        Number of radial fields. See the unresolved event limitation below.
+    Uintrs : sequence, shape (numFields, 2)
+        Initial brackets for each central background potential u_i(0).
+    rmax, rmin : float
+        Requested outer and inner radii in background code units.
+    LambT, gamma : float
+        Radial coupling and representation exponent; gamma must be zero for
+        multiple fields. These are not automatically evolution normalizations.
+    nodos : sequence of int, optional
+        Requested node count per field; defaults to all zero.
+    met, Rtol, Atol : integration settings
+        Method and local error tolerances passed to solve_ivp.
+    lim : float
+        Bracket half-width threshold, not a boundary residual tolerance.
+    info : bool
+        Print diagnostics and plot trial solutions when enabled.
+    klim, outval : int
+        Maximum trials and threshold for repeated bracket refinements.
+    delta : float
+        Bracket expansion after reaching lim.
+    part : pair of int, optional
+        Event component and potential component to adjust explicitly.
+    inv : bool
+        Reverse the interval-selection heuristic passed to freq_shoot.
+
+    Returns
+    -------
+    tuple or None
+        (central_potentials, selected_radius, node_event_radii), with one
+        potential and event array per field; None on iteration exhaustion.
+        The selected radius is event-derived, not proof of reaching rmax.
+
+    Raises
+    ------
+    ValueError
+        Inconsistent input lengths or nonzero gamma for multiple fields.
+
+    Notes
+    -----
+    Unresolved audit R1: event construction is incorrect for three or more
+    fields and may misassociate inactive components. Three active fields can
+    raise IndexError. This routine also does not check solve_ivp.success;
+    a returned tuple is not a certificate of converged boundary conditions.
+    It writes no files but always prints progress/status messages.
     """
 
     # Ensuring gamma is zero for multifrequency case

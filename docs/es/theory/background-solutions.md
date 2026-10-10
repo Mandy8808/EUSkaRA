@@ -48,3 +48,5 @@ Multifrecuencia usa perfiles acoplados y densidad total.
 
 - Chávez Nambo y colaboradores, [arXiv:2412.06901](https://arxiv.org/pdf/2412.06901): fondos y observables.
 - La estabilidad se describe en [método espectral](spectral-method.md).
+
+Consulta los [contratos de referencia API](../reference-api.md#advanced-functionals) para firmas, formas y limitaciones de estas funciones.

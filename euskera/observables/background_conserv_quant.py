@@ -128,6 +128,32 @@ def massVal(r, sigtot, gamma=0, fac=4*np.pi,
 # IMPLEMENTATION OF THE ENERGY FUNCTIONAL
 # Eqs. (11, 12, 25) # Equations (12a, 12b, 12c)
 def Tf(datos, gamma, rlim=None):
+    """Integrate the radial kinetic functional in background code units.
+
+    Parameters
+    ----------
+    datos : tuple
+        (r, sigma, unused), with real NumPy arrays r/sigma of shape (m,).
+        r must increase and provide at least three samples for quadratic
+        interpolation. The physical radial amplitude is s = r**gamma * sigma.
+    gamma : {0, 1}
+        Representation exponent: 1 for a reduced radial-polarization profile.
+    rlim : pair of float, optional
+        Integration interval within the sampled radii; defaults to endpoints.
+
+    Returns
+    -------
+    float
+        2*pi * integral(r**2 * (ds/dr)**2 + 2*gamma*s**2, dr).
+        ds/dr is estimated by np.gradient before quadratic interpolation.
+
+    Notes
+    -----
+    No input finiteness/gamma/convergence validation or tail extrapolation is
+    performed. Interpolation/quadrature failures propagate; quadrature error
+    estimates are discarded. rlim is intended as a tuple/list, not a NumPy
+    array. No files or physical-unit conversion; input arrays are not modified.
+    """
     # scaled variables
     r, sigma, _ = datos
     r = r.astype('float64')
@@ -149,6 +175,32 @@ def Tf(datos, gamma, rlim=None):
 
 
 def Ff(datos, gamma, rlim=None):  # Fs and Fn
+    """Integrate the quartic radial functional without its coupling coefficient.
+
+    Parameters
+    ----------
+    datos : tuple
+        (r, sigma, unused), with increasing real NumPy radius/amplitude arrays
+        of shape (m,), m >= 3. Physical amplitude is s = r**gamma * sigma.
+    gamma : {0, 1}
+        Representation exponent as in Tf; not validated here.
+    rlim : pair of float, optional
+        Subinterval of sampled radii, as a tuple/list; defaults to endpoints.
+
+    Returns
+    -------
+    float
+        pi * integral(r**2 * s**4, dr), in background code units. LambT is
+        not included; EnFuncion applies the coupling separately.
+
+    Notes
+    -----
+    Amplitude is quadratically interpolated BEFORE raising it to the fourth
+    power. This differs from interpolating sampled density squared. No tail,
+    convergence validation, physical-unit conversion or file output is added.
+    Interpolation/quadrature failures propagate and error estimates are ignored.
+    Input arrays are not modified.
+    """
     # scaled variables
     r, sigma, _ = datos
     r = r.astype('float64')
@@ -169,6 +221,30 @@ def Ff(datos, gamma, rlim=None):  # Fs and Fn
 
 
 def EnFuncion(datos, arg, rlim=None):
+    """Combine radial functionals using the implemented stationary identity.
+
+    Parameters
+    ----------
+    datos : tuple
+        (r, sigma, unused), following the array/interpolation contract of Tf/Ff.
+    arg : pair
+        (LambT, gamma): background coupling and representation exponent.
+    rlim : pair of float, optional
+        Integration interval forwarded to both functionals.
+
+    Returns
+    -------
+    tuple of float
+        (Enf, Tfval, Ffval), with Enf = -Tfval - 2*LambT*Ffval, in background
+        code units. This is not energEng's eigenvalue or the evolution energy.
+
+    Notes
+    -----
+    The identity assumes an appropriate stationary background; arbitrary
+    samples are not checked for satisfying its equations or boundaries.
+    Tf/Ff errors and limitations propagate. No files are written and no
+    convergence, exterior-tail or physical-unit correction is performed.
+    """
     LambT, gamma = arg
     Tfval = Tf(datos, gamma, rlim=rlim)
     Ffval = Ff(datos, gamma, rlim=rlim)

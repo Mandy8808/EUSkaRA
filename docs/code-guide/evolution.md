@@ -155,3 +155,5 @@ retains its component axis. Diagnostics return a mapping of arrays instead.
 Use `last=` or `samples=` to limit loading. Older classic outputs may infer time
 from run parameters or report it unavailable; inspect `time_source`.
 Continue with [saved-run analysis](../analysis.md).
+
+See the [API reference contracts](../reference-api.md#advanced-integrators) for signatures, shapes and limitations of these functions.

@@ -5,7 +5,7 @@ and docs/api-policy.md to distinguish general use from specialist interfaces;
 membership in __all__ alone does not establish a Public support level.
 """
 
-__version__ = "1.2.0rc1"
+__version__ = "1.2.0rc2"
 
 # Main evolution routines
 from .evolution.evolve import evolve

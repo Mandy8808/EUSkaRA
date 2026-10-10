@@ -1,0 +1,4 @@
+# Numerical lower-bound check on Python 3.10; not a research environment lock.
+# Other dependencies are resolved normally against these constraints.
+numpy==1.26.1
+scipy==1.15.0

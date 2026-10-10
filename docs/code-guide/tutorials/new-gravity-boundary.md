@@ -141,3 +141,5 @@ with patch.dict(SOLVERS, {("dirichlet", "dst_fd"): CellCenteredDirichlet}):
             assert "dst_fd" in json.dumps(metadata) and "dirichlet" in json.dumps(metadata)
 print("Gravity: boundary stencil, order, ownership and both evolution routes passed.")
 ```
+
+See the [API reference contracts](../../reference-api.md#advanced-gravity) for signatures, shapes and limitations of these functions.

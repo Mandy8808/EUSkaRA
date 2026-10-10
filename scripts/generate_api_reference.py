@@ -9,7 +9,48 @@ import ast
 from pathlib import Path
 from urllib.parse import quote
 
-from audit_api_surface import PUBLIC, inspect_sources
+from audit_api_surface import PUBLIC, classify, inspect_sources
+
+# Curated documentation coverage, independent of exports and stability levels.
+# Each group links back to a maintained bilingual walkthrough.
+REFERENCE_GROUPS = {
+    "backgrounds": ("Radial backgrounds", "Fondos radiales", "code-guide/backgrounds", (
+        "euskera.backgrounds.solvers.MultFreq_solveG2",
+        "euskera.backgrounds.fitting.fitting",
+        "euskera.backgrounds.profiles.profilesFromSolut")),
+    "spectral": ("Spectral analysis", "Análisis espectral", "code-guide/spectral", (
+        "euskera.spectral.eigensolver.spectrum", "euskera.spectral.eigensolver.LamJval")),
+    "models": ("Initial-model contract", "Contrato de modelos iniciales", "code-guide/tutorials/new-model", (
+        "euskera.models.registry.ModelDefinition",)),
+    "gravity": ("Gravitational boundaries", "Fronteras gravitatorias", "code-guide/tutorials/new-gravity-boundary", (
+        "euskera.evolution.gravity.base.GravityGrid",
+        "euskera.evolution.gravity.base.PotentialSolver",
+        "euskera.evolution.gravity.factory.build_potential_solver")),
+    "integrators": ("Time integration", "Integración temporal", "code-guide/tutorials/new-integrator", (
+        "euskera.evolution.integrators.dispatcher.run_evolution",
+        "euskera.evolution.integrators.pkp.PKP",
+        "euskera.evolution.integrators.absorbing.evolve",
+        "euskera.evolution.integrators.absorbing.absorbing_step",
+        "euskera.evolution.integrators.state.EvolutionState",
+        "euskera.evolution.integrators.grids.EvolutionGrids",
+        "euskera.evolution.integrators.parameters.IntegratorParameters",
+        "euskera.evolution.preparation.time_plan.TimePlan")),
+    "functionals": ("Radial energy functionals", "Funcionales de energía radial", "theory/background-solutions", (
+        "euskera.observables.background_conserv_quant.energEng",
+        "euskera.observables.background_conserv_quant.Tf",
+        "euskera.observables.background_conserv_quant.Ff",
+        "euskera.observables.background_conserv_quant.EnFuncion")),
+}
+ADVANCED_REFERENCE = {name: group for group, (_, _, _, names) in REFERENCE_GROUPS.items() for name in names}
+
+
+def validate_reference(definitions):
+    """Fail a build on missing definitions or undocumented curated entries."""
+    for name in PUBLIC | ADVANCED_REFERENCE.keys():
+        if name not in definitions:
+            raise ValueError(f"Unknown reference entry: {name}")
+        if not ast.get_docstring(definitions[name][1]):
+            raise ValueError(f"Missing reference docstring: {name}")
 
 
 def fields(node):
@@ -80,25 +121,44 @@ def directive(kind, name, sig, text, *, translated=False, options=()):
 
 def generate(root: Path, source: Path, revision: str, repository: str) -> None:
     _, definitions, exports, _, _ = inspect_sources()
+    validate_reference(definitions)
     for locale in ("en", "es"):
         translated = locale == "es"
         prefix = "es/" if translated else ""
         folder = source / prefix / "api-reference"
         folder.mkdir(parents=True, exist_ok=True)
         rows = []
+        advanced_rows = {group: [] for group in REFERENCE_GROUPS}
         pages = []
-        for name in sorted(PUBLIC):
+        for name in sorted(PUBLIC | ADVANCED_REFERENCE.keys()):
             path, node = definitions[name]
             slug = name
             pages.append("api-reference/" + slug)
             short = name.rsplit(".", 1)[1]
-            rows.append(f"- [{short}](api-reference/{slug}.html) — `{name.rsplit('.', 1)[0]}`")
+            row = f"- [{short}](api-reference/{slug}.html) — `{name.rsplit('.', 1)[0]}`"
+            if name in ADVANCED_REFERENCE:
+                advanced_rows[ADVANCED_REFERENCE[name]].append(row)
+            else:
+                rows.append(row)
             url = f"{repository}/blob/{quote(revision, safe='')}/{quote(path.relative_to(root).as_posix())}#L{node.lineno}"
             back = "Volver al índice API" if translated else "Back to the API index"
             code = "Ver implementación" if translated else "View implementation"
             content = f"# {short}\n\n[{back}](../reference-api.html) · [{code}]({url})\n\n"
             content += ("Firma y documentación extraídas del código. Los docstrings originales están en inglés.\n\n" if translated
                         else "Signature and documentation extracted from the source code.\n\n")
+            level = classify(name, exports)
+            content += ("Nivel del inventario: " if translated else "Inventory level: ") + f"**{level}**.\n\n"
+            if name in ADVANCED_REFERENCE:
+                group = ADVANCED_REFERENCE[name]
+                title_en, title_es, guide, _ = REFERENCE_GROUPS[group]
+                title = title_es if translated else title_en
+                content += f"[{title}](../reference-api.html#advanced-{group}) · "
+                content += (f"[Guía y ejemplos](../{guide}.html).\n\n" if translated else f"[Walkthrough and examples](../{guide}.html).\n\n")
+                content += ("Referencia especializada; no cambia el nivel de estabilidad ni añade un selector de producción.\n\n" if translated else "Specialist reference; this does not change stability levels or add a production selector.\n\n")
+                if name in {"euskera.backgrounds.solvers.MultFreq_solveG2", "euskera.backgrounds.fitting.fitting"}:
+                    issue = "R1" if name.endswith("MultFreq_solveG2") else "R2"
+                    content += (f"**Limitación pendiente {issue}:** consulta el contrato y la " if translated else f"**Unresolved limitation {issue}:** see the contract and ")
+                    content += "[auditoría](../../reports/repository-package-audit-2026-10-10.html).\n\n" if translated else "[audit](../reports/repository-package-audit-2026-10-10.html).\n\n"
             aliases = sorted(exports[name])
             if aliases:
                 content += ("Importaciones disponibles: " if translated else "Available imports: ") + ", ".join(f"`{a}`" for a in aliases) + ".\n\n"
@@ -121,17 +181,28 @@ def generate(root: Path, source: Path, revision: str, repository: str) -> None:
                 for method in node.body:
                     if isinstance(method, ast.FunctionDef) and (not method.name.startswith("_") or method.name == "__init__"):
                         if not methods_heading:
-                            content += "\n## " + ("Métodos" if translated else "Methods") + "\n\n"
+                            content += "\n## " + ("Métodos y propiedades" if translated else "Methods and properties") + "\n\n"
                             methods_heading = True
                         if method.name == "__init__":
                             if ast.get_docstring(method):
                                 content += "\n" + directive("method", name + ".__init__", method_signature(method), docstring(method), translated=translated)
                             continue
                         options = [ast.unparse(d) for d in method.decorator_list if ast.unparse(d) in {"classmethod", "staticmethod"}]
-                        content += "\n" + directive("method", name + "." + method.name, method_signature(method), docstring(method), translated=translated, options=options)
+                        is_property = any(ast.unparse(d) == "property" for d in method.decorator_list)
+                        member_kind = "attribute" if is_property else "method"
+                        member_signature = "" if is_property else method_signature(method)
+                        content += "\n" + directive(member_kind, name + "." + method.name, member_signature, docstring(method), translated=translated, options=options)
             content += "\n" + ("Consulta las [guías prácticas](../api.html) y los [tutoriales de extensión](../code-guide/extensions.html).\n" if translated
                                    else "See the [practical guide](../api.html) and [extension tutorials](../code-guide/extensions.html).\n")
             (folder / (slug + ".md")).write_text(content)
-        with (source / prefix / "reference-api.md").open("a") as stream:
+        index = source / prefix / "reference-api.md"
+        index_text = index.read_text()
+        for group in REFERENCE_GROUPS:
+            marker = f"<!-- api-reference:{group} -->"
+            if index_text.count(marker) != 1:
+                raise ValueError(f"Expected one advanced reference marker: {group}/{locale}")
+            index_text = index_text.replace(marker, "\n".join(advanced_rows[group]))
+        index.write_text(index_text)
+        with index.open("a") as stream:
             stream.write("\n## " + ("Fichas generadas" if translated else "Generated reference") + "\n\n" + "\n".join(rows) + "\n")
             stream.write("\n```{toctree}\n:hidden:\n\n" + "\n".join(pages) + "\n```\n")

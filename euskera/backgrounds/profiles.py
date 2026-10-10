@@ -15,7 +15,7 @@ def profilesFromSolut(datos, mult=False, rmin=0, fac=4*np.pi, Nptos=2000, info=F
         For mult=False: (f0, rmax, gamma, LambT, nodes, unused,
         met, Rtol, Atol, u0). These embedded integration settings override
         the corresponding keyword defaults. For mult=True:
-        (*u0, rmax, f0, nodes, LambT), with one u0 and f0 per field.
+        ``(*u0, rmax, f0, nodes, LambT)``, with one u0 and f0 per field.
     mult : bool, optional
         Indicates whether it involves multiple fields (default `False`).
     rmin : float, optional
