@@ -125,4 +125,4 @@ For questions about the code or its scientific applications:
 - arestrada(at)fisica.uaz.edu.mx
 - arestrada(at)fisica.ugto.mx
 
-Build a searchable English/Spanish documentation website locally: [website guide](docs/website.md).
+To build or publish the bilingual documentation website, see the [website guide](docs/website.md).

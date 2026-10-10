@@ -63,12 +63,26 @@ cada construcción, sin importar el paquete numérico.
 
 ## Publicación
 
-El repositorio incluye `.readthedocs.yaml` con una construcción que descarga
-solo los PDF mediante LFS e instala dependencias documentales. El trabajo web de
-CI construye el mismo sitio y guarda un artefacto HTML para revisión.
+El despliegue con GitHub Pages está preparado, pero no está activo. GitHub rechazó
+la activación porque el plan actual no admite Pages para este repositorio privado.
+El repositorio sigue siendo privado. Para publicar se necesita un plan compatible
+o un repositorio público. Las direcciones previstas después de activar son:
 
-Para publicar, importa el repositorio GitHub en una cuenta de Read the Docs,
-confirma el acceso y habilita las ramas/versiones deseadas. Esto requiere acceso
-a la cuenta; añadir la configuración no publica un sitio ni reserva su URL.
-Conserva la URL de documentación de GitHub hasta verificar la primera construcción
-pública.
+- [English](https://mandy8808.github.io/Euskera/)
+- [Español](https://mandy8808.github.io/Euskera/es/)
+
+En **Settings → Pages** del repositorio, selecciona **GitHub Actions** como origen.
+Cuando Pages esté disponible, establece la variable de Actions del repositorio
+`EUSKERA_PAGES_ENABLED` en `true`, en **Settings → Secrets and variables → Actions → Variables**.
+Hasta entonces se omiten la carga para Pages y el despliegue; CI sigue generando
+un artefacto HTML descargable. Con la variable activada, el trabajo de despliegue
+publica al subir cambios a `main` o ejecutar CI manualmente en `main`.
+Las solicitudes de cambios generan un artefacto HTML para revisión y no
+publican. Solo el trabajo de despliegue recibe permiso de escritura en Pages; el
+contenido del repositorio permanece de solo lectura para el flujo.
+Los enlaces y recursos son relativos, por lo que funcionan bajo la ruta `/Euskera/`.
+
+El repositorio también incluye `.readthedocs.yaml` como alternativa opcional.
+Descarga solo los PDF mediante LFS e instala las dependencias documentales.
+Para usar Read the Docs hay que importar el repositorio en una cuenta de ese
+servicio y habilitar allí las ramas/versiones deseadas.
