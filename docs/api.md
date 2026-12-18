@@ -7,18 +7,18 @@ distinguish recommended public entry points, specialist interfaces and internal
 services. The [definition and consumer inventory](api-inventory.md) lists each
 function/class, its current exports and repository consumers.
 
-Many evolution helpers are re-exported from `euskera`; other workflows and
+Many evolution helpers are re-exported from `euskara`; other workflows and
 saved-run analysis also have namespace or direct-module entry points. An
 exported name alone does not establish its level of support.
 
 ```python
-from euskera.evolution import evolve
-from euskera.evolution import EvolutionConfig
-from euskera.io import OutputConfig
-from euskera.observables import DiagnosticsConfig
-from euskera.backgrounds import system
-from euskera.core import RealGrid
-from euskera.observables import massVal
+from euskara.evolution import evolve
+from euskara.evolution import EvolutionConfig
+from euskara.io import OutputConfig
+from euskara.observables import DiagnosticsConfig
+from euskara.backgrounds import system
+from euskara.core import RealGrid
+from euskara.observables import massVal
 ```
 
 ## Choosing an import
@@ -31,7 +31,7 @@ Choose by responsibility and required preparation:
 | Advanced | Work directly with scientific solvers, builders, prepared integrators or plots | `backgrounds.system`, `spectral.spectrum`, `models.build_soliton`, `evolution.integrators.PKP`, `visualization.imagshow2D` |
 | Internal | Coordinate preparation, buffers and output lifecycle | `evolution.preparation.prepare_initial_conditions`, `evolution.preparation.prepare_output` |
 
-All examples are prefixed by `euskera.`. Advanced methods remain supported;
+All examples are prefixed by `euskara.`. Advanced methods remain supported;
 their caller must supply the shapes, conventions and lifecycle described in the
 [code guide](code-guide/index.md). Internal preparation exports remain available
 for existing coordination and tests; use `evolve` for a complete run.
@@ -39,19 +39,19 @@ for existing coordination and tests; use `evolve` for a complete run.
 The root has 89 declared names: 22 Public and 59 Advanced function/class
 bindings, seven workflow namespaces and version metadata. It remains a
 convenience surface, not the complete API. For example, `classify_modes` is
-available from `euskera.spectral`. The generated
+available from `euskara.spectral`. The generated
 [package export table](api-inventory.md#exports-by-package) records all 13
 packages. Every package now declares `__all__` explicitly; the 21 visualization
-helpers are Euskera functions/classes, not re-exports of NumPy or Matplotlib.
+helpers are EUSkaRA functions/classes, not re-exports of NumPy or Matplotlib.
 Import those external libraries directly as described in
 [migration](migration.md#explicit-package-exports).
 
 ## Running a simulation
 
-### `euskera.evolve`
+### `euskara.evolve`
 
 ```python
-euskera.evolve(
+euskara.evolve(
     model_parameters,
     field_components=1,
     salva_data_update=None,
@@ -68,7 +68,7 @@ euskera.evolve(
 example, a Gaussian initial condition can be configured as follows:
 
 ```python
-import euskera
+import euskara
 
 model_parameters = {
     "gaussian_function": [{
@@ -78,7 +78,7 @@ model_parameters = {
     }]
 }
 
-euskera.evolve(
+euskara.evolve(
     model_parameters,
     simulation_parameters_update={
         "gridlength": 4.0,
@@ -98,7 +98,7 @@ For new code, typed configurations validate values at construction time:
 evolution = EvolutionConfig(gridlength=4.0, resol=64, tmax=0.5)
 output = OutputConfig(address="runs/local/gaussian_run", save_number=5)
 diagnostics = DiagnosticsConfig(Numb_Part=True, Energ=True)
-euskera.evolve(model_parameters, evolution_config=evolution,
+euskara.evolve(model_parameters, evolution_config=evolution,
                output_config=output, diagnostics_config=diagnostics)
 ```
 
@@ -116,10 +116,10 @@ resolver combines these defaults with supplied inputs.
 
 ## Initial models
 
-`euskera.Models` validates and composes model configurations:
+`euskara.Models` validates and composes model configurations:
 
 ```python
-models = euskera.Models(
+models = euskara.Models(
     gaussian_function=[{
         "positions_gaussiana": [0.0, 0.0, 0.0],
         "amplitude": 1.0,
@@ -136,8 +136,8 @@ The lower-level builders `build_soliton`, `build_ell`, `build_proca` and
 `build_1d_gaussian` are available for specialised workflows. Use the model
 registry when possible so parameter validation remains consistent.
 
-New initial models are defined once in `euskera.models.registry.MODEL_DEFINITIONS`
-using `ModelDefinition` (also exported from `euskera.models`). Its schema and
+New initial models are defined once in `euskara.models.registry.MODEL_DEFINITIONS`
+using `ModelDefinition` (also exported from `euskara.models`). Its schema and
 validators feed composition and pre-allocation evolution checks. See the
 [model extension recipe](code-guide/extensions.md#add-an-initial-model).
 
@@ -158,7 +158,7 @@ The main numerical helpers are:
 - `RealGrid(gridlength=10, resol=128)` for real-space coordinates;
 - `KGrid(gridlength=10, resol=128, realspace=False)` for Fourier-space data;
 - `Upotential(...)` for the Poisson potential;
-- `euskera.evolution.gravity.build_potential_solver(...)` for prepared
+- `euskara.evolution.gravity.build_potential_solver(...)` for prepared
   [periodic and isolated solvers](temporal-evolution/gravity-solvers.md);
 - `Npar(psi, Vcell)` for particle number;
 - `Energ(...)` and the component energy helpers for energy diagnostics;
@@ -183,7 +183,7 @@ contracts](temporal-evolution/gravity-solvers.md).
 
 ## Background workflow
 
-`euskera.backgrounds` provides the independent background-solution workflow.
+`euskara.backgrounds` provides the independent background-solution workflow.
 Its
 main entry points include:
 
@@ -193,18 +193,18 @@ main entry points include:
 - `profilesFromSolut` for extracting profiles;
 
 Chebyshev discretisation (`cheb`) and spectral operators belong to
-`euskera.spectral`. Radial `energEng` and `massVal` belong to
-`euskera.observables`; these are distinct namespaces from the background solvers.
+`euskara.spectral`. Radial `energEng` and `massVal` belong to
+`euskara.observables`; these are distinct namespaces from the background solvers.
 
-The canonical modules are `euskera.backgrounds.systems`, `.solvers`,
+The canonical modules are `euskara.backgrounds.systems`, `.solvers`,
 `.shooting`, `.asymptotics`, `.profiles` and `.fitting`:
 
 ```python
-from euskera.backgrounds import system
+from euskara.backgrounds import system
 system(...)
 ```
 
-The background API is lower-level than `euskera.evolve`; use the relevant
+The background API is lower-level than `euskara.evolve`; use the relevant
 notebook or source docstring when selecting a solver.
 
 `fitting(..., active=None)` solves the full boundary correction by default.
@@ -215,19 +215,19 @@ solve; inactive unknowns are zero and the augmented state retains its shape.
 See the [fitting workflow](workflows/background-fitting.md) and
 [migration notes](migration.md) for replacing `remNul`.
 
-Spectral methods are available from `euskera.spectral`; spectral diagnostic
-plots are provided by `euskera.visualization.spectral_plot`.
+Spectral methods are available from `euskara.spectral`; spectral diagnostic
+plots are provided by `euskara.visualization.spectral_plot`.
 
 ### Background plotting
 
-`euskera.visualization` provides `plotUsingPerf`, `plotUsingDiscSol`,
+`euskara.visualization` provides `plotUsingPerf`, `plotUsingDiscSol`,
 `plotUsingSol` and `plotPerf`. They consume discrete profile arrays or
 `solve_ivp` results and return the created figure and axes (or axes for plotUsingPerf). Plot settings are
-centralized in `euskera.visualization.configuration`.
+centralized in `euskara.visualization.configuration`.
 
 ### Reading HDF5 diagnostics
 
-`euskera.io.read_hdf5_diagnostics(path)` reads schema-1 diagnostic groups and
+`euskara.io.read_hdf5_diagnostics(path)` reads schema-1 diagnostic groups and
 returns `{snapshot_index: {quantity_name: value}}`, sorted by numeric index.
 `StoreSolution(..., diagnostic_names=...)` and
 `data_Objgenerator(..., comp_conserv=...)` support named diagnostic writing.

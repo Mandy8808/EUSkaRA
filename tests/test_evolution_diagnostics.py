@@ -4,9 +4,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from euskera.evolution import diagnostics
-from euskera.io import OutputConfig, SaveRule
-from euskera.io.selected_output import OutputSchedule
+from euskara.evolution import diagnostics
+from euskara.io import OutputConfig, SaveRule
+from euskara.io.selected_output import OutputSchedule
 
 
 @pytest.mark.parametrize('scheduled', [False, True])

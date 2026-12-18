@@ -33,7 +33,7 @@ iniciales mediante el [método de frontera](../methods/boundary-value-method.md)
 Módulos relevantes:
 
 ```python
-from euskera.backgrounds import profiles, shooting, systems
+from euskara.backgrounds import profiles, shooting, systems
 ```
 
 Inspecciona observables y gráficos del perfil antes de transferirlo a evolución.

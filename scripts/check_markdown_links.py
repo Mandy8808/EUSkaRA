@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LINK = re.compile(r'(?<!!)\[[^\]]+\]\(([^)\s]+)(?:\s+[\'\"][^)]*)?\)')
 MERMAID = re.compile(r'^```mermaid[^\n]*\n(.*?)^```\s*$', re.MULTILINE | re.DOTALL)
 CLICK = re.compile(r'^\s*click\s+\S+\s+(?:href\s+)?[\'\"]([^\'\"]+)[\'\"]', re.MULTILINE)
-REPOSITORY = '/Mandy8808/Euskera/'
+REPOSITORY = '/Mandy8808/EUSkaRA/'
 
 
 def check_links(root: Path) -> list[str]:

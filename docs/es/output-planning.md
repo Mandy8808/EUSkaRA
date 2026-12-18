@@ -9,7 +9,7 @@
 ## Estimar recursos antes de empezar
 
 ```python
-from euskera import EvolutionConfig, OutputConfig, SaveRule, Last, estimate_resources
+from euskara import EvolutionConfig, OutputConfig, SaveRule, Last, estimate_resources
 
 evolution = EvolutionConfig(resol=64, gridlength=16, tmax=1)
 output = OutputConfig(
@@ -58,7 +58,7 @@ Antes de construir arreglos 3D, `evolve` imprime y comprueba:
 - Destino inexistente o directorio vacío, nunca symlink.
 
 Fallar no crea run ni modifica archivos existentes. Tras validar campos, reserva
-con `.euskera-running` exclusivo. Otro run no puede usarlo simultáneamente.
+con `.euskara-running` exclusivo. Otro run no puede usarlo simultáneamente.
 Final normal/excepción Python elimina marcador; resultados parciales permanecen.
 Terminación abrupta puede dejarlo. Elige directorio nuevo para otro experimento.
 No existe sobrescritura ni reanudación; recuperación de consolidación sigue en
@@ -83,7 +83,7 @@ al menos dos volúmenes de densidad con tiempos físicos.
 ## Un lector para estilos y formatos
 
 ```python
-from euskera.io import available_outputs, read_output, read_run_parameters, align_outputs
+from euskara.io import available_outputs, read_output, read_run_parameters, align_outputs
 
 address = "runs/local/my_experiment"
 print(read_run_parameters(address))

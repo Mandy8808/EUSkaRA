@@ -20,31 +20,31 @@ def main():
                         help='Explicitly include notebooks marked for manual execution')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    with tempfile.TemporaryDirectory(prefix='euskera-notebooks-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='euskara-notebooks-') as temporary:
         work = args.output_dir.resolve() if args.output_dir else Path(temporary)/'results'
         work.mkdir(parents=True, exist_ok=True)
         kernels = Path(temporary)/'kernels'
-        spec = kernels/'euskera'
+        spec = kernels/'euskara'
         spec.mkdir(parents=True)
         (spec/'kernel.json').write_text(json.dumps({
             'argv':[sys.executable,'-m','ipykernel_launcher','-f','{connection_file}'],
-            'display_name':'Euskera smoke', 'language':'python'}))
+            'display_name':'EUSkaRA smoke', 'language':'python'}))
         collections = ['workflows', 'didactics'] if args.collection == 'all' else [args.collection]
         paths = [path for collection in collections
                  for path in sorted((root/'notebooks'/collection).glob('*.ipynb'))]
         for path in paths:
             notebook = nbformat.read(path, as_version=4)
-            if notebook.metadata.get('euskera', {}).get('execution') == 'manual' and not args.include_manual:
+            if notebook.metadata.get('euskara', {}).get('execution') == 'manual' and not args.include_manual:
                 print(f'SKIP manual notebook {path.name}', flush=True)
                 continue
             destination = work/path.stem
             destination.mkdir(exist_ok=True)
-            environment = dict(os.environ, EUSKERA_SMOKE_TEST='1', EUSKERA_PROJECT_ROOT=str(root),
-                EUSKERA_EXAMPLE_OUTPUT=str(destination), MPLBACKEND='Agg',
+            environment = dict(os.environ, EUSKARA_SMOKE_TEST='1', EUSKARA_PROJECT_ROOT=str(root),
+                EUSKARA_EXAMPLE_OUTPUT=str(destination), MPLBACKEND='Agg',
                 MPLCONFIGDIR=str(Path(temporary)/'matplotlib'),
                 IPYTHONDIR=str(Path(temporary)/'ipython'),
                 PYTHONPATH=str(root)+os.pathsep+os.environ.get('PYTHONPATH',''))
-            manager = KernelManager(kernel_name='euskera',
+            manager = KernelManager(kernel_name='euskara',
                 kernel_spec_manager=KernelSpecManager(kernel_dirs=[str(kernels)]),
                 connection_file=str(Path(temporary)/(path.stem+'.json')))
             client = NotebookClient(notebook, km=manager, timeout=120, allow_errors=False,

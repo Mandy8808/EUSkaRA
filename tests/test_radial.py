@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 from numpy.testing import assert_allclose, assert_array_equal
-from euskera.observables import angular_average, temporal_average
-from euskera.core.grids import RealGrid
+from euskara.observables import angular_average, temporal_average
+from euskara.core.grids import RealGrid
 
 
 def test_constant_stacked_sparse_grid_and_empty_shells():

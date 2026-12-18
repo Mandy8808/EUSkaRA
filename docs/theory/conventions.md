@@ -2,8 +2,8 @@
 
 **English** · [Español](../es/theory/conventions.md)
 
-The [English mathematical manual](../../references/Euskera_manual_en.pdf), with
-its [versioned LaTeX source](../../references/euskera_manual_en.tex), explains the
+The [English mathematical manual](../../references/EUSkaRA_manual_en.pdf), with
+its [versioned LaTeX source](../../references/euskara_manual_en.tex), explains the
 implemented equations continuously. Use the [code guide](../code-guide/index.md)
 for executable examples, array contracts and extension recipes. The original
 [SP derivation](../../references/SP_system.pdf) remains complementary reading.
@@ -12,9 +12,9 @@ for executable examples, array contracts and extension recipes. The original
 
 | Pipeline | Relevant convention | Implementation |
 | --- | --- | --- |
-| Evolution | `i*dpsi/dt = (-Laplacian/2 + phi + lambda_value*rho/2)*psi`, `rho = sum(abs(psi)**2)` | [Integrators](../../euskera/evolution/integrators/pkp.py) |
-| Radial backgrounds | Reduced amplitudes `f`, physical radial amplitude `s = r**gamma*f`, effective potential `u = E - phi_B`; density coupling `LambT` | [Radial systems](../../euskera/backgrounds/systems.py) |
-| Spectral perturbations | Independent `lambda_n`, `lambda_s`, polarization and angular sector; solver eigenvalue `mu` corresponds to exponent `Lambda = i*mu` | [Operators](../../euskera/spectral/operators.py), [eigensolver](../../euskera/spectral/eigensolver.py) |
+| Evolution | `i*dpsi/dt = (-Laplacian/2 + phi + lambda_value*rho/2)*psi`, `rho = sum(abs(psi)**2)` | [Integrators](../../euskara/evolution/integrators/pkp.py) |
+| Radial backgrounds | Reduced amplitudes `f`, physical radial amplitude `s = r**gamma*f`, effective potential `u = E - phi_B`; density coupling `LambT` | [Radial systems](../../euskara/backgrounds/systems.py) |
+| Spectral perturbations | Independent `lambda_n`, `lambda_s`, polarization and angular sector; solver eigenvalue `mu` corresponds to exponent `Lambda = i*mu` | [Operators](../../euskara/spectral/operators.py), [eigensolver](../../euskara/spectral/eigensolver.py) |
 
 Evolution solves `Laplacian(phi_self) = 4*pi*rho` in free space. The periodic
 zero-mode prescription instead uses `4*pi*(rho - mean(rho))` and fixes mean

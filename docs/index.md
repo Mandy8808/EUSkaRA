@@ -1,14 +1,19 @@
-# Euskera documentation
+# EUSkaRA documentation
 
 **English** · [Español](es/index.md)
 
-Euskera connects stationary backgrounds, their linear perturbations and their
-three-dimensional time evolution. Choose the scientific task you want to explore;
-each area links practical examples, theory, numerical methods and implementation.
+EUSkaRA connects stationary backgrounds, their linear perturbations and their
+three-dimensional time evolution.
+
+The name `EUSkaRA` stands for **E**volution of **U**ltralight **S**elf-gravitating
+fields using a ***k***-space **a**nd **R**eal-space **A**lgorithm. The evolution
+scheme applies the kinetic step in Fourier space and the potential step in
+real space. The acronym is also a tribute to the Basque language, known as
+*euskara* by its speakers.
 
 <div class="landing-visual">
 
-![Historical montage of Euskera visualizations](../galleries/encabezado.png)
+![Historical montage of EUSkaRA visualizations](../galleries/encabezado.png)
 
 *Fields, potentials and profiles: a visual sample from the historical gallery.*
 
@@ -16,7 +21,7 @@ each area links practical examples, theory, numerical methods and implementation
 
 <div class="landing-actions">
 
-[First simulation](quickstart.md) · [Understand the code](code-guide/index.md) · [Extend Euskera](code-guide/extensions.md)
+[First simulation](quickstart.md) · [Understand the code](code-guide/index.md) · [Extend EUSkaRA](code-guide/extensions.md)
 
 </div>
 
@@ -76,7 +81,7 @@ A configuration with circular polarization.
 
 The [code guide](code-guide/index.md) traces all three pipelines, their array
 contracts and extension points, with small executable examples.
-The [mathematical manual](../references/Euskera_manual_en.pdf) explains equations
+The [mathematical manual](../references/EUSkaRA_manual_en.pdf) explains equations
 and conventions in English and Spanish. See [normalizations and verification](theory/conventions.md)
 and [theory sources and build instructions](../references/README.md).
 

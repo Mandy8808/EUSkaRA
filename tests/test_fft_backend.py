@@ -1,7 +1,7 @@
 """FFT normalization, component independence and reuse across backends."""
 import numpy as np
 import pytest
-from euskera.evolution.fft_backend import ComplexFFT, RealFFT
+from euskara.evolution.fft_backend import ComplexFFT, RealFFT
 
 
 @pytest.mark.parametrize('backend', ['numpy', 'pyfftw'])
@@ -35,31 +35,31 @@ def test_real_fft_odd_grid_roundtrip(backend):
 def test_evolution_backends_agree(tmp_path, monkeypatch, boundary, scheme):
     fftw = pytest.importorskip('pyfftw')
     import importlib
-    import euskera
-    from euskera.evolution.integrators import pkp, absorbing
-    coordinator = importlib.import_module('euskera.evolution.evolve')
+    import euskara
+    from euskara.evolution.integrators import pkp, absorbing
+    coordinator = importlib.import_module('euskara.evolution.evolve')
     results = []
     for backend in ['numpy', 'pyfftw']:
         monkeypatch.setattr(pkp, 'pyfftwOpt', backend == 'pyfftw')
         monkeypatch.setattr(absorbing, 'pyfftw', fftw if backend == 'pyfftw' else None)
         monkeypatch.setattr(coordinator, 'pyfftwOpt', backend == 'pyfftw')
         path = tmp_path/backend
-        config = euskera.EvolutionConfig(
+        config = euskara.EvolutionConfig(
             resol=6, gridlength=6., tmax=.08, potential_boundary=boundary,
             potential_backend=backend, lambda_value=.2,
             absorber_enabled=scheme is not None, absorber_scheme=scheme or 'symmetric',
             absorber_width=1.5, absorber_strength=.4, absorber_min_width_cells=None,
         )
-        euskera.evolve(
+        euskara.evolve(
             {'gaussian_function': [{'positions_gaussiana': [.2, 0., 0.],
                                    'sigma': [.8, .9, 1.], 'amplitude': 1.}]},
             evolution_config=config,
-            output_config=euskera.OutputConfig(address=str(path), save_number=2,
-                rules=[euskera.SaveRule('volume', ['psi', 'rho', 'phi']),
-                       euskera.SaveRule('diagnostics', ['Numb_Part', 'Energ', 'Pi'])]),
+            output_config=euskara.OutputConfig(address=str(path), save_number=2,
+                rules=[euskara.SaveRule('volume', ['psi', 'rho', 'phi']),
+                       euskara.SaveRule('diagnostics', ['Numb_Part', 'Energ', 'Pi'])]),
             diagnostics_config={'Pi': True},
         )
-        outputs = [euskera.read_output(path, name) for name in
+        outputs = [euskara.read_output(path, name) for name in
                    ['volume_psi', 'volume_rho', 'volume_phi', 'save_energies_Energ',
                     'save_energies_Numb_Part', 'save_energies_Pi']]
         results.append(outputs)

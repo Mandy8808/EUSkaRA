@@ -36,7 +36,7 @@ def test_plane_wave_flux_and_local_sink():
 
 @pytest.mark.parametrize('peak_outside', [True, False], ids=['flat-field', 'centered-peak'])
 def test_analysis_from_real_saved_streams(tmp_path, peak_outside):
-    from euskera.io.selected_output import OutputSchedule
+    from euskara.io.selected_output import OutputSchedule
     # Real stationary fields have zero current; a flat field has no unique peak.
     # Its argmax selects a corner outside the core, deliberately triggering the notice.
     s=dict(study.DEFAULTS,resolution=16,length=16.,duration=1.,samples=4,

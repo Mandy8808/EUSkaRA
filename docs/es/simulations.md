@@ -9,14 +9,14 @@ Modelos en [arquitectura](architecture.md); formas en [API](api.md) y
 [ejemplos](../../notebooks). Configuración tipada distingue tres grupos:
 
 ```python
-from euskera.evolution import EvolutionConfig
-from euskera.io import OutputConfig
-from euskera.observables import DiagnosticsConfig
+from euskara.evolution import EvolutionConfig
+from euskara.io import OutputConfig
+from euskara.observables import DiagnosticsConfig
 
 evolution = EvolutionConfig(gridlength=10, resol=128, tmax=1)
 output = OutputConfig(address="runs/my_experiment", save_number=20)
 diagnostics = DiagnosticsConfig()
-euskera.evolve(model_parameters, evolution_config=evolution,
+euskara.evolve(model_parameters, evolution_config=evolution,
                output_config=output, diagnostics_config=diagnostics)
 ```
 
@@ -108,7 +108,7 @@ Sufijos y `t` son contadores. Runs nuevos añaden `snapshot_index` y tiempo fís
 algún timestamp se omite dataset `time`, no se adivina.
 
 ```python
-from euskera.io import read_hdf5_diagnostics
+from euskara.io import read_hdf5_diagnostics
 
 snapshots = read_hdf5_diagnostics("runs/my_experiment/end_save_energies.hdf5")
 for counter, quantities in snapshots.items():
@@ -121,7 +121,7 @@ legibles con h5py. NPZ y retorno posicional de `Conserv` no cambian.
 En escritura directa, aporta nombres en orden exacto de `Conserv`:
 
 ```python
-from euskera.io import StoreSolution
+from euskara.io import StoreSolution
 
 store = StoreSolution(
     "runs/my_experiment", "save_energies", format="hdf5",
@@ -204,7 +204,7 @@ Se construye `.consolidation-*.partial` junto al destino y publica por rename en
 mismo filesystem, sin segunda copia completa. Conserva final previo hasta reemplazo.
 Verifica checksums tras copiar y archivo completo antes de publicar; añade lecturas,
 no otra copia. Opciones funcionan en diccionarios legacy, `StoreSolution` y
-`JoinFilesInOneZip`/`JoinFilesInOneHDF5` de `euskera.io.save_data`.
+`JoinFilesInOneZip`/`JoinFilesInOneHDF5` de `euskara.io.save_data`.
 
 <a id="retrying-an-interrupted-consolidation"></a>
 
@@ -216,7 +216,7 @@ igual destino/política; no reinicies simulación ni reescribas snapshots. Un st
 nuevo puede recuperar también tiempos:
 
 ```python
-from euskera.io import StoreSolution
+from euskara.io import StoreSolution
 
 store = StoreSolution(
     "runs/my_experiment", "save_rho", format="npz",  # or "hdf5"

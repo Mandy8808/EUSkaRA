@@ -2,7 +2,7 @@
 
 ## PyUltraLight
 
-Parts of the numerical time-evolution implementation in Euskera are derived
+Parts of the numerical time-evolution implementation in EUSkaRA are derived
 from or inspired by PyUltraLight:
 
 https://github.com/auckland-cosmo/PyUltraLight

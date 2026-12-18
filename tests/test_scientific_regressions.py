@@ -3,10 +3,10 @@ import numpy as np
 import pytest
 from scipy.linalg import block_diag, eigvals
 from scipy.optimize import linear_sum_assignment
-from euskera.core.grids import KGrid
-from euskera.observables.simulation_conserv_quant import kintE, Pi, centpotetE, selfinterCondensateE
-from euskera.spectral import spectrum, backgroundOper
-from euskera.spectral.blocks import linBlock
+from euskara.core.grids import KGrid
+from euskara.observables.simulation_conserv_quant import kintE, Pi, centpotetE, selfinterCondensateE
+from euskara.spectral import spectrum, backgroundOper
+from euskara.spectral.blocks import linBlock
 
 @pytest.fixture(params=['numpy', 'pyfftw'])
 def fft_objects(request):

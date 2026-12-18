@@ -40,9 +40,9 @@ absorption requires a valid width and a positive chosen strength. Those changes
 create a different experiment and require a fresh output directory.
 
 Default directories are `runs/simulations/<family>/<experiment>/<case>`.
-`EUSKERA_SIMULATION_OUTPUT` overrides the family-level parent; experiment and case
-subdirectories remain distinct. `EUSKERA_NUM_THREADS` overrides the thread count;
-its default retains the original CPU count. `EUSKERA_PROJECT_ROOT` locates the
+`EUSKARA_SIMULATION_OUTPUT` overrides the family-level parent; experiment and case
+subdirectories remain distinct. `EUSKARA_NUM_THREADS` overrides the thread count;
+its default retains the original CPU count. `EUSKARA_PROJECT_ROOT` locates the
 checkout when starting elsewhere. Nonempty run directories remain protected.
 The two scalar soliton cases retain their independent n=0 and n=1 parameter sets.
 

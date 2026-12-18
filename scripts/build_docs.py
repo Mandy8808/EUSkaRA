@@ -19,14 +19,14 @@ import tempfile
 from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "https://github.com/Mandy8808/Euskera"
+REPOSITORY = "https://github.com/Mandy8808/EUSkaRA"
 LINK = re.compile(r'(!?\[[^\]]*\]\()([^\s)]+)(\))')
 
 GROUPS = [
     ("Get started", "Primeros pasos", ["installation", "quickstart", "workflows"]),
     ("Scientific pipelines", "Pipelines científicos", ["stationary-solutions/index", "spectral-stability/index", "temporal-evolution/index", "analysis"]),
     ("Understand the code", "Comprender el código", ["code-guide/index", "code-guide/backgrounds", "code-guide/spectral", "code-guide/evolution", "architecture", "package-structure"]),
-    ("Extend Euskera", "Extender Euskera", ["code-guide/extensions", "code-guide/tutorials/new-model", "code-guide/tutorials/new-integrator", "code-guide/tutorials/new-gravity-boundary", "code-guide/tutorials/new-absorber-profile", "development", "api-policy", "migration"]),
+    ("Extend EUSkaRA", "Extender EUSkaRA", ["code-guide/extensions", "code-guide/tutorials/new-model", "code-guide/tutorials/new-integrator", "code-guide/tutorials/new-gravity-boundary", "code-guide/tutorials/new-absorber-profile", "development", "api-policy", "migration"]),
     ("Theory and reference", "Teoría y referencia", ["theory/conventions", "theory/background-solutions", "theory/spectral-method", "api", "reference-api", "selective-output", "radial-averages", "output-planning", "visualization", "website"]),
 ]
 
@@ -98,7 +98,7 @@ def prepare(root: Path, source: Path, revision: str) -> None:
         dest = source / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(transform(original.read_text(), original, root, source, revision))
-    for name in ("conf.py", "euskera.css"):
+    for name in ("conf.py", "euskara.css"):
         dest = source / ("_static" if name.endswith(".css") else "") / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(docs / "site" / name, dest)
@@ -192,7 +192,7 @@ def main() -> int:
                         help="GitHub revision for source links (default: main, or RTD commit)")
     args = parser.parse_args()
     output = args.output.resolve()
-    with tempfile.TemporaryDirectory(prefix="euskera-docs-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="euskara-docs-") as tmp:
         source = Path(tmp) / "source"
         source.mkdir()
         prepare(ROOT, source, args.revision)

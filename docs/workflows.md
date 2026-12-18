@@ -27,9 +27,9 @@ For reproducible runs, set the output address and save cadence instead of
 relying on the defaults:
 
 ```python
-from euskera.evolution import EvolutionConfig
-from euskera.io import OutputConfig
-from euskera.observables import DiagnosticsConfig
+from euskara.evolution import EvolutionConfig
+from euskara.io import OutputConfig
+from euskara.observables import DiagnosticsConfig
 
 evolution = EvolutionConfig(gridlength=10, resol=128, tmax=1)
 save_config = OutputConfig(
@@ -41,7 +41,7 @@ diagnostics = DiagnosticsConfig()
 ```
 
 Pass `save_config` as `output_config` (and the other configurations as
-`evolution_config` and `diagnostics_config`) to `euskera.evolve`. Keep the
+`evolution_config` and `diagnostics_config`) to `euskara.evolve`. Keep the
 configuration and generated data together so a run can be reconstructed.
 
 ## Select conserved quantities
@@ -74,16 +74,16 @@ From the repository root:
 
 ```bash
 python -m pytest
-python -m compileall euskera
+python -m compileall euskara
 ```
 
 For a lightweight API check:
 
 ```python
-import euskera
-from euskera.backgrounds import system
+import euskara
+from euskara.backgrounds import system
 
-assert callable(euskera.evolve)
+assert callable(euskara.evolve)
 assert callable(system)
 ```
 
@@ -98,5 +98,5 @@ the suite exercises equivalent setup/API cells and never executes the
 heavy, data-producing notebooks end to end.
 
 For background diagnostics, import plotting helpers from
-`euskera.visualization` and select Matplotlib's non-interactive `Agg` backend
+`euskara.visualization` and select Matplotlib's non-interactive `Agg` backend
 in automated jobs.

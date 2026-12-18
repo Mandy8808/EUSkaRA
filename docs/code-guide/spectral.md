@@ -27,13 +27,13 @@ flowchart LR
 
 | Function | Source | Contract |
 | --- | --- | --- |
-| `cheb(N)` | [chebyshev.py](../../euskera/spectral/chebyshev.py) | Returns differentiation matrix and points on `[-1,1]`, including endpoints: `(N+1,N+1)` and `(N+1,)`. |
-| `chevQuant([J,N,R])` | [chebyshev.py](../../euskera/spectral/chebyshev.py) | Returns mapped radii, the differentiation matrix in the original coordinate, and Chebyshev points. Mapping is `r=(1-x)*R/2`; the derivative matrix itself is not the physical first radial derivative. |
-| `backgroundOper(datFunc, util, lamV, alp)` | [operators.py](../../euskera/spectral/operators.py) | `datFunc=(f_callables,u_callables)`, `util=[J,N,R]`, `lamV=(ln,ls)`. Callables accept the interior radius array and return aligned samples. Returns seven objects: amplitude diagonal matrices, effective potential matrices, inverse radial operator, `1/r²` diagonal matrix, second derivative matrix, interior radii and `lamStar`. |
-| `linBlock`, `circBlock`, `radBlock`, `multBlock` | [blocks.py](../../euskera/spectral/blocks.py) | Construct polarization-specific blocks from the prepared operators; called by `spectrum`. Their number and placement depend on polarization. |
-| `spectrum(...)` | [eigensolver.py](../../euskera/spectral/eigensolver.py) | Assembles a square complex matrix of size `6*(N-1)` and solves its dense eigenproblem. Returns four objects, or five with `diagnostics=True`. |
-| `LamJval(...)` | [eigensolver.py](../../euskera/spectral/eigensolver.py) | Calls `spectrum` for each `J`. Returns per-J eigenvalues and extra data; adds aligned diagnostics when requested. |
-| `classify_modes(...)` | [analysis.py](../../euskera/spectral/analysis.py) | Takes aligned one-dimensional `Lambda` and residual arrays with explicit tolerances; returns overlapping boolean flags for unreliable, growing, decaying, oscillatory and near-zero modes. |
+| `cheb(N)` | [chebyshev.py](../../euskara/spectral/chebyshev.py) | Returns differentiation matrix and points on `[-1,1]`, including endpoints: `(N+1,N+1)` and `(N+1,)`. |
+| `chevQuant([J,N,R])` | [chebyshev.py](../../euskara/spectral/chebyshev.py) | Returns mapped radii, the differentiation matrix in the original coordinate, and Chebyshev points. Mapping is `r=(1-x)*R/2`; the derivative matrix itself is not the physical first radial derivative. |
+| `backgroundOper(datFunc, util, lamV, alp)` | [operators.py](../../euskara/spectral/operators.py) | `datFunc=(f_callables,u_callables)`, `util=[J,N,R]`, `lamV=(ln,ls)`. Callables accept the interior radius array and return aligned samples. Returns seven objects: amplitude diagonal matrices, effective potential matrices, inverse radial operator, `1/r²` diagonal matrix, second derivative matrix, interior radii and `lamStar`. |
+| `linBlock`, `circBlock`, `radBlock`, `multBlock` | [blocks.py](../../euskara/spectral/blocks.py) | Construct polarization-specific blocks from the prepared operators; called by `spectrum`. Their number and placement depend on polarization. |
+| `spectrum(...)` | [eigensolver.py](../../euskara/spectral/eigensolver.py) | Assembles a square complex matrix of size `6*(N-1)` and solves its dense eigenproblem. Returns four objects, or five with `diagnostics=True`. |
+| `LamJval(...)` | [eigensolver.py](../../euskara/spectral/eigensolver.py) | Calls `spectrum` for each `J`. Returns per-J eigenvalues and extra data; adds aligned diagnostics when requested. |
+| `classify_modes(...)` | [analysis.py](../../euskara/spectral/analysis.py) | Takes aligned one-dimensional `Lambda` and residual arrays with explicit tolerances; returns overlapping boolean flags for unreliable, growing, decaying, oscillatory and near-zero modes. |
 
 There are `N-1` interior radii. Endpoint removal implements the homogeneous
 Dirichlet perturbation conditions used by these operators. Each radial matrix
@@ -76,7 +76,7 @@ stability. The independent polynomial check verifies the differentiation matrix.
 
 ```python
 import numpy as np
-from euskera.spectral import cheb, spectrum, classify_modes
+from euskara.spectral import cheb, spectrum, classify_modes
 
 D, x = cheb(8)
 np.testing.assert_allclose(D @ x**2, 2*x, atol=1e-12)

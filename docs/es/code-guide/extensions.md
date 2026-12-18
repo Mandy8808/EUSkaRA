@@ -19,8 +19,8 @@ Añadir un modelo no añade automáticamente observables, términos dinámicos n
 
 ## Añadir un modelo inicial
 
-1. Implementa el modelo en `euskera/models/`, siguiendo [Gaussianas](../../../euskera/models/gaussiana_model.py)
-   para campos analíticos o [solitones](../../../euskera/models/soliton_model.py)
+1. Implementa el modelo en `euskara/models/`, siguiendo [Gaussianas](../../../euskara/models/gaussiana_model.py)
+   para campos analíticos o [solitones](../../../euskara/models/soliton_model.py)
    para perfiles muestreados. El constructor recibe el diccionario agregado por
    `update_parameters`, no la lista original: cada valor es una lista de contribuciones.
 2. Implementa `apply(field_components,parameters_simulation,grid_data=None,psi=None)
@@ -29,7 +29,7 @@ Añadir un modelo no añade automáticamente observables, términos dinámicos n
    Rechaza recibir solo una. Devuelve densidad de la onda completa, con interferencia
    dentro de componentes. Consulta [arreglos](evolution.md).
 3. Añade una `ModelDefinition` en `MODEL_DEFINITIONS` de
-   [registry.py](../../../euskera/models/registry.py): constructor, `parameter_types`,
+   [registry.py](../../../euskara/models/registry.py): constructor, `parameter_types`,
    `validate_configuration` y, si corresponde, `required_parameters` y
    `validate_evolution`. Usa nombre canónico en minúsculas. `Models`, `dict_type`
    y la validación consultan esa definición sin nuevas ramas por nombre.
@@ -52,7 +52,7 @@ Añadir un modelo no añade automáticamente observables, términos dinámicos n
    una definición, composición en ambos órdenes, validadores y evolución completa.
 
 `ModelDefinition` y `MODEL_DEFINITIONS` son exportaciones avanzadas de
-`euskera.models`. Añade la definición en fuente y reinicia/reimporta; no cambies
+`euskara.models`. Añade la definición en fuente y reinicia/reimporta; no cambies
 modelos en caliente durante la simulación. El diccionario histórico
 `models.models.MODEL_REGISTRY` se deriva al importar y permite sustituir
 constructores conocidos; no registra por sí solo un esquema completo.
@@ -65,7 +65,7 @@ no lineal también necesita actualización temporal y observables.
 ### Reserva compartida y comprobación de dimensiones radiales
 
 Las cuatro clases de modelos incorporadas delegan la reserva de campos vacíos en
-[ayudas internas de inicialización](../../../euskera/models/_initialization.py).
+[ayudas internas de inicialización](../../../euskara/models/_initialization.py).
 Sus métodos `initialize_wavefunction` conservan la selección del backend: NumPy
 reserva arrays ordinarios y pyFFTW, arrays alineados. El campo auxiliar tiene
 forma `(N,N,N)`; con C componentes, `(C,N,N,N)`. Cada llamada devuelve un buffer
@@ -136,13 +136,13 @@ Para registrar una cantidad durante evolución, conecta también:
 
 | Consumidor | Cambio requerido |
 | --- | --- |
-| [DiagnosticsConfig](../../../euskera/observables/config.py) | Flag validado, conservando defaults anteriores. |
-| [Conserv](../../../euskera/observables/simulation_conserv_quant.py) | Cálculo, contexto, forma numérica y orden de componentes. |
-| [compute_sample_diagnostics](../../../euskera/evolution/diagnostics.py) | Mantener valores clásicos ordenados y valores programados con nombre; usar estado sincronizado y planes FFT. |
-| [SaveRule](../../../euskera/io/schedule.py), [OutputSchedule](../../../euskera/io/selected_output.py) | Ampliar nombres permitidos y selección; el diagnóstico de una regla debe estar habilitado. |
-| [save_data.py](../../../euskera/io/save_data.py) | Nombres aceptados y codificación `_diagnostic_datasets` en NPZ/HDF5. |
-| [reading.py](../../../euskera/io/reading.py) | Nombres numéricos estables y compatibilidad de lectura histórica. |
-| [planning.py](../../../euskera/io/planning.py) | Bytes por muestra y arreglos de trabajo adicionales. |
+| [DiagnosticsConfig](../../../euskara/observables/config.py) | Flag validado, conservando defaults anteriores. |
+| [Conserv](../../../euskara/observables/simulation_conserv_quant.py) | Cálculo, contexto, forma numérica y orden de componentes. |
+| [compute_sample_diagnostics](../../../euskara/evolution/diagnostics.py) | Mantener valores clásicos ordenados y valores programados con nombre; usar estado sincronizado y planes FFT. |
+| [SaveRule](../../../euskara/io/schedule.py), [OutputSchedule](../../../euskara/io/selected_output.py) | Ampliar nombres permitidos y selección; el diagnóstico de una regla debe estar habilitado. |
+| [save_data.py](../../../euskara/io/save_data.py) | Nombres aceptados y codificación `_diagnostic_datasets` en NPZ/HDF5. |
+| [reading.py](../../../euskara/io/reading.py) | Nombres numéricos estables y compatibilidad de lectura histórica. |
+| [planning.py](../../../euskara/io/planning.py) | Bytes por muestra y arreglos de trabajo adicionales. |
 
 Verifica muestra inicial y evolucionadas, salida clásica/selectiva, NPZ/HDF5,
 comportamiento desactivado y cadencia independiente. Usa un caso analítico
@@ -169,12 +169,12 @@ Mantén lectores antiguos aunque se retire su escritor.
 
 ## Añadir gravedad o un método temporal
 
-Sigue [PotentialSolver](../../../euskera/evolution/gravity/base.py): `solve(rho)`
+Sigue [PotentialSolver](../../../euskara/evolution/gravity/base.py): `solve(rho)`
 recibe densidad total real `(N,N,N)` y devuelve potencial float64 propio de igual
 forma para `laplacian(phi)=4*pi*rho`. Reutiliza preparación y planes; no es
 seguro compartir la instancia entre hilos. `Upotential` añade potencial externo.
 
-Registra frontera/método en [factory.py](../../../euskera/evolution/gravity/factory.py),
+Registra frontera/método en [factory.py](../../../euskara/evolution/gravity/factory.py),
 define `auto` si corresponde y revisa validación, recursos y procedencia.
 Compara con referencia independiente de igual frontera y ambas rutas de integración.
 Consulta [pruebas gravitatorias](../../../tests/test_gravity_solvers.py).
@@ -197,9 +197,9 @@ El muestreador llama directamente a `systemMultifrequency`; no es adaptador
 genérico para cualquier RHS. Otra ecuación puede necesitar muestreador propio
 o una generalización diseñada. Explicita amplitudes físicas/reducidas.
 
-Para otra polarización, añade bloques en [blocks.py](../../../euskera/spectral/blocks.py),
+Para otra polarización, añade bloques en [blocks.py](../../../euskara/spectral/blocks.py),
 validación, selección, `extras` y patrón de colocación en
-[eigensolver.py](../../../euskera/spectral/eigensolver.py). El ensamblaje supone tres
+[eigensolver.py](../../../euskara/spectral/eigensolver.py). El ensamblaje supone tres
 pares de sectores y tamaño `6*(N-1)`; otro número exige cambiar el contrato.
 Comprueba dimensiones, límite independiente resoluble, alineación de autovectores
 con residuos y convergencia de resolución/dominio antes de conclusiones físicas.

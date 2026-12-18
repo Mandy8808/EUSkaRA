@@ -2,14 +2,14 @@
 import numpy as np
 import pytest
 
-import euskera
-from euskera import observables, tools
-from euskera.observables.background_conserv_quant import massVal
+import euskara
+from euskara import observables, tools
+from euskara.observables.background_conserv_quant import massVal
 
 
 def test_all_public_mass_imports_use_one_density_implementation():
-    from euskera.tools.tools import massVal as old_path
-    assert euskera.massVal is observables.massVal is tools.massVal is old_path is massVal
+    from euskara.tools.tools import massVal as old_path
+    assert euskara.massVal is observables.massVal is tools.massVal is old_path is massVal
     r = np.linspace(0, 1, 9)
     # Nonunit density detects accidental squaring (which would give 4/3).
     assert massVal(r, np.full_like(r, 2), fac=1) == pytest.approx(2/3, abs=1e-12)

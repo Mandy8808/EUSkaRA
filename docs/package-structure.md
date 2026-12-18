@@ -25,14 +25,14 @@ flowchart TD
     B --> V[Visualization]
     S --> V
     I --> V
-    click B "https://github.com/Mandy8808/Euskera/blob/main/docs/stationary-solutions/index.md" "Stationary solutions"
-    click S "https://github.com/Mandy8808/Euskera/blob/main/docs/spectral-stability/index.md" "Spectral stability"
-    click E "https://github.com/Mandy8808/Euskera/blob/main/docs/temporal-evolution/index.md" "Temporal evolution"
-    click M "https://github.com/Mandy8808/Euskera/blob/main/euskera/models/registry.py" "Model definitions"
-    click G "https://github.com/Mandy8808/Euskera/blob/main/euskera/core/grids.py" "Grid implementation"
-    click O "https://github.com/Mandy8808/Euskera/blob/main/euskera/observables/__init__.py" "Observables exports"
-    click I "https://github.com/Mandy8808/Euskera/blob/main/euskera/io/__init__.py" "I/O exports"
-    click V "https://github.com/Mandy8808/Euskera/blob/main/euskera/visualization/__init__.py" "Visualization exports"
+    click B "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/stationary-solutions/index.md" "Stationary solutions"
+    click S "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/spectral-stability/index.md" "Spectral stability"
+    click E "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/temporal-evolution/index.md" "Temporal evolution"
+    click M "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/models/registry.py" "Model definitions"
+    click G "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/core/grids.py" "Grid implementation"
+    click O "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/observables/__init__.py" "Observables exports"
+    click I "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/io/__init__.py" "I/O exports"
+    click V "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/visualization/__init__.py" "Visualization exports"
 ```
 
 Diagram links use full GitHub URLs because Mermaid viewers may resolve relative
@@ -41,15 +41,15 @@ local reading and viewers without interactive Mermaid support.
 
 | Namespace | Responsibility | Explanation and implementation |
 | --- | --- | --- |
-| `backgrounds` | Radial systems, shooting, fitting and profiles | [Scientific guide](stationary-solutions/index.md), [source](../euskera/backgrounds/) |
-| `spectral` | Chebyshev operators, perturbation blocks and eigensolvers | [Scientific guide](spectral-stability/index.md), [source](../euskera/spectral/) |
-| `evolution` | Potential solving and time stepping | [Scientific guide](temporal-evolution/index.md), [source](../euskera/evolution/) |
-| `core` | Spatial and Fourier grids | [Grid routines](../euskera/core/grids.py) |
-| `models` | Initial fields and model definitions | [API](api.md#initial-models), [registry](../euskera/models/registry.py), [composition](../euskera/models/models.py) |
+| `backgrounds` | Radial systems, shooting, fitting and profiles | [Scientific guide](stationary-solutions/index.md), [source](../euskara/backgrounds/) |
+| `spectral` | Chebyshev operators, perturbation blocks and eigensolvers | [Scientific guide](spectral-stability/index.md), [source](../euskara/spectral/) |
+| `evolution` | Potential solving and time stepping | [Scientific guide](temporal-evolution/index.md), [source](../euskara/evolution/) |
+| `core` | Spatial and Fourier grids | [Grid routines](../euskara/core/grids.py) |
+| `models` | Initial fields and model definitions | [API](api.md#initial-models), [registry](../euskara/models/registry.py), [composition](../euskara/models/models.py) |
 | `observables` | Radial and three-dimensional diagnostics | [Radial quantities](stationary-solutions/index.md#physical-quantities-definition-and-calculation), [evolution diagnostics](temporal-evolution/index.md#conserved-quantities-and-diagnostics), [averages](radial-averages.md) |
-| `io` | Resource planning, saving and reading | [Output guide](output-planning.md), [source](../euskera/io/) |
-| `visualization` | Background, spectral and simulation plots | [Plotting guide](visualization.md), [source](../euskera/visualization/) |
-| `tools` | Parameter, time-step and supporting utilities | [Source](../euskera/tools/tools.py) |
+| `io` | Resource planning, saving and reading | [Output guide](output-planning.md), [source](../euskara/io/) |
+| `visualization` | Background, spectral and simulation plots | [Plotting guide](visualization.md), [source](../euskara/visualization/) |
+| `tools` | Parameter, time-step and supporting utilities | [Source](../euskara/tools/tools.py) |
 
 ## Function and class reference
 

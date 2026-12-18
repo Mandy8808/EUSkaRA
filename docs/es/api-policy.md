@@ -50,12 +50,12 @@ aclara responsabilidad, con el mismo objeto.
 | Promedios | `observables.angular_average`, `temporal_average` | Capas completas, centros/ventanas y tiempo físico. |
 | Modos | `spectral.classify_modes` | `exp(lambda*t)`, residuos/tolerancias y flags superpuestos. |
 
-Todos llevan prefijo `euskera.`:
+Todos llevan prefijo `euskara.`:
 
 ```python
-from euskera.evolution import evolve, EvolutionConfig
-from euskera.io import OutputConfig, SaveRule, Final, read_output
-from euskera.observables import DiagnosticsConfig, massVal
+from euskara.evolution import evolve, EvolutionConfig
+from euskara.io import OutputConfig, SaveRule, Final, read_output
+from euskara.observables import DiagnosticsConfig, massVal
 ```
 
 <a id="advanced-surface-by-workflow"></a>

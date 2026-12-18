@@ -31,13 +31,13 @@ flowchart LR
 
 | Función | Fuente | Contrato |
 | --- | --- | --- |
-| `cheb(N)` | [chebyshev.py](../../../euskera/spectral/chebyshev.py) | Matriz de diferenciación y puntos en `[-1,1]`, incluidos extremos: `(N+1,N+1)` y `(N+1,)`. |
-| `chevQuant([J,N,R])` | [chebyshev.py](../../../euskera/spectral/chebyshev.py) | Radios transformados, matriz en la coordenada original y puntos de Chebyshev. `r=(1-x)*R/2`; la matriz no es directamente la primera derivada radial física. |
-| `backgroundOper(datFunc,util,lamV,alp)` | [operators.py](../../../euskera/spectral/operators.py) | `datFunc=(f_callables,u_callables)`, `util=[J,N,R]`, `lamV=(ln,ls)`. Las funciones reciben radios interiores y devuelven muestras alineadas. Retorna siete objetos: diagonales de amplitud, potenciales efectivos, operador radial inverso, diagonal `1/r²`, segunda derivada, radios interiores y `lamStar`. |
-| `linBlock`, `circBlock`, `radBlock`, `multBlock` | [blocks.py](../../../euskera/spectral/blocks.py) | Construyen bloques según polarización a partir de operadores preparados; los llama `spectrum`. Su cantidad y posición dependen de polarización. |
-| `spectrum(...)` | [eigensolver.py](../../../euskera/spectral/eigensolver.py) | Ensambla matriz compleja cuadrada de tamaño `6*(N-1)` y resuelve el problema denso. Retorna cuatro objetos, cinco con `diagnostics=True`. |
-| `LamJval(...)` | [eigensolver.py](../../../euskera/spectral/eigensolver.py) | Llama a `spectrum` para cada `J`, retorna autovalores y datos extra por `J`; añade diagnósticos alineados cuando se solicitan. |
-| `classify_modes(...)` | [analysis.py](../../../euskera/spectral/analysis.py) | Recibe `Lambda` y residuos unidimensionales alineados y tolerancias explícitas; devuelve flags booleanos superpuestos: no fiable, crecimiento, decaimiento, oscilatorio y cercano a cero. |
+| `cheb(N)` | [chebyshev.py](../../../euskara/spectral/chebyshev.py) | Matriz de diferenciación y puntos en `[-1,1]`, incluidos extremos: `(N+1,N+1)` y `(N+1,)`. |
+| `chevQuant([J,N,R])` | [chebyshev.py](../../../euskara/spectral/chebyshev.py) | Radios transformados, matriz en la coordenada original y puntos de Chebyshev. `r=(1-x)*R/2`; la matriz no es directamente la primera derivada radial física. |
+| `backgroundOper(datFunc,util,lamV,alp)` | [operators.py](../../../euskara/spectral/operators.py) | `datFunc=(f_callables,u_callables)`, `util=[J,N,R]`, `lamV=(ln,ls)`. Las funciones reciben radios interiores y devuelven muestras alineadas. Retorna siete objetos: diagonales de amplitud, potenciales efectivos, operador radial inverso, diagonal `1/r²`, segunda derivada, radios interiores y `lamStar`. |
+| `linBlock`, `circBlock`, `radBlock`, `multBlock` | [blocks.py](../../../euskara/spectral/blocks.py) | Construyen bloques según polarización a partir de operadores preparados; los llama `spectrum`. Su cantidad y posición dependen de polarización. |
+| `spectrum(...)` | [eigensolver.py](../../../euskara/spectral/eigensolver.py) | Ensambla matriz compleja cuadrada de tamaño `6*(N-1)` y resuelve el problema denso. Retorna cuatro objetos, cinco con `diagnostics=True`. |
+| `LamJval(...)` | [eigensolver.py](../../../euskara/spectral/eigensolver.py) | Llama a `spectrum` para cada `J`, retorna autovalores y datos extra por `J`; añade diagnósticos alineados cuando se solicitan. |
+| `classify_modes(...)` | [analysis.py](../../../euskara/spectral/analysis.py) | Recibe `Lambda` y residuos unidimensionales alineados y tolerancias explícitas; devuelve flags booleanos superpuestos: no fiable, crecimiento, decaimiento, oscilatorio y cercano a cero. |
 
 Hay `N-1` radios interiores. Eliminar extremos impone Dirichlet homogéneo para
 perturbaciones. Cada matriz radial tiene forma `(N-1,N-1)`; cada autovector
@@ -83,7 +83,7 @@ física. La comprobación independiente de un polinomio verifica la diferenciaci
 
 ```python
 import numpy as np
-from euskera.spectral import cheb, spectrum, classify_modes
+from euskara.spectral import cheb, spectrum, classify_modes
 
 D, x = cheb(8)
 np.testing.assert_allclose(D @ x**2, 2*x, atol=1e-12)

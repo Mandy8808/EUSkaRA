@@ -5,11 +5,11 @@ import json
 import numpy as np
 import pytest
 
-import euskera as eu
-from euskera.core import RealGrid
-from euskera.models import Models, ModelDefinition, MODEL_DEFINITIONS, dict_type
-from euskera.models.models import MODEL_REGISTRY
-from euskera.models.validation import validate_models, validate_model_evolution
+import euskara as eu
+from euskara.core import RealGrid
+from euskara.models import Models, ModelDefinition, MODEL_DEFINITIONS, dict_type
+from euskara.models.models import MODEL_REGISTRY
+from euskara.models.validation import validate_models, validate_model_evolution
 
 
 def _built_in_configuration(name):
@@ -165,7 +165,7 @@ def test_unknown_model_is_rejected_explicitly(tmp_path):
 
 
 def test_legacy_constructor_override_for_known_model(monkeypatch):
-    from euskera.models.gaussiana_model import Gaussiana_Model
+    from euskara.models.gaussiana_model import Gaussiana_Model
 
     class CustomGaussian(Gaussiana_Model):
         pass

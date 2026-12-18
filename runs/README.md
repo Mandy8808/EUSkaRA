@@ -27,7 +27,7 @@ local n=0 and n=0 selective runs were deliberately removed to reclaim space.
 To use the n=0 frequency analysis, generate a new run with
 `notebooks/simulations/scalar/soliton_lambda_0.ipynb`. Its default n=0 output is
 `runs/local/profile_soliton_n_0_selective/`. Classic output is also supported:
-select `runs/local/profile_soliton_n_0/` with `EUSKERA_ANALYSIS_OUTPUT`.
+select `runs/local/profile_soliton_n_0/` with `EUSKARA_ANALYSIS_OUTPUT`.
 The visualization notebook starts from the preserved n=1 scalar reference, then
 shows the radial Proca reference. Its initial run can be selected with the same
 environment variable; the physical configuration must match the intended analysis.

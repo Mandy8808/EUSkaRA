@@ -15,8 +15,8 @@ El ejemplo usa FFT de NumPy y solo admite evolución conservativa.
 
 ## 1. Localizar pasos y selección
 
-Una implementación permanente iría en `euskera/evolution/integrators/reference.py`.
-[Implementación](../../../../euskera/evolution/integrators/dispatcher.py) selecciona PKP o absorción mediante `absorber_enabled`; no existe una
+Una implementación permanente iría en `euskara/evolution/integrators/reference.py`.
+[Implementación](../../../../euskara/evolution/integrators/dispatcher.py) selecciona PKP o absorción mediante `absorber_enabled`; no existe una
 opción `integrator=` ni un registro general. El ejemplo sustituye temporalmente
 la función conservativa mediante un patch acotado de prueba. Demuestra la conexión
 sin añadir un selector público ni cambiar otros procesos. No uses este patch
@@ -73,11 +73,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import numpy as np
-import euskera as eu
-from euskera.evolution.integrators import dispatcher
-from euskera.evolution.potential import Upotential
-from euskera.evolution.diagnostics import compute_sample_diagnostics
-from euskera.evolution.output import save_sample, finalize_output
+import euskara as eu
+from euskara.evolution.integrators import dispatcher
+from euskara.evolution.potential import Upotential
+from euskara.evolution.diagnostics import compute_sample_diagnostics
+from euskara.evolution.output import save_sample, finalize_output
 
 
 def reference_step(psi, phi, rho, dt, k_squared, coupling, potential):

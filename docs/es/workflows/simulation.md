@@ -31,17 +31,17 @@ flowchart LR
 Objetos principales de configuración pública:
 
 ```python
-from euskera import DiagnosticsConfig, EvolutionConfig, OutputConfig
+from euskara import DiagnosticsConfig, EvolutionConfig, OutputConfig
 ```
 
 | Responsabilidad | Espacio de nombres |
 | --- | --- |
-| Mallas y primitivas | `euskera.core` |
-| Modelos iniciales | `euskera.models` |
-| Evolución y potencial | `euskera.evolution` |
-| Diagnósticos | `euskera.observables` |
-| Guardado y lectura | `euskera.io` |
-| Gráficos | `euskera.visualization` |
+| Mallas y primitivas | `euskara.core` |
+| Modelos iniciales | `euskara.models` |
+| Evolución y potencial | `euskara.evolution` |
+| Diagnósticos | `euskara.observables` |
+| Guardado y lectura | `euskara.io` |
+| Gráficos | `euskara.visualization` |
 
 Usa primero fondos si necesitas construir numéricamente un perfil radial.
 Un modelo analítico puede usarse directamente.

@@ -1,4 +1,4 @@
-"""Regression tests for HDF5/npz output consolidation in euskera.io.save_data."""
+"""Regression tests for HDF5/npz output consolidation in euskara.io.save_data."""
 
 import json
 from io import BytesIO
@@ -9,9 +9,9 @@ import h5py
 import numpy as np
 import pytest
 
-from euskera.io import OutputConfig
-from euskera.io import consolidation as cs
-from euskera.io.save_data import StoreSolution, data_Objgenerator, JoinFilesInOneZip
+from euskara.io import OutputConfig
+from euskara.io import consolidation as cs
+from euskara.io.save_data import StoreSolution, data_Objgenerator, JoinFilesInOneZip
 
 
 @pytest.mark.parametrize('extra_member', [False, True])

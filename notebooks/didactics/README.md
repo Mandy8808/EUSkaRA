@@ -1,7 +1,7 @@
-# Physics experiments with Euskera
+# Physics experiments with EUSkaRA
 
-These three notebooks evolve 3D fields with `euskera.evolve`, read the generated
-snapshots with `euskera.io.read_output`, and compare **measured** quantities with
+These three notebooks evolve 3D fields with `euskara.evolve`, read the generated
+snapshots with `euskara.io.read_output`, and compare **measured** quantities with
 physical predictions. Run each notebook's cells in order.
 
 1. [Kepler's laws](kepler_orbits.ipynb): a self-gravitating soliton in the fixed
@@ -23,8 +23,8 @@ initial radial Gaussians directly.
 ## Running and interpreting results
 
 Install from the repository root with `python -m pip install -e ".[notebooks]"`.
-Open inside this repository, or set `EUSKERA_PROJECT_ROOT`. Results are saved
-under `runs/didactics/<notebook>/`, or `EUSKERA_EXAMPLE_OUTPUT`, in fresh folders
+Open inside this repository, or set `EUSKARA_PROJECT_ROOT`. Results are saved
+under `runs/didactics/<notebook>/`, or `EUSKARA_EXAMPLE_OUTPUT`, in fresh folders
 on every run. Logs and full density snapshots are retained for inspection.
 Re-running cells creates more output; delete unneeded runs yourself.
 

@@ -2,11 +2,11 @@
 import numpy as np
 import pytest
 
-from euskera.core.grids import KGrid, RealGrid
-from euskera.evolution.absorber import Absorber
-from euskera.evolution.integrators import pkp, absorbing, EvolutionState, EvolutionGrids, IntegratorParameters
-from euskera.evolution.preparation import TimePlan
-from euskera.io.absorption import AbsorptionHistory
+from euskara.core.grids import KGrid, RealGrid
+from euskara.evolution.absorber import Absorber
+from euskara.evolution.integrators import pkp, absorbing, EvolutionState, EvolutionGrids, IntegratorParameters
+from euskara.evolution.preparation import TimePlan
+from euskara.io.absorption import AbsorptionHistory
 
 
 @pytest.mark.parametrize("backend", ["numpy", "pyfftw"])

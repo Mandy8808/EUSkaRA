@@ -6,7 +6,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from euskera.visualization import (
+from euskara.visualization import (
     plotPerf,
     plotUsingDiscSol,
     plotUsingPerf,
@@ -54,5 +54,5 @@ def test_plot_perf_small_case(monkeypatch):
 
 
 def test_background_imports_are_acyclic():
-    import euskera.backgrounds
-    import euskera.visualization.background_plots
+    import euskara.backgrounds
+    import euskara.visualization.background_plots

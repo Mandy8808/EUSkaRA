@@ -2,10 +2,12 @@
 
 **English** · [Español](es/installation.md)
 
-Euskera supports Python 3.10 or newer. From a clone of the repository:
+EUSkaRA supports Python 3.10 or newer. Install the package from the repository
+root and verify that Python can import `euskara`.
 
 ```bash
 python -m pip install .
+python -c "import euskara; print(euskara.__version__)"
 ```
 
 For an editable development installation with tests:
@@ -18,7 +20,7 @@ The runtime dependencies are declared in [`pyproject.toml`](../pyproject.toml).
 The numerical lower bounds are NumPy 1.26.1 and SciPy 1.15.0. SciPy 1.15
 introduced `sph_harm_y`, imported by the ell-boson model; its
 [release notes](https://docs.scipy.org/doc/scipy-1.15.1/release/1.15.0-notes.html)
-specify NumPy >=1.23.5. Euskera requires NumPy >=1.26.1 because maintained
+specify NumPy >=1.23.5. EUSkaRA requires NumPy >=1.26.1 because maintained
 reference profiles include arrays pickled by NumPy 2; the required compatibility
 stubs were added in [NumPy 1.26.1](https://numpy.org/doc/stable/release/1.26.1-notes.html).
 Other dependencies retain unconstrained versions:
@@ -55,7 +57,7 @@ FFmpeg is only needed when exporting animations. HDF5 output uses the
 Verify the installation with:
 
 ```bash
-python -c "import euskera; print(euskera.evolve)"
+python -c "import euskara; print(euskara.evolve)"
 ```
 
 ## Notebook and reference data

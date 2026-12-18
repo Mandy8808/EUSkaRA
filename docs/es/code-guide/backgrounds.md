@@ -32,14 +32,14 @@ flowchart TD
 
 | Etapa | Fuente y función | Contrato de datos |
 | --- | --- | --- |
-| Ecuaciones radiales | [systems.py](../../../euskera/backgrounds/systems.py), `systemMultifrequency` | `y` tiene `4*C` entradas: alterna `f_i, df_i` para todos los campos, después `u_i, du_i`. `arg=(C,LambT,gamma)`; devuelve derivadas en ese orden. Varios campos requieren `gamma=0`. |
-| Lado derecho de un campo | [systems.py](../../../euskera/backgrounds/systems.py), `system` | Estado `[f,df,u,du]`; `arg=(sumpComp,LambT,gamma)`, donde `sumpComp` es densidad suministrada, no cantidad de campos. Usa una rama regular en `r=0`. |
-| Coordinación de shooting | [solvers.py](../../../euskera/backgrounds/solvers.py), `MultFreq_solveG2` | `Ini0` tiene `3*C` entradas: alterna `f_i,df_i`, después `du_i`. `Uintrs` contiene `C` intervalos de dos extremos para `u_i(0)`. Devuelve `(u0,radius,amplitude_events)` o `None` al agotar iteraciones. Comprueba eventos e intervalos finales. |
-| Auxiliares de intervalos | [shooting.py](../../../euskera/backgrounds/shooting.py), `shoot`, `identify`, `freq_shoot` | `shoot` toma un punto medio. Los eventos alternan ceros de amplitud y derivada. `identify` selecciona campo; `freq_shoot` devuelve intervalo nuevo y radio del evento. No integran la ODE. |
-| Corrección de frontera | [fitting.py](../../../euskera/backgrounds/fitting.py), `fitting` | Corrige incógnitas de un vector inicial aumentado mediante sensibilidades y máscaras de frontera. Devuelve el vector corregido; consulta [fitting](../workflows/background-fitting.md). |
-| Muestreo denso | [profiles.py](../../../euskera/backgrounds/profiles.py), `profilesFromSolut` | Integra valores centrales suministrados y devuelve la tupla de nueve elementos descrita abajo. No llama a shooting. |
-| Construcción de cola | [asymptotics.py](../../../euskera/backgrounds/asymptotics.py) | Extensión dependiente del problema; elige la función de uno o varios campos y comprueba normalización y radio de unión en el ejemplo de investigación. |
-| Observables radiales | [background_conserv_quant.py](../../../euskera/observables/background_conserv_quant.py), `massVal`, `energEng` | Reciben muestras radiales y densidad según `gamma`. No escriben archivos. |
+| Ecuaciones radiales | [systems.py](../../../euskara/backgrounds/systems.py), `systemMultifrequency` | `y` tiene `4*C` entradas: alterna `f_i, df_i` para todos los campos, después `u_i, du_i`. `arg=(C,LambT,gamma)`; devuelve derivadas en ese orden. Varios campos requieren `gamma=0`. |
+| Lado derecho de un campo | [systems.py](../../../euskara/backgrounds/systems.py), `system` | Estado `[f,df,u,du]`; `arg=(sumpComp,LambT,gamma)`, donde `sumpComp` es densidad suministrada, no cantidad de campos. Usa una rama regular en `r=0`. |
+| Coordinación de shooting | [solvers.py](../../../euskara/backgrounds/solvers.py), `MultFreq_solveG2` | `Ini0` tiene `3*C` entradas: alterna `f_i,df_i`, después `du_i`. `Uintrs` contiene `C` intervalos de dos extremos para `u_i(0)`. Devuelve `(u0,radius,amplitude_events)` o `None` al agotar iteraciones. Comprueba eventos e intervalos finales. |
+| Auxiliares de intervalos | [shooting.py](../../../euskara/backgrounds/shooting.py), `shoot`, `identify`, `freq_shoot` | `shoot` toma un punto medio. Los eventos alternan ceros de amplitud y derivada. `identify` selecciona campo; `freq_shoot` devuelve intervalo nuevo y radio del evento. No integran la ODE. |
+| Corrección de frontera | [fitting.py](../../../euskara/backgrounds/fitting.py), `fitting` | Corrige incógnitas de un vector inicial aumentado mediante sensibilidades y máscaras de frontera. Devuelve el vector corregido; consulta [fitting](../workflows/background-fitting.md). |
+| Muestreo denso | [profiles.py](../../../euskara/backgrounds/profiles.py), `profilesFromSolut` | Integra valores centrales suministrados y devuelve la tupla de nueve elementos descrita abajo. No llama a shooting. |
+| Construcción de cola | [asymptotics.py](../../../euskara/backgrounds/asymptotics.py) | Extensión dependiente del problema; elige la función de uno o varios campos y comprueba normalización y radio de unión en el ejemplo de investigación. |
+| Observables radiales | [background_conserv_quant.py](../../../euskara/observables/background_conserv_quant.py), `massVal`, `energEng` | Reciben muestras radiales y densidad según `gamma`. No escriben archivos. |
 
 `profilesFromSolut` admite dos disposiciones:
 
@@ -73,8 +73,8 @@ Para la secuencia shooting/fitting completa consulta los [notebooks de fondos](.
 
 ```python
 import numpy as np
-from euskera.backgrounds import profilesFromSolut
-from euskera.observables import massVal
+from euskara.backgrounds import profilesFromSolut
+from euskara.observables import massVal
 
 # One field: select central amplitude/potential and a short radial interval.
 seed = (0.5, 1.0, 0, 0.0, [], None, "RK45", 1e-8, 1e-10, 0.0)

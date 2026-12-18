@@ -1,4 +1,4 @@
-# Euskera notebooks
+# EUSkaRA notebooks
 
 Notebooks are organized by workflow stage and model. Start with the small
 [workflows](workflows/README.md) for package usage or the
@@ -12,7 +12,7 @@ Notebooks are organized by workflow stage and model. Start with the small
 | [simulations/scalar](simulations/scalar/) | Gaussians, solitons, halos and combinations. |
 | [simulations/vector](simulations/vector/) | Proca, multifrequency and vector-field collisions. |
 | [simulations/multicomponent](simulations/multicomponent/) | ℓ-boson examples. |
-| [momentum_study](momentum_study/README.md) | Production Euskera momentum diagnostics, periodic conservative evolution, spatial/temporal convergence. |
+| [momentum_study](momentum_study/README.md) | Production EUSkaRA momentum diagnostics, periodic conservative evolution, spatial/temporal convergence. |
 | [gravity_boundary_study](gravity_boundary_study/README.md) | Periodic/isolated gravity with/without absorption, comparison and numerical validation. |
 | [absorbing_boundary_study](absorbing_boundary_study/README.md) | Six-soliton periodic, tanh and polynomial absorber comparison. |
 | [analysis](analysis/README.md) | Saved-data inspection, profiles, frequencies and visualization. |
@@ -76,20 +76,20 @@ historical examples. Use the current analysis sequence for new work.
 Install from the repository root with `python -m pip install -e ".[notebooks]"`.
 Fetch notebook/profile contents with Git LFS as described in
 [installation](../docs/installation.md). Bootstrap cells search parent folders
-for the repository; set `EUSKERA_PROJECT_ROOT` when running elsewhere.
+for the repository; set `EUSKARA_PROJECT_ROOT` when running elsewhere.
 
 Reference profiles remain in [profiles](../profiles/README.md). Profile-building
 notebooks retain that output location to remain compatible with consumers.
 Reference simulations are listed in [runs](../runs/README.md).
 
 New simulations use `runs/local/`; workflows use `runs/workflows/<notebook>/`
-or `EUSKERA_EXAMPLE_OUTPUT`. Didactic runs use separate directories under
-`runs/didactics/<notebook>/` and also accept `EUSKERA_EXAMPLE_OUTPUT`.
+or `EUSKARA_EXAMPLE_OUTPUT`. Didactic runs use separate directories under
+`runs/didactics/<notebook>/` and also accept `EUSKARA_EXAMPLE_OUTPUT`.
 Study-specific paths and overrides are documented in each study's README.
 Generated data are ignored by Git; curated reference data have explicit exceptions.
 
 The n=0 frequency analysis expects `runs/local/profile_soliton_n_0_selective/`;
-generate that run first or select compatible data with `EUSKERA_ANALYSIS_OUTPUT`.
+generate that run first or select compatible data with `EUSKARA_ANALYSIS_OUTPUT`.
 The visualization sequence starts with the n=1 reference soliton and then radial
 Proca. Volumetric averages are skipped when 3D density data are unavailable.
 

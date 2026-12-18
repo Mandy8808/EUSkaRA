@@ -33,7 +33,7 @@ jobs:
         run: python -m pip install --upgrade pip && python -m pip install ".[test]"
 
       - name: Compile Python sources
-        run: python -m compileall euskera
+        run: python -m compileall euskara
 
       - name: Import canonical namespaces
         run: |
@@ -41,15 +41,15 @@ jobs:
           import importlib
 
           namespaces = (
-              "euskera",
-              "euskera.backgrounds",
-              "euskera.core",
-              "euskera.evolution",
-              "euskera.io",
-              "euskera.models",
-              "euskera.observables",
-              "euskera.tools",
-              "euskera.visualization",
+              "euskara",
+              "euskara.backgrounds",
+              "euskara.core",
+              "euskara.evolution",
+              "euskara.io",
+              "euskara.models",
+              "euskara.observables",
+              "euskara.tools",
+              "euskara.visualization",
           )
           for namespace in namespaces:
               importlib.import_module(namespace)
@@ -124,17 +124,17 @@ jobs:
           python scripts/check_distribution.py dist
       - name: Test installed wheel outside the checkout
         run: |
-          python -m venv /tmp/euskera-wheel
-          /tmp/euskera-wheel/bin/python -m pip install dist/*.whl pytest
-          mkdir /tmp/euskera-installed-tests
-          cp tests/test_scientific_regressions.py tests/test_gravity_solvers.py /tmp/euskera-installed-tests/
-          cd /tmp/euskera-installed-tests
-          /tmp/euskera-wheel/bin/python -m pytest -q
+          python -m venv /tmp/euskara-wheel
+          /tmp/euskara-wheel/bin/python -m pip install dist/*.whl pytest
+          mkdir /tmp/euskara-installed-tests
+          cp tests/test_scientific_regressions.py tests/test_gravity_solvers.py /tmp/euskara-installed-tests/
+          cd /tmp/euskara-installed-tests
+          /tmp/euskara-wheel/bin/python -m pytest -q
       - name: Verify installation from source distribution
         run: |
-          /tmp/euskera-wheel/bin/python -m pip install --force-reinstall --no-deps dist/*.tar.gz
-          cd /tmp/euskera-installed-tests
-          /tmp/euskera-wheel/bin/python -m pytest -q
+          /tmp/euskara-wheel/bin/python -m pip install --force-reinstall --no-deps dist/*.tar.gz
+          cd /tmp/euskara-installed-tests
+          /tmp/euskara-wheel/bin/python -m pytest -q
       - uses: actions/upload-artifact@v4
         with:
           name: distributions
@@ -160,13 +160,13 @@ jobs:
           name: documentation-website
           path: build/documentation/html/
       - name: Upload website for GitHub Pages
-        if: vars.EUSKERA_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: vars.EUSKARA_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-pages-artifact@v4
         with:
           path: build/documentation/html/
 
   deploy-documentation:
-    if: vars.EUSKERA_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: vars.EUSKARA_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: documentation
     runs-on: ubuntu-latest
     permissions:

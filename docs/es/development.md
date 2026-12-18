@@ -39,7 +39,7 @@ Pruebas generales/científicas y compilación:
 ```bash
 python -m pytest
 python -m pytest -m scientific
-python -m compileall euskera
+python -m compileall euskara
 ```
 
 Enlaces Markdown/Mermaid:
@@ -144,7 +144,7 @@ python scripts/run_notebook_smoke.py --output-dir notebook-results
 ```
 
 Cada notebook corre completo en kernel nuevo, intérprete actual, timeout 120s por
-celda. `EUSKERA_SMOKE_TEST=1` reduce solo parámetros. Directorio temporal separado;
+celda. `EUSKARA_SMOKE_TEST=1` reduce solo parámetros. Directorio temporal separado;
 falla con errores y no modifica salidas de fuentes. `--output-dir` conserva resultados;
 CI los retiene como artefactos. No afirma ejecutar notebooks grandes. Ejemplo
 radial integra IVP, no fondo convergido. Sin codificador de video. Calibración
@@ -164,7 +164,7 @@ notebooks descarga y ejecuta explícitamente.
 
 ## Estudios manuales de absorción
 
-Convergencia, avisos e incidencia 3D llevan `metadata.euskera.execution="manual"`.
+Convergencia, avisos e incidencia 3D llevan `metadata.euskara.execution="manual"`.
 Runner omite por defecto; `--include-manual` solo para estudio completo o ejecuta
 celdas con kernel ciencia. Preparación comprobó esquema/sintaxis, no estudios.
 Consulta [guía (EN, estudio especializado)](../temporal-evolution/absorbing-boundaries.md#manual-convergence-study).
@@ -176,13 +176,13 @@ Consulta [guía (EN, estudio especializado)](../temporal-evolution/absorbing-bou
 En ciencia con pyFFTW:
 
 ```bash
-MPLCONFIGDIR=/private/tmp/euskera-mpl python -m pytest -q --disable-warnings
+MPLCONFIGDIR=/private/tmp/euskara-mpl python -m pytest -q --disable-warnings
 ```
 
 Para simular ausencia sin desinstalar:
 
 ```bash
-MPLCONFIGDIR=/private/tmp/euskera-mpl python - <<'PY'
+MPLCONFIGDIR=/private/tmp/euskara-mpl python - <<'PY'
 import sys
 sys.modules['pyfftw'] = None
 import pytest
@@ -204,7 +204,7 @@ ajeno. Seis comparaciones directas con `rtol=atol=1e-11`.
 Con Ruff:
 
 ```bash
-python -m ruff check euskera/evolution --select F,ARG,B018
+python -m ruff check euskara/evolution --select F,ARG,B018
 ```
 
 NumExpr puede leer locales en cadenas: revisa falsos positivos. PKP pasa

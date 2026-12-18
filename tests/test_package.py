@@ -5,31 +5,31 @@ import importlib.util
 import numpy as np
 import pytest
 
-import euskera
-import euskera.backgrounds as backgrounds
-import euskera.evolution as evolution
-from euskera.evolution import potential
-from euskera.observables.simulation_conserv_quant import Npar
-from euskera.core.grids import KGrid, RealGrid
-from euskera.models.models import Models
-from euskera.evolution import EvolutionConfig
-from euskera.io import OutputConfig
-from euskera.observables import DiagnosticsConfig
-from euskera.backgrounds.profiles import profilesFromSolut
+import euskara
+import euskara.backgrounds as backgrounds
+import euskara.evolution as evolution
+from euskara.evolution import potential
+from euskara.observables.simulation_conserv_quant import Npar
+from euskara.core.grids import KGrid, RealGrid
+from euskara.models.models import Models
+from euskara.evolution import EvolutionConfig
+from euskara.io import OutputConfig
+from euskara.observables import DiagnosticsConfig
+from euskara.backgrounds.profiles import profilesFromSolut
 
 
 def test_package_import_exposes_public_api():
-    assert callable(euskera.evolve)
-    assert callable(euskera.dtime)
-    assert Models is euskera.Models
+    assert callable(euskara.evolve)
+    assert callable(euskara.dtime)
+    assert Models is euskara.Models
 
 
 def test_background_package_imports():
-    assert backgrounds.__name__ == "euskera.backgrounds"
+    assert backgrounds.__name__ == "euskara.backgrounds"
     assert callable(backgrounds.system)
 
 
-@pytest.mark.parametrize("module", [euskera, evolution, backgrounds])
+@pytest.mark.parametrize("module", [euskara, evolution, backgrounds])
 def test_public_exports_are_defined(module):
     missing = [name for name in module.__all__ if not hasattr(module, name)]
     assert not missing, f"{module.__name__} has missing exports: {missing}"
@@ -106,11 +106,11 @@ def test_particle_number_matches_discrete_norm():
 )
 def test_dtime_rejects_invalid_arguments(arguments, exception):
     with pytest.raises(exception):
-        euskera.dtime(*arguments)
+        euskara.dtime(*arguments)
 
 
 def test_dtime_returns_integer_save_interval():
-    ht, its_per_save, num_steps = euskera.dtime(1.0, 10.0, 16, 1.0, 4)
+    ht, its_per_save, num_steps = euskara.dtime(1.0, 10.0, 16, 1.0, 4)
 
     assert ht > 0
     assert its_per_save == int(its_per_save)
@@ -161,18 +161,18 @@ def test_typed_configurations_validate_and_round_trip_legacy():
 
 
 def test_typed_configurations_are_public_canonical_imports():
-    assert euskera.EvolutionConfig is EvolutionConfig
-    assert euskera.OutputConfig is OutputConfig
-    assert euskera.DiagnosticsConfig is DiagnosticsConfig
+    assert euskara.EvolutionConfig is EvolutionConfig
+    assert euskara.OutputConfig is OutputConfig
+    assert euskara.DiagnosticsConfig is DiagnosticsConfig
 
 
 def test_observables_do_not_expose_redundant_facade_modules():
-    assert importlib.util.find_spec("euskera.observables.mass") is None
-    assert importlib.util.find_spec("euskera.observables.energy") is None
+    assert importlib.util.find_spec("euskara.observables.mass") is None
+    assert importlib.util.find_spec("euskara.observables.energy") is None
 
 
 def test_evolution_does_not_expose_redundant_split_step_module():
-    assert importlib.util.find_spec("euskera.evolution.split_step") is None
+    assert importlib.util.find_spec("euskara.evolution.split_step") is None
 
 
 def test_background_profile_is_deterministic_and_finite():
@@ -188,6 +188,6 @@ def test_background_profile_is_deterministic_and_finite():
     assert np.isfinite(mass).all()
 
 
-@pytest.mark.parametrize("module_name", ["euskera.evolution.evolve", "euskera.models.models"])
+@pytest.mark.parametrize("module_name", ["euskara.evolution.evolve", "euskara.models.models"])
 def test_internal_modules_import_as_package(module_name):
     assert importlib.import_module(module_name)

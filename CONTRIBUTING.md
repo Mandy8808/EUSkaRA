@@ -1,11 +1,11 @@
 # Contributing
 
-Contributions to Euskera are welcome.
+Contributions to EUSkaRA are welcome.
 
 ## Development setup
 
-git clone https://github.com/Mandy8808/Euskera.git
-cd Euskera
+git clone https://github.com/Mandy8808/EUSkaRA.git
+cd EUSkaRA
 python -m pip install -e ".[test,notebooks]"
 
 ## Running tests

@@ -4,6 +4,16 @@
 
 [English](../migration.md) · **Español**
 
+<a id="moving-to-euskara"></a>
+
+## Migración a EUSkaRA
+
+[Reinstala el paquete](installation.md) en el entorno de tus scripts o
+notebooks y reinicia los kernels activos. Usa `import euskara` y el prefijo
+`EUSKARA_` en las variables de entorno, por ejemplo `EUSKARA_PROJECT_ROOT`.
+Los nombres anteriores no tienen alias. Para GitHub Pages, configura la
+variable del repositorio [`EUSKARA_PAGES_ENABLED`](website.md).
+
 La [política API](api-policy.md#compatibility-matrix) distingue adaptadores admitidos
 y candidatos de limpieza. Un candidato no implica advertencia activa ni fecha
 de retirada. Aquí se registran cambios reales y cómo adaptar consumidores.
@@ -13,11 +23,11 @@ de retirada. Aquí se registran cambios reales y cómo adaptar consumidores.
 ## Exportaciones explícitas de paquetes
 
 Todos los namespaces de paquete declaran `__all__`. Se conservan las funciones
-y clases de Euskera, incluidos los 89 nombres raíz, kernels avanzados y servicios
+y clases de EUSkaRA, incluidos los 89 nombres raíz, kernels avanzados y servicios
 directos de preparación. Fondos usa imports explícitos con los mismos 22 nombres
 declarados. Este cambio no reduce la API científica.
 
-Visualización expone 21 auxiliares explícitos de Euskera. Se retiraron del
+Visualización expone 21 auxiliares explícitos de EUSkaRA. Se retiraron del
 namespace sus nombres accidentales de dependencias: `np`, `plt`, `mpl`,
 `font_manager`, `mcolors`, `cycler`, `LinearSegmentedColormap` y `LineCollection`.
 Importa esas bibliotecas directamente:
@@ -33,9 +43,9 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.collections import LineCollection
 ```
 
-`from euskera.visualization import *` importa solo funciones/clases declaradas,
+`from euskara.visualization import *` importa solo funciones/clases declaradas,
 sin dependencias ni objetos de submódulo. Siguen disponibles imports directos
-como `from euskera.visualization import simulation_plots`. Consulta
+como `from euskara.visualization import simulation_plots`. Consulta
 [API](api.md#choosing-an-import) para elegir entradas y la
 [tabla generada](../api-inventory.md#exports-by-package) para sus niveles.
 
@@ -62,7 +72,7 @@ muestra, sin interpolar, y presupone las condiciones de entrada anteriores.
 
 ## Consolidación de archivos
 
-Usa `JoinFilesInOneZip` de `euskera.io` para consolidar snapshots NPZ. Se retiraron
+Usa `JoinFilesInOneZip` de `euskara.io` para consolidar snapshots NPZ. Se retiraron
 el escritor de multiprocesamiento y el extractor en memoria sin consumidores.
 El escritor vigente verifica el archivo, lo publica y después elimina las fuentes
 por defecto (`cleanup_policy="after_success"`). Si falla, conserva fuentes y
@@ -83,13 +93,13 @@ no exige reescribir los archivos científicos existentes.
 
 ## Parámetros de una ejecución
 
-Usa `read_run_parameters` de `euskera.io` (también exportada en la raíz).
+Usa `read_run_parameters` de `euskara.io` (también exportada en la raíz).
 Se eliminaron los helpers antiguos para leer una sola clave de texto y sus
 exportaciones raíz/tools. Pasa el directorio de la ejecución y selecciona una
 clave del diccionario resultante:
 
 ```python
-from euskera.io import read_run_parameters
+from euskara.io import read_run_parameters
 
 parameters = read_run_parameters("runs/my_simulation")
 resolution = parameters["resol"]
@@ -107,7 +117,7 @@ diccionario vacío. Se conserva la lectura de metadatos históricos de texto.
 
 ## Gráficos 2D
 
-Usa `imagshow2D` de `euskera.visualization` (también exportada en la raíz).
+Usa `imagshow2D` de `euskara.visualization` (también exportada en la raíz).
 Se eliminó la implementación 2D antigua sin consumidores actuales. La función
 vigente retorna `(fig, axes)`; el eje principal es `axes[0]`, también con un solo
 panel. Configura guardado y límites de color con `filename`, `dpi` y `v_vals`.
@@ -118,8 +128,8 @@ panel. Configura guardado y límites de color con `filename`, `dpi` y `v_vals`.
 
 Nombres, diccionarios, composición ordenada y builders no cambian.
 `ModelDefinition` y `MODEL_DEFINITIONS` son exportaciones avanzadas nuevas de
-`euskera.models`; validación y restricciones viven con constructor/esquema en
-[registry.py](../../euskera/models/registry.py).
+`euskara.models`; validación y restricciones viven con constructor/esquema en
+[registry.py](../../euskara/models/registry.py).
 
 [Añadir un modelo](code-guide/extensions.md#add-an-initial-model) requiere una
 definición, no ramas separadas en `dict_type`, validación y `evolve`. `dict_type`
@@ -154,20 +164,20 @@ valores no booleanos y `Ji=True` antes de preparar salida.
 
 ## Imports de integradores
 
-Las implementaciones están en `euskera.evolution.integrators`. Siguen disponibles
-`euskera.evolve`, `euskera.PKP`, `euskera.Upotential`.
+Las implementaciones están en `euskara.evolution.integrators`. Siguen disponibles
+`euskara.evolve`, `euskara.PKP`, `euskara.Upotential`.
 
 | Import retirado | Canónico |
 | --- | --- |
-| `euskera.evolution.evolut_routines` | `euskera.evolution.integrators.pkp` |
-| `euskera.evolution.absorbing_evolution` | `euskera.evolution.integrators.absorbing` |
-| `euskera.evolution.dispatcher` | `euskera.evolution.integrators.dispatcher` |
-| `euskera.evolution.gravity.fft_backend` | `euskera.evolution.fft_backend` |
+| `euskara.evolution.evolut_routines` | `euskara.evolution.integrators.pkp` |
+| `euskara.evolution.absorbing_evolution` | `euskara.evolution.integrators.absorbing` |
+| `euskara.evolution.dispatcher` | `euskara.evolution.integrators.dispatcher` |
+| `euskara.evolution.gravity.fft_backend` | `euskara.evolution.fft_backend` |
 
 Se retiraron las cuatro rutas antiguas en la versión de trabajo actual
 `1.2.0rc2`. Actualiza los imports directos antes de usar este checkout. También
 se retiraron los atributos de módulo antiguos del dispatcher: importa `pkp`
-o `absorbing` directamente de `euskera.evolution.integrators`. Aplica overrides
+o `absorbing` directamente de `euskara.evolution.integrators`. Aplica overrides
 de backend a los módulos canónicos. Tres notebooks de absorción mantenidos ya
 usan esos imports, conservando sus resultados y metadatos. Los algoritmos y
 las llamadas públicas de conveniencia no cambian.
@@ -175,9 +185,9 @@ las llamadas públicas de conveniencia no cambian.
 Se retiró `num_steps` posicional independiente de `PKP`, la ruta absorbente y
 `run_evolution`. Omite ese argumento entre antiguos `distDat`
 y `obj`; aporta keyword obligatorio `time_plan=TimePlan(dt=ht,num_steps=num_steps,
-save_every=its_per_save)` desde `euskera.evolution.preparation`.
+save_every=its_per_save)` desde `euskara.evolution.preparation`.
 La lista `param` se reemplaza por `params`, un `IntegratorParameters` de
-`euskera.evolution.integrators`:
+`euskara.evolution.integrators`:
 
 ```python
 params = IntegratorParameters(
@@ -211,7 +221,7 @@ grids = EvolutionGrids(
 ```
 
 Es cuarto argumento o `grids=grids`; referencias existentes, sin recomputar.
-`kvec` sigue separado. `euskera.evolve` público no cambia.
+`kvec` sigue separado. `euskara.evolve` público no cambia.
 
 La metadata nueva de absorción toma `gravity_boundary` del solver preparado.
 Runs VGF antiguos pueden haber anotado erróneamente `periodic` en ese campo;
@@ -278,15 +288,15 @@ espacio de consolidación. Consulta [recursos](output-planning.md).
 
 ## Masa radial: un contrato de densidad
 
-`euskera.massVal`, `euskera.observables.massVal`, `euskera.tools.massVal` y
-`euskera.tools.tools.massVal` son la **misma función** de
+`euskara.massVal`, `euskara.observables.massVal`, `euskara.tools.massVal` y
+`euskara.tools.tools.massVal` son la **misma función** de
 `observables/background_conserv_quant.py`. Integra `sigtot` como densidad sin
 cuadrado adicional. Se eliminó la implementación separada que cuadraba amplitud.
 
 Es corrección deliberada de root/tools. Si pasabas amplitud `s`, usa:
 
 ```python
-mass = euskera.massVal(r, np.abs(s)**2)
+mass = euskara.massVal(r, np.abs(s)**2)
 ```
 
 Si ya pasabas densidad, **no** la eleves otra vez. Para componentes independientes:

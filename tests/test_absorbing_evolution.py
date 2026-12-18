@@ -3,9 +3,9 @@ import csv
 import json
 import numpy as np
 import pytest
-import euskera
-from euskera.evolution.absorber import Absorber, component_masses
-from euskera.evolution.integrators.absorbing import absorbing_step
+import euskara
+from euskara.evolution.absorber import Absorber, component_masses
+from euskara.evolution.integrators.absorbing import absorbing_step
 
 
 def integrate(dt, scheme, duration=.4):
@@ -37,13 +37,13 @@ def test_temporal_order_with_noncommuting_absorption(scheme,ratio):
 @pytest.mark.parametrize('profile', ['wavedm_tanh','polynomial'])
 def test_run_saves_consistent_fields_and_balance(tmp_path, scheme, profile):
     path=tmp_path/'run'
-    cfg=euskera.EvolutionConfig(gridlength=8,resol=8,tmax=.2,
+    cfg=euskara.EvolutionConfig(gridlength=8,resol=8,tmax=.2,
         absorber_enabled=True,absorber_width=2,absorber_strength=.8,
         absorber_scheme=scheme,absorber_profile=profile)
     with pytest.warns(UserWarning,match='fewer than 8'):
-        euskera.evolve({'gaussian_function':[{'positions_gaussiana':[0,0,0],
+        euskara.evolve({'gaussian_function':[{'positions_gaussiana':[0,0,0],
             'amplitude':1,'sigma':[2,2,2]}]},evolution_config=cfg,
-            output_config=euskera.OutputConfig(address=str(path),save_number=2,
+            output_config=euskara.OutputConfig(address=str(path),save_number=2,
                 data_save={'save_psi':True,'save_rho':True,'save_phi':True}),
             diagnostics_config={'Numb_Part':False,'Energ':False})
     with (path/'absorption_history.csv').open() as stream:
@@ -57,8 +57,8 @@ def test_run_saves_consistent_fields_and_balance(tmp_path, scheme, profile):
     assert metadata['evolution']['absorber_profile']==profile
     # Use the standard consolidated NPZ keys, verifying all saved states.
     archives=[np.load(next(path.glob('end_save_'+v+'*.npz'))) for v in ['psi','rho','phi']]
-    from euskera.core.grids import RealGrid,KGrid
-    from euskera.evolution.potential import Upotential
+    from euskara.core.grids import RealGrid,KGrid
+    from euskara.evolution.potential import Upotential
     _,dist=RealGrid(8,8);_,rk=KGrid(8,8,realspace=True)
     for i in range(3):
         psi=archives[0][f'save_psi{i}'];rho=archives[1][f'save_rho{i}'];phi=archives[2][f'save_phi{i}']

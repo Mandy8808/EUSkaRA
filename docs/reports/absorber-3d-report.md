@@ -61,4 +61,4 @@ Absorption leaves the gravitational solver periodic. Isolated Poisson boundaries
 
 ## Provenance
 
-Local data are under `runs/workflows/absorber_incidence_3d/`: settings, plan, summary, thresholds, warnings, case histories and final complex-field planes. These generated runs need not be available in a clean checkout; the tables and downloadable reports preserve the reviewed summary. Profile equations come from [absorber.py](../../euskera/evolution/absorber.py).
+Local data are under `runs/workflows/absorber_incidence_3d/`: settings, plan, summary, thresholds, warnings, case histories and final complex-field planes. These generated runs need not be available in a clean checkout; the tables and downloadable reports preserve the reviewed summary. Profile equations come from [absorber.py](../../euskara/evolution/absorber.py).

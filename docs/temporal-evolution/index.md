@@ -90,16 +90,16 @@ does not apply an additional operation.
 
 | Routine | Role | Implementation |
 | --- | --- | --- |
-| `evolve` | Coordinate configuration and simulation | [Source](../../euskera/evolution/evolve.py#L33) |
-| `Models` | Validate and construct initial fields | [Source](../../euskera/models/models.py#L22) |
-| `RealGrid` | Spatial grid | [Source](../../euskera/core/grids.py#L17) |
-| `KGrid` | Fourier grid | [Source](../../euskera/core/grids.py#L47) |
-| `Upotential` | Combine self-gravity, central potential and total density | [Source](../../euskera/evolution/potential.py#L11) |
-| `run_evolution` | Select the original or absorbing integrator | [Source](../../euskera/evolution/integrators/dispatcher.py) |
-| `absorbing_step` | Complete a step with damping and return component losses | [Source](../../euskera/evolution/integrators/absorbing.py) |
-| `PKP` | Advance fields without absorption and sample results | [Source](../../euskera/evolution/integrators/pkp.py#L28) |
-| `Conserv` | Dispatch requested diagnostics | [Source](../../euskera/observables/simulation_conserv_quant.py#L15) |
-| `StoreSolution` | Persist simulation samples | [Source](../../euskera/io/save_data.py#L123) |
+| `evolve` | Coordinate configuration and simulation | [Source](../../euskara/evolution/evolve.py#L33) |
+| `Models` | Validate and construct initial fields | [Source](../../euskara/models/models.py#L22) |
+| `RealGrid` | Spatial grid | [Source](../../euskara/core/grids.py#L17) |
+| `KGrid` | Fourier grid | [Source](../../euskara/core/grids.py#L47) |
+| `Upotential` | Combine self-gravity, central potential and total density | [Source](../../euskara/evolution/potential.py#L11) |
+| `run_evolution` | Select the original or absorbing integrator | [Source](../../euskara/evolution/integrators/dispatcher.py) |
+| `absorbing_step` | Complete a step with damping and return component losses | [Source](../../euskara/evolution/integrators/absorbing.py) |
+| `PKP` | Advance fields without absorption and sample results | [Source](../../euskara/evolution/integrators/pkp.py#L28) |
+| `Conserv` | Dispatch requested diagnostics | [Source](../../euskara/observables/simulation_conserv_quant.py#L15) |
+| `StoreSolution` | Persist simulation samples | [Source](../../euskara/io/save_data.py#L123) |
 
 ## Conserved quantities and diagnostics
 
@@ -114,7 +114,7 @@ It returns both the total norm and component norms.
 `Energ` sums kinetic, external-potential, self-gravitational and self-interaction
 contributions and applies the cell volume. `Pi` computes momentum using Fourier
 derivatives. Their implementations are in
-[simulation observables](../../euskera/observables/simulation_conserv_quant.py).
+[simulation observables](../../euskara/observables/simulation_conserv_quant.py).
 `Ji` angular-momentum diagnostics are currently unimplemented and rejected.
 
 Track changes relative to the initial value when it is nonzero; use absolute
@@ -183,7 +183,7 @@ The dimensionless SP equation in [the theoretical source](../../references/main.
 had an erroneous minus sign on its left-hand side; it is corrected to `+i`.
 The integrators' numerical multipliers have not changed. Both the
 [regenerated derivation](../../references/SP_system.pdf) and the new
-[mathematical manual](../../references/Euskera_manual_en.pdf) include the correction.
+[mathematical manual](../../references/EUSkaRA_manual_en.pdf) include the correction.
 See [normalizations and verification](../theory/conventions.md) when connecting
 backgrounds and evolution. Analytic plane-wave checks in
 [phase-convention tests](../../tests/test_evolution_phase_convention.py) cover

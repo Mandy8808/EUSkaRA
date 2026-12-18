@@ -11,8 +11,8 @@ profile name to public `evolve` still requires the source edits described here.
 
 ## 1. Locate both profile and validation
 
-Implement `cubic_rate` beside `polynomial_rate` in `euskera/evolution/absorber.py`.
-[Implementation](../../../euskera/evolution/absorber.py) currently selects two literal profile names. Add `"cubic"` to that
+Implement `cubic_rate` beside `polynomial_rate` in `euskara/evolution/absorber.py`.
+[Implementation](../../../euskara/evolution/absorber.py) currently selects two literal profile names. Add `"cubic"` to that
 selection and to the allowed `absorber_profile` values in `evolution/config.py`.
 There is no profile registry or callable configuration field. Do not silently
 replace a built-in function under its old name: saved provenance would be false.
@@ -63,9 +63,9 @@ Run this entire block in one fresh process from the repository root. Temporary r
 
 ```python
 import numpy as np
-from euskera.core import RealGrid
-from euskera.evolution.absorber import Absorber, apply_absorber, component_masses
-from euskera.evolution.integrators.absorbing import absorbing_step
+from euskara.core import RealGrid
+from euskara.evolution.absorber import Absorber, apply_absorber, component_masses
+from euskara.evolution.integrators.absorbing import absorbing_step
 
 
 def cubic_rate(x, y, z, length, width, strength):

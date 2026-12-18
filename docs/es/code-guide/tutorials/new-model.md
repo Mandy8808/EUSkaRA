@@ -15,8 +15,8 @@ seleccionado; sin acoplamiento ni masa central, la amplitud permanece constante.
 
 ## 1. Localizar la implementación
 
-Crea `euskera/models/uniform_model.py` con `UniformModel` y declara su
-`ModelDefinition` en `euskera/models/registry.py`. [Implementación](../../../../euskera/models/registry.py) muestra el contrato.
+Crea `euskara/models/uniform_model.py` con `UniformModel` y declara su
+`ModelDefinition` en `euskara/models/registry.py`. [Implementación](../../../../euskara/models/registry.py) muestra el contrato.
 No hace falta otra rama por nombre en `evolve` o `Models`. El ejemplo usa
 `patch.dict` para registrar temporalmente el modelo sin editar el paquete.
 No registres modelos mientras otra simulación/hilo está ejecutándose.
@@ -65,10 +65,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import numpy as np
-import euskera as eu
-from euskera.core import RealGrid
-from euskera.models import Models, ModelDefinition, MODEL_DEFINITIONS
-from euskera.models.validation import validate_models
+import euskara as eu
+from euskara.core import RealGrid
+from euskara.models import Models, ModelDefinition, MODEL_DEFINITIONS
+from euskara.models.validation import validate_models
 
 
 class UniformModel:

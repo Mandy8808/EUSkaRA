@@ -36,17 +36,17 @@ flowchart LR
 
 | Papel | Módulo |
 | --- | --- |
-| Puntos y diferenciación | [spectral.chebyshev](../../../euskera/spectral/chebyshev.py) |
-| Operadores radiales | [spectral.operators](../../../euskera/spectral/operators.py) |
-| Bloques de polarización/multifrecuencia | [spectral.blocks](../../../euskera/spectral/blocks.py) |
-| Ensamblaje y solución | [spectral.eigensolver](../../../euskera/spectral/eigensolver.py) |
-| Organización | [spectral.analysis](../../../euskera/spectral/analysis.py) |
-| Gráficos | [visualization.spectral_plot](../../../euskera/visualization/spectral_plot.py) |
+| Puntos y diferenciación | [spectral.chebyshev](../../../euskara/spectral/chebyshev.py) |
+| Operadores radiales | [spectral.operators](../../../euskara/spectral/operators.py) |
+| Bloques de polarización/multifrecuencia | [spectral.blocks](../../../euskara/spectral/blocks.py) |
+| Ensamblaje y solución | [spectral.eigensolver](../../../euskara/spectral/eigensolver.py) |
+| Organización | [spectral.analysis](../../../euskara/spectral/analysis.py) |
+| Gráficos | [visualization.spectral_plot](../../../euskara/visualization/spectral_plot.py) |
 
 Entradas numéricas públicas:
 
 ```python
-from euskera.spectral import LamJval, backgroundOper, cheb, spectrum
+from euskara.spectral import LamJval, backgroundOper, cheb, spectrum
 ```
 
 <a id="interpretation"></a>

@@ -11,9 +11,9 @@ release_check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release_check)
 
 
-@pytest.mark.parametrize("filename", ["euskera/__init__.py", "CITATION.cff", "CHANGELOG.md"])
+@pytest.mark.parametrize("filename", ["euskara/__init__.py", "CITATION.cff", "CHANGELOG.md"])
 def test_rejects_stale_release_metadata(tmp_path, filename):
-    for name in ("pyproject.toml", "euskera/__init__.py", "CITATION.cff", "CHANGELOG.md"):
+    for name in ("pyproject.toml", "euskara/__init__.py", "CITATION.cff", "CHANGELOG.md"):
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, destination)

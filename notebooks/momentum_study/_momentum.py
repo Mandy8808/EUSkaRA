@@ -9,14 +9,14 @@ import math
 
 import numpy as np
 import pandas as pd
-import euskera as eu
-from euskera import EvolutionConfig
-from euskera.io import OutputConfig, SaveRule, Final, read_output, estimate_resources
-from euskera.evolution.preparation.time_plan import prepare_time_plan
-from euskera.core.grids import RealGrid, KGrid
-from euskera.models.models import Models
-from euskera.models.validation import validate_models
-from euskera.observables.simulation_conserv_quant import Pi
+import euskara as eu
+from euskara import EvolutionConfig
+from euskara.io import OutputConfig, SaveRule, Final, read_output, estimate_resources
+from euskara.evolution.preparation.time_plan import prepare_time_plan
+from euskara.core.grids import RealGrid, KGrid
+from euskara.models.models import Models
+from euskara.models.validation import validate_models
+from euskara.observables.simulation_conserv_quant import Pi
 
 DEFAULTS = dict(length=64., resolution=64, duration=40., dt=.0625, samples=80,
                 cutoff=8., profile_dr=.005, separation=20., speed=.4,
@@ -64,7 +64,7 @@ def validate_diagnostic():
 
 
 def configurations(settings, address):
-    """Select step_factor through the existing Euskera time planner.
+    """Select step_factor through the existing EUSkaRA time planner.
 
     The public API accepts step_factor, not dt. Target an integer number of
     steps per save interval, then verify the actual production TimePlan.
@@ -156,7 +156,7 @@ def run(root, output, name, *, scenario='single', settings=None, reuse=True):
     target=Path(output)/name
     evo,saving,diagnostics,plan=configurations(s,target)
     model,profile_hash=initial_model(root,s,scenario)
-    manifest=dict(schema=2,engine='euskera.evolve',scenario=scenario,
+    manifest=dict(schema=2,engine='euskara.evolve',scenario=scenario,
         settings=s,evolution=evo.to_dict(),dt=plan.dt,steps=plan.num_steps,
         save_every=plan.save_every,profile_sha256=profile_hash)
     if target.exists() and any(target.iterdir()):
@@ -180,8 +180,8 @@ def load(path, require_complete=True):
     if require_complete and not (path/'momentum_complete.json').exists():
         raise FileNotFoundError(f'Incomplete production run: {path}')
     manifest=json.loads((path/'momentum_manifest.json').read_text())
-    if manifest.get('engine')!='euskera.evolve' or manifest.get('schema')!=2:
-        raise ValueError('Expected production Euskera data, not the old instrumented loop')
+    if manifest.get('engine')!='euskara.evolve' or manifest.get('schema')!=2:
+        raise ValueError('Expected production EUSkaRA data, not the old instrumented loop')
     actual=json.loads((path/'run_metadata.json').read_text())['evolution']
     for key,value in manifest['evolution'].items():
         if key=='potential_solver':
@@ -233,7 +233,7 @@ def summary(results):
         max_energy_change=abs(r['history'].energy_change).max()) for name,r in results.items()])
 
 
-def plot_runs(results,destination,title='Momento lineal: Euskera'):
+def plot_runs(results,destination,title='Momento lineal: EUSkaRA'):
     import matplotlib.pyplot as plt
     from IPython.display import display
     out=Path(destination);out.mkdir(parents=True,exist_ok=True)
@@ -254,7 +254,7 @@ def plot_runs(results,destination,title='Momento lineal: Euskera'):
 
 
 def video(results,destination,orientation='xy',stride=2,export_mp4=False):
-    """Read standard Euskera plane outputs; use common times and color scale."""
+    """Read standard EUSkaRA plane outputs; use common times and color scale."""
     import matplotlib.pyplot as plt
     from matplotlib.colors import LogNorm
     from matplotlib.animation import FuncAnimation,writers
@@ -289,7 +289,7 @@ def video(results,destination,orientation='xy',stride=2,export_mp4=False):
 
 def existing_gravity(root):
     """Read saved production diagnostics, never rerun the six-soliton experiment."""
-    from euskera.io import read_output
+    from euskara.io import read_output
     base=Path(root)/'runs/gravity_boundary_study/six_solitons_v1'
     results={}
     for case in ('periodic','isolated','periodic_absorbing','isolated_absorbing'):

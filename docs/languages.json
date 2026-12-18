@@ -52,12 +52,12 @@
   ],
   "manuals": {
     "en": {
-      "source": "references/euskera_manual_en.tex",
-      "pdf": "references/Euskera_manual_en.pdf"
+      "source": "references/euskara_manual_en.tex",
+      "pdf": "references/EUSkaRA_manual_en.pdf"
     },
     "es": {
-      "source": "references/euskera_manual.tex",
-      "pdf": "references/Euskera_manual.pdf"
+      "source": "references/euskara_manual.tex",
+      "pdf": "references/EUSkaRA_manual.pdf"
     }
   }
 }

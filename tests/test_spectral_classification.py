@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import numpy as np
 import pytest
-from euskera.spectral import classify_modes
+from euskara.spectral import classify_modes
 
 
 def test_complex_growth_decay_and_small_frequency():
@@ -49,7 +49,7 @@ def test_notebook_consumers_keep_growing_oscillations_visible():
     for path in (root/'notebooks/spectral').glob('*.ipynb'):
         notebook = json.loads(path.read_text())
         sources = [''.join(c['source']) for c in notebook['cells'] if c['cell_type']=='code']
-        assert any('from euskera.spectral import LamJval, classify_modes' in s for s in sources)
+        assert any('from euskara.spectral import LamJval, classify_modes' in s for s in sources)
         assert not any('def classify_modes' in s for s in sources)
         plotting = next(s for s in sources if 'category_colors =' in s)
         namespace = {'np': np}

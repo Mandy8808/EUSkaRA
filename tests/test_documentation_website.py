@@ -17,11 +17,11 @@ def test_links_are_portable_and_examples_are_preserved(tmp_path):
     source = tmp_path / "generated"
     source.mkdir()
     text = ('[English](./code-guide/../index.md#start)\n'
-            '[Source\nimplementation](../euskera/example.py#L12)\n'
+            '[Source\nimplementation](../euskara/example.py#L12)\n'
             '```python\nexample = "[link](../example.md)"\n```\n')
     result = website.transform(text, original, tmp_path, source, "v1/feature")
     assert '[English](index.html#start)' in result
-    assert 'blob/v1%2Ffeature/euskera/example.py#L12' in result
+    assert 'blob/v1%2Ffeature/euskara/example.py#L12' in result
     assert 'example = "[link](../example.md)"' in result
 
 

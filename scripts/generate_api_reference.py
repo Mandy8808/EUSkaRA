@@ -1,4 +1,4 @@
-"""Render the audited public API from Python syntax, without importing Euskera.
+"""Render the audited public API from Python syntax, without importing EUSkaRA.
 
 Pages live only in Sphinx's temporary source tree. The inventory owns the public
 symbol list; source annotations, defaults and docstrings own the reference text.
@@ -15,31 +15,31 @@ from audit_api_surface import PUBLIC, classify, inspect_sources
 # Each group links back to a maintained bilingual walkthrough.
 REFERENCE_GROUPS = {
     "backgrounds": ("Radial backgrounds", "Fondos radiales", "code-guide/backgrounds", (
-        "euskera.backgrounds.solvers.MultFreq_solveG2",
-        "euskera.backgrounds.fitting.fitting",
-        "euskera.backgrounds.profiles.profilesFromSolut")),
+        "euskara.backgrounds.solvers.MultFreq_solveG2",
+        "euskara.backgrounds.fitting.fitting",
+        "euskara.backgrounds.profiles.profilesFromSolut")),
     "spectral": ("Spectral analysis", "Análisis espectral", "code-guide/spectral", (
-        "euskera.spectral.eigensolver.spectrum", "euskera.spectral.eigensolver.LamJval")),
+        "euskara.spectral.eigensolver.spectrum", "euskara.spectral.eigensolver.LamJval")),
     "models": ("Initial-model contract", "Contrato de modelos iniciales", "code-guide/tutorials/new-model", (
-        "euskera.models.registry.ModelDefinition",)),
+        "euskara.models.registry.ModelDefinition",)),
     "gravity": ("Gravitational boundaries", "Fronteras gravitatorias", "code-guide/tutorials/new-gravity-boundary", (
-        "euskera.evolution.gravity.base.GravityGrid",
-        "euskera.evolution.gravity.base.PotentialSolver",
-        "euskera.evolution.gravity.factory.build_potential_solver")),
+        "euskara.evolution.gravity.base.GravityGrid",
+        "euskara.evolution.gravity.base.PotentialSolver",
+        "euskara.evolution.gravity.factory.build_potential_solver")),
     "integrators": ("Time integration", "Integración temporal", "code-guide/tutorials/new-integrator", (
-        "euskera.evolution.integrators.dispatcher.run_evolution",
-        "euskera.evolution.integrators.pkp.PKP",
-        "euskera.evolution.integrators.absorbing.evolve",
-        "euskera.evolution.integrators.absorbing.absorbing_step",
-        "euskera.evolution.integrators.state.EvolutionState",
-        "euskera.evolution.integrators.grids.EvolutionGrids",
-        "euskera.evolution.integrators.parameters.IntegratorParameters",
-        "euskera.evolution.preparation.time_plan.TimePlan")),
+        "euskara.evolution.integrators.dispatcher.run_evolution",
+        "euskara.evolution.integrators.pkp.PKP",
+        "euskara.evolution.integrators.absorbing.evolve",
+        "euskara.evolution.integrators.absorbing.absorbing_step",
+        "euskara.evolution.integrators.state.EvolutionState",
+        "euskara.evolution.integrators.grids.EvolutionGrids",
+        "euskara.evolution.integrators.parameters.IntegratorParameters",
+        "euskara.evolution.preparation.time_plan.TimePlan")),
     "functionals": ("Radial energy functionals", "Funcionales de energía radial", "theory/background-solutions", (
-        "euskera.observables.background_conserv_quant.energEng",
-        "euskera.observables.background_conserv_quant.Tf",
-        "euskera.observables.background_conserv_quant.Ff",
-        "euskera.observables.background_conserv_quant.EnFuncion")),
+        "euskara.observables.background_conserv_quant.energEng",
+        "euskara.observables.background_conserv_quant.Tf",
+        "euskara.observables.background_conserv_quant.Ff",
+        "euskara.observables.background_conserv_quant.EnFuncion")),
 }
 ADVANCED_REFERENCE = {name: group for group, (_, _, _, names) in REFERENCE_GROUPS.items() for name in names}
 
@@ -155,7 +155,7 @@ def generate(root: Path, source: Path, revision: str, repository: str) -> None:
                 content += f"[{title}](../reference-api.html#advanced-{group}) · "
                 content += (f"[Guía y ejemplos](../{guide}.html).\n\n" if translated else f"[Walkthrough and examples](../{guide}.html).\n\n")
                 content += ("Referencia especializada; no cambia el nivel de estabilidad ni añade un selector de producción.\n\n" if translated else "Specialist reference; this does not change stability levels or add a production selector.\n\n")
-                if name in {"euskera.backgrounds.solvers.MultFreq_solveG2", "euskera.backgrounds.fitting.fitting"}:
+                if name in {"euskara.backgrounds.solvers.MultFreq_solveG2", "euskara.backgrounds.fitting.fitting"}:
                     issue = "R1" if name.endswith("MultFreq_solveG2") else "R2"
                     content += (f"**Limitación pendiente {issue}:** consulta el contrato y la " if translated else f"**Unresolved limitation {issue}:** see the contract and ")
                     content += "[auditoría](../../reports/repository-package-audit-2026-10-10.html).\n\n" if translated else "[audit](../reports/repository-package-audit-2026-10-10.html).\n\n"

@@ -7,7 +7,7 @@ Output rules select **variables, geometry, orientation, and time** before evolut
 ## Example: complete plane histories and the last 100 volumes
 
 ```python
-from euskera import OutputConfig, SaveRule, All, Last, Final, TimeRange
+from euskara import OutputConfig, SaveRule, All, Last, Final, TimeRange
 
 output = OutputConfig(
     address="Data/selective_run",
@@ -81,8 +81,8 @@ Enabled initial diagnostics are still computed to validate the initial state, ev
 ## Reading and visualization
 
 ```python
-from euskera import read_output
-from euskera.visualization import plot_output
+from euskara import read_output
+from euskara.visualization import plot_output
 
 volume = read_output("Data/selective_run", "volume_psi")
 print(volume["snapshot_index"], volume["time"])

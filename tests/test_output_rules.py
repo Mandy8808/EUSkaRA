@@ -2,9 +2,9 @@
 import json
 import numpy as np
 import pytest
-import euskera
-from euskera import All, Last, Final, TimeRange, SaveRule, OutputConfig, read_output
-from euskera.io.selected_output import OutputSchedule
+import euskara
+from euskara import All, Last, Final, TimeRange, SaveRule, OutputConfig, read_output
+from euskara.io.selected_output import OutputSchedule
 
 
 @pytest.mark.parametrize('fmt', ['npz', 'hdf5'])
@@ -50,10 +50,10 @@ def test_selection_roundtrip_and_validation():
 
 
 def run_model(path, fmt, rules):
-    euskera.evolve({'gaussian_function':[{'positions_gaussiana':[.2,0.,0.], 'amplitude':1., 'sigma':[.5,.7,.9]}]},
-        evolution_config=euskera.EvolutionConfig(gridlength=4.,resol=4,tmax=.04,lambda_value=.2),
+    euskara.evolve({'gaussian_function':[{'positions_gaussiana':[.2,0.,0.], 'amplitude':1., 'sigma':[.5,.7,.9]}]},
+        evolution_config=euskara.EvolutionConfig(gridlength=4.,resol=4,tmax=.04,lambda_value=.2),
         output_config=OutputConfig(address=str(path),format=fmt,save_number=4,rules=rules),
-        diagnostics_config=euskera.DiagnosticsConfig(Numb_Part=True,Energ=True,Pi=True,Frequency=True))
+        diagnostics_config=euskara.DiagnosticsConfig(Numb_Part=True,Energ=True,Pi=True,Frequency=True))
 
 
 @pytest.mark.parametrize('fmt', ['npz','hdf5'])
@@ -88,7 +88,7 @@ def test_empty_window_and_overlapping_rules(tmp_path):
 
 def test_plot_uses_orientation_and_physical_time(tmp_path):
     import matplotlib.pyplot as plt
-    from euskera.visualization import plot_output
+    from euskara.visualization import plot_output
     run_model(tmp_path, 'npz', [SaveRule('plane',['phi'],['yz'],selection=Final()),
                               SaveRule('line',['psi'],['z'],selection=Final())])
     ax = plot_output(tmp_path, 'plane_yz_phi')
@@ -100,8 +100,8 @@ def test_plot_uses_orientation_and_physical_time(tmp_path):
 
 
 def test_animation_aligns_sparse_streams(monkeypatch):
-    from euskera.visualization.video_make import Visualization
-    from euskera.visualization import video_make
+    from euskara.visualization.video_make import Visualization
+    from euskara.visualization import video_make
     view = object.__new__(Visualization)
     view.fig = object()
     captured = {}
@@ -124,7 +124,7 @@ def test_animation_aligns_sparse_streams(monkeypatch):
 @pytest.mark.parametrize('fmt', ['npz', 'hdf5'])
 @pytest.mark.parametrize('policy', ['after_success', 'incremental'])
 def test_selected_output_recovery_preserves_samples(tmp_path, monkeypatch, fmt, policy, expect_cleanup_warnings):
-    from euskera.io import consolidation
+    from euskara.io import consolidation
     config = OutputConfig(address=str(tmp_path), format=fmt, save_number=1,
                           cleanup_policy=policy, consolidation_batch_size=1,
                           rules=[SaveRule('volume', ['psi'], selection=Final())])

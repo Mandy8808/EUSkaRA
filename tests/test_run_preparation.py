@@ -3,9 +3,9 @@ import json
 import h5py
 import numpy as np
 import pytest
-import euskera
-from euskera.io import OutputConfig
-from euskera.io.provenance import write_run_metadata
+import euskara
+from euskara.io import OutputConfig
+from euskara.io.provenance import write_run_metadata
 
 MODEL={'gaussian_function':[{'positions_gaussiana':[0.,0.,0.],'sigma':[1.,1.,1.],'amplitude':1.}]}
 
@@ -15,7 +15,7 @@ def test_invalid_numerics_do_not_create_output(tmp_path,typed,values):
     target=tmp_path/'absent'
     kwargs={'evolution_config' if typed else 'simulation_parameters_update':values}
     with pytest.raises((ValueError,TypeError)):
-        euskera.evolve(MODEL,salva_data_update={'address':str(target)},**kwargs)
+        euskara.evolve(MODEL,salva_data_update={'address':str(target)},**kwargs)
     assert not target.exists()
 
 @pytest.mark.parametrize('output',[{'format':'csv'},{'data_save':{'save_typo':True}},
@@ -23,14 +23,14 @@ def test_invalid_numerics_do_not_create_output(tmp_path,typed,values):
 def test_invalid_output_has_no_files(tmp_path,output):
     target=tmp_path/'absent'
     with pytest.raises(ValueError):
-        euskera.evolve(MODEL,salva_data_update={'address':str(target),**output})
+        euskara.evolve(MODEL,salva_data_update={'address':str(target),**output})
     assert not target.exists()
 
 @pytest.mark.parametrize('sigma',[[1.,0.,1.],[1.,-1.,1.],[1.,float('nan'),1.]])
 def test_invalid_model_before_output(tmp_path,sigma):
     target=tmp_path/'absent';model={'gaussian_function':[{**MODEL['gaussian_function'][0],'sigma':sigma}]}
     with pytest.raises(ValueError,match='sigma'):
-        euskera.evolve(model,salva_data_update={'address':str(target)})
+        euskara.evolve(model,salva_data_update={'address':str(target)})
     assert not target.exists()
 
 @pytest.mark.parametrize('fmt',['npz','hdf5'])
@@ -42,7 +42,7 @@ def test_saved_physical_times_and_metadata(tmp_path,fmt,policy,typed, expect_cle
     kwargs = {'output_config': output} if typed else {'salva_data_update': output.to_dict()}
     # Grid, three line streams and diagnostics each consolidate once.
     with expect_cleanup_warnings(policy, count=5):
-        euskera.evolve(MODEL,evolution_config={'resol':4,'gridlength':4.,'tmax':.2}, **kwargs)
+        euskara.evolve(MODEL,evolution_config={'resol':4,'gridlength':4.,'tmax':.2}, **kwargs)
     path=tmp_path/f'end_save_line_rho.{fmt}'
     archive=np.load(path) if fmt=='npz' else h5py.File(path)
     with archive as data:
@@ -76,12 +76,12 @@ def test_profile_hashes_and_optional_copies(tmp_path):
     ({}, .3),
     ({'step_factor': .5}, .3),
     ({'lambda_value': .7}, .7),
-    (euskera.EvolutionConfig(resol=4, gridlength=4., tmax=.02), 0.),
+    (euskara.EvolutionConfig(resol=4, gridlength=4., tmax=.02), 0.),
 ])
 def test_evolution_config_merge_is_saved(tmp_path, new_config, expected_lambda):
     legacy = {'resol': 4, 'gridlength': 4., 'tmax': .02, 'lambda_value': .3}
     original = dict(new_config) if isinstance(new_config, dict) else new_config.to_dict()
-    euskera.evolve(
+    euskara.evolve(
         MODEL, simulation_parameters_update=legacy, evolution_config=new_config,
         output_config=OutputConfig(address=str(tmp_path), save_number=1),
         diagnostics_config={'Numb_Part': False, 'Energ': False},
@@ -105,7 +105,7 @@ def test_evolution_config_merge_is_saved(tmp_path, new_config, expected_lambda):
 def test_invalid_merged_evolution_config_has_no_output(tmp_path, new_config, error):
     target = tmp_path/'absent'
     with pytest.raises(error):
-        euskera.evolve(
+        euskara.evolve(
             MODEL, simulation_parameters_update={'resol': 4},
             evolution_config=new_config, salva_data_update={'address': str(target)},
         )
@@ -115,14 +115,14 @@ def test_invalid_merged_evolution_config_has_no_output(tmp_path, new_config, err
 @pytest.mark.parametrize('new_values', [
     {}, {'save_number': 2}, {'format': 'hdf5'},
     {'data_save': {'save_phi': True}},
-    {'rules': [euskera.SaveRule('volume', ['rho'])]},
+    {'rules': [euskara.SaveRule('volume', ['rho'])]},
 ])
 def test_partial_output_config_preserves_legacy_options(tmp_path, new_values):
     from copy import deepcopy
     legacy = {'address': str(tmp_path), 'save_number': 1,
               'data_save': {'save_rho': True}}
     before = deepcopy(new_values)
-    euskera.evolve(
+    euskara.evolve(
         MODEL, evolution_config={'resol': 4, 'gridlength': 4., 'tmax': .02},
         salva_data_update=legacy, output_config=new_values,
         diagnostics_config={'Numb_Part': False, 'Energ': False},
@@ -133,7 +133,7 @@ def test_partial_output_config_preserves_legacy_options(tmp_path, new_values):
     assert output['format'] == new_values.get('format', 'npz')
     assert output['data_save'] == new_values.get('data_save', {'save_rho': True})
     if 'rules' in new_values:
-        assert len(euskera.read_output(tmp_path, 'volume_rho')['time']) == 2
+        assert len(euskara.read_output(tmp_path, 'volume_rho')['time']) == 2
     else:
         variable = 'phi' if 'data_save' in new_values else 'rho'
         assert (tmp_path/f'end_save_{variable}.{output["format"]}').exists()
@@ -145,7 +145,7 @@ def test_partial_output_config_preserves_legacy_options(tmp_path, new_values):
 def test_output_config_instance_overrides_legacy_settings(tmp_path):
     target = tmp_path/'new'
     config = OutputConfig(address=str(target), save_number=1)
-    euskera.evolve(
+    euskara.evolve(
         MODEL, evolution_config={'resol': 4, 'gridlength': 4., 'tmax': .02},
         salva_data_update={'address': str(tmp_path/'old'), 'save_number': 2,
                           'format': 'hdf5', 'data_save': {'save_rho': True}},
@@ -165,7 +165,7 @@ def test_output_config_instance_overrides_legacy_settings(tmp_path):
 def test_invalid_merged_output_has_no_files(tmp_path, values, error):
     target = tmp_path/'absent'
     with pytest.raises(error):
-        euskera.evolve(MODEL, salva_data_update={'address': str(target)},
+        euskara.evolve(MODEL, salva_data_update={'address': str(target)},
                        output_config=values)
     assert not target.exists()
 
@@ -174,12 +174,12 @@ def test_invalid_merged_output_has_no_files(tmp_path, values, error):
     ({}, {'Numb_Part': False, 'Energ': False, 'Pi': False}),
     ({'Pi': True}, {'Numb_Part': False, 'Energ': False, 'Pi': True}),
     ({'Energ': True}, {'Numb_Part': False, 'Energ': True, 'Pi': False}),
-    (euskera.DiagnosticsConfig(), {'Numb_Part': True, 'Energ': True, 'Pi': False}),
+    (euskara.DiagnosticsConfig(), {'Numb_Part': True, 'Energ': True, 'Pi': False}),
 ])
 def test_diagnostics_merge_is_saved(tmp_path, new_config, expected):
     legacy = {'Numb_Part': False, 'Energ': False}
     original = dict(new_config) if isinstance(new_config, dict) else new_config.to_dict()
-    euskera.evolve(
+    euskara.evolve(
         MODEL, evolution_config={'resol': 4, 'gridlength': 4., 'tmax': .02},
         output_config=OutputConfig(address=str(tmp_path), save_number=1),
         comp_conserv_update=legacy, diagnostics_config=new_config,
@@ -199,7 +199,7 @@ def test_diagnostics_merge_is_saved(tmp_path, new_config, expected):
 def test_invalid_merged_diagnostics_has_no_files(tmp_path, values, error):
     target = tmp_path/'absent'
     with pytest.raises(error):
-        euskera.evolve(MODEL, output_config={'address': str(target)},
+        euskara.evolve(MODEL, output_config={'address': str(target)},
                        comp_conserv_update={'Energ': False}, diagnostics_config=values)
     assert not target.exists()
 
@@ -210,7 +210,7 @@ def test_invalid_merged_diagnostics_has_no_files(tmp_path, values, error):
     (.01, 5, 5, 1),  # More requested samples than the minimum step count.
 ])
 def test_time_plan_reaches_duration_on_save_boundary(duration, save_number, steps, every):
-    from euskera.evolution.preparation import prepare_time_plan
+    from euskara.evolution.preparation import prepare_time_plan
     plan = prepare_time_plan(
         {'tmax': duration, 'gridlength': 1., 'resol': 1, 'step_factor': 1.},
         {'save_number': save_number},
@@ -223,11 +223,11 @@ def test_time_plan_reaches_duration_on_save_boundary(duration, save_number, step
 
 @pytest.mark.parametrize('enabled', [False, True])
 def test_absorption_preparation_does_not_open_history(tmp_path, enabled):
-    from euskera.models.models import Models
-    from euskera.evolution.preparation import (
+    from euskara.models.models import Models
+    from euskara.evolution.preparation import (
         prepare_initial_conditions, prepare_absorption, TimePlan,
     )
-    settings = euskera.EvolutionConfig(
+    settings = euskara.EvolutionConfig(
         resol=4, gridlength=4., absorber_enabled=enabled,
         absorber_width=1., absorber_strength=.5, absorber_min_width_cells=None,
     ).to_dict()
@@ -254,9 +254,9 @@ def test_absorption_preparation_does_not_open_history(tmp_path, enabled):
         assert not target.exists()
 
 
-@pytest.mark.parametrize('rules', [None, [euskera.SaveRule('volume', ['rho'])]])
+@pytest.mark.parametrize('rules', [None, [euskara.SaveRule('volume', ['rho'])]])
 def test_output_preparation_does_not_create_files(tmp_path, rules):
-    from euskera.evolution.preparation import resolve_configuration, prepare_output
+    from euskara.evolution.preparation import resolve_configuration, prepare_output
     target = tmp_path/'absent'
     config = resolve_configuration(output_config={'address': str(target), 'rules': rules})
     prepared = prepare_output(config)
@@ -265,11 +265,11 @@ def test_output_preparation_does_not_create_files(tmp_path, rules):
 
 
 def test_output_preparation_rejects_disabled_diagnostic_before_files(tmp_path):
-    from euskera.evolution.preparation import resolve_configuration, prepare_output
+    from euskara.evolution.preparation import resolve_configuration, prepare_output
     target = tmp_path/'absent'
     config = resolve_configuration(
         output_config={'address': str(target),
-                       'rules': [euskera.SaveRule('diagnostics', ['Energ'])]},
+                       'rules': [euskara.SaveRule('diagnostics', ['Energ'])]},
         diagnostics_config={'Energ': False},
     )
     with pytest.raises(ValueError, match='must also be enabled'):
@@ -279,7 +279,7 @@ def test_output_preparation_rejects_disabled_diagnostic_before_files(tmp_path):
 
 @pytest.mark.parametrize('absorbing', [False, True])
 def test_evolution_reports_completed_steps_without_verbose_info(tmp_path, capsys, absorbing):
-    euskera.evolve(
+    euskara.evolve(
         MODEL,
         evolution_config={'resol': 4, 'gridlength': 4., 'tmax': .02,
                           'absorber_enabled': absorbing, 'absorber_width': 1.,

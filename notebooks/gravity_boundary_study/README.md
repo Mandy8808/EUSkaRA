@@ -51,15 +51,15 @@ layer activation vary. These exploratory values do not establish convergence,
 halo formation or adequate resolution of the final core.
 
 The default directory is `runs/gravity_boundary_study/six_solitons_v1`.
-Override it with `EUSKERA_GRAVITY_STUDY`, consistently across the notebooks.
-Set `EUSKERA_PROJECT_ROOT` when running outside the repository. Review `DEFAULTS`
+Override it with `EUSKARA_GRAVITY_STUDY`, consistently across the notebooks.
+Set `EUSKARA_PROJECT_ROOT` when running outside the repository. Review `DEFAULTS`
 before starting and restart the kernel after editing the helper. Nonempty case
 directories are protected. Progress is displayed live and written to logs;
 VGF preparation happens before the integration progress bar starts.
 
 ## Resources and saved data
 
-Each case saves HDF5 through the public `euskera.evolve` API: mass, energy,
+Each case saves HDF5 through the public `euskara.evolve` API: mass, energy,
 momentum, xy/xz/yz density planes and psi volumes for reconstructing density
 and current. Absorbing cases add a removed-mass history. `study_case.json` is
 written only after evolution completes successfully.
@@ -98,8 +98,8 @@ not establish stability or relaxation without convergence checks.
 
 ## Small verification run
 
-Set `EUSKERA_GRAVITY_STUDY_SMOKE=1` and explicitly select a fresh directory using
-`EUSKERA_GRAVITY_STUDY` to verify the workflow. Notebooks then use 16³, duration
+Set `EUSKARA_GRAVITY_STUDY_SMOKE=1` and explicitly select a fresh directory using
+`EUSKARA_GRAVITY_STUDY` to verify the workflow. Notebooks then use 16³, duration
 0.02 and five samples. This mode retains the six initial profiles but **has
 neither the resolution nor duration needed to interpret their physics**.
 Do not mix these results with the default experiment. The original templates
@@ -121,7 +121,7 @@ axis Nyquist frequency. The plots compare these bands with momentum changes,
 energy deviations and peak density.
 
 Run it after notebooks 01 and 02; notebook 05 is not required. It honors
-`EUSKERA_PROJECT_ROOT` and `EUSKERA_GRAVITY_STUDY`. Derived CSV, JSON and PNG
+`EUSKARA_PROJECT_ROOT` and `EUSKARA_GRAVITY_STUDY`. Derived CSV, JSON and PNG
 products are written only under `numerical_validation/` in the study directory.
 It does not rerun evolution or alter the simulation files. Agreement checks the
 saved diagnostic at volume times; spectral tails and temporal associations do

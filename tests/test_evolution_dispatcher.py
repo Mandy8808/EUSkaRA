@@ -1,6 +1,6 @@
 import numpy as np
-from euskera.evolution.integrators import dispatcher, IntegratorParameters, EvolutionState, EvolutionGrids
-from euskera.evolution.preparation import TimePlan
+from euskara.evolution.integrators import dispatcher, IntegratorParameters, EvolutionState, EvolutionGrids
+from euskara.evolution.preparation import TimePlan
 
 
 def test_dispatcher_selects_only_requested_integrator(monkeypatch):
@@ -45,7 +45,7 @@ def test_dispatcher_selects_only_requested_integrator(monkeypatch):
 
 
 def test_public_pkp_exports_remain_the_canonical_function():
-    import euskera
-    from euskera.evolution import PKP
-    from euskera.evolution.integrators import pkp
-    assert euskera.PKP is PKP is pkp.PKP
+    import euskara
+    from euskara.evolution import PKP
+    from euskara.evolution.integrators import pkp
+    assert euskara.PKP is PKP is pkp.PKP

@@ -7,7 +7,7 @@ in the [API inventory](api-inventory.md). Each page includes the source signatur
 annotations, defaults, docstrings, available imports and a link to the implementation.
 Classes also include public methods and, for dataclasses, constructor fields.
 
-Use the [practical API guide](api.md) to learn how to call Euskera, the
+Use the [practical API guide](api.md) to learn how to call EUSkaRA, the
 [pipeline guides](code-guide/index.md) to understand the flow, and the
 [extension tutorials](code-guide/extensions.md) to add capabilities. The generated
 reference complements these explanations. A curated selection of 21 additional scientific functions and extension contracts
@@ -15,7 +15,7 @@ also has generated pages. Their Public/Advanced/Internal inventory levels are
 preserved; documentation does not make every importable function stable.
 
 The reference is created when [building the website](website.md). Python source
-is parsed without importing Euskera or running numerical calculations. Editing a
+is parsed without importing EUSkaRA or running numerical calculations. Editing a
 public signature or docstring updates its page on the next build. Source
 docstrings are maintained in English and shared between both language editions;
 navigation and introductory explanations are available in English and Spanish.

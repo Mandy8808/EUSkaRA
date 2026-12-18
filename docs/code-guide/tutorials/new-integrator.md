@@ -11,8 +11,8 @@ The example uses NumPy FFTs and supports conservative evolution only.
 
 ## 1. Locate stepping and dispatch
 
-Place a permanent implementation in `euskera/evolution/integrators/reference.py`.
-[Implementation](../../../euskera/evolution/integrators/dispatcher.py) currently selects PKP or the absorbing route using `absorber_enabled`;
+Place a permanent implementation in `euskara/evolution/integrators/reference.py`.
+[Implementation](../../../euskara/evolution/integrators/dispatcher.py) currently selects PKP or the absorbing route using `absorber_enabled`;
 there is no `integrator=` configuration option or general integrator registry.
 The example substitutes the conservative callable inside a scoped test patch.
 This demonstrates the connection without adding a public selector or changing
@@ -60,11 +60,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import numpy as np
-import euskera as eu
-from euskera.evolution.integrators import dispatcher
-from euskera.evolution.potential import Upotential
-from euskera.evolution.diagnostics import compute_sample_diagnostics
-from euskera.evolution.output import save_sample, finalize_output
+import euskara as eu
+from euskara.evolution.integrators import dispatcher
+from euskara.evolution.potential import Upotential
+from euskara.evolution.diagnostics import compute_sample_diagnostics
+from euskara.evolution.output import save_sample, finalize_output
 
 
 def reference_step(psi, phi, rho, dt, k_squared, coupling, potential):

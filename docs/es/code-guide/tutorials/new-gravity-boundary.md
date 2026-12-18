@@ -16,10 +16,10 @@ periódica de Fourier de la onda.
 
 ## 1. Implementar el contrato del solver
 
-Una implementación permanente iría en `euskera/evolution/gravity/dirichlet.py`.
+Una implementación permanente iría en `euskara/evolution/gravity/dirichlet.py`.
 El constructor acepta `(grid, backend, threads)`; `solve(rho)` recibe densidad
 total real finita `(N,N,N)` y devuelve un potencial float64 propio de igual forma.
-[Implementación](../../../../euskera/evolution/gravity/base.py) define el contrato. Precalcula autovalores en la instancia y valida cada
+[Implementación](../../../../euskara/evolution/gravity/base.py) define el contrato. Precalcula autovalores en la instancia y valida cada
 entrada. Este ejemplo usa transformadas SciPy, declara backend NumPy y rechaza
 una selección explícita de pyFFTW.
 
@@ -73,9 +73,9 @@ from unittest.mock import patch
 import json
 import numpy as np
 from scipy.fft import dstn, idstn
-import euskera as eu
-from euskera.evolution.gravity import GravityGrid, build_potential_solver
-from euskera.evolution.gravity.factory import SOLVERS
+import euskara as eu
+from euskara.evolution.gravity import GravityGrid, build_potential_solver
+from euskara.evolution.gravity.factory import SOLVERS
 
 
 class CellCenteredDirichlet:

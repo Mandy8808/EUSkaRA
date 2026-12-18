@@ -2,7 +2,7 @@
 
 **English** · [Español](es/releasing.md)
 
-Euskera currently declares candidate version `1.2.0rc2`. Preparing a distribution does not
+EUSkaRA currently declares candidate version `1.2.0rc2`. Preparing a distribution does not
 publish it, create a tag, or change repository visibility.
 
 ## Verification

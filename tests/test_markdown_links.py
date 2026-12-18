@@ -36,7 +36,7 @@ def test_mermaid_github_targets_are_checked_locally(tmp_path):
     diagram = tmp_path / "map.md"
     diagram.write_text(
         '```mermaid\nflowchart TD\n'
-        '    click A href "https://github.com/Mandy8808/Euskera/blob/main/guide.md" "Guide"\n'
+        '    click A href "https://github.com/Mandy8808/EUSkaRA/blob/main/guide.md" "Guide"\n'
         '```\n')
     assert len(checker.check_links(tmp_path)) == 1
     (tmp_path / "guide.md").write_text("# Guide\n")

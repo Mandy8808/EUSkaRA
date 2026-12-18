@@ -21,7 +21,7 @@ runs. No notebook in the existing `analysis` folder is changed by this study.
 
 `_study.py` contains `DEFAULTS`, profile loading, deterministic initial conditions,
 configuration and analysis helpers. Each simulation notebook comments the relevant
-choices and explicitly calls the existing `euskera.evolve` entry point.
+choices and explicitly calls the existing `euskara.evolve` entry point.
 
 Six equal n=0 profiles from the trusted repository archive
 `profiles/profiles_const_lam_0_n_0_1.npz` (entry zero, no radial nodes) are coherently
@@ -40,7 +40,7 @@ phases and settings. All simulations must use the same study directory. Change
 settings in `_study.DEFAULTS` before starting an experiment, restart notebook
 kernels after changing the helper, and choose a new directory for modified runs.
 The default is `runs/absorbing_boundary_study/six_solitons_v1`; override with
-`EUSKERA_ABSORBER_STUDY`. Existing nonempty case directories are protected.
+`EUSKARA_ABSORBER_STUDY`. Existing nonempty case directories are protected.
 
 ## Exploratory parameters and rationale
 
@@ -66,7 +66,7 @@ periodic in every case. Absorption changes the field and therefore its source.
 
 ## Saved information and resource requirements
 
-Each run saves HDF5 data through Euskera's existing selective-output machinery:
+Each run saves HDF5 data through EUSkaRA's existing selective-output machinery:
 
 - 401 mass, total-energy and three-component momentum samples.
 - 401 density planes in each of xy, xz and yz.

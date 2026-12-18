@@ -8,14 +8,14 @@
 
 ## Límites del paquete
 
-Euskera reúne tres workflows relacionados. La [guía de código](code-guide/index.md)
+EUSkaRA reúne tres workflows relacionados. La [guía de código](code-guide/index.md)
 sigue llamadas/contratos y [extensión](code-guide/extensions.md).
 
 | Namespace | Responsabilidad |
 | --- | --- |
-| `euskera.evolution` | Evolución 3D y potencial |
-| `euskera.backgrounds` | Fondos radiales, shooting y perfiles |
-| `euskera.spectral` | Perturbaciones lineales y autovalores |
+| `euskara.evolution` | Evolución 3D y potencial |
+| `euskara.backgrounds` | Fondos radiales, shooting y perfiles |
+| `euskara.spectral` | Perturbaciones lineales y autovalores |
 
 Son independientes:
 
@@ -60,7 +60,7 @@ No hay paquetes compatibles fuera de namespaces canónicos; importa esas fronter
 
 ## Pipeline de evolución
 
-`euskera.evolve`, también en `euskera.evolution`, coordina:
+`euskara.evolve`, también en `euskara.evolution`, coordina:
 
 1. Validación/selección de modelos y diccionarios.
 2. Mallas reales/Fourier con `gridlength`, `resol`.
@@ -137,7 +137,7 @@ canónicas de [migración](migration.md#evolution-integrator-imports).
 
 ## Registro de modelos
 
-[registry.py](../../euskera/models/registry.py) reúne constructor, tipos, validador,
+[registry.py](../../euskara/models/registry.py) reúne constructor, tipos, validador,
 claves tempranas y restricciones opcionales de evolución por `ModelDefinition`.
 `Models` compone, `validate_models` valida contribuciones y
 `validate_model_evolution` restricciones sin ramas por nombre. `dict_type` copia

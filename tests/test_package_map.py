@@ -39,7 +39,7 @@ def hidden(): pass
 
 def test_package_map_contains_representative_modules_and_symbols():
     content = MAP.read_text(encoding="utf-8")
-    assert "[`euskera/evolution/evolve.py`](../euskera/evolution/evolve.py)" in content
-    assert "[`evolve`](../euskera/evolution/evolve.py#L" in content
-    assert "[`Models`](../euskera/models/models.py#L" in content
-    assert "[`__init__`](../euskera/evolution/__init__.py#L" not in content
+    assert "[`euskara/evolution/evolve.py`](../euskara/evolution/evolve.py)" in content
+    assert "[`evolve`](../euskara/evolution/evolve.py#L" in content
+    assert "[`Models`](../euskara/models/models.py#L" in content
+    assert "[`__init__`](../euskara/evolution/__init__.py#L" not in content

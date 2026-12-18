@@ -42,12 +42,12 @@ flowchart LR
 
 | Rutina | Papel | Fuente |
 | --- | --- | --- |
-| `cheb` | Malla y diferenciación Chebyshev | [chebyshev.py](../../../euskera/spectral/chebyshev.py) |
-| `backgroundOper` | Operadores de fondo | [operators.py](../../../euskera/spectral/operators.py) |
-| `linBlock`, `radBlock`, `multBlock` | Bloques de polarización | [blocks.py](../../../euskera/spectral/blocks.py) |
-| `spectrum` | Ensamblar y resolver | [eigensolver.py](../../../euskera/spectral/eigensolver.py) |
-| `Organize` | Organizar resultados | [analysis.py](../../../euskera/spectral/analysis.py) |
-| `plotImag` | Graficar | [spectral_plot.py](../../../euskera/visualization/spectral_plot.py) |
+| `cheb` | Malla y diferenciación Chebyshev | [chebyshev.py](../../../euskara/spectral/chebyshev.py) |
+| `backgroundOper` | Operadores de fondo | [operators.py](../../../euskara/spectral/operators.py) |
+| `linBlock`, `radBlock`, `multBlock` | Bloques de polarización | [blocks.py](../../../euskara/spectral/blocks.py) |
+| `spectrum` | Ensamblar y resolver | [eigensolver.py](../../../euskara/spectral/eigensolver.py) |
+| `Organize` | Organizar resultados | [analysis.py](../../../euskara/spectral/analysis.py) |
+| `plotImag` | Graficar | [spectral_plot.py](../../../euskara/visualization/spectral_plot.py) |
 
 <a id="results-and-validation"></a>
 
@@ -65,12 +65,12 @@ Los residuos no son cantidades conservadas del fondo.
 
 ## Clasificación compartida de modos
 
-`euskera.spectral.classify_modes` supone `exp(lambda*t)`: parte real es crecimiento,
+`euskara.spectral.classify_modes` supone `exp(lambda*t)`: parte real es crecimiento,
 imaginaria frecuencia angular. Usa `Lambda` retornada, no `mu` de la matriz;
 `spectrum` ya aplica `Lambda=1j*mu`.
 
 ```python
-from euskera.spectral import classify_modes
+from euskara.spectral import classify_modes
 
 groups = classify_modes([0.05 + 1j], [1e-12],
                         residual_tol=1e-8, near_zero_threshold=1e-2,

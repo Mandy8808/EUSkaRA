@@ -15,8 +15,8 @@ Poisson. El ejemplo ejercita directamente el operador; añadir su nombre a
 
 ## 1. Localizar perfil y validación
 
-Implementa `cubic_rate` junto a `polynomial_rate` en `euskera/evolution/absorber.py`.
-[Implementación](../../../../euskera/evolution/absorber.py) selecciona actualmente dos nombres literales. Añade `"cubic"` a esa
+Implementa `cubic_rate` junto a `polynomial_rate` en `euskara/evolution/absorber.py`.
+[Implementación](../../../../euskara/evolution/absorber.py) selecciona actualmente dos nombres literales. Añade `"cubic"` a esa
 selección y a los valores admitidos de `absorber_profile` en `evolution/config.py`.
 No existe un registro de perfiles ni un campo de configuración que acepte funciones.
 No sustituyas una función incorporada bajo su nombre anterior: los metadatos serían incorrectos.
@@ -76,9 +76,9 @@ Ejecuta el bloque completo en un proceso nuevo desde la raíz del repositorio. E
 
 ```python
 import numpy as np
-from euskera.core import RealGrid
-from euskera.evolution.absorber import Absorber, apply_absorber, component_masses
-from euskera.evolution.integrators.absorbing import absorbing_step
+from euskara.core import RealGrid
+from euskara.evolution.absorber import Absorber, apply_absorber, component_masses
+from euskara.evolution.integrators.absorbing import absorbing_step
 
 
 def cubic_rate(x, y, z, length, width, strength):

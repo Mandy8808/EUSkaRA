@@ -3,21 +3,21 @@
 **English** · [Español](es/visualization.md)
 
 Saved simulation data can be inspected with the plotting and saving helpers
-in `euskera.visualization` and with the notebook
+in `euskara.visualization` and with the notebook
 [`05_visualization_and_videos.ipynb`](../notebooks/analysis/05_visualization_and_videos.ipynb).
 The visualisation workflow can plot slices, profiles, densities, potentials
 and diagnostic histories; HTML video export requires no encoder; FFmpeg is needed only for optional MP4 export.
 
 Simulation-specific figures are implemented in
-`euskera.visualization.simulation_plots`. Reusable helpers such as
+`euskara.visualization.simulation_plots`. Reusable helpers such as
 `colorBar_and_normaliz` and `colored_line` live in
-`euskera.visualization.plot_tools`.
+`euskara.visualization.plot_tools`.
 
 Background profile plots are part of the same canonical namespace:
 `plotUsingPerf`, `plotUsingDiscSol`, `plotUsingSol` and `plotPerf` are
-available from `euskera.visualization` (and from the package root). Shared
+available from `euskara.visualization` (and from the package root). Shared
 Matplotlib defaults and the `get_colors` palette live in
-`euskera.visualization.configuration`.
+`euskara.visualization.configuration`.
 
 Run simulations into a dedicated directory, then pass that directory to the
 existing notebook or plotting helper. Representative figures and videos are
@@ -42,7 +42,7 @@ examples using full density volumes and physical output times.
 
 See the [dataset inventory](../runs/README.md) for preserved reference data.
 The new notebooks require an explicit run selection using `RUN_PATH` or
-`EUSKERA_ANALYSIS_OUTPUT`, after displaying a metadata inventory. Full-volume
+`EUSKARA_ANALYSIS_OUTPUT`, after displaying a metadata inventory. Full-volume
 radial averages are skipped when neither density nor complex volumes exist.
 See the [analysis guide](analysis.md) for the five-notebook workflow.
 The [small visualization workflow](../notebooks/workflows/visualize_generated_data.ipynb)

@@ -2,8 +2,8 @@
 
 import importlib.util
 
-from euskera.spectral import backgroundOper, cheb, spectrum
-from euskera.visualization.spectral_plot import plotImag
+from euskara.spectral import backgroundOper, cheb, spectrum
+from euskara.visualization.spectral_plot import plotImag
 
 
 def test_spectral_namespace_exports_core_functions():
@@ -11,4 +11,4 @@ def test_spectral_namespace_exports_core_functions():
     assert callable(backgroundOper)
     assert callable(spectrum)
     assert callable(plotImag)
-    assert importlib.util.find_spec("euskera.numerics") is None
+    assert importlib.util.find_spec("euskara.numerics") is None

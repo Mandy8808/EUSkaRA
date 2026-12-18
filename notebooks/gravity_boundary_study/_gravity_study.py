@@ -1,6 +1,6 @@
 """Shared setup and snapshot analysis for the manual gravity/absorption factorial comparison.
 
-No simulation runs on import. Production evolution is delegated to Euskera.
+No simulation runs on import. Production evolution is delegated to EUSkaRA.
 """
 from pathlib import Path
 import hashlib
@@ -55,7 +55,7 @@ def initial_conditions(settings):
 
 def prepare(root, output, settings=None):
     """Freeze one shared setup; reject accidental mixing of different experiments."""
-    from euskera.models.validation import validate_models
+    from euskara.models.validation import validate_models
     settings = dict(DEFAULTS if settings is None else settings)
     if settings['solitons'] != 6:
         raise ValueError('This comparison is defined for exactly six scalar n=0 solitons')
@@ -100,8 +100,8 @@ def prepare(root, output, settings=None):
 
 
 def configurations(case, output, settings):
-    from euskera import EvolutionConfig
-    from euskera.io import OutputConfig, SaveRule
+    from euskara import EvolutionConfig
+    from euskara.io import OutputConfig, SaveRule
     if case not in CASES:
         raise ValueError(case)
     s = settings
@@ -127,7 +127,7 @@ def configurations(case, output, settings):
 
 def execute(case, root, output, model, manifest):
     """Called only by the explicit simulation cell; never overwrite existing data."""
-    import euskera as eu
+    import euskara as eu
     from contextlib import redirect_stdout
     import sys
     output = Path(output)
@@ -156,7 +156,7 @@ def execute(case, root, output, model, manifest):
 
 
 def rate_for(case, axes, settings):
-    from euskera.evolution.absorber import polynomial_rate
+    from euskara.evolution.absorber import polynomial_rate
     if not CASE_OPTIONS[case][1]:
         return np.zeros(tuple(len(a) for a in axes))
     return polynomial_rate(*np.meshgrid(*axes, indexing='ij', sparse=True),
@@ -201,8 +201,8 @@ def currents_and_mass(psi, axes, half_width, rate):
 
 def analyse_case(study, case):
     """Read one volume at a time; preserve physical times and fixed analysis centre."""
-    from euskera.io import read_output
-    from euskera.observables import angular_average
+    from euskara.io import read_output
+    from euskara.observables import angular_average
     study=Path(study); run=study/case
     manifest=json.loads((study/'study.json').read_text()); s=manifest['settings']
     completion=json.loads((run/'study_case.json').read_text())

@@ -8,8 +8,8 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCES = ROOT / 'references'
-DOCUMENTS = (('euskera_manual.tex', 'Euskera_manual'),
-             ('euskera_manual_en.tex', 'Euskera_manual_en'),
+DOCUMENTS = (('euskara_manual.tex', 'EUSkaRA_manual'),
+             ('euskara_manual_en.tex', 'EUSkaRA_manual_en'),
              ('main.tex', 'SP_system'))
 
 

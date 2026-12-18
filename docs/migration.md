@@ -2,6 +2,14 @@
 
 **English** · [Español](es/migration.md)
 
+## Moving to EUSkaRA
+
+[Reinstall the package](installation.md) in the environment that runs your
+scripts or notebooks, then restart any active kernels. Use `import euskara`
+and the `EUSKARA_` prefix for environment variables such as
+`EUSKARA_PROJECT_ROOT`. The previous names have no aliases. For GitHub Pages,
+set the repository variable [`EUSKARA_PAGES_ENABLED`](website.md).
+
 The [API policy and compatibility matrix](api-policy.md#compatibility-matrix)
 distinguish supported adapters from future cleanup candidates. Candidate status
 does not introduce a deprecation warning or removal date. This page records
@@ -9,12 +17,12 @@ actual interface changes and how to adapt existing code.
 
 ## Explicit package exports
 
-All package namespaces declare `__all__`. Existing Euskera functions/classes
+All package namespaces declare `__all__`. Existing EUSkaRA functions/classes
 remain available, including the 89 root names, advanced model kernels and direct
 preparation services. The background package now uses explicit imports with the
 same 22 declared names. This change does not narrow the scientific API.
 
-Visualization exposes 21 explicit Euskera helpers. Its accidental dependency
+Visualization exposes 21 explicit EUSkaRA helpers. Its accidental dependency
 names `np`, `plt`, `mpl`, `font_manager`, `mcolors`, `cycler`,
 `LinearSegmentedColormap` and `LineCollection` have been removed from that
 package namespace. Import the dependencies directly:
@@ -30,9 +38,9 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.collections import LineCollection
 ```
 
-`from euskera.visualization import *` now imports only its declared helper
+`from euskara.visualization import *` now imports only its declared helper
 functions/classes, excluding dependencies and submodule objects. Direct submodule
-imports such as `from euskera.visualization import simulation_plots` remain
+imports such as `from euskara.visualization import simulation_plots` remain
 available. See the [API guide](api.md#choosing-an-import) for recommended usage
 and the [generated export table](api-inventory.md#exports-by-package) for levels.
 
@@ -55,7 +63,7 @@ for sampled values, not interpolation, and assumes the input conditions above.
 
 ## Archive consolidation
 
-Use `JoinFilesInOneZip` from `euskera.io` to consolidate NPZ snapshots. The
+Use `JoinFilesInOneZip` from `euskara.io` to consolidate NPZ snapshots. The
 unused multiprocessing writer and in-memory extractor have been removed.
 The current writer verifies the archive, publishes it and then deletes source
 snapshots by default (`cleanup_policy="after_success"`). On failure, keep sources
@@ -74,12 +82,12 @@ does not require rewriting existing research files.
 
 ## Run parameters
 
-Use `read_run_parameters` from `euskera.io` (also exported at the package root).
+Use `read_run_parameters` from `euskara.io` (also exported at the package root).
 The unused single-parameter text helpers and their root/tools exports have been
 removed. Pass the run directory, then select a key from the returned mapping:
 
 ```python
-from euskera.io import read_run_parameters
+from euskara.io import read_run_parameters
 
 parameters = read_run_parameters("runs/my_simulation")
 resolution = parameters["resol"]
@@ -97,7 +105,7 @@ historical text metadata remains readable.
 
 ## 2D plotting
 
-Use `imagshow2D` from `euskera.visualization` (also exported at the package root).
+Use `imagshow2D` from `euskara.visualization` (also exported at the package root).
 The unused legacy 2D implementation has been removed. The supported function
 returns `(fig, axes)`; the main axis is `axes[0]`, including single-panel plots.
 Use `filename`, `dpi` and `v_vals` to configure saving and color limits.
@@ -106,9 +114,9 @@ Use `filename`, `dpi` and `v_vals` to configure saving and color limits.
 
 Built-in model names, configuration dictionaries, ordered composition and
 numerical builders are unchanged. `ModelDefinition` and `MODEL_DEFINITIONS`
-are new advanced exports from `euskera.models`; model-specific validation and
+are new advanced exports from `euskara.models`; model-specific validation and
 run constraints now live beside each constructor/schema in
-[registry.py](../euskera/models/registry.py).
+[registry.py](../euskara/models/registry.py).
 
 For a new initial model, follow the
 [extension recipe](code-guide/extensions.md#add-an-initial-model): add one
@@ -165,21 +173,21 @@ instance supplies all flags. Unknown keys, nonboolean values and unsupported
 
 ## Evolution integrator imports
 
-Integrator implementations now live together under `euskera.evolution.integrators`.
-The public `euskera.evolve`, `euskera.PKP`, and `euskera.Upotential` calls remain
+Integrator implementations now live together under `euskara.evolution.integrators`.
+The public `euskara.evolve`, `euskara.PKP`, and `euskara.Upotential` calls remain
 available. For direct module imports, use:
 
 | Removed import | Canonical import |
 | --- | --- |
-| `euskera.evolution.evolut_routines` | `euskera.evolution.integrators.pkp` |
-| `euskera.evolution.absorbing_evolution` | `euskera.evolution.integrators.absorbing` |
-| `euskera.evolution.dispatcher` | `euskera.evolution.integrators.dispatcher` |
-| `euskera.evolution.gravity.fft_backend` | `euskera.evolution.fft_backend` |
+| `euskara.evolution.evolut_routines` | `euskara.evolution.integrators.pkp` |
+| `euskara.evolution.absorbing_evolution` | `euskara.evolution.integrators.absorbing` |
+| `euskara.evolution.dispatcher` | `euskara.evolution.integrators.dispatcher` |
+| `euskara.evolution.gravity.fft_backend` | `euskara.evolution.fft_backend` |
 
 The four old module paths have been removed in the current `1.2.0rc2` working
 version. Update direct imports before using this checkout. The dispatcher's old
 module attributes have also been removed: import `pkp` or `absorbing` from
-`euskera.evolution.integrators` directly. Apply backend overrides to the canonical
+`euskara.evolution.integrators` directly. Apply backend overrides to the canonical
 modules. Three maintained absorber notebooks now use the canonical imports;
 their saved results and metadata were preserved. Numerical algorithms and
 public convenience calls are unchanged.
@@ -190,8 +198,8 @@ argument between `distDat` and `obj`;
 temporal values now come from a required keyword argument `time_plan`.
 Direct callers of `PKP`, `integrators.absorbing.evolve` and `run_evolution`
 should supply `TimePlan(dt=ht, num_steps=num_steps, save_every=its_per_save)`
-from `euskera.evolution.preparation`. The old `param` sequence is replaced by `params`, an `IntegratorParameters`
-instance imported from `euskera.evolution.integrators`:
+from `euskara.evolution.preparation`. The old `param` sequence is replaced by `params`, an `IntegratorParameters`
+instance imported from `euskara.evolution.integrators`:
 
 ```python
 params = IntegratorParameters(
@@ -208,7 +216,7 @@ Pass this object as the third positional argument, or as `params=params`.
 `sample_positions` contains a three-dimensional grid index per component,
 or `None` when frequency diagnostics are disabled.
 The former `fields = [phisp, psi, rho]` argument is now `state`, an
-`EvolutionState` imported from `euskera.evolution.integrators`:
+`EvolutionState` imported from `euskara.evolution.integrators`:
 
 ```python
 state = EvolutionState(psi=psi, rho=rho, phi=phisp)
@@ -220,7 +228,7 @@ updates and return `(rho, phi)`; this input object is not synchronized to the
 final state.
 
 The old `distDat` list is replaced by `grids`, an `EvolutionGrids` instance
-imported from `euskera.evolution.integrators`:
+imported from `euskara.evolution.integrators`:
 
 ```python
 grids = EvolutionGrids(
@@ -232,7 +240,7 @@ grids = EvolutionGrids(
 
 Pass it as the fourth positional argument or as `grids=grids`. These are
 references to the existing arrays; `kvec` remains a separate argument.
-The public `euskera.evolve` interface is unchanged.
+The public `euskara.evolve` interface is unchanged.
 
 New absorption metadata derives `gravity_boundary` from the prepared gravity
 solver. Earlier runs with isolated VGF may have recorded `periodic` in this
@@ -306,8 +314,8 @@ as selective output. Its existing selections and result fields remain supported.
 
 ## Radial mass: one density contract
 
-`euskera.massVal`, `euskera.observables.massVal` and the compatibility imports
-`euskera.tools.massVal` / `euskera.tools.tools.massVal` now refer to the **same
+`euskara.massVal`, `euskara.observables.massVal` and the compatibility imports
+`euskara.tools.massVal` / `euskara.tools.tools.massVal` now refer to the **same
 function**, defined in `observables/background_conserv_quant.py`. It integrates
 `sigtot` as density without squaring it. The separate amplitude-squaring
 implementation has been removed.
@@ -316,7 +324,7 @@ This is a deliberate correction to the root/tools API. If an old call passed a
 radial amplitude `s`, change it to:
 
 ```python
-mass = euskera.massVal(r, np.abs(s)**2)
+mass = euskara.massVal(r, np.abs(s)**2)
 ```
 
 If it already passed density, do **not** square it again. For independent field

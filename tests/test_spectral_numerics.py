@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from euskera.spectral import backgroundOper, cheb, chevQuant
-from euskera.spectral.blocks import linBlock
-from euskera.spectral.eigensolver import _eigenvalue_residuals, spectrum, LamJval
+from euskara.spectral import backgroundOper, cheb, chevQuant
+from euskara.spectral.blocks import linBlock
+from euskara.spectral.eigensolver import _eigenvalue_residuals, spectrum, LamJval
 
 
 def test_cheb_differentiates_a_quadratic():

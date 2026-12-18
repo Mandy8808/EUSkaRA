@@ -1,12 +1,12 @@
-"""Shared I/O for the didactic notebooks; all evolution is done by Euskera."""
+"""Shared I/O for the didactic notebooks; all evolution is done by EUSkaRA."""
 from contextlib import redirect_stdout
 from pathlib import Path
 from uuid import uuid4
 
 import numpy as np
 
-import euskera as eu
-from euskera.io import OutputConfig, SaveRule, estimate_resources, read_output
+import euskara as eu
+from euskara.io import OutputConfig, SaveRule, estimate_resources, read_output
 
 
 def radial_packet(profile, dr, position, velocity, phase=0.0, alpha=1.0):

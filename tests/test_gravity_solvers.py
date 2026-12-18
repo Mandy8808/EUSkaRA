@@ -3,10 +3,10 @@ import json
 import numpy as np
 import pytest
 from scipy.special import erf
-import euskera
-from euskera.evolution.gravity import GravityGrid, build_potential_solver
-from euskera.evolution.potential import Upotential
-from euskera.io import estimate_resources
+import euskara
+from euskara.evolution.gravity import GravityGrid, build_potential_solver
+from euskara.evolution.potential import Upotential
+from euskara.io import estimate_resources
 
 
 def gaussian_case(n, length=12.):
@@ -165,18 +165,18 @@ def test_vgf_fftw_preparation_and_plan_lifetime(monkeypatch, backend):
 @pytest.mark.parametrize('scheme', [None, 'symmetric', 'post_step'])
 @pytest.mark.filterwarnings('ignore:Absorbing transition')
 def test_saved_vgf_potential_matches_evolved_density(tmp_path, scheme):
-    cfg = euskera.EvolutionConfig(resol=6, gridlength=4, tmax=.04,
+    cfg = euskara.EvolutionConfig(resol=6, gridlength=4, tmax=.04,
         potential_boundary='isolated', potential_solver='vgf', cmass=.1,
         absorber_enabled=scheme is not None, absorber_width=1.5 if scheme else None,
         absorber_strength=.4, absorber_scheme=scheme or 'symmetric')
-    euskera.evolve({'gaussian_function': [{'positions_gaussiana': [0., 0., 0.],
+    euskara.evolve({'gaussian_function': [{'positions_gaussiana': [0., 0., 0.],
         'sigma': [.5, .5, .5], 'amplitude': 1.}]}, evolution_config=cfg,
-        output_config=euskera.OutputConfig(address=str(tmp_path), save_number=2,
-            rules=[euskera.SaveRule('volume', ['rho', 'phi', 'psi'])]),
-        diagnostics_config=euskera.DiagnosticsConfig(Numb_Part=True, Energ=True))
-    density = euskera.read_output(tmp_path, 'volume_rho')['data']
-    potential = euskera.read_output(tmp_path, 'volume_phi')['data']
-    fields = euskera.read_output(tmp_path, 'volume_psi')['data']
+        output_config=euskara.OutputConfig(address=str(tmp_path), save_number=2,
+            rules=[euskara.SaveRule('volume', ['rho', 'phi', 'psi'])]),
+        diagnostics_config=euskara.DiagnosticsConfig(Numb_Part=True, Energ=True))
+    density = euskara.read_output(tmp_path, 'volume_rho')['data']
+    potential = euskara.read_output(tmp_path, 'volume_phi')['data']
+    fields = euskara.read_output(tmp_path, 'volume_psi')['data']
     solver = build_potential_solver(GravityGrid(6, 4.), boundary='isolated')
     x = (np.arange(6)-3+.5)*4/6
     r = np.sqrt(x[:, None, None]**2+x[None, :, None]**2+x[None, None, :]**2)
@@ -198,14 +198,14 @@ def test_isolated_memory_budget_includes_preparation():
 
 def test_vgf_memory_budget_rejects_before_model_allocation(tmp_path, monkeypatch):
     periodic = estimate_resources({'resol': 16})
-    monkeypatch.setattr(euskera.Models, 'call_model',
+    monkeypatch.setattr(euskara.Models, 'call_model',
                         lambda *a, **k: pytest.fail('model allocated before memory check'))
     with pytest.raises(ValueError, match='max_memory_bytes'):
-        euskera.evolve({'gaussian_function': [{'positions_gaussiana': [0., 0., 0.],
+        euskara.evolve({'gaussian_function': [{'positions_gaussiana': [0., 0., 0.],
             'sigma': [1., 1., 1.], 'amplitude': 1.}]},
             simulation_parameters_update={'resol': 16, 'potential_boundary': 'isolated',
                                           'potential_solver': 'vgf'},
-            output_config=euskera.OutputConfig(address=str(tmp_path/'run'),
+            output_config=euskara.OutputConfig(address=str(tmp_path/'run'),
                 max_memory_bytes=periodic.working_memory_bytes+1))
     assert not (tmp_path/'run').exists()
 
@@ -215,15 +215,15 @@ def test_vgf_memory_budget_rejects_before_model_allocation(tmp_path, monkeypatch
     dict(potential_solver='james'), dict(potential_backend='invalid')])
 def test_invalid_solver_selection(kwargs):
     with pytest.raises(ValueError):
-        euskera.EvolutionConfig(**kwargs)
+        euskara.EvolutionConfig(**kwargs)
 
 
 @pytest.mark.parametrize('backend', ['numpy', 'pyfftw'])
 @pytest.mark.parametrize('n', [5, 6])
 def test_periodic_legacy_plans_and_prepared_solver_compatibility(monkeypatch, backend, n):
     """Both entry points retain supplied k², plan reuse and return contracts."""
-    from euskera.evolution import potential
-    from euskera.core.grids import KGrid, RealGrid
+    from euskara.evolution import potential
+    from euskara.core.grids import KGrid, RealGrid
     if backend == 'pyfftw':
         fftw = pytest.importorskip('pyfftw')
     monkeypatch.setattr(potential, 'pyfftwOpt', backend == 'pyfftw')

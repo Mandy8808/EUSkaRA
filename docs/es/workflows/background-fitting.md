@@ -6,7 +6,7 @@
 
 Fitting parte de una solución numérica o vector inicial y corrige incógnitas
 para satisfacer condiciones en la frontera exterior. Es distinto de shooting.
-La implementación está en [fitting.py](../../../euskera/backgrounds/fitting.py).
+La implementación está en [fitting.py](../../../euskara/backgrounds/fitting.py).
 
 ```mermaid
 flowchart LR

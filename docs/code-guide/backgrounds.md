@@ -28,14 +28,14 @@ flowchart TD
 
 | Stage | Source and function | Data contract |
 | --- | --- | --- |
-| Radial equations | [systems.py](../../euskera/backgrounds/systems.py), `systemMultifrequency` | `y` has length `4*C`: alternating `f_i, df_i` for all fields, then alternating `u_i, du_i`. `arg=(C, LambT, gamma)`; returns derivatives in the same order. For multiple fields `gamma=0`. |
-| Single-field RHS | [systems.py](../../euskera/backgrounds/systems.py), `system` | State `[f, df, u, du]`; `arg=(sumpComp, LambT, gamma)`, where `sumpComp` is supplied density, not a field count. Uses a regular-origin branch at `r=0`. |
-| Shooting orchestration | [solvers.py](../../euskera/backgrounds/solvers.py), `MultFreq_solveG2` | `Ini0` has `3*C` entries: alternating `f_i, df_i`, then `du_i`; `Uintrs` contains `C` two-endpoint brackets for `u_i(0)`. Returns `(u0, radius, amplitude_events)` or `None` on loop exhaustion. Event counts and a narrowed bracket must still be checked. |
-| Bracket helpers | [shooting.py](../../euskera/backgrounds/shooting.py), `shoot`, `identify`, `freq_shoot` | `shoot` takes a midpoint. Event arrays alternate amplitude zeros and derivative zeros. `identify` selects a field; `freq_shoot` returns a new interval and event radius. These helpers do not integrate the ODE. |
-| Boundary correction | [fitting.py](../../euskera/backgrounds/fitting.py), `fitting` | Corrects unknown entries of an augmented initial vector using sensitivity equations and boundary masks. Returns the corrected vector; see [fitting workflow](../workflows/background-fitting.md) for mask semantics. |
-| Dense sampling | [profiles.py](../../euskera/backgrounds/profiles.py), `profilesFromSolut` | Integrates supplied central values and returns a nine-element tuple described below. Does not call shooting. |
-| Tail construction | [asymptotics.py](../../euskera/backgrounds/asymptotics.py) | Problem-dependent profile extension; choose the single/multiple-field function and check its normalization and matching radius in the research example. |
-| Radial observables | [background_conserv_quant.py](../../euskera/observables/background_conserv_quant.py), `massVal`, `energEng` | Consume radial samples and density, with the selected `gamma` convention. No files are written. |
+| Radial equations | [systems.py](../../euskara/backgrounds/systems.py), `systemMultifrequency` | `y` has length `4*C`: alternating `f_i, df_i` for all fields, then alternating `u_i, du_i`. `arg=(C, LambT, gamma)`; returns derivatives in the same order. For multiple fields `gamma=0`. |
+| Single-field RHS | [systems.py](../../euskara/backgrounds/systems.py), `system` | State `[f, df, u, du]`; `arg=(sumpComp, LambT, gamma)`, where `sumpComp` is supplied density, not a field count. Uses a regular-origin branch at `r=0`. |
+| Shooting orchestration | [solvers.py](../../euskara/backgrounds/solvers.py), `MultFreq_solveG2` | `Ini0` has `3*C` entries: alternating `f_i, df_i`, then `du_i`; `Uintrs` contains `C` two-endpoint brackets for `u_i(0)`. Returns `(u0, radius, amplitude_events)` or `None` on loop exhaustion. Event counts and a narrowed bracket must still be checked. |
+| Bracket helpers | [shooting.py](../../euskara/backgrounds/shooting.py), `shoot`, `identify`, `freq_shoot` | `shoot` takes a midpoint. Event arrays alternate amplitude zeros and derivative zeros. `identify` selects a field; `freq_shoot` returns a new interval and event radius. These helpers do not integrate the ODE. |
+| Boundary correction | [fitting.py](../../euskara/backgrounds/fitting.py), `fitting` | Corrects unknown entries of an augmented initial vector using sensitivity equations and boundary masks. Returns the corrected vector; see [fitting workflow](../workflows/background-fitting.md) for mask semantics. |
+| Dense sampling | [profiles.py](../../euskara/backgrounds/profiles.py), `profilesFromSolut` | Integrates supplied central values and returns a nine-element tuple described below. Does not call shooting. |
+| Tail construction | [asymptotics.py](../../euskara/backgrounds/asymptotics.py) | Problem-dependent profile extension; choose the single/multiple-field function and check its normalization and matching radius in the research example. |
+| Radial observables | [background_conserv_quant.py](../../euskara/observables/background_conserv_quant.py), `massVal`, `energEng` | Consume radial samples and density, with the selected `gamma` convention. No files are written. |
 
 `profilesFromSolut` has two input layouts:
 
@@ -70,8 +70,8 @@ sequence use the [background notebooks](../../notebooks/backgrounds/).
 
 ```python
 import numpy as np
-from euskera.backgrounds import profilesFromSolut
-from euskera.observables import massVal
+from euskara.backgrounds import profilesFromSolut
+from euskara.observables import massVal
 
 # One field: select central amplitude/potential and a short radial interval.
 seed = (0.5, 1.0, 0, 0.0, [], None, "RK45", 1e-8, 1e-10, 0.0)

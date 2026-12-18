@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
 
-from euskera.backgrounds.fitting import algebSyst, fitting
-from euskera.backgrounds.systems import systemMultFreqTot
+from euskara.backgrounds.fitting import algebSyst, fitting
+from euskara.backgrounds.systems import systemMultFreqTot
 
 
 @pytest.mark.parametrize("active", [None, [True, True]])

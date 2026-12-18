@@ -35,7 +35,7 @@ def local_targets(path: Path, source: str, root: Path):
     for target in LINKS.findall(FENCES.sub('', source)):
         parsed = urlsplit(target)
         if parsed.netloc == 'github.com':
-            prefix = '/Mandy8808/Euskera/'
+            prefix = '/Mandy8808/EUSkaRA/'
             if not parsed.path.startswith(prefix):
                 continue
             match = re.fullmatch(r'(?:blob|tree)/main/(.+)', parsed.path[len(prefix):])

@@ -1,16 +1,21 @@
-<a id="euskera-documentation"></a>
+<a id="euskara-documentation"></a>
 
-# Documentación de Euskera
+# Documentación de EUSkaRA
 
 [English](../index.md) · **Español**
 
-Euskera conecta fondos estacionarios, sus perturbaciones lineales y su evolución
-tridimensional. Elige la tarea científica; cada área enlaza ejemplos prácticos,
-teoría, métodos numéricos e implementación.
+EUSkaRA conecta los fondos estacionarios, sus perturbaciones lineales y su
+evolución tridimensional.
+
+El nombre `EUSkaRA` proviene de **E**volution of **U**ltralight **S**elf-gravitating
+fields using a ***k***-space **a**nd **R**eal-space **A**lgorithm. El esquema
+de evolución aplica el paso cinético en el espacio de Fourier y el paso de
+potencial en el espacio real. El acrónimo también rinde homenaje a la lengua
+vasca, que sus hablantes llaman *euskara*.
 
 <div class="landing-visual">
 
-![Montaje histórico de visualizaciones de Euskera](../../galleries/encabezado.png)
+![Montaje histórico de visualizaciones de EUSkaRA](../../galleries/encabezado.png)
 
 *Campos, potenciales y perfiles: una muestra visual de la galería histórica.*
 
@@ -18,7 +23,7 @@ teoría, métodos numéricos e implementación.
 
 <div class="landing-actions">
 
-[Primera simulación](quickstart.md) · [Entender el código](code-guide/index.md) · [Extender Euskera](code-guide/extensions.md)
+[Primera simulación](quickstart.md) · [Entender el código](code-guide/index.md) · [Extender EUSkaRA](code-guide/extensions.md)
 
 </div>
 
@@ -82,7 +87,7 @@ Configuración con polarización circular.
 
 La [guía de código](code-guide/index.md) recorre los tres pipelines, sus contratos
 de arreglos y puntos de extensión, con ejemplos pequeños ejecutables.
-El [manual matemático](../../references/Euskera_manual.pdf) explica ecuaciones y
+El [manual matemático](../../references/EUSkaRA_manual.pdf) explica ecuaciones y
 convenciones en español. Consulta [normalizaciones y verificación](theory/conventions.md)
 y las [fuentes y generación de PDF](../../references/README.es.md).
 

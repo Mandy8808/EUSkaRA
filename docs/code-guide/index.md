@@ -1,4 +1,4 @@
-# Understanding and extending Euskera
+# Understanding and extending EUSkaRA
 
 **English** · [Español](../es/code-guide/index.md)
 
@@ -39,7 +39,7 @@ Use the dimensionless/code units of the selected scientific problem. The API
 does not attach units or convert physical inputs. See the scientific sections
 for normalization and scaling; do not infer equality of background and evolution
 couplings solely from similar parameter names.
-The [mathematical manual](../../references/Euskera_manual_en.pdf) derives these
+The [mathematical manual](../../references/EUSkaRA_manual_en.pdf) derives these
 conventions and the radial-to-evolution conversion; its
 [verification guide](../theory/conventions.md) links the numerical checks.
 
@@ -59,7 +59,7 @@ Neither automatically supplies a conversion to a physical mass unit.
 Each walkthrough links the implementation responsible for a stage, states the
 important return contracts and contains one complete small Python example.
 From the repository root, execute the examples with the interpreter where
-Euskera is installed:
+EUSkaRA is installed:
 
 ```bash
 conda run -n ciencia python scripts/run_code_guide.py

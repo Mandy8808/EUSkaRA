@@ -4,7 +4,7 @@ import ast
 import importlib
 from pathlib import Path
 
-import euskera.backgrounds as canonical
+import euskara.backgrounds as canonical
 
 
 def test_background_canonical_modules_export_public_symbols():
@@ -16,23 +16,23 @@ def test_background_canonical_modules_export_public_symbols():
         "profiles",
         "fitting",
     ):
-        module = importlib.import_module(f"euskera.backgrounds.{module_name}")
+        module = importlib.import_module(f"euskara.backgrounds.{module_name}")
         assert module.__all__
         assert all(hasattr(module, name) for name in module.__all__)
 
 
 def test_background_import_graph_has_no_cycles():
-    root = Path(__file__).parents[1] / "euskera" / "backgrounds"
+    root = Path(__file__).parents[1] / "euskara" / "backgrounds"
     graph = {}
     for path in root.glob("*.py"):
-        module = f"euskera.backgrounds.{path.stem}"
+        module = f"euskara.backgrounds.{path.stem}"
         tree = ast.parse(path.read_text())
         deps = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.level:
                 target = node.module or ""
                 if target in {"systems", "shooting", "solvers", "asymptotics", "profiles", "fitting"}:
-                    deps.add(f"euskera.backgrounds.{target}")
+                    deps.add(f"euskara.backgrounds.{target}")
         graph[module] = deps
 
     visiting, visited = set(), set()

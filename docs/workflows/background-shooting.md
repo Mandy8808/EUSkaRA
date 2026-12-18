@@ -33,7 +33,7 @@ boundary-value method described in
 Relevant modules:
 
 ```python
-from euskera.backgrounds import profiles, shooting, systems
+from euskara.backgrounds import profiles, shooting, systems
 ```
 
 After a profile is constructed, use the background observables and plotting

@@ -7,7 +7,7 @@ solution or an initial parameter vector and corrects unknown initial values so
 that selected conditions are satisfied at the outer boundary.
 
 The implementation is in
-[`euskera.backgrounds.fitting`](../../euskera/backgrounds/fitting.py).
+[`euskara.backgrounds.fitting`](../../euskara/backgrounds/fitting.py).
 
 ```mermaid
 flowchart LR

@@ -44,13 +44,13 @@ portable navigation equivalent when a viewer does not support diagram links.
 
 | Routine | Role | Implementation |
 | --- | --- | --- |
-| `system` | Radial differential equations | [Source](../../euskera/backgrounds/systems.py#L7) |
-| `freq_shoot` | Frequency search | [Source](../../euskera/backgrounds/shooting.py#L20) |
-| `profilesFromSolut` | Extract profile data | [Source](../../euskera/backgrounds/profiles.py#L7) |
-| `fitting` | Boundary correction | [Source](../../euskera/backgrounds/fitting.py#L5) |
-| `extend` | Extend the profile | [Source](../../euskera/backgrounds/asymptotics.py#L65) |
-| `massVal` | Radial mass integral | [Source](../../euskera/observables/background_conserv_quant.py#L58) |
-| `energEng` | Energy eigenvalue | [Source](../../euskera/observables/background_conserv_quant.py#L11) |
+| `system` | Radial differential equations | [Source](../../euskara/backgrounds/systems.py#L7) |
+| `freq_shoot` | Frequency search | [Source](../../euskara/backgrounds/shooting.py#L20) |
+| `profilesFromSolut` | Extract profile data | [Source](../../euskara/backgrounds/profiles.py#L7) |
+| `fitting` | Boundary correction | [Source](../../euskara/backgrounds/fitting.py#L5) |
+| `extend` | Extend the profile | [Source](../../euskara/backgrounds/asymptotics.py#L65) |
+| `massVal` | Radial mass integral | [Source](../../euskara/observables/background_conserv_quant.py#L58) |
+| `energEng` | Energy eigenvalue | [Source](../../euskara/observables/background_conserv_quant.py#L11) |
 
 ## Physical quantities: definition and calculation
 

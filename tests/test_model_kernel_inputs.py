@@ -7,9 +7,9 @@ import pytest
 from numba import get_num_threads, set_num_threads
 from numba.core.errors import NumbaPendingDeprecationWarning
 
-from euskera.models.soliton_model import build_soliton
-from euskera.models.ell_model import build_ell
-from euskera.models.proca_model import build_proca
+from euskara.models.soliton_model import build_soliton
+from euskara.models.ell_model import build_ell
+from euskara.models.proca_model import build_proca
 
 
 @pytest.mark.parametrize('builder', ['soliton', 'ell', 'proca'])

@@ -19,7 +19,7 @@ the field alone does not remove gravitational images.
 
 ## How the original evolution advances a step
 
-For each component, Euskera evolves
+For each component, EUSkaRA evolves
 
 $$
 i\partial_t\psi_a=\left[-\frac12\nabla^2+V[\rho]\right]\psi_a,
@@ -184,7 +184,7 @@ P(h/2) → K(h) → update density/potential → P(h/2)
        → A(h) → update density/potential → state at t + h
 ```
 
-This follows the placement of the mask in WaveDM.jl's algorithm 1. Euskera also
+This follows the placement of the mask in WaveDM.jl's algorithm 1. EUSkaRA also
 updates density and potential after the mask so that diagnostics and saved fields
 refer to the damped state. This route makes two potential-solver calls per step.
 It is provided for comparison; its generally first-order splitting error is
@@ -208,7 +208,7 @@ The profile determines **where and how strongly** the field is damped. The
 temporal scheme determines **when** damping acts within each step. They are
 independent configuration choices and share one profile module, `absorber.py`.
 
-Euskera uses a cell-centred cubic box of side $L=\mathtt{gridlength}$:
+EUSkaRA uses a cell-centred cubic box of side $L=\mathtt{gridlength}$:
 
 $$
 x_i=-L/2+(i+1/2)\Delta x,\qquad \Delta x=L/N.
@@ -260,7 +260,7 @@ $$
 
 Here $w$ is the **actual layer width measured inward from each face**. Damping
 is exactly zero in the interior cube $|x|,|y|,|z|\le L/2-w$. The joined profile
-is $C^2$. This is Euskera's comparison profile, not the WaveDM formula.
+is $C^2$. This is EUSkaRA's comparison profile, not the WaveDM formula.
 
 ```python
 def side(u):
@@ -277,10 +277,10 @@ full simulation time.
 
 ## Enabling the option
 
-Pass an `EvolutionConfig` through the existing `euskera.evolve` interface:
+Pass an `EvolutionConfig` through the existing `euskara.evolve` interface:
 
 ```python
-from euskera import EvolutionConfig
+from euskara import EvolutionConfig
 
 config = EvolutionConfig(
     gridlength=40.0, resol=256, tmax=10.0,
@@ -290,7 +290,7 @@ config = EvolutionConfig(
     absorber_width=2.0,
     absorber_strength=1.0,
 )
-# euskera.evolve(model_parameters, evolution_config=config, ...)
+# euskara.evolve(model_parameters, evolution_config=config, ...)
 ```
 
 These values illustrate the API; they are not calibrated for a particular
@@ -340,15 +340,15 @@ flowchart TD
 
 | Module | Responsibility |
 | --- | --- |
-| [config.py](../../euskera/evolution/config.py) | Validate and serialize evolution settings. |
-| [evolve.py](../../euskera/evolution/evolve.py) | Prepare the absorber, initial masses, metadata and balance writer. |
-| [integrators/dispatcher.py](../../euskera/evolution/integrators/dispatcher.py) | Select the evolution route once per run. |
-| [integrators/pkp.py](../../euskera/evolution/integrators/pkp.py) | Original combined-kick `PKP` implementation, numerically unchanged. |
-| [absorber.py](../../euskera/evolution/absorber.py) | Both rates, precomputed factors and application of damping. |
-| [integrators/absorbing.py](../../euskera/evolution/integrators/absorbing.py) | Both temporal schemes, completed steps and output scheduling. |
-| [absorption.py](../../euskera/io/absorption.py) | Incremental CSV mass balance. |
-| [provenance.py](../../euskera/io/provenance.py) | Effective run metadata. |
-| [planning.py](../../euskera/io/planning.py) | Additional memory and storage estimates. |
+| [config.py](../../euskara/evolution/config.py) | Validate and serialize evolution settings. |
+| [evolve.py](../../euskara/evolution/evolve.py) | Prepare the absorber, initial masses, metadata and balance writer. |
+| [integrators/dispatcher.py](../../euskara/evolution/integrators/dispatcher.py) | Select the evolution route once per run. |
+| [integrators/pkp.py](../../euskara/evolution/integrators/pkp.py) | Original combined-kick `PKP` implementation, numerically unchanged. |
+| [absorber.py](../../euskara/evolution/absorber.py) | Both rates, precomputed factors and application of damping. |
+| [integrators/absorbing.py](../../euskara/evolution/integrators/absorbing.py) | Both temporal schemes, completed steps and output scheduling. |
+| [absorption.py](../../euskara/io/absorption.py) | Incremental CSV mass balance. |
+| [provenance.py](../../euskara/io/provenance.py) | Effective run metadata. |
+| [planning.py](../../euskara/io/planning.py) | Additional memory and storage estimates. |
 
 The main internal interfaces are:
 
@@ -391,7 +391,7 @@ The `update_potential` adapter returns `(rho, phi)`, reversing the existing
 or legacy FFT plans.
 The callback also allows free-wave tests with zero potential without adding a
 new public physics option. Both evolution loops return `(rho, phi)` to the
-coordinator; the public `euskera.evolve` return value remains `None`.
+coordinator; the public `euskara.evolve` return value remains `None`.
 
 ## What is saved and how mass is accounted for
 
@@ -547,7 +547,7 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
-from euskera import read_output
+from euskara import read_output
 
 run = Path("runs/my_absorbing_run")
 metadata = json.loads((run / "run_metadata.json").read_text())
@@ -638,7 +638,7 @@ establish a preferred profile for all physical systems.
 
 ## References
 
-- [Meng and Dong, WaveDM.jl (2026)](https://arxiv.org/pdf/2606.25026): equation 22 supplies the tanh mask; algorithm 1 places it after the conservative step. The symmetric placement and polynomial alternative are Euskera choices.
+- [Meng and Dong, WaveDM.jl (2026)](https://arxiv.org/pdf/2606.25026): equation 22 supplies the tanh mask; algorithm 1 places it after the conservative step. The symmetric placement and polynomial alternative are EUSkaRA choices.
 - [Strang, On the Construction and Comparison of Difference Schemes (1968)](https://doi.org/10.1137/0705041): symmetric operator composition.
 - [Li, Hui and Bryan, Numerical and Perturbative Computations of the Fuzzy Dark Matter Model (2018)](https://arxiv.org/pdf/1810.01915): wave-dynamics numerics and resolution requirements.
 
@@ -662,7 +662,7 @@ only within the same box because the periodic potential gauge changes with box
 size. The radial initial profile need not be an exact equilibrium of the finite
 periodic discretization; the undamped run measures its baseline drift.
 
-The two calibration notebooks above have reduced `EUSKERA_SMOKE_TEST=1` runs and are discovered by the
+The two calibration notebooks above have reduced `EUSKARA_SMOKE_TEST=1` runs and are discovered by the
 existing workflow notebook runner. Passing the smoke run verifies execution and
 mass accounting, not physical accuracy. Use the normal sweeps and refine them
 for the intended experiment before selecting parameters.
@@ -739,7 +739,7 @@ config = EvolutionConfig(
 
 Reflection and changes to the object require reference data; a single run cannot
 reliably infer them from total absorbed mass. The reusable
-[assessment module](../../euskera/observables/absorption_validation.py) compares
+[assessment module](../../euskara/observables/absorption_validation.py) compares
 measured metrics with editable defaults:
 
 | Metric | Default advisory limit | Definition |
@@ -758,7 +758,7 @@ quantities. No default threshold is imposed on total absorbed mass, which may
 include substantial physical radiation.
 
 ```python
-from euskera.observables import AbsorptionTolerances, assess_absorption
+from euskara.observables import AbsorptionTolerances, assess_absorption
 
 limits = AbsorptionTolerances(core_mass_change=0.005, core_phase_error_rad=None)
 report = assess_absorption({"core_mass_change": 0.02}, limits)
@@ -769,7 +769,7 @@ Rows have `metric`, `value`, `limit` and `status`. The statuses are
 `within_limit`, `warning`, `nonfinite`, `not_measured` and `disabled`.
 Missing measurements are not treated as passing. Assessment does not modify
 fields or retune parameters. Standard Python warning filters still apply; a
-user's `-W error` policy can turn warnings into exceptions, but Euskera does not
+user's `-W error` policy can turn warnings into exceptions, but EUSkaRA does not
 install that policy.
 
 The [warning-analysis notebook](../../notebooks/workflows/absorber_warning_analysis.ipynb)

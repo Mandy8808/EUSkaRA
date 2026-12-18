@@ -16,9 +16,9 @@ automatically introduce a new observable, evolution term or storage format.
 
 ## Add an initial model
 
-1. Implement the model in `euskera/models/`, following the
-   [Gaussian model](../../euskera/models/gaussiana_model.py) for analytic fields
-   or the [soliton model](../../euskera/models/soliton_model.py) for sampled profiles.
+1. Implement the model in `euskara/models/`, following the
+   [Gaussian model](../../euskara/models/gaussiana_model.py) for analytic fields
+   or the [soliton model](../../euskara/models/soliton_model.py) for sampled profiles.
    Its constructor receives the aggregated dictionary created by
    `update_parameters`, not the original list of contribution dictionaries.
    Every parameter value in that aggregated dictionary is a list across contributions.
@@ -29,7 +29,7 @@ automatically introduce a new observable, evolution term or storage format.
    Reject supplying only one. Return density from the complete updated wave,
    including interference within a component. See [array contracts](evolution.md).
 3. Add one `ModelDefinition` to `MODEL_DEFINITIONS` in
-   [registry.py](../../euskera/models/registry.py), with its constructor,
+   [registry.py](../../euskara/models/registry.py), with its constructor,
    `parameter_types`, `validate_configuration` and, when appropriate,
    `required_parameters` and `validate_evolution`. Use a lowercase canonical name.
    `Models`, `dict_type` and evolution validation consult this definition;
@@ -58,7 +58,7 @@ automatically introduce a new observable, evolution term or storage format.
    model, composition in both orders, its own validators and an end-to-end run.
 
 `ModelDefinition` and `MODEL_DEFINITIONS` are advanced exports from
-`euskera.models`. The supported development recipe is to add a source definition
+`euskara.models`. The supported development recipe is to add a source definition
 and restart/reimport the package, not to hot-swap models during a running
 simulation. The legacy `models.models.MODEL_REGISTRY` constructor dictionary is
 derived at import; it preserves constructor overrides for known names but is
@@ -71,7 +71,7 @@ nonlinear interaction must also define its time update and observables.
 ### Shared allocation and radial shape checks
 
 The four built-in model classes delegate zero-field allocation to
-[internal initialization helpers](../../euskera/models/_initialization.py).
+[internal initialization helpers](../../euskara/models/_initialization.py).
 Their `initialize_wavefunction` methods retain backend selection: NumPy allocates
 ordinary arrays and pyFFTW allocates aligned arrays. A scratch field has shape
 `(N,N,N)`; a field with C components has shape `(C,N,N,N)`. Each call owns a fresh
@@ -126,7 +126,7 @@ and treat Numba's pending-deprecation warnings as errors.
 ## Add an observable or diagnostic
 
 For a quantity calculated from saved data, first implement a pure function in
-`euskera/observables/` or the analysis layer. Specify axes, units, output shape,
+`euskara/observables/` or the analysis layer. Specify axes, units, output shape,
 required coordinates and whether the quantity consumes amplitude or density.
 Expose it at the intended [API level](../api-policy.md), and show a saved-run
 example. This route needs no change to integration or storage formats.
@@ -135,13 +135,13 @@ For a quantity recorded during evolution, also connect these consumers:
 
 | Consumer | Required change |
 | --- | --- |
-| [DiagnosticsConfig](../../euskera/observables/config.py) | Add and validate the enable flag; preserve old defaults. |
-| [Conserv](../../euskera/observables/simulation_conserv_quant.py) | Add the calculation and its evaluation context; document numeric shape and component order. |
-| [compute_sample_diagnostics](../../euskera/evolution/diagnostics.py) | Preserve ordered classic values and named scheduled values. Use current synchronized arrays and the prepared FFT plans. |
-| [SaveRule](../../euskera/io/schedule.py), [OutputSchedule](../../euskera/io/selected_output.py) | Extend diagnostic allowlists and selection flags; a rule must also have its diagnostic enabled. |
-| [save_data.py](../../euskera/io/save_data.py) | Extend accepted diagnostic names and `_diagnostic_datasets` numeric encoding for NPZ/HDF5. |
-| [reading.py](../../euskera/io/reading.py) | Map the diagnostic to stable numeric dataset names; keep historical readers working. |
-| [planning.py](../../euskera/io/planning.py) | Account for saved bytes per diagnostic sample and any additional work arrays. |
+| [DiagnosticsConfig](../../euskara/observables/config.py) | Add and validate the enable flag; preserve old defaults. |
+| [Conserv](../../euskara/observables/simulation_conserv_quant.py) | Add the calculation and its evaluation context; document numeric shape and component order. |
+| [compute_sample_diagnostics](../../euskara/evolution/diagnostics.py) | Preserve ordered classic values and named scheduled values. Use current synchronized arrays and the prepared FFT plans. |
+| [SaveRule](../../euskara/io/schedule.py), [OutputSchedule](../../euskara/io/selected_output.py) | Extend diagnostic allowlists and selection flags; a rule must also have its diagnostic enabled. |
+| [save_data.py](../../euskara/io/save_data.py) | Extend accepted diagnostic names and `_diagnostic_datasets` numeric encoding for NPZ/HDF5. |
+| [reading.py](../../euskara/io/reading.py) | Map the diagnostic to stable numeric dataset names; keep historical readers working. |
+| [planning.py](../../euskara/io/planning.py) | Account for saved bytes per diagnostic sample and any additional work arrays. |
 
 Verify the initial sample and evolved samples, classic and selective output,
 NPZ and HDF5, disabled behavior, and selective diagnostic cadence. Check an
@@ -167,14 +167,14 @@ whether an old writer is eventually retired.
 
 ## Add a gravity solver or stepping method
 
-A gravity solver follows [PotentialSolver](../../euskera/evolution/gravity/base.py):
+A gravity solver follows [PotentialSolver](../../euskara/evolution/gravity/base.py):
 `solve(rho)` consumes total real density `(N,N,N)` and returns an owned float64
 potential of the same shape, solving `laplacian(phi)=4*pi*rho`. Instances reuse
 preparation and FFT plans but are not thread safe. External potentials are added
 by `Upotential`, not folded into the self-gravity solver.
 
 Register a boundary/method pair in
-[gravity/factory.py](../../euskera/evolution/gravity/factory.py), define `auto`
+[gravity/factory.py](../../euskara/evolution/gravity/factory.py), define `auto`
 selection if applicable, and review configuration validation, resource estimates
 and provenance. Test against an independent reference with the same boundary
 condition and test both integration routes. Use the
@@ -199,9 +199,9 @@ adapter. A new equation may need its own sampler or a deliberately designed
 generalization. Keep reduced/physical amplitude conventions explicit.
 
 For a spectral polarization, add its block construction in
-[blocks.py](../../euskera/spectral/blocks.py), the validation, builder selection,
+[blocks.py](../../euskara/spectral/blocks.py), the validation, builder selection,
 `extras` arguments and placement pattern in
-[eigensolver.py](../../euskera/spectral/eigensolver.py). The current assembly
+[eigensolver.py](../../euskara/spectral/eigensolver.py). The current assembly
 assumes three pairs of sectors and a `6*(N-1)` matrix. A different number of
 fields/sectors requires changing that assembly contract, not only adding a name.
 Verify block dimensions, an independently solvable limit, aligned eigenvectors

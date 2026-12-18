@@ -8,7 +8,7 @@ def check_release(root):
     project = (root / "pyproject.toml").read_text().split("[project]\n", 1)[1]
     project = project.split("\n[", 1)[0]
     version = re.search(r'^version = "([^"]+)"$', project, re.MULTILINE).group(1)
-    module = ast.parse((root / "euskera/__init__.py").read_text())
+    module = ast.parse((root / "euskara/__init__.py").read_text())
     runtime_version = next(
         ast.literal_eval(node.value)
         for node in module.body

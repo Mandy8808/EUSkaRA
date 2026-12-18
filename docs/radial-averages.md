@@ -2,7 +2,7 @@
 
 **English** · [Español](es/radial-averages.md)
 
-Use `angular_average` and `temporal_average` from `euskera.observables`
+Use `angular_average` and `temporal_average` from `euskara.observables`
 (or the package root) to turn full Cartesian density snapshots into radial
 profiles and a time-averaged profile. See the
 [visualization guide](visualization.md), [API guide](api.md),
@@ -79,8 +79,8 @@ For [selective output](selective-output.md), save full density volumes using
 
 ```python
 import numpy as np
-from euskera.io import read_output
-from euskera.observables import angular_average, temporal_average
+from euskara.io import read_output
+from euskara.observables import angular_average, temporal_average
 
 saved = read_output("runs/my_simulation", "volume_rho", last=100)
 coordinates = saved["coordinates"]

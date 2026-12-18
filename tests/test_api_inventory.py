@@ -21,14 +21,14 @@ def test_package_export_lists_are_explicit_unique_and_control_wildcard_imports()
 
 
 def test_visualization_does_not_reexport_external_plotting_libraries():
-    module = importlib.import_module('euskera.visualization')
+    module = importlib.import_module('euskara.visualization')
     for name, obj in vars(module).items():
         if name.startswith('_'):
             continue
         if inspect.ismodule(obj):
-            assert obj.__name__.startswith('euskera.'), name
+            assert obj.__name__.startswith('euskara.'), name
         elif callable(obj):
-            assert obj.__module__.startswith('euskera.'), name
+            assert obj.__module__.startswith('euskara.'), name
 
 
 def test_inventory_exports_match_actual_package_objects():
@@ -52,7 +52,7 @@ def test_inventory_exports_match_actual_package_objects():
 
 def test_notebook_imports_carry_across_cells_without_counting_unused_imports(tmp_path, monkeypatch):
     monkeypatch.setattr(audit, 'ROOT', tmp_path)
-    package = tmp_path / 'euskera'
+    package = tmp_path / 'euskara'
     package.mkdir()
     (package / '__init__.py').write_text('from .impl import used, unused\n__all__ = ["used", "unused"]\n')
     (package / 'impl.py').write_text('def used(): pass\ndef unused(): pass\n')
@@ -60,21 +60,21 @@ def test_notebook_imports_carry_across_cells_without_counting_unused_imports(tmp
     notebooks.mkdir()
     path = notebooks / 'example.ipynb'
     path.write_text(json.dumps({'cells': [
-        {'cell_type': 'code', 'source': ['import euskera as eu\n']},
+        {'cell_type': 'code', 'source': ['import euskara as eu\n']},
         {'cell_type': 'code', 'source': ['eu.used()\n']},
     ]}))
     modules, definitions, _, _, resolve = audit.inspect_sources()
     refs, skipped = audit.references(modules, definitions, resolve)
     assert skipped == []
-    assert refs['euskera.impl.used']['notebooks'] == {'notebooks/example.ipynb cell 1'}
-    assert not refs['euskera.impl.unused']['notebooks']
+    assert refs['euskara.impl.used']['notebooks'] == {'notebooks/example.ipynb cell 1'}
+    assert not refs['euskara.impl.unused']['notebooks']
 
 
 def test_duplicate_definition_uses_last_binding_and_records_both_locations(tmp_path, monkeypatch):
     monkeypatch.setattr(audit, 'ROOT', tmp_path)
-    package = tmp_path / 'euskera'
+    package = tmp_path / 'euskara'
     package.mkdir()
     (package / 'impl.py').write_text('def repeated(): pass\n\ndef repeated(): pass\n')
     _, definitions, _, duplicates, _ = audit.inspect_sources()
-    assert definitions['euskera.impl.repeated'][1].lineno == 3
-    assert duplicates['euskera.impl.repeated'] == [1, 3]
+    assert definitions['euskara.impl.repeated'][1].lineno == 3
+    assert duplicates['euskara.impl.repeated'] == [1, 3]

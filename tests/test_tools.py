@@ -2,9 +2,9 @@
 
 import pytest
 
-from euskera.observables.config import DiagnosticsConfig
-from euskera.observables.simulation_conserv_quant import Conserv
-from euskera.tools.tools import dtime, update_simulation_parameters
+from euskara.observables.config import DiagnosticsConfig
+from euskara.observables.simulation_conserv_quant import Conserv
+from euskara.tools.tools import dtime, update_simulation_parameters
 
 
 def test_ji_diagnostics_are_rejected_by_typed_configuration():

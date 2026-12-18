@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "euskera"
+name = "EUSkaRA"
 version = "1.2.0rc2"
 description = "Numerical tools for stationary solutions, spectral stability, and time evolution of self-gravitating quantum fields"
 readme = "README.md"
@@ -22,7 +22,7 @@ dependencies = [
     "scipy>=1.15",
 ]
 authors = [
-    {name = "Euskera contributors"}
+    {name = "EUSkaRA contributors"}
 ]
 
 keywords = [
@@ -46,10 +46,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Mandy8808/Euskera"
-Repository = "https://github.com/Mandy8808/Euskera"
-Documentation = "https://github.com/Mandy8808/Euskera/tree/main/docs"
-Issues = "https://github.com/Mandy8808/Euskera/issues"
+Homepage = "https://github.com/Mandy8808/EUSkaRA"
+Repository = "https://github.com/Mandy8808/EUSkaRA"
+Documentation = "https://github.com/Mandy8808/EUSkaRA/tree/main/docs"
+Issues = "https://github.com/Mandy8808/EUSkaRA/issues"
 
 [project.optional-dependencies]
 fftw = ["pyfftw"]
@@ -57,7 +57,7 @@ test = ["pytest"]
 notebooks = ["nbclient", "nbformat", "ipykernel"]
 
 [tool.setuptools.packages.find]
-include = ["euskera*"]
+include = ["euskara*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

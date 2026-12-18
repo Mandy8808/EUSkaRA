@@ -30,19 +30,19 @@ flowchart LR
 The principal public configuration objects are:
 
 ```python
-from euskera import DiagnosticsConfig, EvolutionConfig, OutputConfig
+from euskara import DiagnosticsConfig, EvolutionConfig, OutputConfig
 ```
 
 The relevant implementation namespaces are:
 
 | Responsibility | Namespace |
 | --- | --- |
-| Grids and shared field primitives | `euskera.core` |
-| Initial models | `euskera.models` |
-| Time evolution and potential | `euskera.evolution` |
-| Simulation diagnostics | `euskera.observables` |
-| Saving and loading | `euskera.io` |
-| Simulation plots | `euskera.visualization` |
+| Grids and shared field primitives | `euskara.core` |
+| Initial models | `euskara.models` |
+| Time evolution and potential | `euskara.evolution` |
+| Simulation diagnostics | `euskara.observables` |
+| Saving and loading | `euskara.io` |
+| Simulation plots | `euskara.visualization` |
 
 Use the background workflow first when the initial condition must be a
 numerically constructed radial profile. Otherwise, an analytic model can be

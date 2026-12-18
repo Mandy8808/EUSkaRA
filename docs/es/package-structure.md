@@ -24,14 +24,14 @@ flowchart TD
     B --> V[Visualización]
     S --> V
     I --> V
-    click B "https://github.com/Mandy8808/Euskera/blob/main/docs/es/stationary-solutions/index.md" "Stationary solutions"
-    click S "https://github.com/Mandy8808/Euskera/blob/main/docs/es/spectral-stability/index.md" "Spectral stability"
-    click E "https://github.com/Mandy8808/Euskera/blob/main/docs/es/temporal-evolution/index.md" "Temporal evolution"
-    click M "https://github.com/Mandy8808/Euskera/blob/main/euskera/models/registry.py" "Model definitions"
-    click G "https://github.com/Mandy8808/Euskera/blob/main/euskera/core/grids.py" "Grid implementation"
-    click O "https://github.com/Mandy8808/Euskera/blob/main/euskera/observables/__init__.py" "Observables exports"
-    click I "https://github.com/Mandy8808/Euskera/blob/main/euskera/io/__init__.py" "I/O exports"
-    click V "https://github.com/Mandy8808/Euskera/blob/main/euskera/visualization/__init__.py" "Visualization exports"
+    click B "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/es/stationary-solutions/index.md" "Stationary solutions"
+    click S "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/es/spectral-stability/index.md" "Spectral stability"
+    click E "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/es/temporal-evolution/index.md" "Temporal evolution"
+    click M "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/models/registry.py" "Model definitions"
+    click G "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/core/grids.py" "Grid implementation"
+    click O "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/observables/__init__.py" "Observables exports"
+    click I "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/io/__init__.py" "I/O exports"
+    click V "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/visualization/__init__.py" "Visualization exports"
 ```
 
 Mermaid usa URLs GitHub completas para no resolver rutas fuera del documento.
@@ -39,15 +39,15 @@ La tabla permite navegación local y visores sin diagramas interactivos.
 
 | Namespace | Responsabilidad | Explicación e implementación |
 | --- | --- | --- |
-| `backgrounds` | Sistemas, shooting, fitting, perfiles | [Guía](stationary-solutions/index.md), [fuente](../../euskera/backgrounds) |
-| `spectral` | Chebyshev, bloques, autovalores | [Guía](spectral-stability/index.md), [fuente](../../euskera/spectral) |
-| `evolution` | Potencial y pasos temporales | [Guía](temporal-evolution/index.md), [fuente](../../euskera/evolution) |
-| `core` | Mallas espaciales/Fourier | [Rutinas](../../euskera/core/grids.py) |
-| `models` | Campos iniciales y definiciones | [API](api.md#initial-models), [registro](../../euskera/models/registry.py), [composición](../../euskera/models/models.py) |
+| `backgrounds` | Sistemas, shooting, fitting, perfiles | [Guía](stationary-solutions/index.md), [fuente](../../euskara/backgrounds) |
+| `spectral` | Chebyshev, bloques, autovalores | [Guía](spectral-stability/index.md), [fuente](../../euskara/spectral) |
+| `evolution` | Potencial y pasos temporales | [Guía](temporal-evolution/index.md), [fuente](../../euskara/evolution) |
+| `core` | Mallas espaciales/Fourier | [Rutinas](../../euskara/core/grids.py) |
+| `models` | Campos iniciales y definiciones | [API](api.md#initial-models), [registro](../../euskara/models/registry.py), [composición](../../euskara/models/models.py) |
 | `observables` | Diagnósticos radiales/3D | [Radiales](stationary-solutions/index.md#physical-quantities-definition-and-calculation), [evolución](temporal-evolution/index.md#conserved-quantities-and-diagnostics), [promedios](radial-averages.md) |
-| `io` | Recursos, escritura, lectura | [Salida](output-planning.md), [fuente](../../euskera/io) |
-| `visualization` | Gráficos | [Guía](visualization.md), [fuente](../../euskera/visualization) |
-| `tools` | Parámetros, tiempo y auxiliares | [Fuente](../../euskera/tools/tools.py) |
+| `io` | Recursos, escritura, lectura | [Salida](output-planning.md), [fuente](../../euskara/io) |
+| `visualization` | Gráficos | [Guía](visualization.md), [fuente](../../euskara/visualization) |
+| `tools` | Parámetros, tiempo y auxiliares | [Fuente](../../euskara/tools/tools.py) |
 
 <a id="function-and-class-reference"></a>
 

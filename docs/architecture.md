@@ -4,15 +4,15 @@
 
 ## Package boundaries
 
-Euskera is one scientific package with three related numerical workflows.
+EUSkaRA is one scientific package with three related numerical workflows.
 The [code guide](code-guide/index.md) follows their function calls and data
 contracts, including [how to extend them](code-guide/extensions.md).
 
 | Namespace | Responsibility |
 | --- | --- |
-| `euskera.evolution` | Three-dimensional field evolution and potential solving |
-| `euskera.backgrounds` | Radial background solutions, shooting and profile construction |
-| `euskera.spectral` | Linear perturbation operators and eigenvalue analysis |
+| `euskara.evolution` | Three-dimensional field evolution and potential solving |
+| `euskara.backgrounds` | Radial background solutions, shooting and profile construction |
+| `euskara.spectral` | Linear perturbation operators and eigenvalue analysis |
 
 These workflows are related but independent:
 
@@ -59,19 +59,19 @@ Shared concerns have explicit namespaces:
 
 | Namespace | Responsibility |
 | --- | --- |
-| `euskera.core` | Grids and shared field primitives |
-| `euskera.models` | Initial field models |
-| `euskera.spectral` | Spectral discretisation, operators, and eigenvalue methods |
-| `euskera.observables` | Energy, mass and conserved quantities |
-| `euskera.io` | Simulation input/output |
-| `euskera.visualization` | Plots and videos |
+| `euskara.core` | Grids and shared field primitives |
+| `euskara.models` | Initial field models |
+| `euskara.spectral` | Spectral discretisation, operators, and eigenvalue methods |
+| `euskara.observables` | Energy, mass and conserved quantities |
+| `euskara.io` | Simulation input/output |
+| `euskara.visualization` | Plots and videos |
 
 There are no compatibility packages outside these canonical namespaces;
 notebooks and downstream users should import the workflow boundaries above.
 
 ## Evolution pipeline
 
-`euskera.evolve` (also available as `euskera.evolution.evolve`) coordinates
+`euskara.evolve` (also available as `euskara.evolution.evolve`) coordinates
 the following stages:
 
 1. **Model selection.** The `Models` registry resolves one or more model names
@@ -176,7 +176,7 @@ paths in [migration](migration.md#evolution-integrator-imports).
 ## Model registry
 
 The single source of built-in model definitions is
-[models/registry.py](../euskera/models/registry.py). Each `ModelDefinition` brings
+[models/registry.py](../euskara/models/registry.py). Each `ModelDefinition` brings
 together a constructor, accepted parameter types, a contribution validator,
 early required keys and optional constraints on resolved evolution settings.
 `Models` composes them; `validate_models` validates contributions and
@@ -209,8 +209,8 @@ Use a dedicated local output directory and retain the parameter file with the
 resulting data.
 
 Background plotting helpers are canonical visualization exports rather than
-modules under `euskera.backgrounds`; shared Matplotlib configuration is also
-centralized in `euskera.visualization.configuration`.
+modules under `euskara.backgrounds`; shared Matplotlib configuration is also
+centralized in `euskara.visualization.configuration`.
 
 Initial and evolved diagnostics are shared through
 `evolution.diagnostics.compute_sample_diagnostics`. Each integrator supplies

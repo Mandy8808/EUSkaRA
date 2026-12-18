@@ -3,7 +3,7 @@ import json
 import h5py
 import numpy as np
 import pytest
-from euskera.io import read_output
+from euskara.io import read_output
 
 
 def make_archive(path, fmt, *, diagnostics=False, times=True):

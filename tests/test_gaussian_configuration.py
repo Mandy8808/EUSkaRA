@@ -2,8 +2,8 @@
 from itertools import permutations
 import numpy as np
 import pytest
-from euskera.models.models import Models
-from euskera.models.gaussiana_model import Gaussiana_Model
+from euskara.models.models import Models
+from euskara.models.gaussiana_model import Gaussiana_Model
 
 CONFIG = {'positions_gaussiana': [0.2, -0.1, 0.3], 'amplitude': 2., 'sigma': [0.5, 0.8, 1.1]}
 PARAMS = {'resol': 4, 'gridlength': 4., 'num_threads': 1}

@@ -4,10 +4,12 @@
 
 [English](../installation.md) · **Español**
 
-Euskera admite Python 3.10 o posterior. Desde una copia del repositorio:
+EUSkaRA admite Python 3.10 o posterior. Instala el paquete desde la raíz del
+repositorio y comprueba que Python puede importar `euskara`.
 
 ```bash
 python -m pip install .
+python -c "import euskara; print(euskara.__version__)"
 ```
 
 Para una instalación editable de desarrollo con pruebas:
@@ -20,7 +22,7 @@ Las dependencias se declaran en [pyproject.toml](../../pyproject.toml).
 Los mínimos numéricos son NumPy 1.26.1 y SciPy 1.15.0. SciPy 1.15
 incorporó `sph_harm_y`, importado por el modelo ell-boson; sus
 [notas de versión](https://docs.scipy.org/doc/scipy-1.15.1/release/1.15.0-notes.html)
-exigen NumPy >=1.23.5. Euskera requiere NumPy >=1.26.1 porque los perfiles
+exigen NumPy >=1.23.5. EUSkaRA requiere NumPy >=1.26.1 porque los perfiles
 de referencia mantenidos contienen arrays serializados con NumPy 2; los módulos
 de compatibilidad necesarios se añadieron en
 [NumPy 1.26.1](https://numpy.org/doc/stable/release/1.26.1-notes.html).
@@ -58,7 +60,7 @@ instalado con el paquete.
 Comprueba la instalación:
 
 ```bash
-python -c "import euskera; print(euskera.evolve)"
+python -c "import euskara; print(euskara.evolve)"
 ```
 
 <a id="notebook-and-reference-data"></a>

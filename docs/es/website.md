@@ -68,19 +68,19 @@ la activación porque el plan actual no admite Pages para este repositorio priva
 El repositorio sigue siendo privado. Para publicar se necesita un plan compatible
 o un repositorio público. Las direcciones previstas después de activar son:
 
-- [English](https://mandy8808.github.io/Euskera/)
-- [Español](https://mandy8808.github.io/Euskera/es/)
+- [English](https://mandy8808.github.io/EUSkaRA/)
+- [Español](https://mandy8808.github.io/EUSkaRA/es/)
 
 En **Settings → Pages** del repositorio, selecciona **GitHub Actions** como origen.
 Cuando Pages esté disponible, establece la variable de Actions del repositorio
-`EUSKERA_PAGES_ENABLED` en `true`, en **Settings → Secrets and variables → Actions → Variables**.
+`EUSKARA_PAGES_ENABLED` en `true`, en **Settings → Secrets and variables → Actions → Variables**.
 Hasta entonces se omiten la carga para Pages y el despliegue; CI sigue generando
 un artefacto HTML descargable. Con la variable activada, el trabajo de despliegue
 publica al subir cambios a `main` o ejecutar CI manualmente en `main`.
 Las solicitudes de cambios generan un artefacto HTML para revisión y no
 publican. Solo el trabajo de despliegue recibe permiso de escritura en Pages; el
 contenido del repositorio permanece de solo lectura para el flujo.
-Los enlaces y recursos son relativos, por lo que funcionan bajo la ruta `/Euskera/`.
+Los enlaces y recursos son relativos, por lo que funcionan bajo la ruta `/EUSkaRA/`.
 
 El repositorio también incluye `.readthedocs.yaml` como alternativa opcional.
 Descarga solo los PDF mediante LFS e instala las dependencias documentales.

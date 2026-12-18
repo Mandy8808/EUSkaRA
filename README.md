@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/euskera-logo.png" width="100%" alt="Euskera">
+  <img src="docs/assets/euskara-logo.png" width="100%" alt="EUSkaRA">
 </p>
 
 <p align="center">
@@ -9,21 +9,23 @@
   <a href="https://www.python.org">
     <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10 or newer">
   </a>
-  <a href="https://github.com/Mandy8808/Euskera/actions/workflows/ci.yml">
-    <img src="https://github.com/Mandy8808/Euskera/actions/workflows/ci.yml/badge.svg" alt="Continuous integration">
+  <a href="https://github.com/Mandy8808/EUSkaRA/actions/workflows/ci.yml">
+    <img src="https://github.com/Mandy8808/EUSkaRA/actions/workflows/ci.yml/badge.svg" alt="Continuous integration">
   </a>
 </p>
 
 
 [English documentation](docs/index.md) · [Documentación en español](docs/es/index.md)
 
-**Euskera** is a Python package for the numerical study of self-gravitating quantum fields governed by the Schrödinger–Poisson and Gross–Pitaevskii–Poisson equations.
+**EUSkaRA** is a Python package for the numerical study of self-gravitating quantum fields governed by the Schrödinger–Poisson and Gross–Pitaevskii–Poisson equations.
 
 It provides a common framework for studying stationary configurations, their linear spectral stability, and their nonlinear time evolution.
 
+The name `EUSkaRA` stands for **E**volution of **U**ltralight **S**elf-gravitating fields using a ***k***-space **a**nd **R**eal-space **A**lgorithm, reflecting the alternation between Fourier and real space in the numerical scheme. The acronym is also a tribute to the Basque language, known as *euskara* by its speakers.
+
 ## Features
 
-Euskera provides tools to:
+EUSkaRA provides tools to:
 
 - construct radial stationary solutions,
 - analyze their linear spectral stability,
@@ -36,13 +38,13 @@ Supported configurations and initial-data profiles include solitons, Gaussian pr
 
 ## Installation
 
-Euskera requires **Python 3.10 or newer**.
+EUSkaRA requires **Python 3.10 or newer**. The Python import name is `euskara`.
 
 Clone the repository and install the package with:
 
 ```bash
-git clone https://github.com/Mandy8808/Euskera.git
-cd Euskera
+git clone https://github.com/Mandy8808/EUSkaRA.git
+cd EUSkaRA
 python -m pip install .
 # development and tests
 python -m pip install -e ".[test]"
@@ -59,7 +61,7 @@ module flow diagrams and explains plan reuse.
 
 ## Scientific components
 
-Euskera is organized around three main scientific areas:
+EUSkaRA is organized around three main scientific areas:
 
 | Area | Description | Documentation |
 |---|---|---|
@@ -73,7 +75,7 @@ Each area connects practical notebooks with the underlying theory, numerical met
 
 The complete documentation starts at the [documentation home](docs/index.md).
 
-The [mathematical manual](references/Euskera_manual_en.pdf) explains equations and
+The [mathematical manual](references/EUSkaRA_manual_en.pdf) explains equations and
 normalizations in English and Spanish. [Versioned sources and PDF build instructions](references/README.md)
 complement the practical [code and extension guide](docs/code-guide/index.md).
 
@@ -90,18 +92,18 @@ Reference datasets are stored in [`runs/`](runs/README.md).
 
 ## Validation
 
-Euskera includes numerical validation and regression tests for its scientific components.
+EUSkaRA includes numerical validation and regression tests for its scientific components.
 See the validation documentation for details.
 
 ## Scientific background
 
-The numerical evolution component of Euskera originated from and extends ideas implemented in [PyUltraLight](https://github.com/auckland-cosmo/PyUltraLight), a pseudo-spectral solver for ultralight dark-matter dynamics. Euskera extends this framework with additional physical configurations, self-interactions, stationary-solution tools, spectral-stability analysis, diagnostics, and more flexible simulation-output management.
+The numerical evolution component of EUSkaRA originated from and extends ideas implemented in [PyUltraLight](https://github.com/auckland-cosmo/PyUltraLight), a pseudo-spectral solver for ultralight dark-matter dynamics. EUSkaRA extends this framework with additional physical configurations, self-interactions, stationary-solution tools, spectral-stability analysis, diagnostics, and more flexible simulation-output management.
 
 Scientific background and references are collected in [`references/`](references/).
 
 ## Citation
 
-If **Euskera** contributes to research that leads to a publication, please acknowledge the authors and cite the associated scientific work.
+If **EUSkaRA** contributes to research that leads to a publication, please acknowledge the authors and cite the associated scientific work.
 
 Citation information is provided in [`CITATION.cff`](CITATION.cff).
 
@@ -113,7 +115,7 @@ See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for licensing and attribu
 
 ## License
 
-Euskera is distributed under the [MIT License](LICENSE.txt).
+EUSkaRA is distributed under the [MIT License](LICENSE.txt).
 
 Third-party code and derived components retain their corresponding licenses and notices. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 

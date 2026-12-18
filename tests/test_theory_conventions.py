@@ -2,8 +2,8 @@
 
 import numpy as np
 import pytest
-from euskera.backgrounds.systems import systemMultifrequency
-from euskera.observables import massVal
+from euskara.backgrounds.systems import systemMultifrequency
+from euskara.observables import massVal
 
 
 @pytest.mark.parametrize('components,gamma', [(1, 0), (1, 1), (3, 0)])

@@ -15,17 +15,17 @@ physical background equations; those are documented in
 
 ## Two distinct operations
 
-Euskera keeps two operations separate:
+EUSkaRA keeps two operations separate:
 
 ### Shooting
 
-[`backgrounds.shooting`](../../euskera/backgrounds/shooting.py) searches
+[`backgrounds.shooting`](../../euskara/backgrounds/shooting.py) searches
 frequency intervals and identifies the requested node structure from event
 crossings. Its correction logic uses bracketing and midpoint updates.
 
 ### Fitting
 
-[`backgrounds.fitting`](../../euskera/backgrounds/fitting.py) integrates an
+[`backgrounds.fitting`](../../euskara/backgrounds/fitting.py) integrates an
 augmented system containing the original variables and sensitivity
 derivatives. It evaluates the residual at the right boundary and calls
 `algebSyst` to update the unknown initial parameters.

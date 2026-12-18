@@ -7,7 +7,7 @@
 [Guía de código](index.md) · [Evolución temporal](../temporal-evolution/index.md)
 
 `evolve` coordina preparación, integración y almacenamiento. Empieza por
-[evolve.py](../../../euskera/evolution/evolve.py) y sigue las funciones de preparación;
+[evolve.py](../../../euskara/evolution/evolve.py) y sigue las funciones de preparación;
 sus contenedores nombran los datos enviados a los integradores. `evolve` retorna
 `None`. La salida guardada es el resultado público de un run.
 
@@ -37,13 +37,13 @@ flowchart TD
 
 | Etapa | Fuente | Responsabilidad y resultado |
 | --- | --- | --- |
-| Modelos | [registry.py](../../../euskera/models/registry.py), [models.py](../../../euskera/models/models.py), [validation.py](../../../euskera/models/validation.py) | Una definición reúne constructor, esquema y validadores científicos/de run. Valida componentes y contribuciones; instancia en orden de inserción. Cada contribución suma amplitud al campo existente. |
-| Configuración | [configuration.py](../../../euskera/evolution/preparation/configuration.py) | Resuelve evolución, salida y diagnósticos. La configuración canónica prevalece sobre los diccionarios de compatibilidad correspondientes. Los valores por defecto pertenecen a sus clases. |
-| Tiempo | [time_plan.py](../../../euskera/evolution/preparation/time_plan.py) | Retorna `TimePlan(dt,num_steps,save_every)` usando `dtime`. `save_every` cuenta pasos, no tiempo físico. |
-| Arreglos iniciales | [initial_conditions.py](../../../euskera/evolution/preparation/initial_conditions.py) | Evalúa `Models.call_model` y prepara mallas Fourier complejas/reales. Retorna `InitialConditions`: `psi`, densidades por componente, coordenadas espaciales/Fourier dispersas y `EvolutionGrids`. |
-| Absorción | [absorption.py](../../../euskera/evolution/preparation/absorption.py) | Prepara amortiguación, normas iniciales por componente y contexto de historial aún sin abrir. Desactivada, usa contexto nulo. |
-| Gravedad | [gravity.py](../../../euskera/evolution/preparation/gravity.py), [potential.py](../../../euskera/evolution/potential.py) | Prepara un solver reutilizable, suma densidades y añade potencial central prescrito. Retorna solver y `EvolutionState(psi,rho,phi)` inicial. |
-| Salida | [output.py](../../../euskera/evolution/preparation/output.py) | Valida reglas antes de escribir. Inicializa escritores después de reservar salida y crear metadata. `rules=None` selecciona guardado clásico activo. |
+| Modelos | [registry.py](../../../euskara/models/registry.py), [models.py](../../../euskara/models/models.py), [validation.py](../../../euskara/models/validation.py) | Una definición reúne constructor, esquema y validadores científicos/de run. Valida componentes y contribuciones; instancia en orden de inserción. Cada contribución suma amplitud al campo existente. |
+| Configuración | [configuration.py](../../../euskara/evolution/preparation/configuration.py) | Resuelve evolución, salida y diagnósticos. La configuración canónica prevalece sobre los diccionarios de compatibilidad correspondientes. Los valores por defecto pertenecen a sus clases. |
+| Tiempo | [time_plan.py](../../../euskara/evolution/preparation/time_plan.py) | Retorna `TimePlan(dt,num_steps,save_every)` usando `dtime`. `save_every` cuenta pasos, no tiempo físico. |
+| Arreglos iniciales | [initial_conditions.py](../../../euskara/evolution/preparation/initial_conditions.py) | Evalúa `Models.call_model` y prepara mallas Fourier complejas/reales. Retorna `InitialConditions`: `psi`, densidades por componente, coordenadas espaciales/Fourier dispersas y `EvolutionGrids`. |
+| Absorción | [absorption.py](../../../euskara/evolution/preparation/absorption.py) | Prepara amortiguación, normas iniciales por componente y contexto de historial aún sin abrir. Desactivada, usa contexto nulo. |
+| Gravedad | [gravity.py](../../../euskara/evolution/preparation/gravity.py), [potential.py](../../../euskara/evolution/potential.py) | Prepara un solver reutilizable, suma densidades y añade potencial central prescrito. Retorna solver y `EvolutionState(psi,rho,phi)` inicial. |
+| Salida | [output.py](../../../euskara/evolution/preparation/output.py) | Valida reglas antes de escribir. Inicializa escritores después de reservar salida y crear metadata. `rules=None` selecciona guardado clásico activo. |
 
 <a id="arrays-units-and-ownership"></a>
 
@@ -82,17 +82,17 @@ Consulta [gravedad (EN, estudio especializado)](../../temporal-evolution/gravity
 
 ## Pasos, muestreo y archivos
 
-[run_evolution](../../../euskera/evolution/integrators/dispatcher.py) selecciona una
-vez [PKP](../../../euskera/evolution/integrators/pkp.py) o la
-[ruta absorbente](../../../euskera/evolution/integrators/absorbing.py). Ambas usan el
+[run_evolution](../../../euskara/evolution/integrators/dispatcher.py) selecciona una
+vez [PKP](../../../euskara/evolution/integrators/pkp.py) o la
+[ruta absorbente](../../../euskara/evolution/integrators/absorbing.py). Ambas usan el
 solver gravitatorio elegido. La absorción actúa en cada paso, independientemente
 del guardado. Frontera gravitatoria y amortiguación se seleccionan por separado.
 
 PKP combina medios kicks contiguos entre muestras; completa el medio kick pendiente
 antes de un diagnóstico guardado. La ruta absorbente entrega un paso completo.
-[compute_sample_diagnostics](../../../euskera/evolution/diagnostics.py) recibe arreglos
+[compute_sample_diagnostics](../../../euskara/evolution/diagnostics.py) recibe arreglos
 sincronizados y planes FFT preparados; no avanza tiempo ni escribe archivos.
-[save_sample](../../../euskera/evolution/output.py) guarda. Conserva ese orden al
+[save_sample](../../../euskara/evolution/output.py) guarda. Conserva ese orden al
 añadir diagnósticos.
 
 El tiempo empieza en cero (`t0=0`). `tmax` es duración. `dtime` fija el paso y
@@ -122,8 +122,8 @@ para conservar el experimento elige un directorio nuevo vacío.
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
-import euskera as eu
-from euskera.io import SaveRule, Final, read_output
+import euskara as eu
+from euskara.io import SaveRule, Final, read_output
 
 models = {"gaussian_function": [{
     "positions_gaussiana": [0.0, 0.0, 0.0],
@@ -136,7 +136,7 @@ grid, (psi, rho_i) = eu.Models(**models).call_model(
 assert psi.shape == rho_i.shape == (1, 4, 4, 4)
 np.testing.assert_allclose(rho_i, np.abs(psi)**2)
 
-with TemporaryDirectory(prefix="euskera-guide-") as directory:
+with TemporaryDirectory(prefix="euskara-guide-") as directory:
     address = str(Path(directory) / "run")
     output = eu.OutputConfig(address=address, save_number=1, rules=[
         SaveRule("line", ["rho", "psi"], ["x"], selection=Final()),

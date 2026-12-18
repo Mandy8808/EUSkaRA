@@ -30,7 +30,7 @@ parten de la raíz. Cada stream conserva sus tiempos físicos. Comparar runs no
 equipara snapshots con tiempos. Videos comparativos rechazan calendarios o
 coordenadas incompatibles sin interpolación silenciosa. Tiempos inválidos dan error.
 
-`euskera.io.analysis.iter_output` selecciona posiciones antes de cargar campos.
+`euskara.io.analysis.iter_output` selecciona posiciones antes de cargar campos.
 Las reducciones radiales usan memoria acotada y guardan NPZ reducidos, sin segunda
 historia completa. Los videos cargan cuadros seleccionados con salto. Derivados
 van en `runs/analysis`, separados de los datos fuente.

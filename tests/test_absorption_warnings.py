@@ -3,10 +3,10 @@ import csv
 import warnings
 import numpy as np
 import pytest
-from euskera import EvolutionConfig
-from euskera.evolution.absorber import build_absorber
-from euskera.io.absorption import AbsorptionHistory
-from euskera.observables.absorption_validation import (
+from euskara import EvolutionConfig
+from euskara.evolution.absorber import build_absorber
+from euskara.io.absorption import AbsorptionHistory
+from euskara.observables.absorption_validation import (
     AbsorptionTolerances, AbsorptionValidationWarning, assess_absorption,
 )
 

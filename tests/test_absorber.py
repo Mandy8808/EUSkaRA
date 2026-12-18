@@ -1,10 +1,10 @@
 """Independent analytic checks of both dissipative profiles and their losses."""
 import numpy as np
 import pytest
-from euskera.evolution.config import EvolutionConfig
-from euskera.evolution.absorber import (build_absorber, apply_absorber,
+from euskara.evolution.config import EvolutionConfig
+from euskara.evolution.absorber import (build_absorber, apply_absorber,
     wavedm_tanh_rate, polynomial_rate, component_masses)
-from euskera.core.grids import RealGrid
+from euskara.core.grids import RealGrid
 
 
 @pytest.mark.parametrize('kwargs', [

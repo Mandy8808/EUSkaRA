@@ -8,7 +8,7 @@ anotaciones, valores predeterminados, docstrings, importaciones disponibles y un
 enlace a la implementación. Las clases incluyen sus métodos públicos y, en las
 dataclasses, los campos del constructor.
 
-Usa la [guía práctica API](api.md) para aprender a llamar a Euskera, las
+Usa la [guía práctica API](api.md) para aprender a llamar a EUSkaRA, las
 [guías de los pipelines](code-guide/index.md) para comprender el flujo y los
 [tutoriales de extensión](code-guide/extensions.md) para añadir capacidades. La
 referencia generada complementa estas explicaciones. Una selección de 21 funciones científicas y contratos de extensión adicionales
@@ -16,7 +16,7 @@ también dispone de fichas generadas. Conservan su nivel Public/Advanced/Interna
 del inventario; documentarlos no convierte toda función importable en API estable.
 
 La referencia se crea al [construir la web](website.md). Se analiza el código Python
-sin importar Euskera ni ejecutar cálculos numéricos. Cambiar una firma pública o
+sin importar EUSkaRA ni ejecutar cálculos numéricos. Cambiar una firma pública o
 un docstring actualiza su ficha en la siguiente construcción. Los docstrings del
 código se mantienen en inglés y se comparten entre las dos ediciones; la navegación
 y las explicaciones introductorias están en inglés y español.

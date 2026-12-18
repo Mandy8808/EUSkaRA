@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-import euskera
-from euskera.models.models import Models
-from euskera.observables.simulation_conserv_quant import Npar
+import euskara
+from euskara.models.models import Models
+from euskara.observables.simulation_conserv_quant import Npar
 
 
 def _profile(resolution):
@@ -41,15 +41,15 @@ def test_gaussian_profile_resolution_comparison():
 def test_short_evolution_preserves_finite_state(tmp_path, monkeypatch):
     """Short runs are too small for a meaningful order-of-accuracy estimate."""
     monkeypatch.chdir(tmp_path)
-    euskera.evolve(
+    euskara.evolve(
         {"gaussian_function": [{
             "positions_gaussiana": [0.0, 0.0, 0.0],
             "amplitude": 1.0, "sigma": [1.0, 1.0, 1.0],
         }]},
-        evolution_config=euskera.EvolutionConfig(
+        evolution_config=euskara.EvolutionConfig(
             gridlength=4.0, resol=4, tmax=0.01
         ),
-        output_config=euskera.OutputConfig(
+        output_config=euskara.OutputConfig(
             address=str(tmp_path / "run"), save_number=1,
             data_save={"grid": True, "save_line_rho": True,
                        "save_line_psi": False, "save_line_phi": False,

@@ -1,6 +1,6 @@
-<a id="understanding-and-extending-euskera"></a>
+<a id="understanding-and-extending-euskara"></a>
 
-# Comprender y extender Euskera
+# Comprender y extender EUSkaRA
 
 [English](../../code-guide/index.md) · **Español**
 
@@ -42,7 +42,7 @@ automáticamente a `phi` de evolución.
 Usa unidades adimensionales/de código del problema científico elegido. La API
 no adjunta unidades ni convierte entradas físicas. Consulta las áreas científicas
 para normalización y escalas; nombres parecidos no implican acoplamientos iguales.
-El [manual matemático](../../../references/Euskera_manual.pdf) deriva estas
+El [manual matemático](../../../references/EUSkaRA_manual.pdf) deriva estas
 convenciones y la conversión radial-evolución; la [guía de verificación](../theory/conventions.md)
 enlaza sus comprobaciones numéricas.
 
@@ -63,7 +63,7 @@ automáticamente a una unidad de masa física.
 
 Cada recorrido enlaza su implementación, describe los retornos importantes y
 contiene un ejemplo Python pequeño y completo. Ejecútalos desde la raíz usando
-el intérprete donde esté instalado Euskera:
+el intérprete donde esté instalado EUSkaRA:
 
 ```bash
 conda run -n ciencia python scripts/run_code_guide.py

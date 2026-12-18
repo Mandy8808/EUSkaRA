@@ -8,8 +8,8 @@ extension instructions; the PDFs provide a continuous mathematical explanation.
 
 | Document | Source | Purpose |
 | --- | --- | --- |
-| [Euskera manual, English](Euskera_manual_en.pdf) | [euskera_manual_en.tex](euskera_manual_en.tex) | Current conventions, radial equations, conversion between pipelines, spectral operators, time integration, observables and equation-to-function correspondence. |
-| [Manual de Euskera, español](Euskera_manual.pdf) | [euskera_manual.tex](euskera_manual.tex) | Paired Spanish edition with the same numbered equations and implementation links. |
+| [EUSkaRA manual, English](EUSkaRA_manual_en.pdf) | [euskara_manual_en.tex](euskara_manual_en.tex) | Current conventions, radial equations, conversion between pipelines, spectral operators, time integration, observables and equation-to-function correspondence. |
+| [Manual de EUSkaRA, español](EUSkaRA_manual.pdf) | [euskara_manual.tex](euskara_manual.tex) | Paired Spanish edition with the same numbered equations and implementation links. |
 | [SP evolution derivation, in English](SP_system.pdf) | [main.tex](main.tex), [bibliography](bibliografía.bib) | Complementary original derivation, with its authorship preserved and mathematical errata corrected in the repository edition. |
 
 The manual distinguishes background and evolution normalizations. In the

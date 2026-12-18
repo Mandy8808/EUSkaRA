@@ -4,7 +4,7 @@
 
 [English](../visualization.md) · **Español**
 
-Inspecciona resultados mediante `euskera.visualization` y el
+Inspecciona resultados mediante `euskara.visualization` y el
 [notebook de vistas y videos (original)](../../notebooks/analysis/05_visualization_and_videos.ipynb).
 Permite cortes, perfiles, densidades, potenciales e historias de diagnósticos.
 HTML no requiere codificador; MP4 opcional necesita FFmpeg.
@@ -12,7 +12,7 @@ HTML no requiere codificador; MP4 opcional necesita FFmpeg.
 Gráficos de simulación están en `simulation_plots`; auxiliares como
 `colorBar_and_normaliz` y `colored_line`, en `plot_tools`. Fondos usan
 `plotUsingPerf`, `plotUsingDiscSol`, `plotUsingSol`, `plotPerf`, exportados desde
-`euskera.visualization` y raíz. Defaults Matplotlib y `get_colors` están en
+`euskara.visualization` y raíz. Defaults Matplotlib y `get_colors` están en
 `visualization.configuration`.
 
 Guarda el run en directorio propio y pásalo al notebook o función. Hay figuras
@@ -38,7 +38,7 @@ volúmenes y tiempos físicos.
 ## Runs de referencia y locales
 
 Consulta [inventario](../../runs/README.md). Los notebooks nuevos exigen selección
-explícita `RUN_PATH` o `EUSKERA_ANALYSIS_OUTPUT` tras inventariar metadata. Sin
+explícita `RUN_PATH` o `EUSKARA_ANALYSIS_OUTPUT` tras inventariar metadata. Sin
 volúmenes de densidad ni onda, omiten promedios radiales completos. Lee la
 [guía de análisis](analysis.md). El [workflow pequeño (original)](../../notebooks/workflows/visualize_generated_data.ipynb)
 genera sus volúmenes y es el ejemplo completo más corto. Consulta

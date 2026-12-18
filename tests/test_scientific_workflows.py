@@ -2,15 +2,15 @@
 
 import numpy as np
 
-import euskera
-from euskera.backgrounds import profilesFromSolut, system, systemMultifrequency
-from euskera.backgrounds.systems import system as systems_system
-from euskera.backgrounds.shooting import freq_shoot, shoot
-from euskera.evolution.config import EvolutionConfig
-from euskera.io.config import OutputConfig
-from euskera.models.models import Models
-from euskera.observables.simulation_conserv_quant import Npar
-from euskera.observables.background_conserv_quant import energEng, massVal
+import euskara
+from euskara.backgrounds import profilesFromSolut, system, systemMultifrequency
+from euskara.backgrounds.systems import system as systems_system
+from euskara.backgrounds.shooting import freq_shoot, shoot
+from euskara.evolution.config import EvolutionConfig
+from euskara.io.config import OutputConfig
+from euskara.models.models import Models
+from euskara.observables.simulation_conserv_quant import Npar
+from euskara.observables.background_conserv_quant import energEng, massVal
 
 
 def _gaussian_model():
@@ -27,7 +27,7 @@ def _gaussian_model():
 
 def test_canonical_evolution_finishes_and_writes_to_tmp_path(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    euskera.evolve(
+    euskara.evolve(
         _gaussian_model(),
         evolution_config=EvolutionConfig(gridlength=4.0, resol=4, tmax=0.01),
         output_config=OutputConfig(
@@ -50,8 +50,8 @@ def test_canonical_evolution_finishes_and_writes_to_tmp_path(tmp_path, monkeypat
 
 
 def test_potential_density_and_particle_number_are_finite(monkeypatch):
-    from euskera.evolution import potential
-    from euskera.core.grids import KGrid, RealGrid
+    from euskara.evolution import potential
+    from euskara.core.grids import KGrid, RealGrid
 
     monkeypatch.setattr(potential, "pyfftw", None)
     monkeypatch.setattr(potential, "pyfftwOpt", False)
@@ -97,4 +97,4 @@ def test_canonical_background_functions_are_stable():
     density = np.exp(-r**2)
     assert np.isfinite(energEng(r, density, 0.2))
     assert np.isfinite(massVal(r, density))
-    assert Models is euskera.Models
+    assert Models is euskara.Models

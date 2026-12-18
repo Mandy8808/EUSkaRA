@@ -25,7 +25,7 @@ Run `python scripts/audit_api_surface.py` to regenerate
 [`docs/api-inventory.md`](../docs/api-inventory.md). Use `--check` to compare
 without writing. The script inventories locally defined functions/classes,
 resolves package re-exports and records static cross-file consumers in code,
-tests and notebook cells. It does not execute Euskera or notebooks. Notebook
+tests and notebook cells. It does not execute EUSkaRA or notebooks. Notebook
 imports carry across cells; dynamic imports and name rebinding are not resolved.
 Editorial classifications live in the script and follow the
 [API policy](../docs/api-policy.md). Review that policy when changing a level.
@@ -62,7 +62,7 @@ generated references are explicitly distinguished from translated guides.
 
 - `build_docs.py`: build the bilingual Sphinx/MyST website and validate generated local links. See the [website guide](../docs/website.md).
 - `generate_api_reference.py`: called by the website builder to extract the audited
-  public signatures, dataclass fields and docstrings without importing Euskera.
+  public signatures, dataclass fields and docstrings without importing EUSkaRA.
   See the [API reference](../docs/reference-api.md). Edit source docstrings to update
   the pages; keep the public symbol list in `audit_api_surface.py` current.
 

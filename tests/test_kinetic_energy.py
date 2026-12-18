@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from euskera.core.grids import KGrid, RealGrid
-from euskera.observables.simulation_conserv_quant import Conserv
+from euskara.core.grids import KGrid, RealGrid
+from euskara.observables.simulation_conserv_quant import Conserv
 
 
 @pytest.mark.parametrize("wavevector", [(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, -2, 3)])

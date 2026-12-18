@@ -4,7 +4,7 @@
 
 These five manual notebooks read existing results and never launch evolution.
 Use `ciencia`. First inspect the metadata inventory, then set `RUN_PATH` or the
-`EUSKERA_ANALYSIS_OUTPUT` environment variable. Relative paths resolve from the
+`EUSKARA_ANALYSIS_OUTPUT` environment variable. Relative paths resolve from the
 repository root. No arbitrary default simulation is silently selected.
 
 | Notebook | Purpose |
@@ -62,8 +62,8 @@ notebooks do not infer a universal reflection coefficient from halo infall.
 
 ## Implementation and migration
 
-Shared read-only helpers are in `euskera.io.analysis`; radial streaming and
-frequency checks are in `euskera.observables.analysis`, reusing the existing
+Shared read-only helpers are in `euskara.io.analysis`; radial streaming and
+frequency checks are in `euskara.observables.analysis`, reusing the existing
 readers and radial averaging API. No integrator changes are required.
 
 The former notebooks were moved byte-for-byte to `legacy/`, preserving all

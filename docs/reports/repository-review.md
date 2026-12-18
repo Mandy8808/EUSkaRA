@@ -16,7 +16,7 @@ originales que siguen describen el estado de la revisión inicial; la extracció
 
 ## Seguimiento: clasificador espectral centralizado
 
-El clasificador se trasladó a `euskera.spectral.classify_modes` y se corrigió
+El clasificador se trasladó a `euskara.spectral.classify_modes` y se corrigió
 para detectar crecimiento y oscilación independientemente. Los tres notebooks
 espectrales usan la función compartida, priorizan crecimiento/decaimiento en las
 gráficas y filtran convergencia por magnitud completa. Se retiraron sus salidas
@@ -74,7 +74,7 @@ no se reinterpretaron ni recalcularon. Se preservaron los cambios previos del us
    capacidades y saltarla, sin exigir generar gigabytes para ver una figura 2D.
 4. **Proteger destinos ya existentes.** La separación `runs/local/` protege las
    referencias en los ejemplos, pero el escritor admite reutilizar directorios:
-   [StoreSolution](../../euskera/io/save_data.py) crea con `exist_ok=True` y escribe
+   [StoreSolution](../../euskara/io/save_data.py) crea con `exist_ok=True` y escribe
    con nombres repetidos. Añadir política explícita de nuevo run/reanudación/
    sobrescritura y pruebas que eviten mezclar snapshots. Los cuatro notebooks
    de construcción de perfiles también escriben directamente sobre `profiles/`.
@@ -103,10 +103,10 @@ no se reinterpretaron ni recalcularon. Se preservaron los cambios previos del us
   Usar `time` y `snapshot_index` guardados; reconstruir tiempo solo para archivos
   antiguos cuyo convenio se conozca.
 - Sustituir cadenas con `eval` por tablas de funciones en
-  [diagnósticos](../../euskera/observables/simulation_conserv_quant.py) y
-  [guardado](../../euskera/io/save_data.py). Es una mejora de trazabilidad y
+  [diagnósticos](../../euskara/observables/simulation_conserv_quant.py) y
+  [guardado](../../euskara/io/save_data.py). Es una mejora de trazabilidad y
   mantenimiento; no se afirma aquí una vulnerabilidad con entrada arbitraria.
-- Reducir importaciones globales en [euskera/__init__.py](../../euskera/__init__.py):
+- Reducir importaciones globales en [euskara/__init__.py](../../euskara/__init__.py):
   importar la biblioteca arrastra visualización, SciPy y los demás subsistemas.
   Medir y separar dependencias sin romper las exportaciones públicas.
 - Corregir [test_package_map_is_current](../../tests/test_package_map.py):

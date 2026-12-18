@@ -5,8 +5,8 @@ from pathlib import Path
 import h5py
 import numpy as np
 import pytest
-import euskera
-from euskera.io import (read_output, available_outputs, read_run_parameters, read_grid,
+import euskara
+from euskara.io import (read_output, available_outputs, read_run_parameters, read_grid,
                        align_outputs, OutputConfig, SaveRule)
 
 MODEL = {'gaussian_function': [{'positions_gaussiana': [0., 0., 0.],
@@ -36,7 +36,7 @@ def test_classic_matches_selective_including_diagnostics_and_aliases(tmp_path, f
             rules=None if mode == 'classic' else [SaveRule('volume', ['rho']),
                 SaveRule('plane', ['rho'], ['xy']), SaveRule('line', ['rho', 'psi', 'phi'], ['x']),
                 SaveRule('diagnostics', ['Numb_Part', 'Energ', 'Pi', 'Frequency'])])
-        euskera.evolve(MODEL, evolution_config={'resol': 5, 'gridlength': 4., 'tmax': .02},
+        euskara.evolve(MODEL, evolution_config={'resol': 5, 'gridlength': 4., 'tmax': .02},
                        output_config=config, diagnostics_config={'Pi': True, 'Frequency': True})
     names = ['volume_rho', 'plane_xy_rho', 'line_x_rho', 'line_x_psi',
              'save_energies_Numb_Part', 'save_energies_Energ', 'save_energies_Pi', 'save_energies_Frequency']
@@ -102,12 +102,12 @@ def test_alignment_uses_ids_and_checks_times():
 @pytest.mark.parametrize('selective', [False, True])
 def test_video_loader_uses_common_reader_without_ffmpeg(tmp_path, fmt, selective):
     import matplotlib.pyplot as plt
-    from euskera.visualization.video_make import Visualization
+    from euskara.visualization.video_make import Visualization
     output = OutputConfig(address=str(tmp_path), format=fmt, save_number=2,
                           data_save={'save_plane_rho': True},
                           rules=[SaveRule('line', ['rho'], ['x']), SaveRule('plane', ['rho'], ['xy'])]
                           if selective else None)
-    euskera.evolve(MODEL, evolution_config={'resol': 4, 'gridlength': 4., 'tmax': .02}, output_config=output)
+    euskara.evolve(MODEL, evolution_config={'resol': 4, 'gridlength': 4., 'tmax': .02}, output_config=output)
     fig = plt.subplots()
     try:
         grid, line, plane = Visualization(tmp_path, fig).extDataSave('save_line_rho', 'save_plane_rho')
@@ -140,7 +140,7 @@ def test_simulation_analysis_helper_reads_classic_and_selective_outputs(tmp_path
         rules=[SaveRule("plane", ["rho"], ["xy"]),
                SaveRule("volume", ["rho"]),
                SaveRule("diagnostics", ["Numb_Part", "Energ"])] if selective else None)
-    euskera.evolve(MODEL, evolution_config={"resol": 5, "gridlength": 4., "tmax": .02},
+    euskara.evolve(MODEL, evolution_config={"resol": 5, "gridlength": 4., "tmax": .02},
                    output_config=output)
     analysis = helper.load_diagnostics(address)
     assert analysis["address"] == address

@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from euskera.io import available_outputs, read_output, read_run_parameters
+from euskara.io import available_outputs, read_output, read_run_parameters
 
 
 def load_reference(path):

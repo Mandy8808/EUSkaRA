@@ -5,7 +5,7 @@
 **English** · [Español](es/analysis.md)
 
 The [analysis notebook suite](../notebooks/analysis/README.md) provides five
-independent entry points for existing Euskera results. It supports classic and
+independent entry points for existing EUSkaRA results. It supports classic and
 selective NPZ/HDF5 through common readers. It does not launch evolution.
 
 1. [Inspect a run](../notebooks/analysis/01_inspect_run.ipynb): discover metadata,
@@ -28,7 +28,7 @@ Cross-run comparison never equates snapshot identifiers with physical times.
 Comparison videos reject incompatible calendars or plane coordinates; they do
 not silently interpolate fields. Invalid times are reported as errors.
 
-`euskera.io.analysis.iter_output` selects saved positions before reading each
+`euskara.io.analysis.iter_output` selects saved positions before reading each
 field. Radial reductions use bounded memory and save reduced NPZ arrays rather
 than a second full field history. Plane videos load only strided selected frames.
 Derived files go under `runs/analysis`, separately from source simulation data.

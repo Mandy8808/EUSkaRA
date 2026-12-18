@@ -5,7 +5,7 @@ import importlib
 import numpy as np
 import pytest
 
-from euskera.models import Soli_Model, ell_Model, proca_Model, Gaussiana_Model
+from euskara.models import Soli_Model, ell_Model, proca_Model, Gaussiana_Model
 
 
 @pytest.mark.parametrize('model_class', [Soli_Model, ell_Model, proca_Model, Gaussiana_Model])
@@ -55,8 +55,8 @@ def test_direct_radial_shape_checks_preserve_partial_inputs_and_errors(model_cla
 
 @pytest.fixture(params=['soliton', 'ell_boson', 'proca', 'gaussian_function'])
 def model_input_case(request):
-    from euskera.models import Models
-    from euskera.evolution import EvolutionConfig
+    from euskara.models import Models
+    from euskara.evolution import EvolutionConfig
 
     name = request.param
     components = 3 if name in ('ell_boson', 'proca') else 1
@@ -78,7 +78,7 @@ def model_input_case(request):
 
 
 def test_models_create_cell_centered_grid_and_reuse_wave_without_rebuilding(model_input_case, monkeypatch):
-    from euskera.core import grids
+    from euskara.core import grids
 
     model, components, settings = model_input_case
     grid, contribution, _ = model.apply(components, settings)
@@ -116,7 +116,7 @@ def test_models_create_cell_centered_grid_and_reuse_wave_without_rebuilding(mode
 def test_models_reject_incomplete_reuse_before_grid_allocation_or_thread_changes(model_input_case, monkeypatch, missing):
     import numexpr
     from numba import get_num_threads
-    from euskera.core import grids
+    from euskara.core import grids
 
     model, components, settings = model_input_case
     threads_before = (numexpr.get_num_threads(), get_num_threads())

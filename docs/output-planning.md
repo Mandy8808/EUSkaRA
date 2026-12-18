@@ -5,7 +5,7 @@
 ## Preview resources before starting
 
 ```python
-from euskera import EvolutionConfig, OutputConfig, SaveRule, Last, estimate_resources
+from euskara import EvolutionConfig, OutputConfig, SaveRule, Last, estimate_resources
 
 evolution = EvolutionConfig(resol=64, gridlength=16, tmax=1)
 output = OutputConfig(
@@ -64,7 +64,7 @@ Before building the model's 3D arrays, `evolve` prints the estimate and checks:
 
 A failed preflight does not create the run directory or change existing files.
 After initial-field validation, the writer reserves the destination with an
-exclusive `.euskera-running` marker. A second simulation cannot use it concurrently.
+exclusive `.euskara-running` marker. A second simulation cannot use it concurrently.
 Normal completion or a Python exception removes the marker; partial results from
 a failed run remain for inspection. An abrupt process termination can leave the
 marker behind. Always choose a new directory for another simulation.
@@ -90,7 +90,7 @@ averages require at least two density volumes with physical times.
 ## One reader for both output styles and formats
 
 ```python
-from euskera.io import available_outputs, read_output, read_run_parameters, align_outputs
+from euskara.io import available_outputs, read_output, read_run_parameters, align_outputs
 
 address = "runs/local/my_experiment"
 print(read_run_parameters(address))

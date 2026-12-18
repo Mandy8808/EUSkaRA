@@ -38,14 +38,14 @@ flowchart LR
 
 | Routine | Role | Implementation |
 | --- | --- | --- |
-| `cheb` | Chebyshev grid and differentiation | [Source](../../euskera/spectral/chebyshev.py#L7) |
-| `backgroundOper` | Discretized background operators | [Source](../../euskera/spectral/operators.py#L8) |
-| `linBlock` | Linear-polarization blocks | [Source](../../euskera/spectral/blocks.py#L9) |
-| `radBlock` | Radial-polarization blocks | [Source](../../euskera/spectral/blocks.py#L117) |
-| `multBlock` | Multifrequency blocks | [Source](../../euskera/spectral/blocks.py#L202) |
-| `spectrum` | Assemble and solve the eigenproblem | [Source](../../euskera/spectral/eigensolver.py#L50) |
-| `Organize` | Organize spectral results | [Source](../../euskera/spectral/analysis.py#L5) |
-| `plotImag` | Plot spectral results | [Source](../../euskera/visualization/spectral_plot.py#L6) |
+| `cheb` | Chebyshev grid and differentiation | [Source](../../euskara/spectral/chebyshev.py#L7) |
+| `backgroundOper` | Discretized background operators | [Source](../../euskara/spectral/operators.py#L8) |
+| `linBlock` | Linear-polarization blocks | [Source](../../euskara/spectral/blocks.py#L9) |
+| `radBlock` | Radial-polarization blocks | [Source](../../euskara/spectral/blocks.py#L117) |
+| `multBlock` | Multifrequency blocks | [Source](../../euskara/spectral/blocks.py#L202) |
+| `spectrum` | Assemble and solve the eigenproblem | [Source](../../euskara/spectral/eigensolver.py#L50) |
+| `Organize` | Organize spectral results | [Source](../../euskara/spectral/analysis.py#L5) |
+| `plotImag` | Plot spectral results | [Source](../../euskara/visualization/spectral_plot.py#L6) |
 
 ## Results and validation
 
@@ -63,14 +63,14 @@ residuals are numerical diagnostics, not conserved quantities.
 
 ## Shared mode classification
 
-Import `classify_modes` from `euskera.spectral`. It assumes perturbations
+Import `classify_modes` from `euskara.spectral`. It assumes perturbations
 proportional to `exp(lambda*t)`, as reconstructed in the Proca notebooks:
 `Re(lambda)` is the growth rate and `Im(lambda)` the angular frequency.
 Pass the returned `Lambda` values, not the raw matrix eigenvalues `mu`;
 `spectrum` already converts them with `Lambda = 1j * mu`.
 
 ```python
-from euskera.spectral import classify_modes
+from euskara.spectral import classify_modes
 
 groups = classify_modes([0.05 + 1j], [1e-12],
                         residual_tol=1e-8, near_zero_threshold=1e-2,

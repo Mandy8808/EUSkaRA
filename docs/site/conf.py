@@ -1,14 +1,14 @@
 """Sphinx configuration copied into the generated documentation source tree."""
-project = "Euskera"
-author = "Euskera contributors"
+project = "EUSkaRA"
+author = "EUSkaRA contributors"
 extensions = ["myst_parser", "sphinx.ext.mathjax", "sphinxcontrib.mermaid"]
 source_suffix = {".md": "markdown"}
 root_doc = "index"
 exclude_patterns = ["site/**"]
 html_theme = "furo"
-html_title = "Euskera"
+html_title = project
 html_static_path = ["_static"]
-html_css_files = ["euskera.css"]
+html_css_files = ["euskara.css"]
 html_theme_options = {
     "light_css_variables": {"color-brand-primary": "#176b70", "color-brand-content": "#176b70"},
     "dark_css_variables": {"color-brand-primary": "#71d5c4", "color-brand-content": "#71d5c4"},
@@ -28,7 +28,7 @@ myst_all_links_external = True
 templates_path = ["_templates"]
 html_sidebars = {"**": [
     "sidebar/brand.html", "sidebar/search.html", "sidebar/scroll-start.html",
-    "sidebar/euskera-navigation.html", "sidebar/scroll-end.html",
+    "sidebar/euskara-navigation.html", "sidebar/scroll-end.html",
 ]}
 
 
@@ -44,9 +44,9 @@ def setup(app):
         if other not in app.env.found_docs:
             other = "index" if locale == "es" else "es/index"
         context.update(
-            euskera_locale=locale, euskera_other=other,
-            euskera_home="es/index" if locale == "es" else "index",
-            euskera_navigation=navigation[locale], language=locale,
+            euskara_locale=locale, euskara_other=other,
+            euskara_home="es/index" if locale == "es" else "index",
+            euskara_navigation=navigation[locale], language=locale,
         )
 
     app.connect("html-page-context", page_context)

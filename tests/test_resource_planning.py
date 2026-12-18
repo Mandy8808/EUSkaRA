@@ -3,10 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
-import euskera
-from euskera.io import OutputConfig, SaveRule, Last, Final, TimeRange, estimate_resources
-from euskera.io.planning import reserve_output
-from euskera.io import planning
+import euskara
+from euskara.io import OutputConfig, SaveRule, Last, Final, TimeRange, estimate_resources
+from euskara.io.planning import reserve_output
+from euskara.io import planning
 
 MODEL = {'gaussian_function': [{'positions_gaussiana': [0., 0., 0.],
                                 'sigma': [1., 1., 1.], 'amplitude': 1.}]}
@@ -39,21 +39,21 @@ def test_invalid_budgets(option, value):
 @pytest.mark.parametrize('typed', [True, False])
 @pytest.mark.parametrize('option', ['max_output_bytes', 'max_memory_bytes'])
 def test_budget_fails_before_model_allocation(tmp_path, monkeypatch, typed, option):
-    monkeypatch.setattr(euskera.Models, 'call_model', lambda *a, **k: pytest.fail('allocated a model'))
+    monkeypatch.setattr(euskara.Models, 'call_model', lambda *a, **k: pytest.fail('allocated a model'))
     destination = tmp_path / 'new'
     config = OutputConfig(address=str(destination), **{option: 1})
     options = {'output_config': config} if typed else {'salva_data_update': config.to_dict()}
     with pytest.raises(ValueError, match=option):
-        euskera.evolve(MODEL, evolution_config={'resol': 4}, **options)
+        euskara.evolve(MODEL, evolution_config={'resol': 4}, **options)
     assert not destination.exists()
 
 
 def test_no_space_fails_before_allocation(tmp_path, monkeypatch):
     monkeypatch.setattr(planning.shutil, 'disk_usage', lambda p: SimpleNamespace(free=1))
-    monkeypatch.setattr(euskera.Models, 'call_model', lambda *a, **k: pytest.fail('allocated a model'))
+    monkeypatch.setattr(euskara.Models, 'call_model', lambda *a, **k: pytest.fail('allocated a model'))
     destination = tmp_path / 'new'
     with pytest.raises(OSError, match='Insufficient free disk'):
-        euskera.evolve(MODEL, evolution_config={'resol': 4},
+        euskara.evolve(MODEL, evolution_config={'resol': 4},
                        output_config=OutputConfig(address=str(destination)))
     assert not destination.exists()
 
@@ -61,9 +61,9 @@ def test_no_space_fails_before_allocation(tmp_path, monkeypatch):
 def test_existing_run_is_unchanged_even_with_unlimited_budget(tmp_path, monkeypatch):
     original = tmp_path / 'parameters.txt'
     original.write_bytes(b'precious run')
-    monkeypatch.setattr(euskera.Models, 'call_model', lambda *a, **k: pytest.fail('allocated a model'))
+    monkeypatch.setattr(euskara.Models, 'call_model', lambda *a, **k: pytest.fail('allocated a model'))
     with pytest.raises(FileExistsError, match='not empty'):
-        euskera.evolve(MODEL, output_config=OutputConfig(address=str(tmp_path), max_output_bytes=None))
+        euskara.evolve(MODEL, output_config=OutputConfig(address=str(tmp_path), max_output_bytes=None))
     assert original.read_bytes() == b'precious run'
     assert list(tmp_path.iterdir()) == [original]
 
@@ -78,7 +78,7 @@ def test_reservation_blocks_competing_run_and_preserves_failed_outputs(tmp_path)
             (destination / 'partial.npz').write_bytes(b'data')
             raise RuntimeError('simulation failed')
     assert (destination / 'partial.npz').read_bytes() == b'data'
-    assert not (destination / '.euskera-running').exists()
+    assert not (destination / '.euskara-running').exists()
     with pytest.raises(FileExistsError):
         with reserve_output(destination):
             pytest.fail('partial results were overwritten')
@@ -90,11 +90,11 @@ def test_resource_estimate_tracks_actual_uncompressed_fields(tmp_path):
         SaveRule('line', ['rho'], ['x']),
     ])
     estimate = estimate_resources({'resol': 4, 'tmax': .02}, config)
-    euskera.evolve(MODEL, evolution_config={'resol': 4, 'gridlength': 4., 'tmax': .02}, output_config=config)
+    euskara.evolve(MODEL, evolution_config={'resol': 4, 'gridlength': 4., 'tmax': .02}, output_config=config)
     for name, row in estimate.streams.items():
-        result = euskera.read_output(tmp_path, name)
+        result = euskara.read_output(tmp_path, name)
         assert len(result['data']) == row['samples']
         assert result['data'].nbytes == row['payload_bytes']
-    assert not (tmp_path / '.euskera-running').exists()
+    assert not (tmp_path / '.euskara-running').exists()
     with pytest.raises(FileExistsError):
-        euskera.evolve(MODEL, evolution_config={'resol': 4}, output_config=config)
+        euskara.evolve(MODEL, evolution_config={'resol': 4}, output_config=config)

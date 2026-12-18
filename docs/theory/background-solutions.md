@@ -4,7 +4,7 @@
 
 ## Scope
 
-This page documents the radial background problem used by Euskera. The
+This page documents the radial background problem used by EUSkaRA. The
 physical equations and background families follow
 [arXiv:2412.06901](https://arxiv.org/pdf/2412.06901).
 
@@ -12,14 +12,14 @@ The background workflow is independent from the three-dimensional dynamical
 simulation workflow. A computed profile can later be used as an initial model,
 but constructing the profile does not require running a simulation.
 Before transferring profiles, consult [normalizations and verification](conventions.md)
-and the [mathematical manual](../../references/Euskera_manual_en.pdf).
+and the [mathematical manual](../../references/EUSkaRA_manual_en.pdf).
 
 ## Mathematical problem
 
 The paper formulates radial stationary and multifrequency configurations
 coupled to a gravitational potential. The implementation represents the
 resulting radial systems through the functions in
-[`euskera.backgrounds.systems`](../../euskera/backgrounds/systems.py).
+[`euskara.backgrounds.systems`](../../euskara/backgrounds/systems.py).
 
 The equations are posed with regularity conditions at the origin and
 decaying or finite-energy conditions at the outer boundary. The central
@@ -38,13 +38,13 @@ the corresponding total density.
 
 ## Code correspondence
 
-| Scientific role | Euskera module |
+| Scientific role | EUSkaRA module |
 | --- | --- |
-| Radial systems and boundary data | [`backgrounds.systems`](../../euskera/backgrounds/systems.py) |
-| Frequency and node search | [`backgrounds.shooting`](../../euskera/backgrounds/shooting.py) |
-| Parameter correction for a boundary-value solve | [`backgrounds.fitting`](../../euskera/backgrounds/fitting.py) |
-| Profile construction and observables | [`backgrounds.profiles`](../../euskera/backgrounds/profiles.py) |
-| Background mass and energy | [`observables.background_conserv_quant`](../../euskera/observables/background_conserv_quant.py) |
+| Radial systems and boundary data | [`backgrounds.systems`](../../euskara/backgrounds/systems.py) |
+| Frequency and node search | [`backgrounds.shooting`](../../euskara/backgrounds/shooting.py) |
+| Parameter correction for a boundary-value solve | [`backgrounds.fitting`](../../euskara/backgrounds/fitting.py) |
+| Profile construction and observables | [`backgrounds.profiles`](../../euskara/backgrounds/profiles.py) |
+| Background mass and energy | [`observables.background_conserv_quant`](../../euskara/observables/background_conserv_quant.py) |
 
 ## References
 

@@ -19,12 +19,12 @@ las ecuaciones físicas están en [fondos](../theory/background-solutions.md).
 
 ### Shooting
 
-[shooting.py](../../../euskera/backgrounds/shooting.py) busca intervalos de frecuencia
+[shooting.py](../../../euskara/backgrounds/shooting.py) busca intervalos de frecuencia
  e identifica nodos por cruces de eventos. Actualiza intervalos y puntos medios.
 
 ### Fitting
 
-[fitting.py](../../../euskera/backgrounds/fitting.py) integra variables originales
+[fitting.py](../../../euskara/backgrounds/fitting.py) integra variables originales
 y sensibilidades en un sistema aumentado, evalúa residuo exterior y llama a
 `algebSyst` para corregir incógnitas iniciales. No ajusta curvas a observaciones.
 

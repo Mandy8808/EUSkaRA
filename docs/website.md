@@ -59,18 +59,18 @@ because the current plan does not support Pages for this private repository.
 The repository remains private. Enabling publication requires a supported plan or
 a public repository. The expected addresses after activation are:
 
-- [English](https://mandy8808.github.io/Euskera/)
-- [Español](https://mandy8808.github.io/Euskera/es/)
+- [English](https://mandy8808.github.io/EUSkaRA/)
+- [Español](https://mandy8808.github.io/EUSkaRA/es/)
 
 In repository **Settings → Pages**, choose **GitHub Actions** as the source.
 After Pages is available, set the repository Actions variable
-`EUSKERA_PAGES_ENABLED` to `true` in **Settings → Secrets and variables → Actions → Variables**.
+`EUSKARA_PAGES_ENABLED` to `true` in **Settings → Secrets and variables → Actions → Variables**.
 Until then, upload/deployment are skipped and CI still builds a downloadable HTML
 artifact. With the variable enabled, the deployment job publishes on pushes to
 `main` or manual CI runs on `main`. Pull requests build
 an HTML artifact for review and do not publish. Only the deployment job receives
 Pages write permission; repository contents remain read-only for the workflow.
-Links and assets are relative, so the site works under the `/Euskera/` project path.
+Links and assets are relative, so the site works under the `/EUSkaRA/` project path.
 
 The repository also includes `.readthedocs.yaml` as an optional alternative.
 It downloads only the PDF LFS assets and installs documentation dependencies.

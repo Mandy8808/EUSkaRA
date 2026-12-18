@@ -3,11 +3,11 @@ from itertools import product
 import h5py
 import numpy as np
 import pytest
-import euskera
-from euskera.core.grids import RealGrid, KGrid
-from euskera.io import read_hdf5_diagnostics
-from euskera.io.save_data import data_Objgenerator, StoreSolution
-from euskera.observables.simulation_conserv_quant import Conserv
+import euskara
+from euskara.core.grids import RealGrid, KGrid
+from euskara.io import read_hdf5_diagnostics
+from euskara.io.save_data import data_Objgenerator, StoreSolution
+from euskara.observables.simulation_conserv_quant import Conserv
 
 @pytest.mark.parametrize('enabled', list(product([False, True], repeat=4)))
 def test_diagnostic_subsets_and_complex_samples_roundtrip(tmp_path, enabled):
@@ -43,10 +43,10 @@ def test_diagnostic_subsets_and_complex_samples_roundtrip(tmp_path, enabled):
 
 
 def test_hdf5_full_evolution_default_diagnostics(tmp_path):
-    euskera.evolve(
+    euskara.evolve(
         {'gaussian_function':[{'amplitude':1., 'sigma':[1.,1.,1.], 'positions_gaussiana':[0.,0.,0.]}]},
-        evolution_config=euskera.EvolutionConfig(gridlength=4.,resol=4,tmax=.01),
-        output_config=euskera.OutputConfig(address=str(tmp_path),format='hdf5',save_number=1),
+        evolution_config=euskara.EvolutionConfig(gridlength=4.,resol=4,tmax=.01),
+        output_config=euskara.OutputConfig(address=str(tmp_path),format='hdf5',save_number=1),
     )
     data = read_hdf5_diagnostics(tmp_path/'end_save_energies.hdf5')
     assert list(data) == [0,1]

@@ -11,8 +11,8 @@ with zero coupling and no central mass, its amplitude remains exactly constant.
 
 ## 1. Locate the implementation
 
-Create `euskera/models/uniform_model.py` with `UniformModel`, then declare its
-`ModelDefinition` in `euskera/models/registry.py`. [Implementation](../../../euskera/models/registry.py) shows the registry
+Create `euskara/models/uniform_model.py` with `UniformModel`, then declare its
+`ModelDefinition` in `euskara/models/registry.py`. [Implementation](../../../euskara/models/registry.py) shows the registry
 contract. No new model-name branch is needed in `evolve` or `Models`.
 The standalone example temporarily changes the registry with `patch.dict` so you
 can run it without editing the installed package. Do not register models while
@@ -54,10 +54,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import numpy as np
-import euskera as eu
-from euskera.core import RealGrid
-from euskera.models import Models, ModelDefinition, MODEL_DEFINITIONS
-from euskera.models.validation import validate_models
+import euskara as eu
+from euskara.core import RealGrid
+from euskara.models import Models, ModelDefinition, MODEL_DEFINITIONS
+from euskara.models.validation import validate_models
 
 
 class UniformModel:

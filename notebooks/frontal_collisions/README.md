@@ -31,7 +31,7 @@ La gravedad aislada cambia la solución de Poisson; la evolución cinética sigu
 
 ## Datos y comparación
 
-Por defecto se guarda en `runs/frontal_collisions/boson_phase0_v1`. Cambia `EUSKERA_FRONTAL_COLLISIONS` a una carpeta nueva para cada fase/tipo/configuración y usa la misma carpeta en los cinco notebooks. El manifiesto impide mezclar experimentos y las simulaciones no sobrescriben resultados existentes. Las cuatro condiciones iniciales y los calendarios se verifican antes de comparar.
+Por defecto se guarda en `runs/frontal_collisions/boson_phase0_v1`. Cambia `EUSKARA_FRONTAL_COLLISIONS` a una carpeta nueva para cada fase/tipo/configuración y usa la misma carpeta en los cinco notebooks. El manifiesto impide mezclar experimentos y las simulaciones no sobrescriben resultados existentes. Las cuatro condiciones iniciales y los calendarios se verifican antes de comparar.
 
 Se guardan diagnósticos, planos xy/xz/yz de densidad y volúmenes complejos espaciados. El último notebook produce figuras y CSV de masa restante/absorbida, balance de masa, energía, momento, flujos, masa central y perfiles radiales, además de vídeos 2D sincronizados con escala de color común. Exporta HTML y MP4 si está disponible ffmpeg, bajo `comparison/`.
 
@@ -39,4 +39,4 @@ Con pared, la conservación se evalúa mediante M(t) + M_absorbida(t); la energ�
 
 Los parámetros son exploratorios y requieren estudio de convergencia. Revisa la estimación de recursos de cada notebook: los campos vectoriales y mixtos y el solver VGF necesitan más memoria y almacenamiento; ajusta resolución, frecuencia de volúmenes y límites de recursos conjuntamente.
 
-Para una comprobación pequeña del flujo, establece `EUSKERA_FRONTAL_COLLISIONS_SMOKE=1` y una carpeta de salida explícita. Este modo reduce la malla y duración y no representa la colisión física completa. Los notebooks pueden conservar resultados de ejecuciones anteriores; sus salidas no demuestran convergencia ni sustituyen la comprobación de configuración y manifiestos. Las pruebas estáticas comprueban que el código compila y que no hay errores guardados, sin ejecutar las simulaciones ni borrar resultados.
+Para una comprobación pequeña del flujo, establece `EUSKARA_FRONTAL_COLLISIONS_SMOKE=1` y una carpeta de salida explícita. Este modo reduce la malla y duración y no representa la colisión física completa. Los notebooks pueden conservar resultados de ejecuciones anteriores; sus salidas no demuestran convergencia ni sustituyen la comprobación de configuración y manifiestos. Las pruebas estáticas comprueban que el código compila y que no hay errores guardados, sin ejecutar las simulaciones ni borrar resultados.

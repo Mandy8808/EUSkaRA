@@ -2,7 +2,7 @@
 
 **English** · [Español](es/backgrounds.md)
 
-Euskera evolves self-gravitating fields on a three-dimensional Cartesian
+EUSkaRA evolves self-gravitating fields on a three-dimensional Cartesian
 grid. The Schrödinger–Poisson (SP) system describes a non-relativistic
 self-gravitating scalar field; the Gross–Pitaevskii–Poisson (GPP) extension
 adds nonlinear self-interaction. The evolution uses a split-step Fourier
@@ -10,7 +10,7 @@ method and solves the potential spectrally.
 
 Initial configurations include solitons, Gaussian perturbations, ellipsoidal
 boson stars and Proca stars (including multi-frequency cases). The separate
-`euskera.backgrounds` workflow provides radial shooting, spectral profiles
+`euskara.backgrounds` workflow provides radial shooting, spectral profiles
 and background diagnostics.
 
 The background and simulation workflows are independent:
@@ -34,7 +34,7 @@ The main scientific references are:
 - [arXiv:2208.13221](https://arxiv.org/pdf/2208.13221) for the numerical
   boundary-value methodology implemented by the fitting helper.
 
-The [mathematical manual](../references/Euskera_manual_en.pdf) explains current
+The [mathematical manual](../references/EUSkaRA_manual_en.pdf) explains current
 conventions and connects equations to functions. Its [LaTeX source and the
 complementary SP derivation](../references/README.md) are versioned alongside
 both regenerated PDFs. See [normalizations and verification](theory/conventions.md)
@@ -43,5 +43,5 @@ are listed in the [API guide](api.md); the data flow is described in
 [architecture](architecture.md).
 
 Background solvers do not own plotting configuration. For diagnostic plots,
-use `euskera.visualization.background_plots`; this keeps solver modules
+use `euskara.visualization.background_plots`; this keeps solver modules
 independent of plotting implementation details.

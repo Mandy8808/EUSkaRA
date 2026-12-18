@@ -1,0 +1,11 @@
+<nav class="sidebar-tree" aria-label="{{ 'Navegación' if euskara_locale == 'es' else 'Navigation' }}">
+  <p><a href="{{ pathto(euskara_home) }}">{{ 'Inicio' if euskara_locale == 'es' else 'Home' }}</a> · <a href="{{ pathto(euskara_other) }}" lang="{{ 'en' if euskara_locale == 'es' else 'es' }}">{{ 'English' if euskara_locale == 'es' else 'Español' }}</a></p>
+  {% for group in euskara_navigation %}
+  <p class="caption" role="heading" aria-level="2"><span class="caption-text">{{ group.title }}</span></p>
+  <ul>
+    {% for page in group.pages %}
+    <li{% if page.path == pagename %} class="current"{% endif %}><a class="reference internal{% if page.path == pagename %} current{% endif %}" href="{{ pathto(page.path) }}"{% if page.path == pagename %} aria-current="page"{% endif %}>{{ page.title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+</nav>

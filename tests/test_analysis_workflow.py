@@ -2,10 +2,10 @@
 import json
 import numpy as np
 import pytest
-from euskera.io.analysis import discover_runs, mass_history, iter_output
-from euskera.observables.analysis import signal_spectrum, radial_history
-from euskera.io import OutputConfig, SaveRule
-from euskera.io.selected_output import OutputSchedule
+from euskara.io.analysis import discover_runs, mass_history, iter_output
+from euskara.observables.analysis import signal_spectrum, radial_history
+from euskara.io import OutputConfig, SaveRule
+from euskara.io.selected_output import OutputSchedule
 
 
 def make_run(path, fmt='hdf5', absorption=False):
@@ -56,7 +56,7 @@ def test_missing_ledger_is_not_zero_loss(tmp_path):
 
 
 def test_late_history_uses_first_saved_total(tmp_path,monkeypatch):
-    from euskera.io import analysis
+    from euskara.io import analysis
     path=tmp_path/'run';make_run(path,absorption=True)
     (path/'absorption_history.csv').write_text('time,mass_absorbed_total\n0,0\n2,10\n3,20\n')
     monkeypatch.setattr(analysis,'read_output',lambda *args,**kwargs:dict(

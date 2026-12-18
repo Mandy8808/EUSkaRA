@@ -37,9 +37,9 @@ def test_dataclass_constructor_matches_runtime_parameters(reference):
             runtime = runtime_fields[field_name]
             assert (factory is not None) == (runtime.default_factory is not MISSING)
             assert (value is None and factory is None) == (actual[field_name].default is inspect.Parameter.empty)
-    _, all_node = definitions['euskera.io.schedule.All']
+    _, all_node = definitions['euskara.io.schedule.All']
     assert reference.signature(all_node) == '()'
-    _, last_node = definitions['euskera.io.schedule.Last']
+    _, last_node = definitions['euskara.io.schedule.Last']
     assert reference.signature(last_node) == '(count: int)'
 
 
@@ -64,7 +64,7 @@ def test_curated_reference_rejects_missing_documentation(reference):
 
     _, definitions, _, _, _ = reference.inspect_sources()
     reference.validate_reference(definitions)
-    name = 'euskera.evolution.gravity.base.GravityGrid'
+    name = 'euskara.evolution.gravity.base.GravityGrid'
     path, node = definitions[name]
     missing_doc = copy.deepcopy(node)
     missing_doc.body.pop(0)
@@ -84,7 +84,7 @@ def test_bilingual_curated_pages_connect_to_guides_and_preserve_levels(reference
         index = tmp_path / prefix / 'reference-api.md'
         index.parent.mkdir(parents=True, exist_ok=True)
         index.write_text((ROOT / 'docs' / prefix / 'reference-api.md').read_text())
-    reference.generate(ROOT, tmp_path, 'test-revision', 'https://github.com/Mandy8808/Euskera')
+    reference.generate(ROOT, tmp_path, 'test-revision', 'https://github.com/Mandy8808/EUSkaRA')
     _, _, exports, _, _ = reference.inspect_sources()
     assert len(reference.ADVANCED_REFERENCE) == 21
     selected = reference.PUBLIC | reference.ADVANCED_REFERENCE.keys()
@@ -97,19 +97,19 @@ def test_bilingual_curated_pages_connect_to_guides_and_preserve_levels(reference
             page = (tmp_path / prefix / 'api-reference' / (name + '.md')).read_text()
             assert f'api-reference/{name}.html' in index
             assert f'**{reference.classify(name, exports)}**' in page
-            assert 'blob/test-revision/euskera/' in page
+            assert 'blob/test-revision/euskara/' in page
             if name in reference.ADVANCED_REFERENCE:
                 group = reference.ADVANCED_REFERENCE[name]
                 guide = reference.REFERENCE_GROUPS[group][2]
                 assert f'../{guide}.html' in page
                 assert f'#advanced-{group}' in page
-        for name, issue in [('euskera.backgrounds.solvers.MultFreq_solveG2', 'R1'),
-                            ('euskera.backgrounds.fitting.fitting', 'R2')]:
+        for name, issue in [('euskara.backgrounds.solvers.MultFreq_solveG2', 'R1'),
+                            ('euskara.backgrounds.fitting.fitting', 'R2')]:
             page = (tmp_path / prefix / 'api-reference' / (name + '.md')).read_text()
             assert issue in page
             assert 'repository-package-audit-2026-10-10.html' in page
             relative = '../../reports/' if prefix else '../reports/'
             assert relative + 'repository-package-audit-2026-10-10.html' in page
-        grid = (tmp_path / prefix / 'api-reference/euskera.evolution.gravity.base.GravityGrid.md').read_text()
-        assert '.. py:attribute:: euskera.evolution.gravity.base.GravityGrid.shape\n' in grid
+        grid = (tmp_path / prefix / 'api-reference/euskara.evolution.gravity.base.GravityGrid.md').read_text()
+        assert '.. py:attribute:: euskara.evolution.gravity.base.GravityGrid.shape\n' in grid
         assert 'GravityGrid.shape()' not in grid

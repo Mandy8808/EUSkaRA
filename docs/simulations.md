@@ -11,14 +11,14 @@ For new runs, explicit typed settings make the three supported configuration
 groups clear:
 
 ```python
-from euskera.evolution import EvolutionConfig
-from euskera.io import OutputConfig
-from euskera.observables import DiagnosticsConfig
+from euskara.evolution import EvolutionConfig
+from euskara.io import OutputConfig
+from euskara.observables import DiagnosticsConfig
 
 evolution = EvolutionConfig(gridlength=10, resol=128, tmax=1)
 output = OutputConfig(address="runs/my_experiment", save_number=20)
 diagnostics = DiagnosticsConfig()
-euskera.evolve(model_parameters, evolution_config=evolution,
+euskara.evolve(model_parameters, evolution_config=evolution,
                output_config=output, diagnostics_config=diagnostics)
 ```
 
@@ -124,7 +124,7 @@ dataset is omitted when any timestamp was not supplied, rather than guessed.
 Read the named quantities with:
 
 ```python
-from euskera.io import read_hdf5_diagnostics
+from euskara.io import read_hdf5_diagnostics
 
 snapshots = read_hdf5_diagnostics("runs/my_experiment/end_save_energies.hdf5")
 for counter, quantities in snapshots.items():
@@ -141,7 +141,7 @@ For direct storage calls, provide names in the exact order of the `Conserv`
 output, for example:
 
 ```python
-from euskera.io import StoreSolution
+from euskara.io import StoreSolution
 
 store = StoreSolution(
     "runs/my_experiment", "save_energies", format="hdf5",
@@ -239,7 +239,7 @@ publication. Verification adds reads, not another complete on-disk copy.
 
 The same settings work in legacy `salva_data_update` dictionaries, in
 `StoreSolution(..., cleanup_policy=..., consolidation_batch_size=...)`, and in
-`JoinFilesInOneZip` / `JoinFilesInOneHDF5` from `euskera.io.save_data`.
+`JoinFilesInOneZip` / `JoinFilesInOneHDF5` from `euskara.io.save_data`.
 
 ### Retrying an interrupted consolidation
 
@@ -250,7 +250,7 @@ same destination and cleanup policy; do not rerun the simulation or rewrite
 snapshots. A new store can resume without losing the saved physical times:
 
 ```python
-from euskera.io import StoreSolution
+from euskara.io import StoreSolution
 
 store = StoreSolution(
     "runs/my_experiment", "save_rho", format="npz",  # or "hdf5"

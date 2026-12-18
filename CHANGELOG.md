@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+- Renamed the project to **EUSkaRA**. This is a breaking change. Reinstall
+  the package, use `import euskara` and update environment variables to the
+  `EUSKARA_` prefix. See the [migration guide](docs/migration.md).
+
 - Prepared automatic GitHub Pages publication after successful documentation
   builds on main, with deployment-only permissions. Activation is pending because
   the current GitHub plan does not support Pages for this private repository.
-  Upload and deployment require the repository variable EUSKERA_PAGES_ENABLED=true;
+  Upload and deployment require the repository variable EUSKARA_PAGES_ENABLED=true;
   unset/false keeps publication skipped while documentation checks still run.
 
 ## 1.2.0rc2 — 2026-10-10 (prepared; not published)
@@ -236,7 +240,7 @@
 
 ## 1.2.0rc1 — 2026-09-28
 
-- Adapted all three didactic notebooks to real Euskera field evolution: orbital
+- Adapted all three didactic notebooks to real EUSkaRA field evolution: orbital
   trajectories and measured Kepler periods, coherent/component interference,
   and Gaussian dispersion with weak-gravity analytical comparisons.
 - Added boundary and numerical checks, optional orbital convergence experiments,

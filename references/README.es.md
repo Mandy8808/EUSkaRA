@@ -7,8 +7,8 @@ contratos y extensión; los PDF ofrecen la explicación matemática continua.
 
 | Documento | Fuente | Propósito |
 | --- | --- | --- |
-| [Manual español](Euskera_manual.pdf) | [euskera_manual.tex](euskera_manual.tex) | Convenciones, ecuaciones, conversión entre pipelines, espectro, integración, observables y funciones. |
-| [English manual](Euskera_manual_en.pdf) | [euskera_manual_en.tex](euskera_manual_en.tex) | Misma estructura matemática, ecuaciones numeradas y enlaces a implementación. |
+| [Manual español](EUSkaRA_manual.pdf) | [euskara_manual.tex](euskara_manual.tex) | Convenciones, ecuaciones, conversión entre pipelines, espectro, integración, observables y funciones. |
+| [English manual](EUSkaRA_manual_en.pdf) | [euskara_manual_en.tex](euskara_manual_en.tex) | Misma estructura matemática, ecuaciones numeradas y enlaces a implementación. |
 | [Derivación SP original, EN](SP_system.pdf) | [main.tex](main.tex), [bibliografía](bibliografía.bib) | Texto complementario con autoría conservada y erratas corregidas. |
 
 Para el sector de densidad usado en notebooks: `r_E=r_B/sqrt(2)`,

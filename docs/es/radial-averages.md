@@ -4,7 +4,7 @@
 
 [English](../radial-averages.md) · **Español**
 
-`angular_average` y `temporal_average`, desde `euskera.observables` o raíz,
+`angular_average` y `temporal_average`, desde `euskara.observables` o raíz,
 convierten volúmenes cartesianos en perfiles y medias temporales. Consulta
 [visualización](visualization.md), [API](api.md),
 [notebook radial (original)](../../notebooks/analysis/02_radial_profiles.ipynb) y
@@ -74,8 +74,8 @@ y lee sus tiempos reales:
 
 ```python
 import numpy as np
-from euskera.io import read_output
-from euskera.observables import angular_average, temporal_average
+from euskara.io import read_output
+from euskara.observables import angular_average, temporal_average
 
 saved = read_output("runs/my_simulation", "volume_rho", last=100)
 coordinates = saved["coordinates"]

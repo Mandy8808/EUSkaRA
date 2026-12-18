@@ -18,7 +18,7 @@ def main():
         wheel_names = archive.namelist()
         wheel_metadata = Parser().parsestr(archive.read(next(
             name for name in wheel_names if name.endswith('.dist-info/METADATA'))).decode())
-        wheel_init = archive.read('euskera/__init__.py').decode()
+        wheel_init = archive.read('euskara/__init__.py').decode()
     with tarfile.open(sources[0]) as archive:
         source_names = archive.getnames()
         source_metadata = Parser().parsestr(archive.extractfile(next(
@@ -39,8 +39,8 @@ def main():
         if sorted(wheel_metadata.get_all(key, [])) != sorted(source_metadata.get_all(key, [])):
             raise ValueError(f'Wheel and source metadata disagree: {key}')
     for names in (wheel_names, source_names):
-        for required in ("LICENSE.txt", "THIRD_PARTY_NOTICES.md", "euskera/__init__.py",
-                         "euskera/evolution/gravity/vgf.py"):
+        for required in ("LICENSE.txt", "THIRD_PARTY_NOTICES.md", "euskara/__init__.py",
+                         "euskara/evolution/gravity/vgf.py"):
             if not any(name.endswith("/" + required) or name == required for name in names):
                 raise ValueError(f"Missing archive member: {required}")
         if any(name.endswith((".ipynb", ".npz", ".hdf5", ".mp4")) for name in names):

@@ -12,10 +12,10 @@ periodic Fourier boundary of the wavefunction.
 
 ## 1. Implement the solver contract
 
-A permanent implementation belongs in `euskera/evolution/gravity/dirichlet.py`.
+A permanent implementation belongs in `euskara/evolution/gravity/dirichlet.py`.
 The constructor accepts `(grid, backend, threads)`; `solve(rho)` receives total
 real finite density `(N,N,N)` and returns a new owned float64 potential of the
-same shape. [Implementation](../../../euskera/evolution/gravity/base.py) defines the contract. Keep precomputed eigenvalues on the
+same shape. [Implementation](../../../euskara/evolution/gravity/base.py) defines the contract. Keep precomputed eigenvalues on the
 instance and validate input every time. This example uses SciPy transforms and
 reports the NumPy backend; it rejects explicit pyFFTW selection.
 
@@ -60,9 +60,9 @@ from unittest.mock import patch
 import json
 import numpy as np
 from scipy.fft import dstn, idstn
-import euskera as eu
-from euskera.evolution.gravity import GravityGrid, build_potential_solver
-from euskera.evolution.gravity.factory import SOLVERS
+import euskara as eu
+from euskara.evolution.gravity import GravityGrid, build_potential_solver
+from euskara.evolution.gravity.factory import SOLVERS
 
 
 class CellCenteredDirichlet:

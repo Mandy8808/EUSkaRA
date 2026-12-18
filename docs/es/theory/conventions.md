@@ -4,8 +4,8 @@
 
 [English](../../theory/conventions.md) · **Español**
 
-El [manual matemático en español](../../../references/Euskera_manual.pdf), con
-[fuente LaTeX versionada](../../../references/euskera_manual.tex), explica las
+El [manual matemático en español](../../../references/EUSkaRA_manual.pdf), con
+[fuente LaTeX versionada](../../../references/euskara_manual.tex), explica las
 ecuaciones implementadas. La [guía de código](../code-guide/index.md) contiene
 ejemplos, contratos y extensión. La [derivación SP original](../../../references/SP_system.pdf)
 es lectura complementaria en inglés.
@@ -16,9 +16,9 @@ es lectura complementaria en inglés.
 
 | Pipeline | Convención | Implementación |
 | --- | --- | --- |
-| Evolución | `i*dpsi/dt=(-Laplacian/2+phi+lambda_value*rho/2)*psi`, `rho=sum(abs(psi)**2)` | [Integradores](../../../euskera/evolution/integrators/pkp.py) |
-| Fondos radiales | `f` reducida, `s=r**gamma*f` física, `u=E-phi_B` efectivo, acoplamiento `LambT` | [Sistemas](../../../euskera/backgrounds/systems.py) |
-| Perturbaciones espectrales | `lambda_n`, `lambda_s` independientes, polarización y sector angular; exponente `Lambda=i*mu` | [Operadores](../../../euskera/spectral/operators.py), [autovalores](../../../euskera/spectral/eigensolver.py) |
+| Evolución | `i*dpsi/dt=(-Laplacian/2+phi+lambda_value*rho/2)*psi`, `rho=sum(abs(psi)**2)` | [Integradores](../../../euskara/evolution/integrators/pkp.py) |
+| Fondos radiales | `f` reducida, `s=r**gamma*f` física, `u=E-phi_B` efectivo, acoplamiento `LambT` | [Sistemas](../../../euskara/backgrounds/systems.py) |
+| Perturbaciones espectrales | `lambda_n`, `lambda_s` independientes, polarización y sector angular; exponente `Lambda=i*mu` | [Operadores](../../../euskara/spectral/operators.py), [autovalores](../../../euskara/spectral/eigensolver.py) |
 
 En espacio libre, `Laplacian(phi_self)=4*pi*rho`. La prescripción periódica usa
 `4*pi*(rho-mean(rho))` y potencial medio cero. VGF cambia la frontera gravitatoria;

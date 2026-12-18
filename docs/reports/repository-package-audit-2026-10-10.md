@@ -46,21 +46,21 @@ Las pruebas de instalación comparten las dependencias numéricas de `ciencia`,
 pero importan el paquete desde el entorno temporal instalado, fuera del checkout.
 No son una validación de todas las versiones antiguas de las dependencias.
 
-CI verificada: [ejecución 37948339587](https://github.com/Mandy8808/Euskera/actions/runs/37948339587).
+CI verificada: [ejecución 37948339587](https://github.com/Mandy8808/EUSkaRA/actions/runs/37948339587).
 Los fallos de una ejecución histórica anterior no siguen presentes en esta CI.
 
 ## Hallazgos que deben resolverse primero
 
 ### R1 — Alta: faltan eventos para el segundo campo en el shooting de tres campos
 
-En [MultFreq_solveG2](../../euskera/backgrounds/solvers.py#L143), los eventos del
+En [MultFreq_solveG2](../../euskara/backgrounds/solvers.py#L143), los eventos del
 campo y se añaden solo si `numFields == 2`. Con tres campos se añaden los de x y z,
 pero se omiten los de y. El analizador espera dos eventos por cada campo activo.
 
 Reproducción real, con integración corta y una iteración:
 
 ```python
-from euskera.backgrounds import MultFreq_solveG2
+from euskara.backgrounds import MultFreq_solveG2
 
 MultFreq_solveG2(
     [0.1, 0, 0.2, 0, 0.3, 0, 0, 0, 0],
@@ -82,7 +82,7 @@ heurísticas deben cotejarse antes.
 
 ### R2 — Alta: fitting puede aceptar una integración que no alcanzó el extremo
 
-En [fitting](../../euskera/backgrounds/fitting.py#L70), se usa la última columna
+En [fitting](../../euskara/backgrounds/fitting.py#L70), se usa la última columna
 de `sol.y` como condición de frontera sin comprobar `sol.success` ni que se haya
 alcanzado el radio final. Una integración fallida puede parecer convergente en
 un radio anterior. La suite actual cubre ajustes correctos, no esta ruta de fallo.
@@ -92,7 +92,7 @@ Reproducción independiente con un sistema de prueba y su sensibilidad:
 ```python
 import numpy as np
 from scipy.integrate import solve_ivp
-from euskera.backgrounds import fitting
+from euskara.backgrounds import fitting
 
 def rhs(r, y, arg):
     return np.array([y[0]**2, 2*y[0]*y[1]])
@@ -118,19 +118,19 @@ para comprobar que una integración fallida sea rechazada, no como modelo físic
 Acción: verificar éxito, cobertura radial y finitud antes de formar residuos o
 correcciones. Distinguir convergencia de agotamiento de iteraciones. Revisar la
 misma política en los shooters y en
-[profilesFromSolut](../../euskera/backgrounds/profiles.py#L65), cuya aceptación de
+[profilesFromSolut](../../euskara/backgrounds/profiles.py#L65), cuya aceptación de
 terminación prematura ya está documentada como limitación. Añadir regresiones de
 fallo de integración y de agotamiento, conservando los casos válidos actuales.
 
 ### R3 — Media: falta el mínimo de SciPy que necesita el paquete
 
 [pyproject.toml](../../pyproject.toml) y el wheel declaran `scipy` sin versión mínima.
-[ell_model.py](../../euskera/models/ell_model.py#L11) importa `sph_harm_y`, incorporado
+[ell_model.py](../../euskara/models/ell_model.py#L11) importa `sph_harm_y`, incorporado
 en [SciPy 1.15](https://docs.scipy.org/doc/scipy-1.15.1/release/1.15.0-notes.html#scipy-special-improvements).
 El import se alcanza al importar el paquete, aunque el usuario no pida ell-boson.
 
 Consecuencia inferida del contrato de dependencias: una instalación con SciPy
-anterior puede satisfacer los metadatos y fallar al importar Euskera. Las suites
+anterior puede satisfacer los metadatos y fallar al importar EUSkaRA. Las suites
 locales y CI usan SciPy reciente, por lo que no validan ese mínimo. No se instaló
 una versión antigua durante esta revisión.
 
@@ -192,9 +192,9 @@ experimentales en nuevas opciones de producción.
 
 | Incidencia | Estado contrastado con el paquete | Siguiente acción sugerida |
 | --- | --- | --- |
-| [#4 Creation of a User Manual](https://github.com/Mandy8808/Euskera/issues/4) | Hay guías bilingües, manuales matemáticos y web construible | Revisar aceptación del manual y registrar evidencia; no confundirlo con publicar la web |
-| [#1 Conserved quantities](https://github.com/Mandy8808/Euskera/issues/1) | Masa, energía y momento lineal tienen pruebas; `Ji=True` se rechaza porque momento angular no está implementado | Actualizar la incidencia y separar implementación de Ji de la investigación de deriva de momento |
-| [#6 Add the ell-boson case](https://github.com/Mandy8808/Euskera/issues/6) | Existe inicialización 3D ell-boson, pero la incidencia pide fondos para ell arbitrario y el sistema espectral ell-boson | Mantener abierto el alcance científico pendiente; no cerrarlo solo porque exista `ell_Model` |
+| [#4 Creation of a User Manual](https://github.com/Mandy8808/EUSkaRA/issues/4) | Hay guías bilingües, manuales matemáticos y web construible | Revisar aceptación del manual y registrar evidencia; no confundirlo con publicar la web |
+| [#1 Conserved quantities](https://github.com/Mandy8808/EUSkaRA/issues/1) | Masa, energía y momento lineal tienen pruebas; `Ji=True` se rechaza porque momento angular no está implementado | Actualizar la incidencia y separar implementación de Ji de la investigación de deriva de momento |
+| [#6 Add the ell-boson case](https://github.com/Mandy8808/EUSkaRA/issues/6) | Existe inicialización 3D ell-boson, pero la incidencia pide fondos para ell arbitrario y el sistema espectral ell-boson | Mantener abierto el alcance científico pendiente; no cerrarlo solo porque exista `ell_Model` |
 
 No hay PR abiertas. `main` no está protegida; puede ser razonable exigir CI
 antes de integrar futuras correcciones, según el flujo de trabajo del mantenedor.
@@ -315,7 +315,7 @@ se construye con advertencias tratadas como errores y valida enlaces/anclas HTML
 ## Preparación de subida — protección del despliegue pendiente
 
 Antes de subir los cambios, se condicionaron la carga y el despliegue de Pages
-a `EUSKERA_PAGES_ENABLED=true`. Sin esa variable, CI construye y conserva el HTML
+a `EUSKARA_PAGES_ENABLED=true`. Sin esa variable, CI construye y conserva el HTML
 como artefacto, pero omite publicar. Esto evita el fallo de despliegue descrito
 en R4 sin cambiar la visibilidad ni intentar otra activación. El destino público
 sigue pendiente; las guías EN/ES explican cómo activar el flujo cuando sea viable.

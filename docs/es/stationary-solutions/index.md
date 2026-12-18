@@ -49,13 +49,13 @@ La tabla ofrece navegación equivalente si el visor no admite enlaces de diagram
 
 | Rutina | Papel | Implementación |
 | --- | --- | --- |
-| `system` | Ecuaciones radiales | [Fuente](../../../euskera/backgrounds/systems.py) |
-| `freq_shoot` | Búsqueda de frecuencia | [Fuente](../../../euskera/backgrounds/shooting.py) |
-| `profilesFromSolut` | Extraer perfiles | [Fuente](../../../euskera/backgrounds/profiles.py) |
-| `fitting` | Corrección de frontera | [Fuente](../../../euskera/backgrounds/fitting.py) |
-| `extend` | Extensión | [Fuente](../../../euskera/backgrounds/asymptotics.py) |
-| `massVal` | Integral de masa | [Fuente](../../../euskera/observables/background_conserv_quant.py) |
-| `energEng` | Autovalor energético | [Fuente](../../../euskera/observables/background_conserv_quant.py) |
+| `system` | Ecuaciones radiales | [Fuente](../../../euskara/backgrounds/systems.py) |
+| `freq_shoot` | Búsqueda de frecuencia | [Fuente](../../../euskara/backgrounds/shooting.py) |
+| `profilesFromSolut` | Extraer perfiles | [Fuente](../../../euskara/backgrounds/profiles.py) |
+| `fitting` | Corrección de frontera | [Fuente](../../../euskara/backgrounds/fitting.py) |
+| `extend` | Extensión | [Fuente](../../../euskara/backgrounds/asymptotics.py) |
+| `massVal` | Integral de masa | [Fuente](../../../euskara/observables/background_conserv_quant.py) |
+| `energEng` | Autovalor energético | [Fuente](../../../euskara/observables/background_conserv_quant.py) |
 
 <a id="physical-quantities-definition-and-calculation"></a>
 

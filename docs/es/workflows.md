@@ -22,9 +22,9 @@ solitones, ell/Proca, colisiones/multifrecuencia, visualización y frecuencias.
 Para reproducir, fija dirección y cadencia:
 
 ```python
-from euskera.evolution import EvolutionConfig
-from euskera.io import OutputConfig
-from euskera.observables import DiagnosticsConfig
+from euskara.evolution import EvolutionConfig
+from euskara.io import OutputConfig
+from euskara.observables import DiagnosticsConfig
 
 evolution = EvolutionConfig(gridlength=10, resol=128, tmax=1)
 save_config = OutputConfig(
@@ -36,7 +36,7 @@ diagnostics = DiagnosticsConfig()
 ```
 
 Pasa `save_config` por `output_config`, y las otras por `evolution_config` y
-`diagnostics_config` a `euskera.evolve`. Guarda configuración junto a resultados.
+`diagnostics_config` a `euskara.evolve`. Guarda configuración junto a resultados.
 
 <a id="select-conserved-quantities"></a>
 
@@ -71,16 +71,16 @@ Desde raíz:
 
 ```bash
 python -m pytest
-python -m compileall euskera
+python -m compileall euskara
 ```
 
 Comprobación ligera API:
 
 ```python
-import euskera
-from euskera.backgrounds import system
+import euskara
+from euskara.backgrounds import system
 
-assert callable(euskera.evolve)
+assert callable(euskara.evolve)
 assert callable(system)
 ```
 

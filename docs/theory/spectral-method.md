@@ -30,19 +30,19 @@ flowchart LR
 
 ## Code correspondence
 
-| Scientific role | Euskera module |
+| Scientific role | EUSkaRA module |
 | --- | --- |
-| Chebyshev points and differentiation matrices | [`spectral.chebyshev`](../../euskera/spectral/chebyshev.py) |
-| Background radial operators | [`spectral.operators`](../../euskera/spectral/operators.py) |
-| Polarization and multifrequency blocks | [`spectral.blocks`](../../euskera/spectral/blocks.py) |
-| Eigenvalue assembly and solution | [`spectral.eigensolver`](../../euskera/spectral/eigensolver.py) |
-| Eigenvalue organization | [`spectral.analysis`](../../euskera/spectral/analysis.py) |
-| Spectral plots | [`visualization.spectral_plot`](../../euskera/visualization/spectral_plot.py) |
+| Chebyshev points and differentiation matrices | [`spectral.chebyshev`](../../euskara/spectral/chebyshev.py) |
+| Background radial operators | [`spectral.operators`](../../euskara/spectral/operators.py) |
+| Polarization and multifrequency blocks | [`spectral.blocks`](../../euskara/spectral/blocks.py) |
+| Eigenvalue assembly and solution | [`spectral.eigensolver`](../../euskara/spectral/eigensolver.py) |
+| Eigenvalue organization | [`spectral.analysis`](../../euskara/spectral/analysis.py) |
+| Spectral plots | [`visualization.spectral_plot`](../../euskara/visualization/spectral_plot.py) |
 
 The public numerical entry points are:
 
 ```python
-from euskera.spectral import LamJval, backgroundOper, cheb, spectrum
+from euskara.spectral import LamJval, backgroundOper, cheb, spectrum
 ```
 
 ## Interpretation

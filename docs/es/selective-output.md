@@ -13,7 +13,7 @@ ecuaciones ni malla de integración.
 ## Ejemplo: historias de planos y últimos cien volúmenes
 
 ```python
-from euskera import OutputConfig, SaveRule, All, Last, Final, TimeRange
+from euskara import OutputConfig, SaveRule, All, Last, Final, TimeRange
 
 output = OutputConfig(
     address="Data/selective_run",
@@ -107,8 +107,8 @@ el ahorro proviene de extracción, escritura y diagnósticos omitidos.
 ## Lectura y visualización
 
 ```python
-from euskera import read_output
-from euskera.visualization import plot_output
+from euskara import read_output
+from euskara.visualization import plot_output
 
 volume = read_output("Data/selective_run", "volume_psi")
 print(volume["snapshot_index"], volume["time"])

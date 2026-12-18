@@ -28,7 +28,7 @@ python scripts/audit_api_surface.py
 python scripts/audit_api_surface.py --check
 ```
 
-The generator parses source and notebook cells without importing Euskera or
+The generator parses source and notebook cells without importing EUSkaRA or
 executing notebooks. Its classifications describe intended usage; they do not
 remove exports. Review the compatibility matrix before withdrawing an interface.
 
@@ -45,7 +45,7 @@ Run the focused and scientific tests from the repository root:
 ```bash
 python -m pytest
 python -m pytest -m scientific
-python -m compileall euskera
+python -m compileall euskara
 ```
 
 The lightweight Markdown link check is:
@@ -155,7 +155,7 @@ python scripts/run_notebook_smoke.py --output-dir notebook-results
 
 The runner executes every cell of each automatic notebook under `notebooks/workflows/`
 in a fresh kernel using the current Python interpreter, with a 120-second
-per-cell timeout. `EUSKERA_SMOKE_TEST=1` reduces numerical parameters only.
+per-cell timeout. `EUSKARA_SMOKE_TEST=1` reduces numerical parameters only.
 Each notebook gets a separate temporary working/output directory. The runner
 fails on cell errors and never writes execution outputs into source notebooks.
 Without `--output-dir`, all generated outputs are temporary. CI runs the same
@@ -181,7 +181,7 @@ present; the notebook CI job downloads that notebook and runs them explicitly.
 ## Manual absorption studies
 
 The convergence, warning-analysis and 3D-incidence notebooks under `notebooks/workflows` are
-marked with `metadata.euskera.execution = "manual"`. The notebook smoke runner
+marked with `metadata.euskara.execution = "manual"`. The notebook smoke runner
 skips them by default. Use `--include-manual` only when explicitly intending to
 run the full study, or open them with the `ciencia` kernel and execute chosen
 cells. Their preparation included schema and syntax checks, not execution.
@@ -192,14 +192,14 @@ See the [study guide](temporal-evolution/absorbing-boundaries.md#manual-converge
 Use the `ciencia` Python environment with pyFFTW installed for the full suite:
 
 ```bash
-MPLCONFIGDIR=/private/tmp/euskera-mpl python -m pytest -q --disable-warnings
+MPLCONFIGDIR=/private/tmp/euskara-mpl python -m pytest -q --disable-warnings
 ```
 
 To exercise the complete NumPy fallback in the same dependency environment,
 block the optional FFTW import before importing the package:
 
 ```bash
-MPLCONFIGDIR=/private/tmp/euskera-mpl python - <<'PY'
+MPLCONFIGDIR=/private/tmp/euskara-mpl python - <<'PY'
 import sys
 sys.modules['pyfftw'] = None
 import pytest
@@ -226,7 +226,7 @@ With Ruff available, check unused imports/locals/arguments and ineffective
 expressions before reviewing a refactor:
 
 ```bash
-python -m ruff check euskera/evolution --select F,ARG,B018
+python -m ruff check euskara/evolution --select F,ARG,B018
 ```
 
 NumExpr can read locals from expression strings, so apparent unused-variable

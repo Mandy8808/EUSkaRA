@@ -57,4 +57,4 @@ La gravedad sigue siendo periódica. Resolver Poisson con fronteras aisladas es 
 
 La [guía de implementación](../temporal-evolution/absorbing-boundaries.md) explica qué se guarda y cómo funcionan los avisos. La [revisión conjunta](absorption-workflow-review.md) conecta este ensayo con convergencia y autogravedad; ambas páginas están en inglés.
 
-Datos locales: `runs/workflows/absorber_incidence_3d/`, con configuración, plan, resumen, umbrales, avisos, historias y planos finales del campo complejo. Las ejecuciones generadas no tienen que existir en una copia limpia del repositorio; las tablas y los informes conservan el resumen revisado. Los perfiles proceden de [absorber.py](../../euskera/evolution/absorber.py).
+Datos locales: `runs/workflows/absorber_incidence_3d/`, con configuración, plan, resumen, umbrales, avisos, historias y planos finales del campo complejo. Las ejecuciones generadas no tienen que existir en una copia limpia del repositorio; las tablas y los informes conservan el resumen revisado. Los perfiles proceden de [absorber.py](../../euskara/evolution/absorber.py).

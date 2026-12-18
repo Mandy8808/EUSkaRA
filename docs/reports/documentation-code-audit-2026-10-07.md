@@ -11,7 +11,7 @@ de cada etapa son históricos y no sustituyen el estado final.
 
 ## Dictamen
 
-Euskera tiene una separación útil entre construcción de fondos, estabilidad espectral y evolución temporal. La preparación de simulaciones, gravedad, integradores, diagnósticos y salida ya están separados. No recomiendo reescribir esa arquitectura. Recomiendo cerrar contratos científicos ambiguos, escribir una guía de extensión y consolidar documentación repetida antes de retirar compatibilidad.
+EUSkaRA tiene una separación útil entre construcción de fondos, estabilidad espectral y evolución temporal. La preparación de simulaciones, gravedad, integradores, diagnósticos y salida ya están separados. No recomiendo reescribir esa arquitectura. Recomiendo cerrar contratos científicos ambiguos, escribir una guía de extensión y consolidar documentación repetida antes de retirar compatibilidad.
 
 Mantener **código, guía práctica, contratos y fuentes teóricas en el mismo repositorio**. Publicar un PDF versionado como edición de lectura de la teoría. Separar la teoría del repositorio o mantenerla únicamente en PDF dificultaría revisar conjuntamente cambios en ecuaciones, algoritmos y convenciones. No mantener dos explicaciones teóricas independientes que puedan divergir.
 
@@ -21,7 +21,7 @@ Esta auditoría entrega hallazgos y un plan; no modifica los algoritmos ni autor
 
 Inventario transversal de las 37 páginas Markdown de `docs/`, los nueve README de notebooks, documentación raíz, fuentes teóricas de `references/`, estructura de 83 módulos Python, exportaciones, puntos de extensión, compatibilidad y pruebas. Lectura dirigida del código y de los contratos: no equivale a una revisión matemática línea por línea de todos los kernels ni a una reproducción de todos los experimentos.
 
-Había cambios locales previos en `euskera/io/analysis.py`, `euskera/observables/analysis.py`, `euskera/observables/radial.py` y los cinco notebooks actuales de análisis. Se conservaron. Los resultados siguientes corresponden al árbol local, no exclusivamente al commit base.
+Había cambios locales previos en `euskara/io/analysis.py`, `euskara/observables/analysis.py`, `euskara/observables/radial.py` y los cinco notebooks actuales de análisis. Se conservaron. Los resultados siguientes corresponden al árbol local, no exclusivamente al commit base.
 
 Comprobaciones realizadas:
 
@@ -39,19 +39,19 @@ El test del mapa regenera el archivo durante la suite. Se restituyó su contenid
 
 ### A1 — Alta: dos funciones públicas de masa con contratos contradictorios
 
-Evidencia: [tools.massVal](../../euskera/tools/tools.py#L320), [observables.massVal](../../euskera/observables/background_conserv_quant.py#L58) y [exportación raíz](../../euskera/__init__.py#L17).
+Evidencia: [tools.massVal](../../euskara/tools/tools.py#L320), [observables.massVal](../../euskara/observables/background_conserv_quant.py#L58) y [exportación raíz](../../euskara/__init__.py#L17).
 
-Ambas describen `sigtot` como densidad e incluyen como ejemplo la suma de cuadrados de amplitudes. Sin embargo, `tools.massVal` integra `r**(2*(gamma+1))*sigtot**2`, mientras que `observables.massVal` integra `r**(2*(gamma+1))*sigtot`. `euskera.massVal` exporta la primera; la guía de fondos presenta la segunda.
+Ambas describen `sigtot` como densidad e incluyen como ejemplo la suma de cuadrados de amplitudes. Sin embargo, `tools.massVal` integra `r**(2*(gamma+1))*sigtot**2`, mientras que `observables.massVal` integra `r**(2*(gamma+1))*sigtot`. `euskara.massVal` exporta la primera; la guía de fondos presenta la segunda.
 
 Reproducción mínima, sin simulaciones:
 
 ```python
 import numpy as np
-import euskera
-from euskera.observables import massVal
+import euskara
+from euskara.observables import massVal
 r = np.linspace(0, 1, 9)
 density = np.full(9, 2.0)
-euskera.massVal(r, density, fac=1)  # 1.3333333333333333
+euskara.massVal(r, density, fac=1)  # 1.3333333333333333
 massVal(r, density, fac=1)          # 0.6666666666666666
 ```
 
@@ -63,7 +63,7 @@ Acción: definir explícitamente masa desde densidad y, si se necesita, masa des
 
 ### A2 — Alta: opción documentada de integración trapezoidal falla
 
-En [background_conserv_quant.py](../../euskera/observables/background_conserv_quant.py#L103), la rama alternativa usa `np.trapz`. La reproducción anterior con `integrationMetho='trapz'` produce `AttributeError` en NumPy 2.5.3. El proyecto no acota NumPy a versiones que conserven ese nombre.
+En [background_conserv_quant.py](../../euskara/observables/background_conserv_quant.py#L103), la rama alternativa usa `np.trapz`. La reproducción anterior con `integrationMetho='trapz'` produce `AttributeError` en NumPy 2.5.3. El proyecto no acota NumPy a versiones que conserven ese nombre.
 
 Además, cualquier valor diferente de `quad` o `simpson` cae en esa rama: una errata de configuración no se rechaza. La rama Simpson sí funcionó en el entorno auditado.
 
@@ -71,7 +71,7 @@ Acción: adoptar una integración trapezoidal compatible con el rango de depende
 
 ### A3 — Alta para extensibilidad: el registro de modelos no encapsula su contrato
 
-[models.py](../../euskera/models/models.py) contiene `MODEL_REGISTRY`, otro catálogo en `dict_type` y una validación especial de Gaussianas en `Models.__init__`. [validation.py](../../euskera/models/validation.py#L34) considera perfil radial a todo modelo distinto de `gaussian_function`. [evolve.py](../../euskera/evolution/evolve.py) también aplica restricciones según ese nombre.
+[models.py](../../euskara/models/models.py) contiene `MODEL_REGISTRY`, otro catálogo en `dict_type` y una validación especial de Gaussianas en `Models.__init__`. [validation.py](../../euskara/models/validation.py#L34) considera perfil radial a todo modelo distinto de `gaussian_function`. [evolve.py](../../euskara/evolution/evolve.py) también aplica restricciones según ese nombre.
 
 Consecuencia: añadir una clase al registro no basta para incorporar otro modelo analítico. La validación puede exigirle perfiles, betas y otros parámetros que no utiliza. El camino directo mediante `Models` y el camino mediante `evolve` tampoco aplican exactamente la misma validación.
 
@@ -79,9 +79,9 @@ Acción: primero documentar todos los puntos actuales; después reunir construct
 
 ### A4 — Media: faltan contratos consultables para aprender y extender
 
-El mapa generado enumera símbolos y enlaces; no explica entradas, salidas o invariantes. [api.md](../api.md) remite al notebook para formas de arrays. La entrada principal [evolve](../../euskera/evolution/evolve.py#L33) carece de docstring.
+El mapa generado enumera símbolos y enlaces; no explica entradas, salidas o invariantes. [api.md](../api.md) remite al notebook para formas de arrays. La entrada principal [evolve](../../euskara/evolution/evolve.py#L33) carece de docstring.
 
-La guía de gravedad ya tiene un contrato útil en [PotentialSolver](../../euskera/evolution/gravity/base.py), pero falta un recorrido equivalente para modelos, observables e integradores. El índice de funciones no puede sustituirlo.
+La guía de gravedad ya tiene un contrato útil en [PotentialSolver](../../euskara/evolution/gravity/base.py), pero falta un recorrido equivalente para modelos, observables e integradores. El índice de funciones no puede sustituirlo.
 
 Acción: documentar primero las fronteras entre módulos, con forma, tipo, unidades, mutabilidad, retornos, efectos de disco y errores. Explicar que `evolve` escribe resultados y devuelve `None`; distinguir `rho_i` por componente de `rho` total; explicar que `EvolutionState` es entrada y no queda sincronizado como resultado final.
 
@@ -107,7 +107,7 @@ Acción: comprobar el mapa sin modificarlo; probar el generador por separado sob
 
 Las páginas [background-solutions](../theory/background-solutions.md) y [spectral-method](../theory/spectral-method.md) son mapas conceptuales y bibliográficos útiles, pero no contienen la derivación completa del problema, las ecuaciones discretizadas ni una tabla integral de convenciones.
 
-Ya existen [fuente LaTeX](../../references/main.tex) y [PDF](../../references/SP_system.pdf). No hay que empezar de cero. Antes de convertirlos en manual oficial hay que reconciliarlos con el código actual: la ecuación adimensional de la fuente, línea 277, escribe `-i ∂t Ψ`, mientras que los multiplicadores del [PKP](../../euskera/evolution/integrators/pkp.py#L93) son `exp(-i h k²/2)` y corresponden al signo `+i ∂t Ψ` para ese Hamiltoniano. Es una inconsistencia interna que requiere corrección o explicación de convención; no se certificó aquí toda la derivación ni la sincronía del PDF.
+Ya existen [fuente LaTeX](../../references/main.tex) y [PDF](../../references/SP_system.pdf). No hay que empezar de cero. Antes de convertirlos en manual oficial hay que reconciliarlos con el código actual: la ecuación adimensional de la fuente, línea 277, escribe `-i ∂t Ψ`, mientras que los multiplicadores del [PKP](../../euskara/evolution/integrators/pkp.py#L93) son `exp(-i h k²/2)` y corresponden al signo `+i ∂t Ψ` para ese Hamiltoniano. Es una inconsistencia interna que requiere corrección o explicación de convención; no se certificó aquí toda la derivación ni la sincronía del PDF.
 
 También faltan una conexión sistemática con autointeracción, familias multicomponente, gravedad aislada y convenciones espectrales actuales. Publicar el PDF sin esta conciliación trasladaría ambigüedades a un formato menos fácil de mantener.
 
@@ -154,7 +154,7 @@ El PDF teórico debería contener:
 6. Observables, interpolación/integración y estimación de errores mediante convergencia.
 7. Tabla «ecuación → función → prueba → ejemplo».
 
-Cada PDF debe identificar versión de Euskera, commit, fecha y fuentes. La guía web/Markdown conserva al menos las convenciones necesarias para usar cada función correctamente. Publicar PDFs como artefactos de versión; conservar fuentes y receta de generación en GitHub. No hace falta elegir ahora una nueva plataforma documental.
+Cada PDF debe identificar versión de EUSkaRA, commit, fecha y fuentes. La guía web/Markdown conserva al menos las convenciones necesarias para usar cada función correctamente. Publicar PDFs como artefactos de versión; conservar fuentes y receta de generación en GitHub. No hace falta elegir ahora una nueva plataforma documental.
 
 ## Pipeline que debe explicar la guía
 
@@ -286,7 +286,7 @@ archivados mantienen su procedencia y la lectura de datos conserva una política
 independiente de la eventual retirada de imports o escritores.
 
 Se añadió `scripts/audit_api_surface.py` para regenerar/comprobar el inventario
-sin importar Euskera ni ejecutar notebooks. Sus reglas editoriales se mantienen
+sin importar EUSkaRA ni ejecutar notebooks. Sus reglas editoriales se mantienen
 junto al generador; los imports de notebooks se propagan entre celdas en orden
 almacenado. El análisis estático no resuelve imports dinámicos ni rebinding.
 La documentación de entrada, desarrollo, contribución, API y migración enlaza
@@ -362,7 +362,7 @@ etapa 4; la reconciliación y generación del manual teórico en PDF sigue pendi
 
 ## Seguimiento: etapa 4, registro central y limpieza inicial (2026-10-08)
 
-Se creó [models/registry.py](../../euskera/models/registry.py). Cada
+Se creó [models/registry.py](../../euskara/models/registry.py). Cada
 `ModelDefinition` reúne constructor, tipos de parámetros, comprobación de cada
 contribución, claves exigidas al construir `Models` y restricciones opcionales
 de la configuración de evolución. Los cuatro modelos existentes se definen en
@@ -426,8 +426,8 @@ preparar su manual PDF reproducible.
 
 ## Seguimiento: etapa 5, teoría y PDFs reproducibles (2026-10-08)
 
-Se añadió el [manual teórico y matemático en español](../../references/Euskera_manual.pdf),
-con [fuente LaTeX versionada](../../references/euskera_manual.tex), índice y 10
+Se añadió el [manual teórico y matemático en español](../../references/EUSkaRA_manual.pdf),
+con [fuente LaTeX versionada](../../references/euskara_manual.tex), índice y 10
 páginas. Reúne convenciones y escalas físicas, ecuaciones y observables de
 evolución, fondos radiales y corrección de frontera, conversión entre pipelines,
 operadores espectrales, integración temporal, gravedad y absorción. Incluye
@@ -728,7 +728,7 @@ configuración, lectores históricos y kernels científicos permanecen disponibl
 Se revisaron los 13 namespaces de paquete y sus consumidores estáticos. La raíz
 declara 89 nombres: 22 bindings Public, 59 Advanced, siete namespaces y metadatos
 de versión. El inventario general contiene 23 definiciones Public porque
-`classify_modes` se exporta desde `euskera.spectral`, sin reexport en la raíz.
+`classify_modes` se exporta desde `euskara.spectral`, sin reexport en la raíz.
 La preparación declara 12 nombres: `TimePlan` es Advanced y los otros once son
 Internal, conservados para coordinación y pruebas. La clasificación describe
 uso recomendado; no equivale a retirar las interfaces científicas avanzadas.
@@ -804,7 +804,7 @@ NumPy en `.venv` y pyFFTW en `ciencia`.
 ## Extracción de tareas comunes de los modelos — 9 de octubre de 2026
 
 Se eliminaron dos bloques duplicados mediante
-[ayudas internas](../../euskera/models/_initialization.py): reserva de campos
+[ayudas internas](../../euskara/models/_initialization.py): reserva de campos
 complejos vacíos en los cuatro modelos y comprobación de longitudes de vectores
 de contribuciones en los tres modelos radiales. No se añadió una jerarquía de
 clases ni se unificaron los algoritmos científicos. Cada clase conserva
@@ -902,7 +902,7 @@ modificaron código de producción, manuales o resultados de investigación.
 
 Los cuatro modelos incorporados usan ahora
 `create_grid_and_wavefunction`, en las
-[ayudas internas](../../euskera/models/_initialization.py), para crear una malla
+[ayudas internas](../../euskara/models/_initialization.py), para crear una malla
 centrada en celdas y reservar su onda inicial. Se conserva `RealGrid`, con sus
 coordenadas dispersas y radios completos, y la reserva se delega en el método
 del modelo para mantener su backend y posibilidad de override. El modelo

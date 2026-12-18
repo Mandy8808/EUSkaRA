@@ -21,7 +21,7 @@ Date: 2026-09-24. Documentation and newly added notebook content have been trans
 - Numerical comparisons: partial versus full output for rho, complex psi, phi, and all four diagnostics; also complete diagnostics with partial field output.
 - Spatial tests: all three planes and lines for each variable, two psi components, and coordinates without a node exactly at zero.
 - Both formats: NPZ and HDF5; empty windows, overlapping rules, serialized configuration, and validation errors.
-- Four workflow notebooks executed successfully: background_profile, gaussian_simulation, selective_output, and visualize_generated_data. Verification artifacts are in `/tmp/euskera-selective-notebook-check` (temporary storage).
+- Four workflow notebooks executed successfully: background_profile, gaussian_simulation, selective_output, and visualize_generated_data. Verification artifacts are in `/tmp/euskara-selective-notebook-check` (temporary storage).
 - Eleven new simulation-notebook configuration cells were checked for valid syntax. Their long simulations were not executed and their historical results were not regenerated.
 - The package map and Markdown links were checked. The subsequent English-only edits do not change numerical behavior; notebook syntax and documentation links were checked again.
 
@@ -47,7 +47,7 @@ Simulation notebooks include optional configuration before each evolution call: 
 
 The tables compare against a snapshot taken **at the start of this implementation**, not against HEAD. They exclude pre-existing user changes in potential, observables, documentation, and notebooks. Line numbers are one-based file positions; notebook numbers refer to JSON lines, not cell numbers. This is a historical implementation report; consult Git history for the original changes and the current source for the maintained implementation. The redundant standalone patch was removed during release cleanup.
 
-### `euskera/io/schedule.py`
+### `euskara/io/schedule.py`
 
 +108 / −0 lines relative to the start of this implementation.
 
@@ -55,7 +55,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | --- | --- |
 | insertion after 0 | 1–108 |
 
-### `euskera/io/selected_output.py`
+### `euskara/io/selected_output.py`
 
 +123 / −0 lines relative to the start of this implementation.
 
@@ -63,7 +63,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | --- | --- |
 | insertion after 0 | 1–123 |
 
-### `euskera/io/config.py`
+### `euskara/io/config.py`
 
 +10 / −0 lines relative to the start of this implementation.
 
@@ -73,7 +73,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | insertion after 23 | 25–25 |
 | insertion after 25 | 28–35 |
 
-### `euskera/io/save_data.py`
+### `euskara/io/save_data.py`
 
 +1 / −1 lines relative to the start of this implementation.
 
@@ -81,7 +81,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | --- | --- |
 | 224–224 | 224–224 |
 
-### `euskera/io/__init__.py`
+### `euskara/io/__init__.py`
 
 +4 / −0 lines relative to the start of this implementation.
 
@@ -89,7 +89,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | --- | --- |
 | insertion after 8 | 9–12 |
 
-### `euskera/__init__.py`
+### `euskara/__init__.py`
 
 +4 / −1 lines relative to the start of this implementation.
 
@@ -97,7 +97,7 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | --- | --- |
 | 85–85 | 85–88 |
 
-### `euskera/evolution/evolve.py`
+### `euskara/evolution/evolve.py`
 
 +14 / −3 lines relative to the start of this implementation.
 
@@ -109,10 +109,10 @@ The tables compare against a snapshot taken **at the start of this implementatio
 | 210–210 | 215–221 |
 | 224–224 | 235–235 |
 
-### `euskera/evolution/evolut_routines.py`
+### `euskara/evolution/evolut_routines.py`
 
 Historical source location for this report. The implementation now lives in
-`euskera/evolution/integrators/pkp.py`; the compatibility module was removed
+`euskara/evolution/integrators/pkp.py`; the compatibility module was removed
 during the subsequent audit.
 
 +41 / −18 lines relative to the start of this implementation.
@@ -125,7 +125,7 @@ during the subsequent audit.
 | 107–108 | 120–127 |
 | 112–112 | 131–135 |
 
-### `euskera/visualization/selected_output.py`
+### `euskara/visualization/selected_output.py`
 
 +37 / −0 lines relative to the start of this implementation.
 
@@ -133,7 +133,7 @@ during the subsequent audit.
 | --- | --- |
 | insertion after 0 | 1–37 |
 
-### `euskera/visualization/__init__.py`
+### `euskara/visualization/__init__.py`
 
 +1 / −0 lines relative to the start of this implementation.
 
@@ -141,7 +141,7 @@ during the subsequent audit.
 | --- | --- |
 | insertion after 12 | 13–13 |
 
-### `euskera/visualization/video_make.py`
+### `euskara/visualization/video_make.py`
 
 +27 / −2 lines relative to the start of this implementation.
 

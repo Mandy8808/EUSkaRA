@@ -10,13 +10,13 @@ funciones/clases, exportaciones y consumidores. Que un nombre esté exportado
 no determina su nivel de soporte. Hay entradas en raíz, namespaces y módulos.
 
 ```python
-from euskera.evolution import evolve
-from euskera.evolution import EvolutionConfig
-from euskera.io import OutputConfig
-from euskera.observables import DiagnosticsConfig
-from euskera.backgrounds import system
-from euskera.core import RealGrid
-from euskera.observables import massVal
+from euskara.evolution import evolve
+from euskara.evolution import EvolutionConfig
+from euskara.io import OutputConfig
+from euskara.observables import DiagnosticsConfig
+from euskara.backgrounds import system
+from euskara.core import RealGrid
+from euskara.observables import massVal
 ```
 
 <a id="choosing-an-import"></a>
@@ -31,27 +31,27 @@ Elige según la responsabilidad y la preparación requerida:
 | Advanced | Usar directamente solvers científicos, builders, integradores preparados o gráficos | `backgrounds.system`, `spectral.spectrum`, `models.build_soliton`, `evolution.integrators.PKP`, `visualization.imagshow2D` |
 | Internal | Coordinar preparación, buffers y ciclo de salida | `evolution.preparation.prepare_initial_conditions`, `evolution.preparation.prepare_output` |
 
-Los ejemplos llevan prefijo `euskera.`. Los métodos avanzados siguen admitidos;
+Los ejemplos llevan prefijo `euskara.`. Los métodos avanzados siguen admitidos;
 el consumidor aporta formas, convenciones y ciclo descritos en la
 [guía de código](code-guide/index.md). La preparación interna sigue exportada
 para coordinación y pruebas existentes; usa `evolve` para una ejecución completa.
 
 La raíz declara 89 nombres: 22 bindings de funciones/clases Public, 59 Advanced,
 siete namespaces y metadatos de versión. Es una entrada de conveniencia, no toda
-la API: por ejemplo, `classify_modes` está en `euskera.spectral`. La
+la API: por ejemplo, `classify_modes` está en `euskara.spectral`. La
 [tabla de exports](../api-inventory.md#exports-by-package) registra los 13
 paquetes. Todos declaran `__all__` explícitamente; los 21 auxiliares gráficos son
-funciones/clases de Euskera, sin reexportar NumPy o Matplotlib. Importa esas
+funciones/clases de EUSkaRA, sin reexportar NumPy o Matplotlib. Importa esas
 bibliotecas directamente según [migración](migration.md#explicit-package-exports).
 
 <a id="running-a-simulation"></a>
 
 ## Ejecutar una simulación
 
-### `euskera.evolve`
+### `euskara.evolve`
 
 ```python
-euskera.evolve(
+euskara.evolve(
     model_parameters,
     field_components=1,
     salva_data_update=None,
@@ -67,7 +67,7 @@ euskera.evolve(
 `model_parameters` asocia nombre a lista de diccionarios. Ejemplo Gaussiano:
 
 ```python
-import euskera
+import euskara
 
 model_parameters = {
     "gaussian_function": [{
@@ -77,7 +77,7 @@ model_parameters = {
     }]
 }
 
-euskera.evolve(
+euskara.evolve(
     model_parameters,
     simulation_parameters_update={
         "gridlength": 4.0,
@@ -97,7 +97,7 @@ Para código nuevo, la configuración tipada valida al construir:
 evolution = EvolutionConfig(gridlength=4.0, resol=64, tmax=0.5)
 output = OutputConfig(address="runs/local/gaussian_run", save_number=5)
 diagnostics = DiagnosticsConfig(Numb_Part=True, Energ=True)
-euskera.evolve(model_parameters, evolution_config=evolution,
+euskara.evolve(model_parameters, evolution_config=evolution,
                output_config=output, diagnostics_config=diagnostics)
 ```
 
@@ -113,10 +113,10 @@ el resolver los combina con entradas. Consulta [reglas de fusión](migration.md)
 
 ## Modelos iniciales
 
-`euskera.Models` valida y compone configuraciones:
+`euskara.Models` valida y compone configuraciones:
 
 ```python
-models = euskera.Models(
+models = euskara.Models(
     gaussian_function=[{
         "positions_gaussiana": [0.0, 0.0, 0.0],
         "amplitude": 1.0,
@@ -131,8 +131,8 @@ grid_data, (psi, rho_i) = models.call_model(
 
 Builders directos `build_soliton`, `build_ell`, `build_proca`, `build_1d_gaussian`
 están disponibles para especialistas. Prefiere el registro para validación uniforme.
-Los modelos se definen una vez en `euskera.models.registry.MODEL_DEFINITIONS`
-con `ModelDefinition`, exportada también por `euskera.models`. Esquema y
+Los modelos se definen una vez en `euskara.models.registry.MODEL_DEFINITIONS`
+con `ModelDefinition`, exportada también por `euskara.models`. Esquema y
 validadores alimentan composición y comprobaciones previas a asignación.
 Consulta [añadir modelos](code-guide/extensions.md#add-an-initial-model).
 
@@ -154,7 +154,7 @@ y [corrección incompatible root/tools](migration.md#radial-mass-one-density-con
 - `RealGrid(gridlength=10,resol=128)`: coordenadas espaciales.
 - `KGrid(gridlength=10,resol=128,realspace=False)`: datos Fourier.
 - `Upotential(...)`: potencial Poisson.
-- `euskera.evolution.gravity.build_potential_solver(...)`: [solver preparado (EN, estudio especializado)](../temporal-evolution/gravity-solvers.md).
+- `euskara.evolution.gravity.build_potential_solver(...)`: [solver preparado (EN, estudio especializado)](../temporal-evolution/gravity-solvers.md).
 - `Npar(psi,Vcell)`: número de partículas.
 - `Energ(...)` y auxiliares: energía.
 - `main_frequency`, `frequMet1`, `frequMet2`: análisis de frecuencias.
@@ -175,13 +175,13 @@ kernel. Consulta [contratos gravitatorios (EN, estudio especializado)](../tempor
 
 ## Workflow de fondos
 
-`euskera.backgrounds` ofrece `system`, `systemMultifrequency`, `systemMultFreqTot`,
+`euskara.backgrounds` ofrece `system`, `systemMultifrequency`, `systemMultFreqTot`,
 `shoot`, `freq_shoot`, `profilesFromSolut`. Chebyshev y operadores pertenecen a
-`euskera.spectral`; `energEng` y `massVal` a `euskera.observables`.
+`euskara.spectral`; `energEng` y `massVal` a `euskara.observables`.
 Módulos canónicos: `.systems`, `.solvers`, `.shooting`, `.asymptotics`, `.profiles`, `.fitting`.
 
 ```python
-from euskera.backgrounds import system
+from euskara.backgrounds import system
 system(...)
 ```
 
@@ -191,7 +191,7 @@ nulos, proporciona máscara booleana en orden de incógnitas/ecuaciones, por eje
 `active=[True,True,False]`. `algebSyst(arg,active=None,info=False)` solo enmascara
 la corrección lineal, pone incógnitas inactivas a cero y conserva estado aumentado.
 Consulta [fitting](workflows/background-fitting.md) y [migración](migration.md).
-Gráficos espectrales: `euskera.visualization.spectral_plot`.
+Gráficos espectrales: `euskara.visualization.spectral_plot`.
 
 <a id="background-plotting"></a>
 
@@ -199,13 +199,13 @@ Gráficos espectrales: `euskera.visualization.spectral_plot`.
 
 `plotUsingPerf`, `plotUsingDiscSol`, `plotUsingSol`, `plotPerf` reciben perfiles
 discretos o `solve_ivp`. Devuelven figura/ejes, salvo `plotUsingPerf`, que devuelve
-ejes. Defaults en `euskera.visualization.configuration`.
+ejes. Defaults en `euskara.visualization.configuration`.
 
 <a id="reading-hdf5-diagnostics"></a>
 
 ### Leer diagnósticos HDF5
 
-`euskera.io.read_hdf5_diagnostics(path)` lee esquema 1 y retorna
+`euskara.io.read_hdf5_diagnostics(path)` lee esquema 1 y retorna
 `{snapshot_index:{quantity_name:value}}` en orden numérico.
 `StoreSolution(...,diagnostic_names=...)` y `data_Objgenerator(...,comp_conserv=...)`
 permiten escritura con nombre; `evolve` proporciona metadata. Consulta

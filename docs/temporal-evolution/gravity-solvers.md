@@ -6,7 +6,7 @@ Both time integrators use the same prepared self-gravity solver. The configurati
 selects the physical boundary and numerical method independently of absorption:
 
 ```python
-from euskera import EvolutionConfig
+from euskara import EvolutionConfig
 
 config = EvolutionConfig(
     gridlength=12, resol=32,
@@ -14,7 +14,7 @@ config = EvolutionConfig(
     potential_solver="vgf",
     potential_backend="auto",  # pyFFTW when installed, otherwise NumPy
 )
-# Pass evolution_config=config to euskera.evolve(...).
+# Pass evolution_config=config to euskara.evolve(...).
 ```
 
 Defaults are `potential_boundary="periodic"`, `potential_solver="auto"` and
@@ -71,11 +71,11 @@ The responsibilities are:
 
 | Module | Responsibility |
 | --- | --- |
-| [potential.py](../../euskera/evolution/potential.py) | Component summation, solver delegation, central gravity and legacy return conventions. |
-| [gravity/factory.py](../../euskera/evolution/gravity/factory.py) | Validate and construct the chosen solver. |
-| [gravity/periodic.py](../../euskera/evolution/gravity/periodic.py) | Single periodic kernel extracted from the original Upotential, plus its prepared wrapper. |
-| [gravity/vgf.py](../../euskera/evolution/gravity/vgf.py) | Prepare and apply VGF quadrature for isolated gravity. |
-| [fft_backend.py](../../euskera/evolution/fft_backend.py) | Shared backend selection and complex/real FFT plans; the old gravity path is an alias. |
+| [potential.py](../../euskara/evolution/potential.py) | Component summation, solver delegation, central gravity and legacy return conventions. |
+| [gravity/factory.py](../../euskara/evolution/gravity/factory.py) | Validate and construct the chosen solver. |
+| [gravity/periodic.py](../../euskara/evolution/gravity/periodic.py) | Single periodic kernel extracted from the original Upotential, plus its prepared wrapper. |
+| [gravity/vgf.py](../../euskara/evolution/gravity/vgf.py) | Prepare and apply VGF quadrature for isolated gravity. |
+| [fft_backend.py](../../euskara/evolution/fft_backend.py) | Shared backend selection and complex/real FFT plans; the old gravity path is an alias. |
 
 Standalone legacy Upotential calls without a solver also delegate to the same
 periodic kernel; there is no second periodic Poisson implementation in potential.py.
@@ -200,7 +200,7 @@ OutputConfig(max_memory_bytes=...) to reject oversized runs before allocation.
 ## Direct use and extensions
 
 ```python
-from euskera.evolution.gravity import GravityGrid, build_potential_solver
+from euskara.evolution.gravity import GravityGrid, build_potential_solver
 
 solver = build_potential_solver(
     GravityGrid(32, 12.), boundary="isolated", method="vgf", backend="auto"

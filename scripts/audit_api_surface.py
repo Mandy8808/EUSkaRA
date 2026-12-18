@@ -17,48 +17,48 @@ DATE = "2026-10-09"
 
 # Editorial classification of the existing API; no runtime exports change.
 PUBLIC = {
-    "euskera.evolution.evolve.evolve",
-    "euskera.evolution.config.EvolutionConfig",
-    "euskera.io.config.OutputConfig",
-    "euskera.observables.config.DiagnosticsConfig",
-    "euskera.models.models.Models",
-    "euskera.core.grids.RealGrid", "euskera.core.grids.KGrid",
-    "euskera.observables.background_conserv_quant.massVal",
-    "euskera.io.planning.ResourceEstimate", "euskera.io.planning.estimate_resources",
-    "euskera.io.selected_output.read_output",
-    "euskera.io.reading.available_outputs", "euskera.io.reading.read_run_parameters",
-    "euskera.io.reading.read_grid", "euskera.io.reading.align_outputs",
-    "euskera.observables.radial.angular_average", "euskera.observables.radial.temporal_average",
-    "euskera.spectral.analysis.classify_modes",
-} | {f"euskera.io.schedule.{name}" for name in ("All", "Last", "TimeRange", "Final", "SaveRule")}
+    "euskara.evolution.evolve.evolve",
+    "euskara.evolution.config.EvolutionConfig",
+    "euskara.io.config.OutputConfig",
+    "euskara.observables.config.DiagnosticsConfig",
+    "euskara.models.models.Models",
+    "euskara.core.grids.RealGrid", "euskara.core.grids.KGrid",
+    "euskara.observables.background_conserv_quant.massVal",
+    "euskara.io.planning.ResourceEstimate", "euskara.io.planning.estimate_resources",
+    "euskara.io.selected_output.read_output",
+    "euskara.io.reading.available_outputs", "euskara.io.reading.read_run_parameters",
+    "euskara.io.reading.read_grid", "euskara.io.reading.align_outputs",
+    "euskara.observables.radial.angular_average", "euskara.observables.radial.temporal_average",
+    "euskara.spectral.analysis.classify_modes",
+} | {f"euskara.io.schedule.{name}" for name in ("All", "Last", "TimeRange", "Final", "SaveRule")}
 
 # Documented direct-module scientific/analysis entry points, even without a
 # package-level re-export. Methods follow the classification of their class.
 ADVANCED_DIRECT = {
-    "euskera.io.analysis.discover_runs", "euskera.io.analysis.iter_output",
-    "euskera.io.analysis.mass_history", "euskera.observables.analysis.radial_history",
-    "euskera.observables.analysis.signal_spectrum",
-    "euskera.observables.background_conserv_quant.energEng",
-    "euskera.observables.background_conserv_quant.Tf",
-    "euskera.observables.background_conserv_quant.Ff",
-    "euskera.observables.background_conserv_quant.EnFuncion",
-    "euskera.evolution.preparation.time_plan.TimePlan",
-    "euskera.io.save_data.JoinFilesInOneHDF5",
+    "euskara.io.analysis.discover_runs", "euskara.io.analysis.iter_output",
+    "euskara.io.analysis.mass_history", "euskara.observables.analysis.radial_history",
+    "euskara.observables.analysis.signal_spectrum",
+    "euskara.observables.background_conserv_quant.energEng",
+    "euskara.observables.background_conserv_quant.Tf",
+    "euskara.observables.background_conserv_quant.Ff",
+    "euskara.observables.background_conserv_quant.EnFuncion",
+    "euskara.evolution.preparation.time_plan.TimePlan",
+    "euskara.io.save_data.JoinFilesInOneHDF5",
 }
 INTERNAL_MODULES = {
-    "euskera.evolution.preparation.configuration",
-    "euskera.evolution.preparation.initial_conditions",
-    "euskera.evolution.preparation.gravity", "euskera.evolution.preparation.absorption",
-    "euskera.evolution.preparation.output",
+    "euskara.evolution.preparation.configuration",
+    "euskara.evolution.preparation.initial_conditions",
+    "euskara.evolution.preparation.gravity", "euskara.evolution.preparation.absorption",
+    "euskara.evolution.preparation.output",
 }
 PROPOSALS = {
-    "euskera.observables.frequency.main_frequency": "Retain advanced; prefer signal_spectrum for new saved-run analysis; conventions/results differ",
-    "euskera.observables.frequency.frequMet1": "Retain advanced; fit is not a drop-in substitute for signal_spectrum",
-    "euskera.observables.frequency.frequMet2": "Retain advanced; FFT frequency sign differs from phase omega in signal_spectrum",
+    "euskara.observables.frequency.main_frequency": "Retain advanced; prefer signal_spectrum for new saved-run analysis; conventions/results differ",
+    "euskara.observables.frequency.frequMet1": "Retain advanced; fit is not a drop-in substitute for signal_spectrum",
+    "euskara.observables.frequency.frequMet2": "Retain advanced; FFT frequency sign differs from phase omega in signal_spectrum",
 }
 for name in ("initsoliton_kernel", "initell_kernel", "initproca_kernel"):
     mod = {"initsoliton_kernel": "soliton_model", "initell_kernel": "ell_model", "initproca_kernel": "proca_model"}[name]
-    PROPOSALS[f"euskera.models.{mod}.{name}"] = "Keep current advanced export; consider internal status only after downstream review"
+    PROPOSALS[f"euskara.models.{mod}.{name}"] = "Keep current advanced export; consider internal status only after downstream review"
 
 MODULE_ROLES = {
     "core.grids": "Spatial/Fourier coordinate construction",
@@ -121,7 +121,7 @@ def inspect_sources():
     modules = {}
     definitions = {}
     duplicates = defaultdict(list)
-    for path in sorted((ROOT / "euskera").rglob("*.py")):
+    for path in sorted((ROOT / "euskara").rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         mod = module_name(path)
         bindings = {}
@@ -200,7 +200,7 @@ def inspect_sources():
 def references(modules, definitions, resolve):
     refs = defaultdict(lambda: defaultdict(set))
     skipped = []
-    paths = list((ROOT / "euskera").rglob("*.py")) + list((ROOT / "tests").rglob("*.py"))
+    paths = list((ROOT / "euskara").rglob("*.py")) + list((ROOT / "tests").rglob("*.py"))
     paths += list((ROOT / "notebooks").rglob("*.py")) + list((ROOT / "notebooks").rglob("*.ipynb"))
     for path in sorted(paths):
         if path.name == "__init__.py":
@@ -215,7 +215,7 @@ def references(modules, definitions, resolve):
             sources = [(f"cell {i}", "".join(c["source"])) for i, c in enumerate(notebook["cells"]) if c["cell_type"] == "code"]
         else:
             sources = [("", path.read_text(encoding="utf-8"))]
-        mod = module_name(path) if path.is_relative_to(ROOT / "euskera") else ""
+        mod = module_name(path) if path.is_relative_to(ROOT / "euskara") else ""
         bindings = dict(modules[mod]["bindings"]) if mod in modules else {}
         for cell, source in sources:
             # Keep source line numbers, but ignore IPython-only syntax.
@@ -252,7 +252,7 @@ def references(modules, definitions, resolve):
                         if canonical in definitions:
                             if definitions[canonical][0] == path:
                                 continue  # Report cross-file consumers, not local self-use.
-                            category = ("package" if path.is_relative_to(ROOT / "euskera") else
+                            category = ("package" if path.is_relative_to(ROOT / "euskara") else
                                         "tests" if path.is_relative_to(ROOT / "tests") else
                                         "archive" if "legacy" in path.relative_to(ROOT).parts else "notebooks")
                             where = f"{path.relative_to(ROOT).as_posix()} {cell}".strip()
@@ -264,7 +264,7 @@ def classify(key, exports):
     module = key.rpartition(".")[0]
     if key in PUBLIC:
         return "Public"
-    if module in INTERNAL_MODULES or key == "euskera.evolution.preparation.time_plan.prepare_time_plan":
+    if module in INTERNAL_MODULES or key == "euskara.evolution.preparation.time_plan.prepare_time_plan":
         return "Internal"
     if exports.get(key) or key in ADVANCED_DIRECT:
         return "Advanced"
@@ -272,7 +272,7 @@ def classify(key, exports):
 
 
 def role(key, node):
-    module = key.rpartition(".")[0].removeprefix("euskera.")
+    module = key.rpartition(".")[0].removeprefix("euskara.")
     first = (ast.get_docstring(node) or "").split("\n")[0].strip()
     if first:
         return re.sub(r"\s+", " ", first).replace("|", "/").replace("`", "")[:150]
@@ -320,7 +320,7 @@ def render():
              f"Skipped notebook files/cells during consumer parsing: {len(skipped)}.", "",
              "## Exports by package", "",
              "Declared names include functions/classes, namespace modules, metadata and constants. "
-             "Level counts include only the reviewed Euskera function/class bindings. A definition "
+             "Level counts include only the reviewed EUSkaRA function/class bindings. A definition "
              "re-exported by two packages is counted in each package's row. Internal exports "
              "remain available for existing coordination; prefer the documented Public or Advanced routes.", "",
              "| Package | Declared names | Public | Advanced | Internal |",

@@ -5,7 +5,7 @@
 [Code guide](index.md) · [Temporal evolution](../temporal-evolution/index.md)
 
 `evolve` coordinates preparation, integration and storage. Start reading at
-[evolve.py](../../euskera/evolution/evolve.py), then follow the preparation
+[evolve.py](../../euskara/evolution/evolve.py), then follow the preparation
 functions; their result containers name the data passed to the integrators.
 `evolve` returns `None`. Saved output is the public result of a run.
 
@@ -33,13 +33,13 @@ flowchart TD
 
 | Stage | Source | Responsibility and result |
 | --- | --- | --- |
-| Models | [registry.py](../../euskera/models/registry.py), [models.py](../../euskera/models/models.py), [validation.py](../../euskera/models/validation.py) | One definition supplies each model's constructor, schema and scientific/run validators. Validate component counts and contribution dictionaries; instantiate models in insertion order. A contribution adds amplitude to the existing field. |
-| Configuration | [configuration.py](../../euskera/evolution/preparation/configuration.py) | Resolve evolution, output and diagnostics. Canonical configurations take precedence over their corresponding compatibility mappings. Defaults belong to the configuration classes. |
-| Time | [time_plan.py](../../euskera/evolution/preparation/time_plan.py) | Return `TimePlan(dt,num_steps,save_every)` using `dtime`. `save_every` is measured in integration steps, not physical time. |
-| Initial arrays | [initial_conditions.py](../../euskera/evolution/preparation/initial_conditions.py) | Evaluate `Models.call_model`, then prepare complex and real Fourier grids. Returns `InitialConditions`, including `psi`, per-component density, sparse spatial/Fourier coordinates and `EvolutionGrids`. |
-| Absorption | [absorption.py](../../euskera/evolution/preparation/absorption.py) | Prepare damping and initial component norms, plus an unopened history context. Disabled absorption supplies a null context. |
-| Gravity | [gravity.py](../../euskera/evolution/preparation/gravity.py), [potential.py](../../euskera/evolution/potential.py) | Build one reusable solver, sum component densities and add the prescribed central potential. Return solver and initial `EvolutionState(psi,rho,phi)`. |
-| Output | [output.py](../../euskera/evolution/preparation/output.py) | Validate rules before writing. Initialize writers only after output reservation and metadata creation. `rules=None` selects the active classic saving path. |
+| Models | [registry.py](../../euskara/models/registry.py), [models.py](../../euskara/models/models.py), [validation.py](../../euskara/models/validation.py) | One definition supplies each model's constructor, schema and scientific/run validators. Validate component counts and contribution dictionaries; instantiate models in insertion order. A contribution adds amplitude to the existing field. |
+| Configuration | [configuration.py](../../euskara/evolution/preparation/configuration.py) | Resolve evolution, output and diagnostics. Canonical configurations take precedence over their corresponding compatibility mappings. Defaults belong to the configuration classes. |
+| Time | [time_plan.py](../../euskara/evolution/preparation/time_plan.py) | Return `TimePlan(dt,num_steps,save_every)` using `dtime`. `save_every` is measured in integration steps, not physical time. |
+| Initial arrays | [initial_conditions.py](../../euskara/evolution/preparation/initial_conditions.py) | Evaluate `Models.call_model`, then prepare complex and real Fourier grids. Returns `InitialConditions`, including `psi`, per-component density, sparse spatial/Fourier coordinates and `EvolutionGrids`. |
+| Absorption | [absorption.py](../../euskara/evolution/preparation/absorption.py) | Prepare damping and initial component norms, plus an unopened history context. Disabled absorption supplies a null context. |
+| Gravity | [gravity.py](../../euskara/evolution/preparation/gravity.py), [potential.py](../../euskara/evolution/potential.py) | Build one reusable solver, sum component densities and add the prescribed central potential. Return solver and initial `EvolutionState(psi,rho,phi)`. |
+| Output | [output.py](../../euskara/evolution/preparation/output.py) | Validate rules before writing. Initialize writers only after output reservation and metadata creation. `rules=None` selects the active classic saving path. |
 
 ## Arrays, units and ownership
 
@@ -75,17 +75,17 @@ See [gravity solvers](../temporal-evolution/gravity-solvers.md) and
 
 ## Stepping, sampling and file effects
 
-[run_evolution](../../euskera/evolution/integrators/dispatcher.py) selects
-[PKP](../../euskera/evolution/integrators/pkp.py) or the
-[absorbing route](../../euskera/evolution/integrators/absorbing.py) once.
+[run_evolution](../../euskara/evolution/integrators/dispatcher.py) selects
+[PKP](../../euskara/evolution/integrators/pkp.py) or the
+[absorbing route](../../euskara/evolution/integrators/absorbing.py) once.
 Either route uses the selected gravity solver. Absorption acts every step,
 independently of what is saved. Gravity boundary and damping are separate choices.
 
 PKP combines adjacent half-kicks between samples; before a saved diagnostic it
 completes the pending half-kick. The absorbing route supplies a completed step.
-[compute_sample_diagnostics](../../euskera/evolution/diagnostics.py) consumes
+[compute_sample_diagnostics](../../euskara/evolution/diagnostics.py) consumes
 these synchronized arrays and existing FFT plans; it neither advances time nor
-writes files. [save_sample](../../euskera/evolution/output.py) handles storage.
+writes files. [save_sample](../../euskara/evolution/output.py) handles storage.
 Keep this ordering when adding a diagnostic.
 
 Time starts at zero (`t0` must be zero). `tmax` is a duration. The actual fixed
@@ -114,8 +114,8 @@ reading. For a retained experiment, choose a new empty output directory.
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
-import euskera as eu
-from euskera.io import SaveRule, Final, read_output
+import euskara as eu
+from euskara.io import SaveRule, Final, read_output
 
 models = {"gaussian_function": [{
     "positions_gaussiana": [0.0, 0.0, 0.0],
@@ -128,7 +128,7 @@ grid, (psi, rho_i) = eu.Models(**models).call_model(
 assert psi.shape == rho_i.shape == (1, 4, 4, 4)
 np.testing.assert_allclose(rho_i, np.abs(psi)**2)
 
-with TemporaryDirectory(prefix="euskera-guide-") as directory:
+with TemporaryDirectory(prefix="euskara-guide-") as directory:
     address = str(Path(directory) / "run")
     output = eu.OutputConfig(address=address, save_number=1, rules=[
         SaveRule("line", ["rho", "psi"], ["x"], selection=Final()),

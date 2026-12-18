@@ -1,6 +1,6 @@
 # Executable workflow notebooks
 
-Install Euskera with its notebook dependencies:
+Install EUSkaRA with its notebook dependencies:
 
 ```bash
 python -m pip install -e ".[notebooks]"
@@ -28,7 +28,7 @@ Open a notebook using that environment and run every cell:
    This example requires the trusted radial profile shipped via Git LFS.
 
 Each notebook runs independently and writes under `runs/workflows/<notebook>/` at the repository root by default.
-Set `EUSKERA_EXAMPLE_OUTPUT` to choose another output directory. The examples
+Set `EUSKARA_EXAMPLE_OUTPUT` to choose another output directory. The examples
 need no checked-in simulation output. The self-gravity calibration uses
 `profiles/profiles_const_lam_0_n_0_1.npz` as initial data. Research notebooks remain in the other
 example directories.
@@ -46,7 +46,7 @@ Three additional notebooks are prepared for manual execution in `ciencia`:
 
 These studies remain manual. The saved-experiment review below records the
 user-executed results and plot-only refreshes. The runner skips notebooks marked
-`euskera.execution="manual"` unless `--include-manual` is explicitly supplied.
+`euskara.execution="manual"` unless `--include-manual` is explicitly supplied.
 That option can launch the full convergence study; it is not a cheap smoke check.
 
 For fast automated execution of the seven automatic examples, from the repository root:
@@ -55,7 +55,7 @@ For fast automated execution of the seven automatic examples, from the repositor
 python scripts/run_notebook_smoke.py --output-dir notebook-results
 ```
 
-The runner sets `EUSKERA_SMOKE_TEST=1`, executes all cells in fresh kernels,
+The runner sets `EUSKARA_SMOKE_TEST=1`, executes all cells in fresh kernels,
 and isolates each output directory. Only numerical sizes change in smoke mode.
 Omit `--output-dir` to discard generated files after verification. The runner
 uses the current Python interpreter and does not install a global Jupyter kernel.

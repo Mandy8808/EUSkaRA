@@ -2,11 +2,11 @@
 
 **English** · [Español](es/quickstart.md)
 
-The stable simulation entry point is `euskera.evolve`. Model selection keeps
+The stable simulation entry point is `euskara.evolve`. Model selection keeps
 the existing dictionary format:
 
 ```python
-import euskera
+import euskara
 
 model_parameters = {
     "gaussian_function": [{
@@ -16,7 +16,7 @@ model_parameters = {
     }]
 }
 
-euskera.evolve(
+euskara.evolve(
     model_parameters,
     simulation_parameters_update={
         "gridlength": 4.0, "resol": 32, "tmax": 0.1,
@@ -32,11 +32,11 @@ file should not be committed. The available model names are `soliton`,
 Typed settings can be used for evolution, output and diagnostics:
 
 ```python
-from euskera.evolution import EvolutionConfig
-from euskera.io import OutputConfig
-from euskera.observables import DiagnosticsConfig
+from euskara.evolution import EvolutionConfig
+from euskara.io import OutputConfig
+from euskara.observables import DiagnosticsConfig
 
-euskera.evolve(
+euskara.evolve(
     model_parameters,
     evolution_config=EvolutionConfig(gridlength=4, resol=32, tmax=0.1),
     output_config=OutputConfig(address="runs/quickstart_typed", save_number=2),

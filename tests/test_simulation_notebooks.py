@@ -30,8 +30,8 @@ def test_archive_preserves_original_bytes(relative):
 @pytest.mark.parametrize("relative", sorted(MANIFEST))
 def test_modern_templates_are_unexecuted_and_use_named_configurations(relative):
     data = notebook(BASE / relative)
-    assert data["metadata"]["euskera"]["execution"] == "manual"
-    assert data["metadata"]["euskera"]["status"] == "not_executed"
+    assert data["metadata"]["euskara"]["execution"] == "manual"
+    assert data["metadata"]["euskara"]["status"] == "not_executed"
     calls = []
     for cell in data["cells"]:
         if cell["cell_type"] != "code":

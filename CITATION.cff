@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use Euskera in your research, please cite the software and the associated scientific work."
-title: "Euskera"
+message: "If you use EUSkaRA in your research, please cite the software and the associated scientific work."
+title: "EUSkaRA"
 type: software
 version: "1.2.0rc2"
 
@@ -8,7 +8,7 @@ authors:
   - family-names: "_"
     given-names: "_"
 
-repository-code: "https://github.com/Mandy8808/Euskera"
+repository-code: "https://github.com/Mandy8808/EUSkaRA"
 
 license: MIT
 

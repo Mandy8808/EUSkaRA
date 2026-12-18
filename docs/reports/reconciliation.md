@@ -10,7 +10,7 @@ were preserved rather than reset or deleted.
 
 ## Integrated changes
 
-- Imported `euskera/io/consolidation.py` and merged the existing consolidation
+- Imported `euskara/io/consolidation.py` and merged the existing consolidation
   writer, configuration, parameter-validation, and failure-recovery tests.
 - Connected `cleanup_policy` and `consolidation_batch_size` to legacy writers
   and every selective-output writer, including grid and diagnostics.

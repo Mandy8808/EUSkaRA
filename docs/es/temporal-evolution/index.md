@@ -78,15 +78,15 @@ Absorbente completa kicks y amortiguación antes de salida; guardar no añade pa
 
 | Rutina | Papel | Fuente |
 | --- | --- | --- |
-| `evolve` | Coordinar configuración y run | [evolve.py](../../../euskera/evolution/evolve.py) |
-| `Models` | Validar/construir campos | [models.py](../../../euskera/models/models.py) |
-| `RealGrid`, `KGrid` | Mallas | [grids.py](../../../euskera/core/grids.py) |
-| `Upotential` | Densidad total, autogravedad y central | [potential.py](../../../euskera/evolution/potential.py) |
-| `run_evolution` | Elegir integrador | [dispatcher.py](../../../euskera/evolution/integrators/dispatcher.py) |
-| `absorbing_step` | Paso completo y pérdidas | [absorbing.py](../../../euskera/evolution/integrators/absorbing.py) |
-| `PKP` | Avanzar sin absorción y muestrear | [pkp.py](../../../euskera/evolution/integrators/pkp.py) |
-| `Conserv` | Despachar diagnósticos | [simulation_conserv_quant.py](../../../euskera/observables/simulation_conserv_quant.py) |
-| `StoreSolution` | Guardar muestras | [save_data.py](../../../euskera/io/save_data.py) |
+| `evolve` | Coordinar configuración y run | [evolve.py](../../../euskara/evolution/evolve.py) |
+| `Models` | Validar/construir campos | [models.py](../../../euskara/models/models.py) |
+| `RealGrid`, `KGrid` | Mallas | [grids.py](../../../euskara/core/grids.py) |
+| `Upotential` | Densidad total, autogravedad y central | [potential.py](../../../euskara/evolution/potential.py) |
+| `run_evolution` | Elegir integrador | [dispatcher.py](../../../euskara/evolution/integrators/dispatcher.py) |
+| `absorbing_step` | Paso completo y pérdidas | [absorbing.py](../../../euskara/evolution/integrators/absorbing.py) |
+| `PKP` | Avanzar sin absorción y muestrear | [pkp.py](../../../euskara/evolution/integrators/pkp.py) |
+| `Conserv` | Despachar diagnósticos | [simulation_conserv_quant.py](../../../euskara/observables/simulation_conserv_quant.py) |
+| `StoreSolution` | Guardar muestras | [save_data.py](../../../euskara/io/save_data.py) |
 
 <a id="conserved-quantities-and-diagnostics"></a>
 
@@ -97,7 +97,7 @@ Integradores en `integrators/`, independientes de `gravity/`. Consulta
 `Npar` calcula $N_a=\Delta V\sum_{ijk}|\psi_{a,ijk}|^2$, con
 $\Delta V=(\mathrm{gridlength}/\mathrm{resol})^3$, y retorna total/componentes.
 `Energ` suma cinética, potencial externo, autogravedad e interacción con volumen.
-`Pi` usa derivadas Fourier. [Implementación](../../../euskera/observables/simulation_conserv_quant.py).
+`Pi` usa derivadas Fourier. [Implementación](../../../euskara/observables/simulation_conserv_quant.py).
 `Ji` no implementado, se rechaza.
 
 Compara cambios relativos si inicial no cero, absolutos si cero. Conservación
@@ -155,6 +155,6 @@ Un modo Fourier con V constante evoluciona como `exp(-i*(k_squared/2+V)*t)`;
 medio kick `exp(-i*dt*V/2)`. Ambas rutas usan ese signo. Absorción amortigua,
 no invierte fase. Se corrigió `-i` a `+i` en [fuente teórica](../../../references/main.tex)
 sin cambiar integradores. [Derivación regenerada](../../../references/SP_system.pdf)
-y [manual](../../../references/Euskera_manual.pdf) incluyen corrección. Consulta
+y [manual](../../../references/EUSkaRA_manual.pdf) incluyen corrección. Consulta
 [normalizaciones](../theory/conventions.md). [Pruebas de fase](../../../tests/test_evolution_phase_convention.py)
 cubren cinética, potencial, interacción, backends, absorción cero y cadencias.

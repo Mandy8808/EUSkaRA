@@ -44,7 +44,7 @@ def test_temporal_refinement_fixes_mesh_and_changes_actual_dt(tmp_path):
 
 
 @pytest.mark.parametrize('scenario',['single','collision','boosted_collision'])
-def test_run_calls_euskera_and_reads_standard_pi(tmp_path,monkeypatch,scenario):
+def test_run_calls_euskara_and_reads_standard_pi(tmp_path,monkeypatch,scenario):
     calls=[]
     actual=study.eu.evolve
     def spy(*args,**kwargs):
@@ -57,7 +57,7 @@ def test_run_calls_euskera_and_reads_standard_pi(tmp_path,monkeypatch,scenario):
     assert calls[0]['diagnostics_config']['Pi']
     assert calls[0]['evolution_config'].potential_boundary=='periodic'
     assert not calls[0]['evolution_config'].absorber_enabled
-    assert result['manifest']['engine']=='euskera.evolve'
+    assert result['manifest']['engine']=='euskara.evolve'
     saved=study.read_output(result['path'],'save_energies_Pi')
     np.testing.assert_allclose(study.vector(result['history'],'P'),saved['data']['momentum'],rtol=0,atol=0)
     np.testing.assert_allclose(result['history'].time,np.linspace(0,.04,5),atol=1e-14)

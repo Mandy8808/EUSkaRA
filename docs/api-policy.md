@@ -51,12 +51,12 @@ make responsibility clearer. Both refer to the same objects.
 | Radial/time averages | `observables.angular_average`, `observables.temporal_average` | Complete-shell averaging and physical-time quadrature with explicit centers/windows. |
 | Classify spectral modes | `spectral.classify_modes` | Explicit `exp(lambda*t)` convention, residual/tolerance masks and overlapping growth/oscillation classifications. |
 
-All names in this table are prefixed by `euskera.`. For example:
+All names in this table are prefixed by `euskara.`. For example:
 
 ```python
-from euskera.evolution import evolve, EvolutionConfig
-from euskera.io import OutputConfig, SaveRule, Final, read_output
-from euskera.observables import DiagnosticsConfig, massVal
+from euskara.evolution import evolve, EvolutionConfig
+from euskara.io import OutputConfig, SaveRule, Final, read_output
+from euskara.observables import DiagnosticsConfig, massVal
 ```
 
 ## Advanced surface by workflow
