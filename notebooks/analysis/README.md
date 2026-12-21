@@ -4,7 +4,7 @@
 
 For a self-contained run and controlled validation, see the [postprocessing workflow](../workflows/postprocessing.ipynb).
 
-These five manual notebooks read existing results and never launch evolution.
+These six manual notebooks read existing results and never launch evolution.
 Inspect the inventory, then choose the input in the selection cell.
 
 | Selection | `RUN_INDEX` | `RUN_PATH` |
@@ -23,23 +23,27 @@ directory and settings are recorded in `source.json` beside each analysis.
 | Notebook | Purpose |
 | --- | --- |
 | [01_inspect_run](01_inspect_run.ipynb) | Inventory, mass accounting, energy and momentum on their own time calendars. |
-| [02_radial_profiles](02_radial_profiles.ipynb) | Fixed-centre or peak-following shell profiles, time-weighted averages and centre histories. |
-| [03_frequency_analysis](03_frequency_analysis.ipynb) | Fixed-probe complex phase and density spectra; sampling checks and explicit sign convention. |
+| [02_radial_profiles](02_radial_profiles.ipynb) | Total and component profiles, three centre choices, angular and temporal scatter, enclosed particle numbers and size histories. |
+| [03_frequency_analysis](03_frequency_analysis.ipynb) | Signed field and density spectra, sampling checks, ranked peaks and a density spectrogram. |
 | [04_compare_runs](04_compare_runs.ipynb) | Explicit run selection, common physical windows, mass balances and optional matched radial averages. |
 | [05_visualization_and_videos](05_visualization_and_videos.ipynb) | Density/component slices, volume projections and optional single/comparison HTML videos. |
+| [06_remnant_characterization](06_remnant_characterization.ipynb) | Core and halo budgets, time windows, optional fraction refinement, potential correction and identification checks. |
 
 Every notebook contains explanations before the calculation and comments on the
 important code lines. Plots are displayed and saved. Video creation and expensive
 multi-run radial reduction are opt-in. Analysis products go to
 `runs/analysis/<run-name>-<path-digest>/`, preventing same-named inputs from
-sharing an output folder. Repeating an analysis overwrites its derived products,
+sharing an output folder. The remnant notebook uses a fresh subdirectory each time. Repeating other analyses overwrites its derived products,
 not original simulation files; preserve a copy for different analysis variants.
 
 ## Required outputs
 
 - Global diagnostics: the respective saved mass, energy or momentum stream.
 - Radial profiles and projections: full `rho` or `psi` volumes. Multicomponent
-  density is the sum of component squared amplitudes.
+  density is the sum of component squared amplitudes. In notebook 02 set
+  `COMPONENTS = True` to read `volume_psi`. The time series in `radial_sizes.csv`
+  include the fraction of box particles inside the outer sphere. The archive
+  `radial_history.npz` contains numeric arrays for reuse without pickle.
 - For frequencies the notebook tries a complex x line, a full complex volume
   and then the saved `Frequency` diagnostic. Set `STREAM = "save_energies_Frequency"`
   to select the diagnostic directly. Each component is sampled at its fixed
@@ -53,6 +57,12 @@ times stop the affected calculation; no guessed calendar or silent interpolation
 is used. Older object diagnostics require an explicit trust decision. Verify the files
 before setting `TRUST_LEGACY_NPZ = True` or adding a specific comparison label
 to `TRUSTED_LEGACY_RUNS`. Pickle can execute code.
+
+Notebook 06 also exports `aperture_windows.csv`. Choose a fixed comparison
+radius and inspect the same four methods over the full interval and its
+halves. An empty rate is inconclusive. The [controlled example](../workflows/core_stability.ipynb)
+checks mass and size against direct Cartesian sums and verifies the sign of
+the rate for isolated oscillations.
 
 ## Physical interpretation
 
@@ -71,6 +81,16 @@ withheld near field zeros. Frequency uses `psi = A exp(-i omega t)` and no autom
 potential offset correction. Bin width is spectral resolution, not uncertainty;
 Nyquist checks cannot certify that an unknown input is unaliased.
 
+The frequency notebook writes `frequency_peaks.csv`. A varying component
+density with at least 32 uniform samples also yields a spectrogram in PNG
+and NPZ formats. See the [spectral examples](../../docs/analysis.md#multiple-peaks-and-a-density-spectrogram).
+
+For a remnant, enable `COMPONENTS` and `USE_POTENTIAL` when the volumes
+are available. Set `REFINE_FRACTIONS = (.2, .3, .4, .5)` with `FRACTIONS = None`
+to search the excited component share. Read `summary.csv` for the checks
+and `fraction_scan.csv` for the trials. The [controlled example](../workflows/remnant_characterization.ipynb)
+explains how to interpret exchanged channels.
+
 The [six-soliton study](../absorbing_boundary_study/README.md) remains a dedicated
 experiment with a common prescribed surface and per-face current analysis.
 Its comparison includes local continuity and the absorber sink. Generic analysis
@@ -78,9 +98,9 @@ notebooks do not infer a universal reflection coefficient from halo infall.
 
 ## Implementation and migration
 
-Shared read-only helpers are in `euskara.io.analysis`; radial streaming and
-frequency checks are in `euskara.observables.analysis`, reusing the existing
-readers and radial averaging API. No integrator changes are required.
+Use `euskara.io.analysis` to discover and read saved runs. Import radial
+profiles and frequency analysis from `euskara.postprocessing`. The
+[migration guide](../../docs/migration.md#saved-run-imports) lists the affected functions.
 
 The [legacy soliton notebook](legacy/soliton_frequency.ipynb) uses the current
 signed spectrum and the potential convention of the stationary reference.

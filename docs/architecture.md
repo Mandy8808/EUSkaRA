@@ -4,7 +4,7 @@
 
 ## Package boundaries
 
-EUSkaRA is one scientific package with three related numerical workflows.
+EUSkaRA is one scientific package with four related scientific workflows.
 The [code guide](code-guide/index.md) follows their function calls and data
 contracts, including [how to extend them](code-guide/extensions.md).
 
@@ -13,6 +13,7 @@ contracts, including [how to extend them](code-guide/extensions.md).
 | `euskara.evolution` | Three-dimensional field evolution and potential solving |
 | `euskara.backgrounds` | Radial background solutions, shooting and profile construction |
 | `euskara.spectral` | Linear perturbation operators and eigenvalue analysis |
+| `euskara.postprocessing` | [Analysis of saved simulations](analysis.md#postprocessing) |
 
 These workflows are related but independent:
 
@@ -27,6 +28,7 @@ flowchart LR
     Backgrounds -. interpolated profiles .-> Spectral
     Spectral --> Shared
     Simulations --> Shared
+    Simulations --> Processing[Postprocessing]
     Backgrounds -. optional profile .-> Simulations
 ```
 

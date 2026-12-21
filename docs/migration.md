@@ -36,6 +36,21 @@ Keep the original diagnostic order in classic run metadata.
 `Visualization.loadData` and `load_profile` also require explicit trust
 for old object arrays. With lazy NPZ loading, errors can occur on member access.
 
+## Saved-run imports
+
+Replace `euskara.observables.analysis` and `euskara.observables.postprocessing`
+with `euskara.postprocessing` in your imports. Both old modules have been removed.
+Keep the same function calls and saved data.
+
+```python
+from euskara.postprocessing import (
+    radial_history, signal_spectrum, core_history, probe_spectra,
+    fit_growth, mode_sidebands, match_profiles,
+)
+```
+
+Run discovery and reading still use `euskara.io.analysis`.
+
 ## Frequency analysis
 
 `main_frequency`, `frequMet1` and `frequMet2` have been removed from the root,

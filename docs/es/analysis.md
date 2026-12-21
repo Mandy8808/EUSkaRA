@@ -6,7 +6,7 @@
 
 [English](../analysis.md) · **Español**
 
-La [colección de análisis (original)](../../notebooks/analysis/README.md) ofrece cinco entradas
+La [colección de análisis (original)](../../notebooks/analysis/README.md) ofrece seis entradas
 independientes a resultados existentes. Admite NPZ/HDF5 clásicos y selectivos
 mediante lectores comunes. No inicia evolución.
 
@@ -20,12 +20,14 @@ mediante lectores comunes. No inicia evolución.
    sobre cobertura física común y medias radiales compatibles opcionales.
 5. [Vistas y videos (original)](../../notebooks/analysis/05_visualization_and_videos.ipynb):
    cortes, proyecciones verdaderas y exportación explícita.
+6. [Caracterización del remanente](../../notebooks/analysis/06_remnant_characterization.ipynb)
+   mide el core y el halo, compara ventanas y contrasta candidatos de equilibrio.
 
 <a id="selection-time-and-memory"></a>
 
 ## Selección, tiempo y memoria
 
-Los cinco notebooks usan `euskara.io.analysis.select_run`. Revisa el inventario
+Los seis notebooks usan `euskara.io.analysis.select_run`. Revisa el inventario
 y elige una corrida mediante `RUN_INDEX` o `RUN_PATH` en la celda de selección.
 Los índices empiezan en cero. Este ejemplo selecciona la cuarta fila.
 
@@ -86,7 +88,7 @@ del campo complejo. Si faltan ambos, el notebook usa el diagnóstico automática
 ```python
 import numpy as np
 from euskara.io import read_output
-from euskara.observables.analysis import signal_spectrum
+from euskara.postprocessing import signal_spectrum
 
 probe = read_output(run, "save_energies_Frequency")
 t = probe["time"]
@@ -138,7 +140,7 @@ Su frecuencia angular es $\pi$.
 
 ```python
 import numpy as np
-from euskara.observables.analysis import signal_spectrum
+from euskara.postprocessing import signal_spectrum
 
 k = np.arange(64)
 density = 2.0 + (-1.0)**k
@@ -155,9 +157,35 @@ pendiente de fase permiten determinar el signo en ese punto. Si el máximo
 está cerca del límite, repite el cálculo con menor $\Delta t$ entre salidas
 para comprobar si hay aliasing.
 
+### Varios picos y espectrograma de densidad
+
+En [03_frequency_analysis.ipynb](../../notebooks/analysis/03_frequency_analysis.ipynb)
+elige una componente, una sonda fija y un intervalo con muestreo uniforme.
+El notebook ordena hasta cinco máximos interiores por espectro en
+`frequency_peaks.csv`. La prominencia inicial mínima es $10^{-3}$ de la
+potencia máxima y la separación mínima es de dos bins. Revisa los extremos
+en el espectro completo. La lista puede cambiar al variar los umbrales o
+el intervalo. Un pico secundario puede surgir por fuga espectral.
+
+Con densidad variable y al menos 32 muestras, también guarda
+`density_spectrogram.png` y `density_spectrogram.npz` con los tiempos
+centrales de las ventanas, frecuencias angulares y potencia en escala lineal.
+La STFT usa ventanas de Hann completas de $L=\min(256,\lfloor N/2\rfloor)$
+muestras, un solapamiento cercano al 75 % y la sustracción de la media
+local. La separación es $2\pi/(L\Delta t)$. Una ventana más corta mejora la
+localización temporal a costa de la resolución en frecuencia.
+
+Si hay dos frecuencias $\omega_1$ y $\omega_2$ en un mismo campo, busca un
+batido a $|\omega_1-\omega_2|$ en la densidad de esa componente. Cada campo
+puede tener su sonda en una posición diferente. Para sumar densidades usa
+un mismo punto espacial.
+
 <a id="postprocessing"></a>
 
 ## Posprocesamiento
+
+Usa `euskara.postprocessing` para analizar una simulación guardada. Si trabajas
+con notebooks anteriores, consulta los [cambios de importación](migration.md#saved-run-imports).
 
 El [notebook de ejemplo](../../notebooks/workflows/postprocessing.ipynb)
 combina una evolución corta con controles sintéticos. Para analizar directamente
@@ -165,11 +193,13 @@ la salida del [inicio rápido](quickstart.md), ejecuta lo siguiente.
 
 ```python
 import numpy as np
-from euskara.observables.postprocessing import core_history, probe_spectra
+from euskara.postprocessing import core_history, probe_spectra, radial_profiles
 
 run = "runs/example"
 signal = probe_spectra(run)
-h = core_history(run, np.linspace(0., 5., 11), core_radius=1.5)
+profiles = radial_profiles(run, np.linspace(0., 5., 11))
+h = core_history(profiles, core_radius=1.5)
+print(profiles["fraction_radii"][-1])
 print(h["mean_core_mass"], h["core_mass_std"], h["relative_core_drift"])
 print(signal["components"][0]["phase"]["bin_width"])
 ```
@@ -182,7 +212,7 @@ el residuo de fase, el ancho de bin y la frecuencia de Nyquist.
 `core_history` necesita volúmenes de densidad o del campo complejo. Cuenta cada
 celda por su centro y suma $\rho\,\Delta V$ dentro de $r<R_c$ y en el halo
 $R_c\le r\le R_{\rm out}$. Elige $R_c$ entre los bordes interiores. El halo
-así definido puede incluir materia no ligada. La masa exterior queda excluida.
+así definido puede incluir materia no ligada. Las partículas exteriores se cuentan por separado.
 `mean_density` y `density_std` son la media y dispersión temporales de cada
 capa, ponderadas por trapecios. `relative_core_drift` compara los extremos
 de la ventana con la masa inicial de esa ventana. Repite con varios radios,
@@ -205,9 +235,315 @@ fracciones de partículas corresponden al modelo ajustado. Contrasta cada
 componente y frecuencia por separado antes de identificar un remanente
 multifrecuencia.
 
+<a id="remnant-characterization"></a>
+
+## Caracterización del remanente
+
+El [ejemplo autocontenido](../../notebooks/workflows/remnant_characterization.ipynb)
+genera sus propios datos. El [notebook de análisis](../../notebooks/analysis/06_remnant_characterization.ipynb)
+lee una campaña existente. El ejemplo supone que `run` cubre ambos extremos
+y tiene varios volúmenes por ventana. Elige una carpeta nueva para cada informe.
+
+```python
+from euskara.postprocessing import characterize_remnant, remnant_candidates, stability_report
+
+models = remnant_candidates(multifrequency_fractions=(.2, .4, .6))
+result = characterize_remnant(
+    run, t_start=3000., t_end=4000., components=True,
+    core_method="profile_fit", candidates=models, tolerance=.10,
+    output_dir="reports/late_remnant",
+)
+print(result["notes"])
+for row in result["comparison"]:
+    print(row["name"], row["density_error"], row["agreement_radius"])
+core = result["core"]
+if core is not None:
+    print(core["core_radius"], core["mean_core_mass"])
+    check = stability_report(core, windows=[(3000., 3500.), (3500., 4000.)])
+    for w in check["windows"]:
+        print(w["interval"], w["statistics"]["core_mass"])
+```
+
+`characterize_remnant` devuelve `profiles`, `core`, `halo`, `stability`, `frequencies`,
+`equilibrium`, la clasificación `comparison` y las aclaraciones `notes`.
+Con `output_dir` guarda un resumen, las tablas CSV disponibles y `remnant.png`.
+Protege los archivos existentes. Para obtener la figura en memoria usa
+`euskara.visualization.postprocessing.plot_remnant(result)`. Con `components=True`
+lee los volúmenes complejos si existen. Usa `components=False` para la
+densidad total y `use_potential=False` para omitir el potencial.
+La esfera por defecto cabe en la malla si el centro permanece fijo. Para
+centros móviles se usa un cuarto de la extensión del eje más corto. Reduce
+`edges` si el desplazamiento lleva la esfera fuera de la malla.
+
+<a id="the-core-and-the-surrounding-material"></a>
+
+### El core y la materia circundante
+
+Elige `core_method` en el análisis completo o `method` en `core_history`.
+Cada método fija un radio para todo el intervalo. Así se evita confundir
+el desplazamiento de la frontera con transporte de partículas.
+
+| Método | Selección |
+| --- | --- |
+| `fixed` | Indica un borde interior mediante `core_radius`. Es la opción predeterminada de `core_history`. |
+| `half_density` | Interpola el primer cruce descendente de la mitad del máximo del perfil promedio y toma el borde interior más cercano. Admite un core radial hueco. |
+| `mass_fraction` | Primer borde interior que encierra al menos la fracción `mass_fraction` (0.5 por defecto) del número medio dentro de la esfera exterior. |
+| `profile_fit` | Radio de acuerdo continuo con el mejor ajuste de densidad. Es la opción predeterminada del análisis completo. |
+
+`core_mass`, `halo_mass` y `exterior_mass` son números de partículas. Su suma
+es `box_mass`. El halo es geométrico y puede incluir partículas que escapan.
+`core_component_fraction` divide el número de cada componente en el core
+por el total del core. `core_fraction` y `halo_fraction` usan la caja completa.
+`boundary_mass_fraction` mide la capa cartesiana exterior de una celda de
+espesor, que puede solaparse con las regiones anteriores. `core_position`
+es el centro elegido. `central_density` promedia las celdas más cercanas y
+`peak_radius` mide la distancia al máximo de la caja. `core_rms_radius`
+usa las distancias reales dentro del core. Las fracciones indefinidas dan NaN.
+
+<a id="time-windows"></a>
+
+### Ventanas temporales
+
+`stability_report` usa pesos trapezoidales en tiempo físico. En cada ventana
+mide la variación relativa de la densidad promediada angularmente,
+
+$$
+\delta_{\rm core}(t)=
+\left[\frac{\sum_{j\in C}c_j(t)[n_j(t)-\langle n_j\rangle_t]^2}
+{\sum_{j\in C}c_j(t)\langle n_j\rangle_t^2}\right]^{1/2}.
+$$
+
+El conjunto $C$ contiene las capas del core pobladas durante toda la ventana
+y $c_j$ cuenta sus celdas. La curva general usa todo el intervalo. Cada
+ventana devuelve también la media, desviación estándar, dispersión relativa,
+deriva entre extremos, pendiente por mínimos cuadrados y amplitud pico a pico.
+El radio RMS permite seguir los cambios de tamaño. Para obtener una frecuencia
+angular se exigen al menos ocho muestras uniformes y un pico tras eliminar
+la tendencia desde el segundo bin de la FFT hasta antes de Nyquist.
+
+La tasa opcional `relaxation_rate` mide la envolvente de una magnitud
+oscilante. Incluso con amplitud constante, ajustar una recta sobre ciclos
+incompletos puede alterar la altura de los máximos y simular amortiguamiento.
+Para evitar ese sesgo se interpola entre los dos mínimos vecinos de cada
+máximo y entre los dos máximos vecinos de cada mínimo. La mitad de la
+diferencia absoluta respecto a esa referencia local estima la amplitud.
+
+El estimador aplica los siguientes controles.
+
+- Exige al menos ocho muestras por período estimado, extremos alternos con
+  prominencia de al menos el 5 % del rango sin tendencia y separaciones entre
+  extremos del mismo tipo dentro del 25 % del período. Refina los extremos
+  por interpolación cuadrática.
+- Descarta los extremos sin vecinos a ambos lados. Exige al menos cuatro
+  máximos y cuatro mínimos interiores. Ajusta $\log A$ frente al tiempo por
+  separado en cada grupo. Cada ajuste debe cubrir un rango logarítmico
+  superior a 0.01 y tener $R^2\geq0.9$.
+- Las pendientes deben tener el mismo signo y diferir como máximo en el 25 %
+  de la mayor pendiente en valor absoluto. La tasa es el negativo de su media
+  en unidades de tiempo inverso de la simulación. Un valor positivo indica
+  amortiguamiento y uno negativo indica crecimiento.
+
+`relaxation_extrema` cuenta los extremos interiores utilizados y
+`relaxation_r2` da el menor de los dos coeficientes de determinación.
+Ambos ajustes comparten muestras y su acuerdo sirve como control de
+consistencia. `None` indica que la tasa quedó sin resolver. Ese resultado
+es insuficiente para concluir que la tasa es cero o que el objeto es estable.
+
+<a id="core-validation"></a>
+
+### Validación del core
+
+El [ejemplo reproducible](../../notebooks/workflows/core_stability.ipynb)
+genera un estado fundamental perturbado y compara las cuatro aperturas en los
+25 volúmenes de una evolución corta de $40^3$ celdas. Contrasta los números
+de partículas del core, halo y exterior y el radio RMS con sumas cartesianas
+directas. Estos resultados ilustran la dependencia del radio en el intervalo
+$0\leq t\leq6$, con radio exterior 8. La dispersión es la desviación estándar
+temporal ponderada dividida por la media de $N_c$. La deriva es
+$(N_c(t_f)-N_c(t_i))/N_c(t_i)$.
+
+| Método | $R_c$ | $\langle N_c\rangle$ | Dispersión | Deriva |
+| --- | ---: | ---: | ---: | ---: |
+| `fixed` | 3.0 | 2.33027 | 0.144 % | +0.469 % |
+| `half_density` | 1.0 | 0.47865 | 0.785 % | +1.980 % |
+| `mass_fraction` (50 %) | 1.5 | 1.26530 | 0.554 % | +1.498 % |
+| `profile_fit` (5 %) | 2.5 | 2.14150 | 0.243 % | +0.777 % |
+
+En los mismos datos, una tolerancia del 10 % da acuerdo hasta el último
+borde. En ese caso solo se obtiene una cota inferior de la extensión del
+acuerdo. Ninguno de estos radios establece si la materia está ligada
+gravitacionalmente. Compara $N_c$, el radio RMS, las densidades central y
+máxima y $\delta_{\rm core}$ en conjunto. Mantén la apertura elegida al
+cambiar de ventana temporal.
+
+El notebook prueba también 288 señales sintéticas con una tendencia lineal,
+16 fases, seis cadencias y tasas $0,\pm0.025$. Los 96 controles de amplitud
+constante dejaron la tasa sin resolver. Las otras 192 estimaciones tuvieron
+el signo correcto y errores absolutos inferiores a $10^{-4}$. Esta prueba
+cubre oscilaciones aisladas. Los batidos, la presencia de varios objetos o
+un período variable pueden invalidar la interpretación exponencial.
+
+El [notebook para campañas guardadas](../../notebooks/analysis/06_remnant_characterization.ipynb)
+registra los cuatro métodos en `aperture_windows.csv`, incluidos los radios
+sin resolver o acotados. Reutiliza los mismos perfiles para el intervalo
+completo y sus dos mitades. Ambas mitades comparten el punto medio.
+Si la deriva cambia de signo, conviene inspeccionar la serie temporal
+antes de sacar conclusiones.
+
+<a id="identifying-the-remnant"></a>
+
+### Identificación del remanente
+
+`identify_remnant(profiles, candidates=models)` compara la densidad media
+con fondos fundamental ($n=0$), lineal excitado ($n=1$), radial
+($\gamma=1,n=0$) y multifrecuencia ($n_x,n_y=0,1$). La referencia
+multifrecuencia predeterminada tiene $N_y/N=0.6$. `remnant_candidates`
+resuelve otras fracciones por continuación con $N=43.5$ en unidades del
+fondo. Un barrido finito ordena las opciones ensayadas. También puedes
+pasar un diccionario de nombres y objetos `RadialProfile`. Si hay
+autointeracción, proporciona fondos con el mismo acoplamiento a escala fija.
+Para omitir el ajuste usa `candidates=False` con un radio geométrico.
+
+#### Refinar la fracción y revisar las comprobaciones
+
+Usa `refine_fractions` en `identify_remnant` o `characterize_remnant` con
+los fondos predeterminados. Esta opción sustituye la plantilla fija de 0.6.
+Para una biblioteca propia o una lista fija usa solo `candidates`. Elige
+al menos dos fracciones crecientes estrictamente entre cero y uno.
+
+```python
+from euskara.postprocessing import characterize_remnant
+
+report = characterize_remnant(
+    run, components=True, use_potential=True,
+    refine_fractions=(.2, .3, .4, .5), fraction_tol=.001,
+    output_dir="reports/refined_remnant",
+)
+eq = report["equilibrium"]
+if eq is not None:
+    print(eq["name"], eq["configuration"], eq["identification"], eq["checks"])
+    search = eq["fraction_search"]
+    print(search["fraction"], search["at_boundary"])
+    print(eq["component_indices"], eq["component_fractions"], eq["component_errors"])
+    print(eq["frequency_error"], eq["relative_frequency_error"])
+```
+
+En cada ensayo se resuelve el equilibrio $(0,1)$ y se reajusta la escala
+radial a la misma densidad total. Se minimiza el error entre los vecinos
+de la mejor muestra inicial. Las muestras iniciales, incluidos los extremos,
+siguen siendo candidatas. Solo el mejor ajuste multifrecuencia compite con
+las demás familias. Consulta todos los ensayos en `fraction_scan.csv`.
+Si `at_boundary` es verdadero, prueba un intervalo más amplio. Varía la
+malla inicial para buscar otros mínimos. La tolerancia numérica
+`fraction_tol` no mide la incertidumbre física.
+
+El [ejemplo controlado de la Fig. 6](../../notebooks/workflows/remnant_characterization.ipynb)
+muestrea un equilibrio conocido. En el orden del solucionador la fracción
+corresponde a la componente excitada. Con `component_indices=[1,0]`, los
+canales guardados $(x,y)$ tienen nodos $(1,0)$ y el valor ajustado de
+$N_y/N$ es $1-f$. La malla inicial omite el valor introducido $f=0.35$.
+Con los mismos datos cartesianos, 14 y 42 capas dan aproximadamente
+0.658 y 0.651 para la fracción del canal $y$. Esta comparación evalúa el
+promedio radial. La resolución espacial de la evolución permanece fija.
+
+#### Interpretar el informe de identificación
+
+`name` indica el mejor ajuste en densidad. `configuration` conserva la
+candidatura provisional si hay acuerdo en densidad y ninguna comprobación
+la contradice. Consulta `identification` y las comprobaciones individuales
+de `checks` en memoria o en `summary.csv`.
+
+| Identificación | Interpretación |
+| --- | --- |
+| `density_only` | Hay acuerdo en densidad. Faltan las comparaciones independientes de componentes y energías desplazadas. |
+| `partial` | Hay información adicional y queda al menos una comprobación incompleta. |
+| `supported` | Concuerdan la densidad, los perfiles por componente y las frecuencias resueltas con las energías desplazadas. |
+| `conflict` | Las componentes o frecuencias contradicen el ajuste. |
+| `unresolved` | Falla el acuerdo global o continuo en densidad sin otro conflicto. |
+
+Estas etiquetas resumen los diagnósticos. No asignan una probabilidad a
+la identificación. Para descartar un ajuste por componentes se usa el error
+relativo conjunto. El respaldo completo exige además que cada componente
+asignada cumpla `tolerance`, que el potencial cubra la malla de comparación
+y que haya una frecuencia medida por amplitud activa. Las frecuencias
+distintas deben separarse más de dos bins de la FFT. Una sola amplitud
+radial compartida por varios campos carece de asignación única a un canal.
+
+`equilibrium.csv` relaciona las componentes del modelo con los canales
+guardados e incluye `component_relative_l2`, normalizado por la norma de la
+componente observada. `energy_comparison.csv` incluye el residuo con signo y
+`relative_frequency_error` $=|\omega-E_{\rm shifted}|/|E_{\rm shifted}|$.
+Multiplica por 100 para obtener el porcentaje. Si el denominador es cero,
+el error relativo queda indefinido. Las frecuencias introducidas sin el
+ancho de bin permiten calcular residuos, pero falta resolución conocida
+para verificar el acuerdo espectral.
+
+#### Ajuste de densidad y energías
+
+A acoplamiento cero el ajuste usa $f_s(r)=s^2 f(sr)$, $N_s=sN$ y $E_s=s^2E$.
+Los límites automáticos van de la mitad al doble de la raíz cuarta del
+cociente entre densidades máximas, dentro del dominio del modelo. Fija
+`scale_bounds=(1., 1.)` para conservar la escala. El ajuste evalúa cada
+modelo en el radio medio de las celdas de cada capa poblada hasta `r_max`.
+Ordena el error relativo $L^2$ ponderado por el número medio de celdas.
+Refina la malla radial para evaluar el efecto de esta aproximación.
+
+El intervalo de acuerdo empieza en la primera capa resuelta y termina
+antes de que $|n_j-n_j^{\rm eq}|/\max(n_j,0.01n_{\max})$ supere
+`tolerance`, que vale 0.10 por defecto. Deben coincidir al menos tres
+capas, incluido el máximo. `radius_censored=True` indica una cota inferior
+en la última capa ensayada. Si el core llena la esfera, incluye su superficie
+exterior. Sin un radio resuelto, `core`, `halo` y `stability` quedan en `None`.
+Puede existir acuerdo local aunque el ajuste global falle.
+
+La primera entrada describe el mejor modelo ensayado. Los nodos, amplitudes
+centrales, derivadas, números de partículas y energías pertenecen al modelo.
+`configuration` ofrece un candidato provisional y requiere acuerdo local y
+global en densidad. El código compara las componentes mediante la permutación
+de menor error en la base guardada. Señala errores excesivos por componente
+y discrepancias superiores a dos bins de la FFT con una única frecuencia
+o con las energías desplazadas. Una rotación de base puede mezclar las
+componentes. Para tres campos cartesianos, `polarization_metrics` mide la
+fracción en la proyección radial fuera del origen y el mayor autovalor de
+la matriz real normalizada de correlación del campo. Si una sola de esas
+fracciones alcanza 0.95 se asigna la etiqueta radial o lineal correspondiente.
+Con la densidad sola, `polarization` queda indeterminada.
+
+La convención es $\psi_a\propto e^{-iE_at}$. Primero se buscan las sondas
+`Frequency` y luego las posiciones fijas de los máximos iniciales de
+`volume_psi`. Se excluyen el bin cero y Nyquist de la comparación con signo.
+Una componente ausente o un muestreo irregular pueden impedir la medición.
+Revisa `phase_omega`, `phase_residual` y `bin_width`. Los archivos antiguos
+con objetos requieren activar `trusted=True` tras verificar su origen.
+
+En el mismo intervalo, `potential_offset` calcula el desplazamiento común
+
+$$
+\Delta U=\frac{\sum_{\mathbf{x}} n_{\rm eq}(\mathbf{x})
+[\langle U_{\rm num}(\mathbf{x})\rangle_t-U_{\rm eq}(\mathbf{x})]}
+{\sum_{\mathbf{x}} n_{\rm eq}(\mathbf{x})},
+\qquad E_a^{\rm shifted}=E_a^{\rm eq}+\Delta U.
+$$
+
+El promedio usa trapecios y las celdas cartesianas comunes en el sistema
+del remanente, con traslaciones lineales y sin envoltura periódica.
+`potential_truncated` señala una limitación del dominio del modelo.
+Una única instantánea final es insuficiente. Sin cobertura, las energías
+desplazadas y los errores de frecuencia quedan en `None`. `frequency_error`
+es la frecuencia medida menos la energía desplazada en el orden emparejado.
+El desplazamiento se aplica una sola vez a las energías del fondo.
+Los autovalores de las perturbaciones permanecen invariantes. Cuando hay
+mediciones, `energy_comparison.csv` vincula cada componente del modelo con
+su canal guardado y deja en blanco las comparaciones sin desplazamiento.
+
 <a id="centres-and-averaging"></a>
 
 ## Centros y promedios
+
+La [guía de perfiles](radial-averages.md#saved-run-profiles) explica cómo usar
+`center="com"` y `components=True`. Reutiliza el resultado de `radial_profiles`
+con distintos radios en `core_history` sin volver a leer los volúmenes. Para
+obtener solo perfiles y conteos con menos memoria, usa `radial_history`.
 
 Consulta [promedios radiales](radial-averages.md). Centro fijo y seguimiento del
 máximo son explícitos; el máximo puede saltar entre objetos al fusionar. Se

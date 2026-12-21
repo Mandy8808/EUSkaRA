@@ -25,6 +25,8 @@ flowchart TD
     B --> V[Visualization]
     S --> V
     I --> V
+    I --> P[Postprocessing]
+    P --> V
     click B "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/stationary-solutions/index.md" "Stationary solutions"
     click S "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/spectral-stability/index.md" "Spectral stability"
     click E "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/temporal-evolution/index.md" "Temporal evolution"
@@ -32,6 +34,7 @@ flowchart TD
     click G "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/core/grids.py" "Grid implementation"
     click O "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/observables/__init__.py" "Observables exports"
     click I "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/io/__init__.py" "I/O exports"
+    click P "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/analysis.md" "Postprocessing"
     click V "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/visualization/__init__.py" "Visualization exports"
 ```
 
@@ -47,6 +50,7 @@ local reading and viewers without interactive Mermaid support.
 | `core` | Spatial and Fourier grids | [Grid routines](../euskara/core/grids.py) |
 | `models` | Initial fields and model definitions | [API](api.md#initial-models), [registry](../euskara/models/registry.py), [composition](../euskara/models/models.py) |
 | `observables` | Radial and three-dimensional diagnostics | [Radial quantities](stationary-solutions/index.md#physical-quantities-definition-and-calculation), [evolution diagnostics](temporal-evolution/index.md#conserved-quantities-and-diagnostics), [averages](radial-averages.md) |
+| `postprocessing` | Profiles, sizes, spectra and background fits | [Guide](analysis.md#postprocessing), [source](../euskara/postprocessing/) |
 | `io` | Resource planning, saving and reading | [Output guide](output-planning.md), [source](../euskara/io/) |
 | `visualization` | Background, spectral and simulation plots | [Plotting guide](visualization.md), [source](../euskara/visualization/) |
 | `tools` | Parameter, time-step and supporting utilities | [Source](../euskara/tools/tools.py) |

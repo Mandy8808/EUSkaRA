@@ -38,10 +38,11 @@ el consumidor aporta formas, convenciones y ciclo descritos en la
 [guía de código](code-guide/index.md). La preparación interna sigue exportada
 para coordinación y pruebas existentes; usa `evolve` para una ejecución completa.
 
-La raíz declara 86 nombres que incluyen 22 funciones o clases Public, 56 Advanced,
-siete namespaces y metadatos de versión. Es una entrada de conveniencia, no toda
-la API: por ejemplo, `classify_modes` está en `euskara.spectral`. La
-[tabla de exports](../api-inventory.md#exports-by-package) registra los 14
+La raíz declara 87 nombres que incluyen 22 funciones o clases Public, 56 Advanced,
+ocho espacios de nombres y metadatos de versión. Para analizar salidas usa
+[`euskara.postprocessing`](analysis.md#postprocessing). Para clasificar modos usa
+`classify_modes` en `euskara.spectral`. La
+[tabla de exports](../api-inventory.md#exports-by-package) registra los 15
 paquetes. Todos declaran `__all__` explícitamente; los 21 auxiliares gráficos son
 funciones/clases de EUSkaRA, sin reexportar NumPy o Matplotlib. Importa esas
 bibliotecas directamente según [migración](migration.md#explicit-package-exports).
@@ -160,7 +161,7 @@ y [corrección incompatible root/tools](migration.md#radial-mass-one-density-con
 - `Npar(psi,Vcell)`: número de partículas.
 - `Energ(...)` y auxiliares: energía.
 - `DiagnosticsConfig(Frequency=True)` registra las muestras complejas.
-  [`euskara.observables.analysis.signal_spectrum`](analysis.md#frequency-probes)
+  [`euskara.postprocessing.signal_spectrum`](analysis.md#frequency-probes)
   analiza cada componente con sus tiempos guardados.
 
 El [recorrido de evolución](code-guide/evolution.md) precisa formas, unidades,

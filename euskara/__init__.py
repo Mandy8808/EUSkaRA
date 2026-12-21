@@ -40,7 +40,7 @@ from .models.gaussiana_model import Gaussiana_Model, build_1d_gaussian, add_gaus
 from .models.proca_model import proca_Model, build_proca, compute_polarization_vec, initproca_kernel
 
 # Workflow-oriented canonical namespaces.
-from . import backgrounds, core, evolution, io, observables, spectral, visualization
+from . import backgrounds, core, evolution, io, observables, postprocessing, spectral, visualization
 from .evolution.config import EvolutionConfig
 from .io.config import OutputConfig
 from .observables.config import DiagnosticsConfig
@@ -85,7 +85,7 @@ __all__ = [
 
     # Workflow namespaces
     'backgrounds', 'spectral',
-    'core', 'evolution', 'io', 'observables',
+    'core', 'evolution', 'io', 'observables', 'postprocessing',
     'visualization',
     'EvolutionConfig', 'OutputConfig', 'DiagnosticsConfig',
 ]

@@ -32,6 +32,7 @@ vasca, que sus hablantes llaman *euskara*.
 | [Soluciones estacionarias](stationary-solutions/index.md) | Construir perfiles radiales y calcular sus cantidades físicas. |
 | [Estabilidad espectral](spectral-stability/index.md) | Construir operadores de perturbación e inspeccionar autovalores y modos. |
 | [Evolución temporal](temporal-evolution/index.md) | Preparar campos iniciales, evolucionarlos y analizar resultados guardados. |
+| [Posprocesamiento](analysis.md#postprocessing) | Medir perfiles, radios y frecuencias a partir de las salidas guardadas. |
 | [Estructura del paquete](package-structure.md) | Recorrer módulos, flujo de datos e implementaciones. |
 
 <a id="simulation-gallery"></a>

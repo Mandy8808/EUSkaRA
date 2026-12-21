@@ -99,10 +99,70 @@ any volume. The returned time array follows the same selection.
 For legacy `end_save_rho.npz` output, load `save_rho{index}` arrays in
 `snapshot_index` order and use the archive's `time` array. Older archives
 without times require reconstructing times from the original saving schedule;
-do not assume selective outputs have uniform spacing. The analysis notebook
-shows both paths. The center is fixed within a call. For a moving object,
+do not assume selective outputs have uniform spacing. The center is fixed within a call. For a moving object,
 recenter each snapshot explicitly with the same radial edges and ensure those
 shells fit inside every snapshot's bounds before averaging the profiles.
+
+## Saved-run profiles
+
+[Run the quickstart](quickstart.md) to create the small Gaussian example.
+Read its volumes once, then vary the aperture using the reduced data.
+
+```python
+import numpy as np
+from euskara.postprocessing import radial_profiles, core_history
+
+p = radial_profiles("runs/example", np.linspace(0, 5, 11))
+print(p["time"][-1], p["fraction_radii"][-1])
+print(p["enclosed_mass"][-1, -1] / p["box_mass"][-1])
+for radius in (1.5, 2.0):
+    h = core_history(p, core_radius=radius)
+    print(radius, h["mean_core_mass"], h["core_mass_std"])
+```
+
+`radial_profiles` prefers `volume_rho` for total density. If only `volume_psi`
+is available, it sums the component densities. With `components=True` it
+uses **only** `volume_psi` for both totals and channels, even when the two
+streams have different output times. Save it with `SaveRule("volume", ["psi"])`.
+See the [two-field example](../notebooks/workflows/postprocessing.ipynb).
+The reduction keeps one snapshot and its working arrays in memory. It sorts
+cell distances once per unchanged grid and centre for the fraction radii.
+
+Choose a Cartesian point, `center="com"` for the whole-box centre of mass or
+`center="peak"` for the first maximum of total density in array order. All
+components use this same centre. There is no periodic unwrapping. Check
+`centers` for jumps between objects. A density maximum can lie on a shell
+away from the symmetry centre of a radially polarized configuration. Prefer
+a known centre or a well-localized centre of mass in that case.
+
+Start `edges` at zero and end at a complete sphere. `stride` selects saved
+positions before loading. `t_start` and `t_end` retain actual saved samples
+in the closed interval. Inspect `time` for the resulting limits. To integrate
+a subwindow with interpolated endpoints, pass the full profiles and times
+to `temporal_average`.
+
+| Output | Meaning |
+| --- | --- |
+| `profiles`, `angular_std` | Mean and population standard deviation of cell densities within each shell at each time. Finite shell width and radial gradients contribute to the scatter. |
+| `mean_density`, `density_std` | Trapezoidal mean and root mean squared deviation of shell means over the selected times. Both are undefined for a single snapshot. |
+| `shell_mass`, `enclosed_mass` | Sum of $n_i\Delta V$ in each shell and its cumulative sum through the shell's outer edge. The final edge is inclusive. Empty shells contribute zero. |
+| `central_density`, `peak_density` | Mean over equally close cells nearest the centre inside the aperture, and maximum anywhere in the box. |
+| `rms_radius` | $\sqrt{\sum_i n_i r_i^2 / \sum_i n_i}$ inside the outer sphere. |
+| `fraction_radii`, `fractions` | Smallest cell distances enclosing the specified fractions (default 0.50, 0.90 and 0.99) of the particles inside the outer sphere. |
+| `box_mass` | Particle number over the entire box, useful for checking the coverage of the outer sphere. |
+
+Size measurements use actual cell distances. Changing the intermediate edges
+leaves them unchanged. An empty aperture or inactive channel gives `NaN`
+radii. Check several outer radii before interpreting $R_{90}$ as a size.
+The aperture alone says nothing about gravitational binding.
+
+The profile shape is `(time, shell)`. Fields with the `component_` prefix insert
+a channel axis immediately after time, for example `component_profiles` has
+shape `(time, component, shell)` and `component_mean_density` has shape
+`(component, shell)`. Each channel's fraction radii refer to its own enclosed
+particle number. Component densities add, but their standard deviations
+generally do not. The [analysis notebook](../notebooks/analysis/02_radial_profiles.ipynb)
+saves numeric arrays in `radial_history.npz` and size histories in `radial_sizes.csv`.
 
 ## Validation
 

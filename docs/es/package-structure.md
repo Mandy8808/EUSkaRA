@@ -24,6 +24,8 @@ flowchart TD
     B --> V[Visualización]
     S --> V
     I --> V
+    I --> P[Posprocesamiento]
+    P --> V
     click B "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/es/stationary-solutions/index.md" "Stationary solutions"
     click S "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/es/spectral-stability/index.md" "Spectral stability"
     click E "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/es/temporal-evolution/index.md" "Temporal evolution"
@@ -31,6 +33,7 @@ flowchart TD
     click G "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/core/grids.py" "Grid implementation"
     click O "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/observables/__init__.py" "Observables exports"
     click I "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/io/__init__.py" "I/O exports"
+    click P "https://github.com/Mandy8808/EUSkaRA/blob/main/docs/es/analysis.md" "Posprocesamiento"
     click V "https://github.com/Mandy8808/EUSkaRA/blob/main/euskara/visualization/__init__.py" "Visualization exports"
 ```
 
@@ -45,6 +48,7 @@ La tabla permite navegación local y visores sin diagramas interactivos.
 | `core` | Mallas espaciales/Fourier | [Rutinas](../../euskara/core/grids.py) |
 | `models` | Campos iniciales y definiciones | [API](api.md#initial-models), [registro](../../euskara/models/registry.py), [composición](../../euskara/models/models.py) |
 | `observables` | Diagnósticos radiales/3D | [Radiales](stationary-solutions/index.md#physical-quantities-definition-and-calculation), [evolución](temporal-evolution/index.md#conserved-quantities-and-diagnostics), [promedios](radial-averages.md) |
+| `postprocessing` | Perfiles, radios, espectros y ajustes de fondos | [Guía](analysis.md#postprocessing), [fuente](../../euskara/postprocessing/) |
 | `io` | Recursos, escritura, lectura | [Salida](output-planning.md), [fuente](../../euskara/io) |
 | `visualization` | Gráficos | [Guía](visualization.md), [fuente](../../euskara/visualization) |
 | `tools` | Parámetros, tiempo y auxiliares | [Fuente](../../euskara/tools/tools.py) |

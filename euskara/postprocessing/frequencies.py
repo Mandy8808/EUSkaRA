@@ -1,42 +1,9 @@
-"""Explicit radial and frequency analysis for existing simulations."""
+"""Spectral measurements in evolution units."""
 import numpy as np
-from ..io.analysis import iter_output, validate_times
-from ..io import available_outputs
-from .radial import angular_average
 
-
-def radial_history(run, edges, *, center=(0, 0, 0), follow_peak=False, stride=1):
-    """Reduce one volume at a time, returning centres and shell counts per time.
-
-    Peak following is a selectable convention, not a guarantee of object identity.
-    Complete spheres are required at every selected centre.
-    """
-    streams = available_outputs(run)
-    stream = 'volume_rho' if 'volume_rho' in streams else 'volume_psi'
-    if stream not in streams:
-        raise ValueError('Radial averages need volume_rho or volume_psi; planes are insufficient')
-
-    times, profiles, centres, counts = [], [], [], []
-    cell_volume = None
-    for saved in iter_output(run, stream, stride=stride):
-        field = saved['data'][0]
-        rho = np.sum(abs(field)**2, axis=0) if stream == 'volume_psi' else field
-        axes = [saved['coordinates'][a] for a in 'xyz']
-        c = np.asarray(center, dtype=float)
-        if follow_peak:
-            peak = np.unravel_index(np.argmax(rho), rho.shape)
-            c = np.array([axes[j][peak[j]] for j in range(3)])
-
-        r, profile, number = angular_average(rho, axes, edges, center=c)
-        if cell_volume is None:
-            cell_volume = float(np.prod([a[1]-a[0] for a in axes]))
-        times.append(saved['time'][0])
-        profiles.append(profile)
-        counts.append(number)
-        centres.append(c)
-    validate_times(times)
-    return dict(time=np.asarray(times), radius=r, profiles=np.asarray(profiles),
-                centers=np.asarray(centres), counts=np.asarray(counts), cell_volume=cell_volume)
+from ..io import read_output
+from ..io.analysis import validate_times
+from ._windows import _window
 
 
 def signal_spectrum(times, signal, *, complex_phase=False):
@@ -98,3 +65,43 @@ def signal_spectrum(times, signal, *, complex_phase=False):
         out.update(phase_omega=float(-fit[0]),
                    phase_residual=float(np.sqrt(np.mean((phase-np.polyval(fit,t-t[0]))**2))))
     return out
+
+
+def probe_spectra(run, *, t_start=None, t_end=None, trusted=False):
+    """Measure signed phase and density spectra at the saved fixed probes.
+
+    Results preserve original component indices. A zero component returns None.
+    Each probe can be at a different point. Use trusted=True only for verified
+    legacy NPZ diagnostics. The frequency convention is psi=A exp(-i E t).
+    """
+    saved = read_output(run, "save_energies_Frequency", trusted=trusted)
+    t = validate_times(saved["time"], minimum=8)
+    y = np.asarray(saved["data"]["frequency_samples"])
+    if y.ndim == 1:
+        y = y[:, None]
+    if y.ndim != 2 or len(y) != len(t):
+        raise ValueError("Expected one complex series per component")
+    keep = _window(t, t_start, t_end)
+    t = validate_times(t[keep], minimum=8)
+    components = []
+    for psi in y[keep].T:
+        components.append(None if not np.any(psi) else {
+            "phase": signal_spectrum(t, psi, complex_phase=True),
+            "density": signal_spectrum(t, abs(psi)**2),
+        })
+    return {"time": t, "components": components}
+
+
+def mode_sidebands(energy, eigenvalues):
+    """Return E ± Im(lambda) for field perturbations in the same gauge and units.
+
+    The carrier uses exp(-i E t), the perturbation exp(lambda t). These are
+    possible signed field frequencies. The density can show beat frequencies.
+    """
+    e = np.asarray(energy)
+    modes = np.atleast_1d(np.asarray(eigenvalues, dtype=complex))
+    if (e.ndim or e.dtype.kind not in "iuf" or not np.isfinite(e)
+            or modes.ndim != 1 or not modes.size or not np.isfinite(modes).all()):
+        raise ValueError("Provide a finite real energy and a vector of finite eigenvalues")
+    omega = np.abs(modes.imag)
+    return np.column_stack((e - omega, e + omega))

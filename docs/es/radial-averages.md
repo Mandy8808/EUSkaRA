@@ -90,9 +90,76 @@ t, cumulative = temporal_average(profiles, saved["time"], cumulative=True)
 `last=100` carga últimos cien o todos si hay menos; `samples=slice(20,100,2)`
 selecciona antes de leer. Los tiempos siguen selección. En archivos históricos,
 lee `save_rho{index}` en orden `snapshot_index` y usa `time`. Sin tiempos se
-necesita calendario original; no supongas uniformidad selectiva. El notebook
-muestra ambas rutas. Centro fijo por llamada: para objetos móviles, recentra
+necesita calendario original; no supongas uniformidad selectiva. Centro fijo por llamada: para objetos móviles, recentra
 cada snapshot con iguales bordes y comprueba que las capas caben en todos.
+
+<a id="saved-run-profiles"></a>
+
+## Perfiles de simulaciones guardadas
+
+El [inicio rápido](quickstart.md) genera la simulación gaussiana del ejemplo.
+Lee los volúmenes una sola vez y compara dos radios con los datos reducidos.
+
+```python
+import numpy as np
+from euskara.postprocessing import radial_profiles, core_history
+
+p = radial_profiles("runs/example", np.linspace(0, 5, 11))
+print(p["time"][-1], p["fraction_radii"][-1])
+print(p["enclosed_mass"][-1, -1] / p["box_mass"][-1])
+for radius in (1.5, 2.0):
+    h = core_history(p, core_radius=radius)
+    print(radius, h["mean_core_mass"], h["core_mass_std"])
+```
+
+`radial_profiles` da prioridad a `volume_rho` para la densidad total. Si solo
+existe `volume_psi`, suma las densidades de las componentes. Con
+`components=True` usa **únicamente** `volume_psi` tanto para el total como para
+cada componente, incluso si los tiempos de ambos archivos son distintos.
+Guarda el campo mediante `SaveRule("volume", ["psi"])`. Consulta el
+[ejemplo de dos campos](../../notebooks/workflows/postprocessing.ipynb).
+El cálculo mantiene en memoria una instantánea y sus arreglos de trabajo.
+Para los radios fraccionarios ordena las distancias una vez mientras se
+conserven la malla y el centro.
+
+Elige un punto cartesiano, `center="com"` para el centro de masa de toda la
+caja o `center="peak"` para el primer máximo de la densidad total en el orden
+del arreglo. Todas las componentes comparten centro. El cálculo usa coordenadas
+cartesianas sin corregir cruces periódicos. Revisa `centers` para detectar saltos
+entre objetos. En polarización radial, el máximo puede pertenecer a una capa
+alejada del centro de simetría. Conviene usar un centro conocido o el centro
+de masa si el objeto está bien localizado.
+
+Los bordes `edges` parten de cero y terminan en una esfera completa. `stride`
+selecciona posiciones guardadas antes de leerlas. `t_start` y `t_end` conservan
+las muestras guardadas en el intervalo cerrado. Verifica los límites efectivos
+en `time`. Para integrar una subventana con extremos interpolados, pasa todos
+los perfiles y tiempos a `temporal_average`.
+
+| Resultado | Significado |
+| --- | --- |
+| `profiles`, `angular_std` | Media y desviación estándar poblacional de las densidades de las celdas dentro de cada capa en cada instante. El espesor de la capa y el gradiente radial contribuyen a la dispersión. |
+| `mean_density`, `density_std` | Media y desviación cuadrática media de los perfiles de capa con pesos trapezoidales en tiempo físico. Ambas quedan indefinidas con una sola instantánea. |
+| `shell_mass`, `enclosed_mass` | Suma de $n_i\Delta V$ por capa y acumulada hasta su borde exterior. Solo la última capa incluye el borde superior. Las capas vacías aportan cero. |
+| `central_density`, `peak_density` | Media de las celdas más cercanas al centro dentro de la esfera, incluyendo empates, y máximo en toda la caja. |
+| `rms_radius` | $\sqrt{\sum_i n_i r_i^2 / \sum_i n_i}$ dentro de la esfera exterior. |
+| `fraction_radii`, `fractions` | Distancias mínimas de celdas que encierran las fracciones solicitadas (por defecto 0.50, 0.90 y 0.99) de las partículas dentro de la esfera exterior. |
+| `box_mass` | Número de partículas en toda la caja, útil para comprobar qué fracción abarca la esfera exterior. |
+
+Los radios se calculan con las distancias de las celdas y permanecen iguales
+al cambiar los bordes intermedios. Si la esfera está vacía o la componente es
+inactiva, los radios valen `NaN`. Prueba varios radios exteriores antes de
+interpretar $R_{90}$ como medida de tamaño. El corte geométrico por sí solo
+no determina si la materia está ligada gravitacionalmente.
+
+Los perfiles tienen forma `(tiempo, capa)`. El prefijo `component_` añade
+un eje después del tiempo. Así, `component_profiles` tiene forma
+`(tiempo, componente, capa)` y `component_mean_density` tiene forma
+`(componente, capa)`. Los radios fraccionarios de cada componente usan su propio
+número de partículas en la esfera. Las densidades se suman, aunque en general
+sus dispersiones no son aditivas. El [notebook de análisis](../../notebooks/analysis/02_radial_profiles.ipynb)
+guarda los arreglos numéricos en `radial_history.npz` y los radios en
+`radial_sizes.csv`.
 
 <a id="validation"></a>
 

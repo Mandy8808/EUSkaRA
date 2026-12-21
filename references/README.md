@@ -12,6 +12,17 @@ extension instructions; the PDFs provide a continuous mathematical explanation.
 | [Manual de EUSkaRA, español](EUSkaRA_manual.pdf) | [euskara_manual.tex](euskara_manual.tex) | Paired Spanish edition with the same numbered equations and implementation links. |
 | [SP evolution derivation, in English](SP_system.pdf) | [main.tex](main.tex), [bibliography](bibliografía.bib) | Complementary original derivation, with its authorship preserved and mathematical errata corrected in the repository edition. |
 
+## Analysing a saved simulation
+
+Section 8 of both manuals (pages 13–16) explains which outputs to save,
+how to compare two core radii and how to interpret spectra and remnant
+fits. The [two-component example](../notebooks/workflows/remnant_characterization.ipynb)
+generates its own data. For an existing run, see the
+[analysis guide](../docs/analysis.md) and the
+[identification notebook](../notebooks/analysis/06_remnant_characterization.ipynb).
+
+## Conventions
+
 The manual distinguishes background and evolution normalizations. In the
 density-dependent sector used by the notebooks, `r_E = r_B/sqrt(2)`,
 `psi_E = r_B**gamma*f_B/sqrt(2*pi)` and `lambda_E = 4*pi*LambT`.

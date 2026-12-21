@@ -8,7 +8,7 @@
 
 ## Límites del paquete
 
-EUSkaRA reúne tres workflows relacionados. La [guía de código](code-guide/index.md)
+EUSkaRA reúne cuatro áreas de trabajo. La [guía de código](code-guide/index.md)
 sigue llamadas/contratos y [extensión](code-guide/extensions.md).
 
 | Namespace | Responsabilidad |
@@ -16,6 +16,7 @@ sigue llamadas/contratos y [extensión](code-guide/extensions.md).
 | `euskara.evolution` | Evolución 3D y potencial |
 | `euskara.backgrounds` | Fondos radiales, shooting y perfiles |
 | `euskara.spectral` | Perturbaciones lineales y autovalores |
+| `euskara.postprocessing` | [Análisis de simulaciones guardadas](analysis.md#postprocessing) |
 
 Son independientes:
 
@@ -30,6 +31,7 @@ flowchart LR
     Backgrounds -. perfiles interpolados .-> Spectral
     Spectral --> Shared
     Simulations --> Shared
+    Simulations --> Processing[Posprocesamiento]
     Backgrounds -. perfil opcional .-> Simulations
 ```
 

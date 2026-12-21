@@ -65,7 +65,10 @@ notebooks and their preserved legacy versions. Reduced-grid runs reached the fin
 
 ### Analysis and stability
 
-- [Postprocessing a Gaussian and checking known modes](workflows/postprocessing.ipynb).
+- [Radial and component profiles, probe spectra and controlled mode checks](workflows/postprocessing.ipynb).
+- [Core and halo validation](workflows/core_stability.ipynb) checks aperture dependence and damping rates.
+- [Controlled remnant example](workflows/remnant_characterization.ipynb) and
+  [characterization of a saved run](analysis/06_remnant_characterization.ipynb).
 - [Soliton frequency](analysis/03_frequency_analysis.ipynb).
 - [Simulation visualization](analysis/05_visualization_and_videos.ipynb).
 - [Proca stability](spectral/proca.ipynb).

@@ -30,6 +30,7 @@ real space. The acronym is also a tribute to the Basque language, known as
 | [Stationary solutions](stationary-solutions/index.md) | Construct radial profiles and calculate their physical quantities. |
 | [Spectral stability](spectral-stability/index.md) | Build perturbation operators and inspect eigenvalues and modes. |
 | [Temporal evolution](temporal-evolution/index.md) | Prepare initial fields, evolve them and analyse saved results. |
+| [Postprocessing](analysis.md#postprocessing) | Measure profiles, radii and frequencies from saved outputs. |
 | [Package structure](package-structure.md) | Navigate modules, data flow and source implementations. |
 
 ## Simulation gallery

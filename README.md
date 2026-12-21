@@ -66,17 +66,26 @@ module flow diagrams and explains plan reuse.
 
 ## Scientific components
 
-EUSkaRA is organized around three main scientific areas:
+EUSkaRA covers four scientific workflows.
 
 | Area | Description | Documentation |
 |---|---|---|
 | **Stationary solutions** | Construction of radial equilibrium configurations | [Guide](docs/stationary-solutions/index.md) |
 | **Spectral stability** | Linear perturbations, [mode components and eigenvectors](docs/spectral-stability/index.md#mode-components-and-eigenvectors) | [Guide](docs/spectral-stability/index.md) |
 | **Temporal evolution** | Nonlinear numerical simulations, diagnostics, and output | [Guide](docs/temporal-evolution/index.md) |
+| **Postprocessing** | Radial profiles, enclosed particle numbers, frequencies and comparisons with equilibrium solutions | [Guide](docs/analysis.md#postprocessing) |
+
+The [remnant guide](docs/analysis.md#remnant-characterization) explains core
+and halo particle budgets, time-window diagnostics and equilibrium comparisons.
+[Validate the four core definitions](notebooks/workflows/core_stability.ipynb)
+on a short evolution and check the relaxation estimator with known signals.
+Try the [self-contained example](notebooks/workflows/remnant_characterization.ipynb)
+or [analyse an existing run](notebooks/analysis/06_remnant_characterization.ipynb).
 
 The [postprocessing workflow](notebooks/workflows/postprocessing.ipynb)
-measures probe spectra, tracks mass in the core and surrounding shell, and
-tests growth rates and multifrequency fits against controlled examples.
+shows how to analyse one saved run at several radii and check component
+profiles with a two-field example. For your own data, start with the
+[radial notebook](notebooks/analysis/02_radial_profiles.ipynb).
 
 Each area connects practical notebooks with the underlying theory, numerical methods, and source routines.
 
@@ -91,9 +100,11 @@ through asymptotic extension, numeric export and initialization on a 3D grid.
 
 The complete documentation starts at the [documentation home](docs/index.md).
 
-The [mathematical manual](references/EUSkaRA_manual_en.pdf) explains equations and
-normalizations in English and Spanish. [Versioned sources and PDF build instructions](references/README.md)
-complement the practical [code and extension guide](docs/code-guide/index.md).
+The mathematical manual is available in [English](references/EUSkaRA_manual_en.pdf)
+and [Spanish](references/EUSkaRA_manual.pdf). Section 8 covers saved simulation
+outputs, core and halo measurements, spectra and remnant identification.
+See the [LaTeX sources and PDF build instructions](references/README.md)
+and the practical [code and extension guide](docs/code-guide/index.md).
 
 Additional guides include:
 

@@ -43,6 +43,23 @@ con el orden de los diagnósticos. `Visualization.loadData` y `load_profile`
 también requieren autorización explícita para los objetos antiguos.
 En un NPZ, el error puede aparecer al acceder a un miembro del archivo.
 
+<a id="saved-run-imports"></a>
+
+## Importaciones para analizar simulaciones guardadas
+
+Sustituye `euskara.observables.analysis` y `euskara.observables.postprocessing`
+por `euskara.postprocessing` en las importaciones. Se eliminaron los dos módulos
+anteriores. Puedes conservar las llamadas a las funciones y los datos guardados.
+
+```python
+from euskara.postprocessing import (
+    radial_history, signal_spectrum, core_history, probe_spectra,
+    fit_growth, mode_sidebands, match_profiles,
+)
+```
+
+La búsqueda y la lectura de simulaciones siguen en `euskara.io.analysis`.
+
 <a id="frequency-analysis"></a>
 
 ## Análisis de frecuencias

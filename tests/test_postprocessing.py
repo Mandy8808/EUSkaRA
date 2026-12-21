@@ -5,7 +5,7 @@ import pytest
 from euskara.backgrounds import RadialProfile
 from euskara.io import OutputConfig, SaveRule
 from euskara.io.selected_output import OutputSchedule
-from euskara.observables.postprocessing import (
+from euskara.postprocessing import (
     core_history, fit_growth, match_profiles, mode_sidebands, probe_spectra,
 )
 

@@ -38,11 +38,11 @@ their caller must supply the shapes, conventions and lifecycle described in the
 [code guide](code-guide/index.md). Internal preparation exports remain available
 for existing coordination and tests; use `evolve` for a complete run.
 
-The root has 86 declared names encompassing 22 Public and 56 Advanced function/class
-bindings, seven workflow namespaces and version metadata. It remains a
-convenience surface, not the complete API. For example, `classify_modes` is
-available from `euskara.spectral`. The generated
-[package export table](api-inventory.md#exports-by-package) records all 14
+The root has 87 declared names encompassing 22 Public and 56 Advanced function/class
+bindings, eight workflow namespaces and version metadata. Use
+[`euskara.postprocessing`](analysis.md#postprocessing) for saved-run analysis
+and `classify_modes` from `euskara.spectral` for mode classification. The generated
+[package export table](api-inventory.md#exports-by-package) records all 15
 packages. Every package now declares `__all__` explicitly; the 21 visualization
 helpers are EUSkaRA functions/classes, not re-exports of NumPy or Matplotlib.
 Import those external libraries directly as described in
@@ -165,7 +165,7 @@ The main numerical helpers are:
 - `Npar(psi, Vcell)` for particle number;
 - `Energ(...)` and the component energy helpers for energy diagnostics;
 - `DiagnosticsConfig(Frequency=True)` to record complex field probes and
-  [`euskara.observables.analysis.signal_spectrum`](analysis.md#frequency-probes)
+  [`euskara.postprocessing.signal_spectrum`](analysis.md#frequency-probes)
   to analyse each probe on its own saved time grid.
 
 These functions operate on arrays produced by the grid and model stages.

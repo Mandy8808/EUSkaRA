@@ -11,6 +11,17 @@ contratos y extensión; los PDF ofrecen la explicación matemática continua.
 | [English manual](EUSkaRA_manual_en.pdf) | [euskara_manual_en.tex](euskara_manual_en.tex) | Misma estructura matemática, ecuaciones numeradas y enlaces a implementación. |
 | [Derivación SP original, EN](SP_system.pdf) | [main.tex](main.tex), [bibliografía](bibliografía.bib) | Texto complementario con autoría conservada y erratas corregidas. |
 
+## Analizar una simulación guardada
+
+La sección 8 de los manuales (págs. 13–16) explica qué salidas guardar,
+cómo comparar dos radios del núcleo y cómo interpretar los espectros y
+el ajuste del remanente. El [ejemplo de dos componentes](../notebooks/workflows/remnant_characterization.ipynb)
+genera sus propios datos. Para trabajar con una simulación existente, consulta
+la [guía de análisis](../docs/es/analysis.md) y el
+[notebook de identificación](../notebooks/analysis/06_remnant_characterization.ipynb).
+
+## Convenciones
+
 Para el sector de densidad usado en notebooks: `r_E=r_B/sqrt(2)`,
 `psi_E=r_B**gamma*f_B/sqrt(2*pi)`, `lambda_E=4*pi*LambT`. No identifica todos los
 acoplamientos vectoriales con `lambda_value`. Consulta [convenciones](../docs/es/theory/conventions.md).

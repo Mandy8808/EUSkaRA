@@ -43,10 +43,19 @@ def main():
             raise ValueError(f'Wheel and source metadata disagree: {key}')
     for names in (wheel_names, source_names):
         for required in ("LICENSE.txt", "THIRD_PARTY_NOTICES.md", "euskara/__init__.py",
-                         "euskara/quickstart.py", "euskara/observables/postprocessing.py",
+                         "euskara/quickstart.py", "euskara/observables/radial.py",
+                         "euskara/postprocessing/_windows.py", "euskara/postprocessing/stability.py",
+                         "euskara/postprocessing/remnants.py", "euskara/postprocessing/potential.py",
+                         "euskara/postprocessing/workflow.py", "euskara/visualization/postprocessing.py",
+                         "euskara/postprocessing/__init__.py", "euskara/postprocessing/profiles.py",
+                         "euskara/postprocessing/core.py", "euskara/postprocessing/frequencies.py",
+                         "euskara/postprocessing/modes.py", "euskara/postprocessing/matching.py",
                          "euskara/spectral/modes.py", "euskara/evolution/gravity/vgf.py"):
             if not any(name.endswith("/" + required) or name == required for name in names):
                 raise ValueError(f"Missing archive member: {required}")
+        for removed in ("euskara/observables/analysis.py", "euskara/observables/postprocessing.py"):
+            if any(name.endswith("/" + removed) or name == removed for name in names):
+                raise ValueError(f"Obsolete archive member: {removed}")
         if any(name.endswith((".ipynb", ".npz", ".hdf5", ".mp4")) for name in names):
             raise ValueError("Research outputs must not be included in distributions")
     print("Distribution contents and bundled license notices: OK")

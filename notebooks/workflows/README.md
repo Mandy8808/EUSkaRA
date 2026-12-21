@@ -32,6 +32,18 @@ Open a notebook using that environment and run every cell:
    template in separate controlled checks. Fetch `profiles/three_frequencies_012.npz`
    and `profiles/multifrequency_N43p5_fraction0p6.npz` with Git LFS.
 
+9. [Remnant characterization](remnant_characterization.ipynb) checks the particle
+   budget and time windows on a small evolution. A controlled example
+   inspired by Fig. 6 recovers an equilibrium with interchanged channels
+   and a common potential shift. It refines the excited fraction between
+   grid samples and compares two radial bin widths. All reference solutions
+   are generated locally.
+
+10. [Core and halo stability checks](core_stability.ipynb) evolves a perturbed
+    ground state, compares four fixed apertures against Cartesian sums and
+    tests the relaxation estimator on 288 controlled signals. It needs no
+    external files.
+
 Each notebook runs independently and writes under `runs/workflows/<notebook>/` at the repository root by default.
 Set `EUSKARA_EXAMPLE_OUTPUT` to choose another output directory. The examples
 need no checked-in simulation output. The self-gravity calibration uses
@@ -40,12 +52,12 @@ example directories.
 
 Three additional notebooks are prepared for manual execution in `ciencia`:
 
-9. [Convergence study](absorber_convergence_study.ipynb): perturbed soliton,
+11. [Convergence study](absorber_convergence_study.ipynb): perturbed soliton,
    timestep/grid refinements and longer observation windows; preview resources first.
-10. [Warning analysis](absorber_warning_analysis.ipynb): configurable advisory
+12. [Warning analysis](absorber_warning_analysis.ipynb): configurable advisory
    thresholds applied to existing calibration and convergence CSVs; no simulations.
 
-11. [3D incidence](absorber_incidence_3d.ipynb): normalized face, edge, corner and
+13. [3D incidence](absorber_incidence_3d.ipynb): normalized face, edge, corner and
     oblique directions; analytical free-field/current reference, inward-flux
     indicators, both profiles and optional larger-box/grid/timestep checks.
 
@@ -54,7 +66,7 @@ user-executed results and plot-only refreshes. The runner skips notebooks marked
 `euskara.execution="manual"` unless `--include-manual` is explicitly supplied.
 That option can launch the full convergence study; it is not a cheap smoke check.
 
-Run all eight automated examples from the repository root.
+Run all ten automated examples from the repository root.
 
 ```bash
 python scripts/run_notebook_smoke.py --output-dir notebook-results

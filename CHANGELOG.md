@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- Add [multiple spectral peaks and a density spectrogram](docs/analysis.md#multiple-peaks-and-a-density-spectrogram)
+  to the frequency notebook. The remnant report now distinguishes density-only
+  candidates from fits supported by component profiles and signed frequencies.
+  The [Fig. 6 example](notebooks/workflows/remnant_characterization.ipynb)
+  demonstrates optional fraction refinement and a common potential shift.
+
+- Validate [core and halo diagnostics](docs/analysis.md#core-validation)
+  with direct Cartesian sums and comparisons across time windows. Estimate
+  relaxation from both maxima and minima to suppress spurious growth or
+  decay from phase-dependent detrending. The new `relaxation_r2` and
+  `relaxation_extrema` fields describe accepted fits.
+
+- Add [remnant characterization](docs/analysis.md#remnant-characterization)
+  with four aperture choices, component budgets, windowed diagnostics, a
+  multifrequency fraction scan, common potential correction and CSV/PNG reports.
+
+- **Breaking import change.** Import saved-run measurements from
+  `euskara.postprocessing`. The two forwarding modules under
+  `euskara.observables` have been removed. See the [migration guide](docs/migration.md#saved-run-imports).
+- Add [radial profiles](docs/radial-averages.md#saved-run-profiles) with a shared
+  centre for all components, angular and temporal scatter, enclosed particle
+  numbers, RMS and particle-fraction radii. Reuse a reduction in `core_history`.
+
 ## 2.0.0 — prepared locally, pending publication
 
 - Include [Nyquist](docs/analysis.md#nyquist-and-sampling) once in even-length
@@ -29,7 +52,7 @@
 
 - Removed `main_frequency`, `frequMet1` and `frequMet2`, including the
   `euskara.observables.frequency` module and package exports. Use
-  `euskara.observables.analysis.signal_spectrum` on each complex probe with
+  `euskara.postprocessing.signal_spectrum` on each complex probe with
   `complex_phase=True`. The signed FFT convention has changed for consumers
   of the old estimators. `Frequency=True` still records the original samples.
   See [migration](docs/migration.md#frequency-analysis).

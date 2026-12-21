@@ -37,13 +37,8 @@ PUBLIC = {
 ADVANCED_DIRECT = {
     "euskara.io.analysis.discover_runs", "euskara.io.analysis.select_run",
     "euskara.io.analysis.iter_output",
-    "euskara.io.analysis.mass_history", "euskara.observables.analysis.radial_history",
-    "euskara.observables.analysis.signal_spectrum",
-    "euskara.observables.postprocessing.probe_spectra",
-    "euskara.observables.postprocessing.fit_growth",
-    "euskara.observables.postprocessing.core_history",
-    "euskara.observables.postprocessing.mode_sidebands",
-    "euskara.observables.postprocessing.match_profiles",
+    "euskara.visualization.postprocessing.plot_remnant",
+    "euskara.io.analysis.mass_history",
     "euskara.observables.background_conserv_quant.energEng",
     "euskara.observables.background_conserv_quant.Tf",
     "euskara.observables.background_conserv_quant.Ff",
@@ -84,8 +79,15 @@ MODULE_ROLES = {
     "io.absorption": "Incremental absorbed-mass ledger",
     "io.schedule": "Sampling selections and output rules",
     "io.config": "Validated output settings",
-    "observables.analysis": "Streaming radial profiles and temporal signal analysis",
-    "observables.postprocessing": "Probe spectra, growth, core and halo histories, background comparisons",
+    "postprocessing.profiles": "Streaming radial profiles and enclosed particle numbers",
+    "postprocessing.core": "Core apertures and particle budgets",
+    "postprocessing.stability": "Windowed core and halo diagnostics",
+    "postprocessing.remnants": "Equilibrium templates and remnant identification",
+    "postprocessing.potential": "Potential zero for equilibrium carriers",
+    "postprocessing.workflow": "Saved-run characterization and export",
+    "postprocessing.frequencies": "Spectra and sidebands",
+    "postprocessing.matching": "Radial background comparisons",
+    "postprocessing.modes": "Perturbation growth",
     "observables.radial": "Angular and physical-time averaging",
     "observables.config": "Validated diagnostic selection",
     "observables.absorption_validation": "Advisory absorber checks and thresholds",
@@ -372,7 +374,7 @@ def render():
               "See the [compatibility matrix](api-policy.md#compatibility-matrix) for supported re-exports, "
               "configuration arguments and class methods, file schemas, stream aliases and backend flags. "
               "`__version__` is version metadata. Root namespace exports (`backgrounds`, `spectral`, `core`, "
-              "`evolution`, `io`, `observables`, `visualization`) are navigation entry points, not extra algorithms.", ""]
+              "`evolution`, `io`, `observables`, `postprocessing`, `visualization`) are navigation entry points.", ""]
     return "\n".join(lines)
 
 

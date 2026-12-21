@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from euskara.io.analysis import discover_runs, select_run, mass_history, iter_output
-from euskara.observables.analysis import signal_spectrum, radial_history
+from euskara.postprocessing import signal_spectrum, radial_history
 from euskara.io import OutputConfig, SaveRule
 from euskara.io.selected_output import OutputSchedule
 
@@ -73,7 +73,7 @@ def test_select_run_stops_before_writing(tmp_path, run_inventory, monkeypatch):
     assert not (tmp_path / "runs" / "analysis").exists()
 
 
-@pytest.mark.parametrize("number", range(1, 6))
+@pytest.mark.parametrize("number", range(1, 7))
 def test_analysis_notebook_selects_requested_run(tmp_path, run_inventory, monkeypatch, number):
     folder = Path(__file__).resolve().parents[1] / "notebooks" / "analysis"
     notebook, = folder.glob(f"{number:02d}_*.ipynb")
@@ -103,6 +103,31 @@ def test_signed_complex_frequency(energy):
     assert result["phase_omega"] == pytest.approx(energy)
     assert result["peak_omega"] == pytest.approx(energy)
     assert signal_spectrum(t, abs(wave)**2)["peak_omega"] is None
+
+
+def test_notebook_resolves_two_carriers_and_their_beat(tmp_path):
+    import pandas as pd
+    import matplotlib.pyplot as plt
+
+    path = Path(__file__).resolve().parents[1]/"notebooks/analysis/03_frequency_analysis.ipynb"
+    cells = {c["id"]: "".join(c["source"]) for c in json.loads(path.read_text())["cells"]}
+    t = 20.+np.arange(512)*.25
+    step = 2*np.pi/(len(t)*.25)
+    psi = np.exp(1j*40*step*t)+.4*np.exp(-1j*24*step*t)
+    spectra = dict(phase=signal_spectrum(t, psi, complex_phase=True),
+                   density=signal_spectrum(t, abs(psi)**2))
+    scope = dict(t=t, psi=psi, spectra=spectra, np=np, pd=pd, plt=plt, OUT=tmp_path,
+                 COMPONENT=0, display=lambda frame: None, finish=lambda fig, name: plt.close(fig))
+    for cell in ("peak-table", "spectrogram-density"):
+        exec(cells[cell], scope)
+    peaks = pd.read_csv(tmp_path/"frequency_peaks.csv")
+    np.testing.assert_allclose(peaks.loc[peaks.observable == "phase", "omega"], [-40*step, 24*step])
+    np.testing.assert_allclose(peaks.loc[peaks.observable == "density", "omega"], [64*step])
+    with np.load(tmp_path/"density_spectrogram.npz") as data:
+        assert data["time"][0] == pytest.approx(t[0]+32.)
+        np.testing.assert_allclose(data["omega"][data["power"].argmax(axis=0)], 64*step)
+    assert scope["density_spectrogram"](t[:31], abs(psi[:31])**2) is None
+    assert scope["peak_table"]({"density": signal_spectrum(t, np.ones_like(t))}).empty
 
 
 def test_frequency_sign_and_sampling():

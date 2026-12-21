@@ -58,7 +58,7 @@ todos los resultados físicos de los artículos o notebooks.
 \textbf{Idioma.} Espa\~nol (esta edición) \quad | \quad
 \href{https://github.com/Mandy8808/EUSkaRA/blob/main/references/EUSkaRA_manual_en.pdf}{English}.
 \clearpage
-\tableofcontents
+{\setlength{\parskip}{1pt}\tableofcontents}
 \clearpage
 
 \section{Convenciones y unidades}
@@ -648,8 +648,8 @@ Coordinación y lectura de resultados &
 \source{euskara/evolution/evolve.py}{evolve};
 \source{euskara/io/selected_output.py}{read_output}\\
 Espectros de sondas &
-\source{euskara/observables/analysis.py}{signal_spectrum},
-\source{euskara/observables/postprocessing.py}{probe_spectra}\\
+\source{euskara/postprocessing/frequencies.py}{signal_spectrum},
+\source{euskara/postprocessing/frequencies.py}{probe_spectra}\\
 \bottomrule
 \end{longtable}
 
@@ -667,6 +667,7 @@ de un estado arbitrario. Además, $T_B$ usa derivadas discretas e interpolación
 su error debe evaluarse al variar la resolución radial.
 
 \subsection{Frecuencias de las sondas y límite de Nyquist}
+El paquete \code{euskara.postprocessing} ofrece las funciones \code{signal_spectrum} y \code{probe_spectra}.
 Al activar \code{Frequency=True}, cada componente se muestrea en una posición
 fija elegida a partir de su máximo inicial de densidad. Para analizar una
 componente con \code{signal_spectrum}, usa al menos ocho tiempos uniformes.
@@ -698,6 +699,301 @@ Por tanto, el signo no puede determinarse en ese punto. Si el máximo
 está cerca del límite, conviene repetir la medida guardando muestras con
 mayor frecuencia. Alargar la ventana afina la separación entre frecuencias
 sin modificar el límite de Nyquist.
+
+\clearpage
+\section{Análisis de simulaciones guardadas}
+\subsection{Perfiles radiales y partículas en el núcleo y el halo}
+
+La elección de las salidas determina qué preguntas admite una simulación.
+Para medir el perfil total basta guardar \code{volume_rho}. Para comparar
+componentes se necesita \code{volume_psi}. Para contrastar las frecuencias
+absolutas con un equilibrio aislado conviene guardar también una serie de
+\code{volume_phi} que cubra el intervalo de análisis.
+
+\textbf{Del volumen al perfil.}
+\source{euskara/postprocessing/profiles.py}{radial_profiles} lee un volumen
+por vez. Se elige un centro común para todas las componentes y se agrupan
+las celdas por su distancia a ese centro. Puede usarse el origen, el máximo
+de densidad o el centro de masa. Durante una colisión, el máximo puede
+saltar de un objeto al otro. Conviene revisar la trayectoria y comprobar que
+la esfera exterior de radio $R$ cabe en la malla en todo instante.
+
+Si la capa $S_j(t)$ contiene $c_j(t)$ celdas de volumen $\Delta V$, su
+densidad media y su número de partículas son
+\begin{equation}
+ \rho_j(t)=\frac{1}{c_j(t)}\sum_{i\in S_j(t)}\rho_i(t),\qquad
+ N_j(t)=\Delta V\sum_{i\in S_j(t)}\rho_i(t).
+ \label{eq:post-shell}
+\end{equation}
+La densidad de una capa vacía queda indefinida. El promedio temporal
+$\bar\rho_j$ se calcula con la regla del trapecio en los tiempos físicos
+guardados. Una separación irregular entre salidas cambia los pesos.
+
+\textbf{Elección de la apertura.}
+\source{euskara/postprocessing/core.py}{core_history} fija el radio $R_c$
+durante todo el intervalo. Así se puede estudiar la variación de $N_c$ sin
+introducir el efecto de desplazar la superficie de medida.
+\begin{center}
+\begin{tabular}{@{}p{.225\linewidth}p{.715\linewidth}@{}}
+\toprule
+Método & Criterio para elegir $R_c$ \\
+\midrule
+\code{fixed} & Borde interior especificado por el usuario.\\
+\code{half_density} & Borde más cercano al primer cruce descendente de
+la mitad del máximo del perfil medio, incluso con un centro hueco.\\
+\code{mass_fraction} & Primer borde interior que encierra la fracción
+elegida del número medio dentro de $R$.\\
+\code{profile_fit} & Último borde del intervalo continuo de acuerdo
+con el mejor ajuste en densidad.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Para $R_c<R$, el núcleo incluye $r<R_c$ y el halo incluye $R_c\le r\le R$.
+Si el acuerdo alcanza $R_c=R$, la superficie exterior pertenece al núcleo.
+El balance geométrico y el radio cuadrático medio son
+\begin{equation}
+ N_{\rm box}=N_c+N_h+N_{\rm ext},\qquad
+ R_{\rm rms,c}^2=\frac{\Delta V}{N_c}\sum_{i\in C}r_i^2\rho_i
+ \quad (N_c>0).
+ \label{eq:post-budget}
+\end{equation}
+El conjunto $C$ contiene las celdas del núcleo. El halo puede incluir
+materia en fuga. La suma es una identidad en cada instante, incluso cuando
+un absorbedor reduce el número total de partículas.
+
+\textbf{Ejemplo mínimo.} Genera una simulación breve en una carpeta nueva
+desde la raíz del proyecto. En Python, compara dos aperturas con los mismos perfiles.
+\begin{verbatim}
+python -m euskara.quickstart runs/example
+\end{verbatim}
+\begin{verbatim}
+import numpy as np
+from euskara.postprocessing import radial_profiles, core_history
+
+p = radial_profiles("runs/example", np.linspace(0., 5., 11))
+for radius in (1.5, 2.0):
+    h = core_history(p, core_radius=radius)
+    print(radius, h["mean_core_mass"], h["core_mass_std"])
+\end{verbatim}
+
+\clearpage
+\subsection{Variabilidad del núcleo y espectros de las sondas}
+
+\textbf{¿Cambia la forma del núcleo?}
+Dos perfiles pueden encerrar el mismo número de partículas con radios
+cuadráticos medios distintos. Para comparar la forma, la función
+\source{euskara/postprocessing/stability.py}{stability_report} recalcula el
+perfil medio en cada ventana temporal. Usa las capas del núcleo pobladas
+durante toda la ventana, agrupadas en el conjunto $\mathcal{C}$, y evalúa
+\begin{equation}
+ \delta_{\rm core}(t)=
+ \left[\frac{\sum_{j\in\mathcal C} c_j(t)[\rho_j(t)-\bar\rho_j]^2}
+ {\sum_{j\in\mathcal C} c_j(t)\bar\rho_j^2}\right]^{1/2}.
+ \label{eq:post-deviation}
+\end{equation}
+Conviene examinar esta desviación junto con $N_c$, $R_{\rm rms,c}$ y las
+densidades central y máxima. Una ventana corta puede ocultar un batido lento.
+
+\textbf{Ejemplo de evolución.} El notebook
+\source{notebooks/workflows/core_stability.ipynb}{core_stability.ipynb}
+evoluciona un estado fundamental perturbado en una malla de $40^3$ celdas.
+Para 25 volúmenes entre $t=0$ y $t=6$, con $R=8$, se obtienen los
+siguientes resultados. La dispersión es $\sigma(N_c)/\langle N_c\rangle_t$
+y la deriva es $[N_c(t_f)-N_c(t_i)]/N_c(t_i)$.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Apertura & $R_c$ & $\langle N_c\rangle_t$ & Dispersión & Deriva\\
+\midrule
+\code{fixed} & 3.0 & 2.33027 & 0.144\% & $+0.469\%$\\
+\code{half_density} & 1.0 & 0.47865 & 0.785\% & $+1.980\%$\\
+\code{mass_fraction} (50\%) & 1.5 & 1.26530 & 0.554\% & $+1.498\%$\\
+\code{profile_fit} (5\%) & 2.5 & 2.14150 & 0.243\% & $+0.777\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Para una oscilación aislada, \code{relaxation_rate} estima el decaimiento
+de la envolvente. Se interpola una línea entre los dos mínimos vecinos de
+cada máximo y se repite el cálculo intercambiando los extremos. La mitad de
+la diferencia absoluta da la amplitud local. Se ajusta su logaritmo por
+separado para máximos y mínimos. La tasa es el negativo de la media de
+ambas pendientes y es positiva para un decaimiento. Si los ajustes no son
+consistentes o falta resolución, \code{None} deja la tasa indeterminada.
+
+\textbf{Picos y espectrograma.} En
+\source{notebooks/analysis/03_frequency_analysis.ipynb}{03_frequency_analysis.ipynb}
+se eligen una componente, una posición fija y una ventana uniforme. El ejemplo
+ordena hasta cinco máximos interiores por potencia, con prominencia mínima
+del $0.1\%$ de la potencia máxima y separación mínima de dos intervalos de
+la FFT. Dos frecuencias $\omega_1,\omega_2$ en un mismo campo pueden producir
+un batido a $|\omega_1-\omega_2|$ en su densidad.
+
+Para una densidad variable con al menos 32 muestras, la transformada de
+Fourier de tiempo corto (STFT) resta la media de cada segmento y usa ventanas
+de Hann completas de $L=\min(256,\lfloor N_t/2\rfloor)$ muestras, con
+solapamiento cercano al 75\%. La separación es $2\pi/(L\Delta t)$.
+Una ventana más corta localiza mejor los cambios temporales y separa peor
+los picos próximos. Un pico secundario puede deberse a fuga espectral.
+
+\textbf{Cómo reconocer un batido.} Toma 512 muestras con $\Delta t=0.25$.
+Con la separación de la FFT completa $\Delta\omega=2\pi/(512\Delta t)$, considera
+\begin{equation}
+ \psi(t)=\ee^{+\ii 40\Delta\omega t}+0.4\,\ee^{-\ii 24\Delta\omega t},
+ \qquad |\psi(t)|^2=1.16+0.8\cos(64\Delta\omega t).
+ \label{eq:post-beat}
+\end{equation}
+El campo presenta picos en $-40\Delta\omega$ y $+24\Delta\omega$. El pico
+de densidad en $64\Delta\omega$ procede de su interferencia. Para comparar
+varias componentes comprueba que las sondas ocupen la misma posición.
+
+\clearpage
+\subsection{Ajuste del remanente y referencia del potencial}
+
+\textbf{Qué se ajusta.}
+\source{euskara/postprocessing/remnants.py}{identify_remnant} compara la
+densidad total media con fondos fundamental, lineal excitado, radial y
+multifrecuencia. En el sector sin autointeracción ni masa central, una
+escala $s>0$ transforma las amplitudes físicas $\sigma_a$ del equilibrio en
+unidades de evolución según
+\begin{equation}
+ \sigma_{a,s}(r)=s^2\sigma_a(sr),\quad
+ \rho_s(r)=\sum_a |\sigma_{a,s}(r)|^2,\quad
+ N_{a,s}=sN_a,\quad E_{a,s}=s^2E_a .
+ \label{eq:post-scale}
+\end{equation}
+Para las capas pobladas se emplean la distancia media de las celdas $r_j$
+y el número medio de celdas $w_j$. El ajuste minimiza
+\begin{equation}
+ \epsilon_\rho(s)=
+ \left[\frac{\sum_j w_j[\bar\rho_j-\rho_s(r_j)]^2}
+ {\sum_j w_j\bar\rho_j^2}\right]^{1/2}.
+ \label{eq:post-fit}
+\end{equation}
+Con autointeracción se deben suministrar fondos del mismo acoplamiento a
+escala fija. La comparación predeterminada presupone masa central nula.
+
+\textbf{Radio de acuerdo.} Desde la primera capa resuelta se exige
+\begin{equation}
+ \frac{|\bar\rho_j-\rho_s(r_j)|}{\max(\bar\rho_j,0.01\bar\rho_{\rm max})}
+ \le \tau,\qquad \bar\rho_{\rm max}=\max_j\bar\rho_j .
+ \label{eq:post-agreement}
+\end{equation}
+Por defecto $\tau=0.10$. El intervalo debe abarcar al menos tres capas y
+el máximo. Si llega al último borde ensayado, \code{radius_censored=True}
+indica una cota inferior. El acuerdo local puede coexistir con un error
+global superior a $\tau$.
+
+\textbf{Fracción multifrecuencia.} En la rama $(0,1)$ la fracción $f$
+corresponde a la componente excitada. El modelo predeterminado tiene
+$f=0.6$. Con \code{refine_fractions} se elige una malla inicial creciente en
+$(0,1)$. Para cada fracción se resuelve el equilibrio y se reajusta $s$.
+Se refina el intervalo entre los vecinos del mejor ensayo inicial, conservando
+los extremos como candidatos. Si gana un extremo, conviene ampliar la búsqueda.
+La tolerancia del optimizador controla cuándo termina la búsqueda. La incertidumbre física requiere variar la ventana temporal y la apertura.
+
+\textbf{Comparación de frecuencias.} El potencial periódico tiene media
+espacial nula y el del equilibrio aislado se anula en el infinito.
+\source{euskara/postprocessing/potential.py}{potential_offset} calcula un
+desplazamiento común ponderado por la densidad de equilibrio. Se usa el
+promedio temporal de la simulación en el sistema del remanente durante
+el mismo intervalo que el espectro. En las celdas cartesianas comunes y
+de igual volumen, la prescripción del apéndice B del estudio de evoluciones toma la forma
+\begin{equation}
+ U_{\rm off}=\frac{\sum_i \rho_{s,i}
+ [\langle\phi_{{\rm num},i}\rangle_t-\phi_{s,i}]}
+ {\sum_i\rho_{s,i}},\qquad E_{a,\rm shift}=E_{a,s}+U_{\rm off}.
+ \label{eq:post-shift}
+\end{equation}
+Aquí $\phi_s(r)=s^2\phi_{\rm eq}(sr)$. El desplazamiento se aplica una sola
+vez a todas las energías del fondo. Una única instantánea final del potencial
+es insuficiente. La comparación conserva el signo de las frecuencias del
+campo complejo.
+
+El archivo \code{energy_comparison.csv} vincula cada componente del modelo
+con su canal guardado. Para el canal asignado se calculan
+\begin{equation}
+ d_a=\omega_a-E_{a,\rm shift}, \qquad
+ \delta_a=\frac{|d_a|}{|E_{a,\rm shift}|}\quad(E_{a,\rm shift}\ne 0).
+ \label{eq:post-discrepancy}
+\end{equation}
+El residuo con signo permite detectar un desplazamiento sistemático.
+Multiplica $\delta_a$ por 100 para expresar la discrepancia en porcentaje.
+Si falta el promedio del potencial, la comparación queda pendiente.
+
+\clearpage
+\subsection{Ejemplo de identificación con dos componentes}
+
+El notebook
+\source{notebooks/workflows/remnant_characterization.ipynb}{remnant_characterization.ipynb}
+muestrea un equilibrio conocido inspirado en el remanente de la figura 6
+del estudio de evoluciones. El ejemplo comprueba la identificación con
+datos controlados. La transición dinámica que forma el objeto requiere una
+evolución independiente.
+
+Las componentes del fondo tienen $(n_0,n_1)=(0,1)$ y se introduce $f=0.35$.
+Al guardar los canales en orden inverso resulta $(n_x,n_y)=(1,0)$ y
+$N_y/N=1-f=0.65$. La función
+\source{euskara/postprocessing/workflow.py}{characterize_remnant} combina
+el ajuste con las comprobaciones por componente y por frecuencia. El
+siguiente bloque usa el directorio \code{control} generado en el notebook.
+\begin{verbatim}
+import numpy as np
+from euskara.postprocessing import characterize_remnant
+
+report = characterize_remnant(
+    control, np.linspace(0., 5.6, 43), components=True,
+    use_potential=True, refine_fractions=(.2, .3, .4, .5),
+    fraction_tol=.001,
+)
+eq = report["equilibrium"]
+print(eq["identification"], eq["checks"])
+print(eq["component_indices"], eq["component_fractions"])
+\end{verbatim}
+La malla inicial omite la respuesta. El resultado
+\code{component_indices} $=[1,0]$ asigna la componente 0 del modelo al
+canal guardado 1. Al pasar de 14 a 42 capas con las mismas celdas y el
+mismo radio exterior, el valor ajustado de $N_y/N$ pasa de 0.6578 a 0.6507.
+El cambio mide sensibilidad al promedio radial. Con 42 capas se recupera
+$U_{\rm off}=0.07985$ para un valor introducido de $0.08$.
+
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$a$ & $n_a$ & $\omega_a$ & $E_{a,\rm shift}$ & $100\,\delta_a$ (\%)\\
+\midrule
+$x$ & 1 & $-0.24544$ & $-0.24526$ & 0.071\\
+$y$ & 0 & $-0.55223$ & $-0.55748$ & 0.940\\
+\bottomrule
+\end{tabular}
+\end{center}
+Con 128 muestras separadas por $\Delta t=4$, ambas discrepancias
+son menores que un intervalo de la FFT, $\Delta\omega\simeq0.01227$.
+
+\textbf{Cómo leer el informe.} La clave \code{name} identifica el mejor
+ajuste en densidad. \code{identification} resume las comprobaciones.
+\begin{center}
+\begin{tabular}{@{}p{.225\linewidth}p{.715\linewidth}@{}}
+\toprule
+Resultado & Interpretación\\
+\midrule
+\code{density_only} & Concuerda la densidad total. Faltan las dos pruebas independientes.\\
+\code{partial} & Hay evidencia adicional y alguna comprobación sigue incompleta.\\
+\code{supported} & Concuerdan densidad, perfiles por componente y frecuencias con las energías desplazadas.\\
+\code{conflict} & Una comprobación de componentes o frecuencias contradice el ajuste.\\
+\code{unresolved} & Falta acuerdo local o global en densidad sin otro conflicto.\\
+\bottomrule
+\end{tabular}
+\end{center}
+La asignación admite permutaciones de canales en la base guardada.
+Para un respaldo completo, cada componente debe cumplir la tolerancia
+y las frecuencias distintas deben separarse más de dos intervalos de la FFT.
+Estas categorías no establecen unicidad ni estabilidad. Para una simulación
+propia, consulta
+\source{notebooks/analysis/06_remnant_characterization.ipynb}{06_remnant_characterization.ipynb}.
+\par Con \code{output_dir} se guardan las tablas y la figura en una carpeta
+nueva. \code{summary.csv} resume las comprobaciones y \code{fraction_scan.csv}
+recoge los ensayos del refinamiento.
 
 \clearpage
 \section{Validación y límites prácticos}
@@ -743,15 +1039,14 @@ las referencias científicas y no se atribuyen automáticamente al integrador.
  \item F. Vico, L. Greengard y M. Ferrando,
  \emph{Fast convolution with free-space Green's functions},
  \href{https://arxiv.org/abs/1604.03155}{arXiv:1604.03155}.
- \item Fuentes de EUSkaRA, guías de código y pruebas del repositorio, edición
- auditada el 8 de octubre de 2026. Las fórmulas de correspondencia se derivan de
- los coeficientes presentes en esas fuentes; no son una transcripción de artículos.
+ \item Código, ejemplos y pruebas de EUSkaRA 2.0.0. Consulta la
+\href{https://github.com/Mandy8808/EUSkaRA/blob/main/docs/es/analysis.md}{guía de análisis de simulaciones}
+para conocer los formatos de salida y la interpretación de cada diagnóstico.
 \end{enumerate}
 
-\textbf{Regeneración.} Desde la raíz del repositorio:
-\code{python scripts/build_theory.py}. Requiere TeX Live/MacTeX con
-\code{latexmk}, pdfLaTeX y BibTeX. Los archivos auxiliares quedan en
-\code{build/theory/}; los tres PDFs publicables se escriben en \code{references/}.
-La composición se comprueba además con el compilador del editor LaTeX de Codex
-para este documento autónomo. El texto original necesita su archivo bibliográfico.
+\textbf{Regeneración.} Desde la raíz del proyecto, ejecuta
+\code{python scripts/build_theory.py} con TeX Live o MacTeX, \code{latexmk},
+pdfLaTeX y BibTeX. El programa guarda los auxiliares en \code{build/theory/}
+y los tres PDF en \code{references/}. La derivación original requiere además
+su archivo bibliográfico.
 \end{document}

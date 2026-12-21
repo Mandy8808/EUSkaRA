@@ -4,7 +4,7 @@
 
 Review date: 2026-12-21. This snapshot accompanies the [API policy](api-policy.md).
 
-Covers 89 Python modules and 212 distinct top-level function/class definitions with names not starting with an underscore: 23 Public, 137 Advanced, 52 Internal. Classes include their methods; constants and namespace objects are excluded.
+Covers 99 Python modules and 219 distinct top-level function/class definitions with names not starting with an underscore: 23 Public, 144 Advanced, 52 Internal. Classes include their methods; constants and namespace objects are excluded.
 
 A source name is counted once even if re-exported through multiple packages. An earlier definition shadowed by the same name is noted separately. Package-level exports are recognized from literal `__all__` assignments/updates and imports. Every package declares its exports explicitly. Private definitions and third-party imports are excluded.
 
@@ -20,7 +20,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Package | Declared names | Public | Advanced | Internal |
 | --- | --- | --- | --- | --- |
-| [euskara](../euskara/__init__.py) | 86 | 22 | 56 | 0 |
+| [euskara](../euskara/__init__.py) | 87 | 22 | 56 | 0 |
 | [euskara.backgrounds](../euskara/backgrounds/__init__.py) | 25 | 0 | 24 | 0 |
 | [euskara.backgrounds.solvers](../euskara/backgrounds/solvers/__init__.py) | 6 | 0 | 6 | 0 |
 | [euskara.core](../euskara/core/__init__.py) | 3 | 2 | 1 | 0 |
@@ -31,6 +31,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | [euskara.io](../euskara/io/__init__.py) | 19 | 13 | 6 | 0 |
 | [euskara.models](../euskara/models/__init__.py) | 20 | 1 | 18 | 0 |
 | [euskara.observables](../euskara/observables/__init__.py) | 16 | 4 | 12 | 0 |
+| [euskara.postprocessing](../euskara/postprocessing/__init__.py) | 15 | 2 | 13 | 0 |
 | [euskara.spectral](../euskara/spectral/__init__.py) | 21 | 1 | 20 | 0 |
 | [euskara.tools](../euskara/tools/__init__.py) | 6 | 1 | 5 | 0 |
 | [euskara.visualization](../euskara/visualization/__init__.py) | 21 | 0 | 21 | 0 |
@@ -61,8 +62,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | --- | --- | --- | --- | --- |
 | [`audit_nodes`](../euskara/backgrounds/diagnostics.py#L22) | **Internal** — Check branch identity across three relative thresholds and two samplings. | Direct module path only | 3 / 0 / 2 / 0 | Keep implementation detail; no direct-use guarantee |
 | Consumer examples | package: [euskara/backgrounds/asymptotics.py](../euskara/backgrounds/asymptotics.py) (+2); tests: [tests/test_radial_solvers.py](../tests/test_radial_solvers.py) (+1) | | | |
-| [`node_radii`](../euskara/backgrounds/diagnostics.py#L11) | **Internal** — Locate interior sign changes, excluding the imposed outer zero and tails. | Direct module path only | 1 / 0 / 0 / 0 | Keep implementation detail; no direct-use guarantee |
-| Consumer examples | package: [euskara/backgrounds/solvers/result.py](../euskara/backgrounds/solvers/result.py) | | | |
+| [`node_radii`](../euskara/backgrounds/diagnostics.py#L11) | **Internal** — Locate interior sign changes, excluding the imposed outer zero and tails. | Direct module path only | 2 / 0 / 0 / 0 | Keep implementation detail; no direct-use guarantee |
+| Consumer examples | package: [euskara/backgrounds/solvers/result.py](../euskara/backgrounds/solvers/result.py) (+1) | | | |
 | [`particle_numbers`](../euskara/backgrounds/diagnostics.py#L6) | **Internal** — Integrate each physical density separately, including the radial ansatz. | Direct module path only | 4 / 0 / 0 / 0 | Keep implementation detail; no direct-use guarantee |
 | Consumer examples | package: [euskara/backgrounds/asymptotics.py](../euskara/backgrounds/asymptotics.py) (+3) | | | |
 
@@ -83,8 +84,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`RadialProfile`](../euskara/backgrounds/initial_data.py#L26) | **Advanced** — Physical signed amplitudes on one grid, with components on the first axis. | `euskara.backgrounds.RadialProfile` | 0 / 0 / 2 / 0 | Retain for specialist use |
-| Consumer examples | tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) (+1) | | | |
+| [`RadialProfile`](../euskara/backgrounds/initial_data.py#L26) | **Advanced** — Physical signed amplitudes on one grid, with components on the first axis. | `euskara.backgrounds.RadialProfile` | 0 / 0 / 3 / 0 | Retain for specialist use |
+| Consumer examples | tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) (+2) | | | |
 | [`load_profile`](../euskara/backgrounds/initial_data.py#L155) | **Advanced** — Read one configuration, returning physical amplitudes in the requested units. | `euskara.backgrounds.load_profile` | 0 / 4 / 2 / 2 | Retain for specialist use |
 | Consumer examples | notebooks: [notebooks/backgrounds/05_asymptotic_matching.ipynb cell 15](../notebooks/backgrounds/05_asymptotic_matching.ipynb) (+3); tests: [tests/test_profile_io.py](../tests/test_profile_io.py) (+1); archive: [notebooks/analysis/legacy/soliton_frequency.ipynb cell 6](../notebooks/analysis/legacy/soliton_frequency.ipynb) (+1) | | | |
 
@@ -127,8 +128,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`collocation`](../euskara/backgrounds/solvers/collocation.py#L75) | **Advanced** — Solve the radial boundary problem with fixed amplitudes, numbers or both. | `euskara.backgrounds.solvers.collocation` | 0 / 12 / 2 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/backgrounds/03_collocation_method.ipynb cell 4](../notebooks/backgrounds/03_collocation_method.ipynb) (+11); tests: [tests/test_profile_io.py](../tests/test_profile_io.py) (+1) | | | |
+| [`collocation`](../euskara/backgrounds/solvers/collocation.py#L75) | **Advanced** — Solve the radial boundary problem with fixed amplitudes, numbers or both. | `euskara.backgrounds.solvers.collocation` | 1 / 12 / 2 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/remnants.py](../euskara/postprocessing/remnants.py); notebooks: [notebooks/backgrounds/03_collocation_method.ipynb cell 4](../notebooks/backgrounds/03_collocation_method.ipynb) (+11); tests: [tests/test_profile_io.py](../tests/test_profile_io.py) (+1) | | | |
 
 ## `euskara.backgrounds.solvers.fitting`
 
@@ -154,8 +155,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`shooting`](../euskara/backgrounds/solvers/shooting.py#L103) | **Advanced** — Find a node-selected seed by bisection, one bracket per component. | `euskara.backgrounds.solvers.shooting` | 0 / 10 / 2 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/backgrounds/01_shooting_method.ipynb cell 3](../notebooks/backgrounds/01_shooting_method.ipynb) (+9); tests: [tests/test_profile_io.py](../tests/test_profile_io.py) (+1) | | | |
+| [`shooting`](../euskara/backgrounds/solvers/shooting.py#L103) | **Advanced** — Find a node-selected seed by bisection, one bracket per component. | `euskara.backgrounds.solvers.shooting` | 1 / 10 / 2 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/remnants.py](../euskara/postprocessing/remnants.py); notebooks: [notebooks/backgrounds/01_shooting_method.ipynb cell 3](../notebooks/backgrounds/01_shooting_method.ipynb) (+9); tests: [tests/test_profile_io.py](../tests/test_profile_io.py) (+1) | | | |
 
 ## `euskara.backgrounds.systems`
 
@@ -209,8 +210,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`EvolutionConfig`](../euskara/evolution/config.py#L17) | **Public** — Validated settings for a three-dimensional time evolution. | `euskara.EvolutionConfig`, `euskara.evolution.EvolutionConfig` | 4 / 19 / 15 / 0 | Retain public contract |
-| Consumer examples | package: [euskara/evolution/absorber.py](../euskara/evolution/absorber.py) (+3); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+18); tests: [tests/test_absorber.py](../tests/test_absorber.py) (+14) | | | |
+| [`EvolutionConfig`](../euskara/evolution/config.py#L17) | **Public** — Validated settings for a three-dimensional time evolution. | `euskara.EvolutionConfig`, `euskara.evolution.EvolutionConfig` | 4 / 21 / 15 / 0 | Retain public contract |
+| Consumer examples | package: [euskara/evolution/absorber.py](../euskara/evolution/absorber.py) (+3); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+20); tests: [tests/test_absorber.py](../tests/test_absorber.py) (+14) | | | |
 
 ## `euskara.evolution.diagnostics`
 
@@ -229,8 +230,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`evolve`](../euskara/evolution/evolve.py#L33) | **Public** — Prepare, evolve and save a three-dimensional multicomponent field. | `euskara.evolution.evolve`, `euskara.evolve` | 1 / 22 / 14 / 1 | Retain public contract |
-| Consumer examples | package: [euskara/quickstart.py](../euskara/quickstart.py); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+21); tests: [tests/test_absorbing_evolution.py](../tests/test_absorbing_evolution.py) (+13); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 17](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
+| [`evolve`](../euskara/evolution/evolve.py#L33) | **Public** — Prepare, evolve and save a three-dimensional multicomponent field. | `euskara.evolution.evolve`, `euskara.evolve` | 1 / 24 / 14 / 1 | Retain public contract |
+| Consumer examples | package: [euskara/quickstart.py](../euskara/quickstart.py); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+23); tests: [tests/test_absorbing_evolution.py](../tests/test_absorbing_evolution.py) (+13); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 17](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
 
 ## `euskara.evolution.fft_backend`
 
@@ -449,16 +450,16 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`discover_runs`](../euskara/io/analysis.py#L9) | **Advanced** — Find metadata-bearing runs; discovery does not load field payloads. | Direct module path only | 0 / 5 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/analysis/01_inspect_run.ipynb cell 4](../notebooks/analysis/01_inspect_run.ipynb) (+4); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) | | | |
-| [`iter_output`](../euskara/io/analysis.py#L64) | **Advanced** — Yield one saved field sample at a time, selecting before loading payloads. | Direct module path only | 1 / 1 / 2 / 0 | Retain for specialist use |
-| Consumer examples | package: [euskara/observables/analysis.py](../euskara/observables/analysis.py); notebooks: [notebooks/analysis/03_frequency_analysis.ipynb cell 13](../notebooks/analysis/03_frequency_analysis.ipynb); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) (+1) | | | |
+| [`discover_runs`](../euskara/io/analysis.py#L9) | **Advanced** — Find metadata-bearing runs; discovery does not load field payloads. | Direct module path only | 0 / 6 / 1 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/analysis/01_inspect_run.ipynb cell 4](../notebooks/analysis/01_inspect_run.ipynb) (+5); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) | | | |
+| [`iter_output`](../euskara/io/analysis.py#L64) | **Advanced** — Yield one saved field sample at a time, selecting before loading payloads. | Direct module path only | 2 / 2 / 2 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/potential.py](../euskara/postprocessing/potential.py) (+1); notebooks: [notebooks/analysis/03_frequency_analysis.ipynb cell 13](../notebooks/analysis/03_frequency_analysis.ipynb) (+1); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) (+1) | | | |
 | [`mass_history`](../euskara/io/analysis.py#L83) | **Advanced** — Return mass and, where available, the actual absorption ledger. | Direct module path only | 0 / 2 / 2 / 0 | Retain for specialist use |
 | Consumer examples | notebooks: [notebooks/analysis/01_inspect_run.ipynb cell 15](../notebooks/analysis/01_inspect_run.ipynb) (+1); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) (+1) | | | |
-| [`select_run`](../euskara/io/analysis.py#L27) | **Advanced** — Return the resolved run directory, settings and streams without loading fields. | Direct module path only | 0 / 5 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/analysis/01_inspect_run.ipynb cell 6](../notebooks/analysis/01_inspect_run.ipynb) (+4); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) | | | |
-| [`validate_times`](../euskara/io/analysis.py#L56) | **Internal** — Reject unknown, repeated or nonfinite times rather than invent a calendar. | Direct module path only | 2 / 4 / 0 / 0 | Keep implementation detail; no direct-use guarantee |
-| Consumer examples | package: [euskara/observables/analysis.py](../euskara/observables/analysis.py) (+1); notebooks: [notebooks/analysis/01_inspect_run.ipynb cell 17](../notebooks/analysis/01_inspect_run.ipynb) (+3) | | | |
+| [`select_run`](../euskara/io/analysis.py#L27) | **Advanced** — Return the resolved run directory, settings and streams without loading fields. | Direct module path only | 0 / 6 / 1 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/analysis/01_inspect_run.ipynb cell 6](../notebooks/analysis/01_inspect_run.ipynb) (+5); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) | | | |
+| [`validate_times`](../euskara/io/analysis.py#L56) | **Internal** — Reject unknown, repeated or nonfinite times rather than invent a calendar. | Direct module path only | 6 / 4 / 0 / 0 | Keep implementation detail; no direct-use guarantee |
+| Consumer examples | package: [euskara/postprocessing/core.py](../euskara/postprocessing/core.py) (+5); notebooks: [notebooks/analysis/01_inspect_run.ipynb cell 17](../notebooks/analysis/01_inspect_run.ipynb) (+3) | | | |
 
 ## `euskara.io.config`
 
@@ -466,8 +467,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`OutputConfig`](../euskara/io/config.py#L18) | **Public** — Validated output settings; construction does not create files. | `euskara.OutputConfig`, `euskara.io.OutputConfig` | 3 / 21 / 18 / 1 | Retain public contract |
-| Consumer examples | package: [euskara/evolution/preparation/configuration.py](../euskara/evolution/preparation/configuration.py) (+2); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+20); tests: [tests/test_absorbing_evolution.py](../tests/test_absorbing_evolution.py) (+17); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 16](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
+| [`OutputConfig`](../euskara/io/config.py#L18) | **Public** — Validated output settings; construction does not create files. | `euskara.OutputConfig`, `euskara.io.OutputConfig` | 3 / 24 / 20 / 1 | Retain public contract |
+| Consumer examples | package: [euskara/evolution/preparation/configuration.py](../euskara/evolution/preparation/configuration.py) (+2); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+23); tests: [tests/test_absorbing_evolution.py](../tests/test_absorbing_evolution.py) (+19); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 16](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
 
 ## `euskara.io.consolidation`
 
@@ -511,14 +512,14 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | --- | --- | --- | --- | --- |
 | [`align_outputs`](../euskara/io/reading.py#L189) | **Public** — Align already-read streams by snapshot ID; never interpolate or invent time. | `euskara.align_outputs`, `euskara.io.align_outputs` | 0 / 0 / 1 / 2 | Retain public contract |
 | Consumer examples | tests: [tests/test_unified_reading.py](../tests/test_unified_reading.py); archive: [notebooks/analysis/legacy/soliton_frequency.ipynb cell 15](../notebooks/analysis/legacy/soliton_frequency.ipynb) (+1) | | | |
-| [`available_outputs`](../euskara/io/reading.py#L67) | **Public** — Return canonical stream metadata without loading field payloads. | `euskara.available_outputs`, `euskara.io.available_outputs` | 2 / 13 / 1 / 3 | Retain public contract |
-| Consumer examples | package: [euskara/io/analysis.py](../euskara/io/analysis.py) (+1); notebooks: [notebooks/absorbing_boundary_study/01_periodic.ipynb cell 13](../notebooks/absorbing_boundary_study/01_periodic.ipynb) (+12); tests: [tests/test_unified_reading.py](../tests/test_unified_reading.py); archive: [notebooks/analysis/legacy/soliton_frequency.ipynb cell 9](../notebooks/analysis/legacy/soliton_frequency.ipynb) (+2) | | | |
+| [`available_outputs`](../euskara/io/reading.py#L67) | **Public** — Return canonical stream metadata without loading field payloads. | `euskara.available_outputs`, `euskara.io.available_outputs` | 3 / 13 / 1 / 3 | Retain public contract |
+| Consumer examples | package: [euskara/io/analysis.py](../euskara/io/analysis.py) (+2); notebooks: [notebooks/absorbing_boundary_study/01_periodic.ipynb cell 13](../notebooks/absorbing_boundary_study/01_periodic.ipynb) (+12); tests: [tests/test_unified_reading.py](../tests/test_unified_reading.py); archive: [notebooks/analysis/legacy/soliton_frequency.ipynb cell 9](../notebooks/analysis/legacy/soliton_frequency.ipynb) (+2) | | | |
 | [`canonical_name`](../euskara/io/reading.py#L25) | **Internal** — Accept old stream names as aliases for x lines and xy planes. | Direct module path only | 1 / 0 / 0 / 0 | Keep implementation detail; no direct-use guarantee |
 | Consumer examples | package: [euskara/io/selected_output.py](../euskara/io/selected_output.py) | | | |
-| [`read_grid`](../euskara/io/reading.py#L105) | **Public** — Read only the three coordinate vectors, from NPZ or HDF5. | `euskara.io.read_grid`, `euskara.read_grid` | 1 / 0 / 0 / 1 | Retain public contract |
-| Consumer examples | package: [euskara/visualization/video_make.py](../euskara/visualization/video_make.py); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 22](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
-| [`read_run_parameters`](../euskara/io/reading.py#L31) | **Public** — Return flat effective settings from provenance JSON or legacy text. | `euskara.io.read_run_parameters`, `euskara.read_run_parameters` | 1 / 2 / 1 / 1 | Retain public contract |
-| Consumer examples | package: [euskara/io/analysis.py](../euskara/io/analysis.py); notebooks: [notebooks/analysis/04_compare_runs.ipynb cell 14](../notebooks/analysis/04_compare_runs.ipynb) (+1); tests: [tests/test_unified_reading.py](../tests/test_unified_reading.py); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 20](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
+| [`read_grid`](../euskara/io/reading.py#L105) | **Public** — Read only the three coordinate vectors, from NPZ or HDF5. | `euskara.io.read_grid`, `euskara.read_grid` | 2 / 1 / 0 / 1 | Retain public contract |
+| Consumer examples | package: [euskara/postprocessing/workflow.py](../euskara/postprocessing/workflow.py) (+1); notebooks: [notebooks/workflows/core_stability.ipynb cell 7](../notebooks/workflows/core_stability.ipynb); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 22](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
+| [`read_run_parameters`](../euskara/io/reading.py#L31) | **Public** — Return flat effective settings from provenance JSON or legacy text. | `euskara.io.read_run_parameters`, `euskara.read_run_parameters` | 2 / 2 / 1 / 1 | Retain public contract |
+| Consumer examples | package: [euskara/io/analysis.py](../euskara/io/analysis.py) (+1); notebooks: [notebooks/analysis/04_compare_runs.ipynb cell 14](../notebooks/analysis/04_compare_runs.ipynb) (+1); tests: [tests/test_unified_reading.py](../tests/test_unified_reading.py); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 20](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
 
 ## `euskara.io.save_data`
 
@@ -551,8 +552,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | Consumer examples | notebooks: [notebooks/momentum_study/_momentum.py](../notebooks/momentum_study/_momentum.py) (+1); tests: [tests/test_absorption_output.py](../tests/test_absorption_output.py) (+3) | | | |
 | [`Last`](../euskara/io/schedule.py#L16) | **Public** — Select the last count eligible samples, including the final sample. | `euskara.Last`, `euskara.io.Last` | 1 / 12 / 2 / 1 | Retain public contract |
 | Consumer examples | package: [euskara/io/selected_output.py](../euskara/io/selected_output.py); notebooks: [notebooks/simulations/multicomponent/ell_boson.ipynb cell 14](../notebooks/simulations/multicomponent/ell_boson.ipynb) (+11); tests: [tests/test_output_rules.py](../tests/test_output_rules.py) (+1); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 16](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
-| [`SaveRule`](../euskara/io/schedule.py#L52) | **Public** — One geometry, variables and temporal selection. | `euskara.SaveRule`, `euskara.io.SaveRule` | 2 / 20 / 11 / 1 | Retain public contract |
-| Consumer examples | package: [euskara/io/config.py](../euskara/io/config.py) (+1); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+19); tests: [tests/test_absorption_output.py](../tests/test_absorption_output.py) (+10); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 16](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
+| [`SaveRule`](../euskara/io/schedule.py#L52) | **Public** — One geometry, variables and temporal selection. | `euskara.SaveRule`, `euskara.io.SaveRule` | 2 / 23 / 13 / 1 | Retain public contract |
+| Consumer examples | package: [euskara/io/config.py](../euskara/io/config.py) (+1); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+22); tests: [tests/test_absorption_output.py](../tests/test_absorption_output.py) (+12); archive: [notebooks/simulations/legacy/vector/multifrequency.ipynb cell 16](../notebooks/simulations/legacy/vector/multifrequency.ipynb) | | | |
 | [`TimeRange`](../euskara/io/schedule.py#L26) | **Public** — Select samples in an inclusive physical-time interval. | `euskara.TimeRange`, `euskara.io.TimeRange` | 0 / 0 / 3 / 0 | Retain public contract |
 | Consumer examples | tests: [tests/test_absorption_output.py](../tests/test_absorption_output.py) (+2) | | | |
 
@@ -562,8 +563,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`OutputSchedule`](../euskara/io/selected_output.py#L15) | **Internal** — Resolve rules to unique streams; overlapping rules form a union. | Direct module path only | 2 / 0 / 5 / 0 | Keep implementation detail; no direct-use guarantee |
-| Consumer examples | package: [euskara/evolution/preparation/output.py](../euskara/evolution/preparation/output.py) (+1); tests: [tests/test_absorber_halo_study.py](../tests/test_absorber_halo_study.py) (+4) | | | |
+| [`OutputSchedule`](../euskara/io/selected_output.py#L15) | **Internal** — Resolve rules to unique streams; overlapping rules form a union. | Direct module path only | 2 / 1 / 7 / 0 | Keep implementation detail; no direct-use guarantee |
+| Consumer examples | package: [euskara/evolution/preparation/output.py](../euskara/evolution/preparation/output.py) (+1); notebooks: [notebooks/workflows/remnant_characterization.ipynb cell 7](../notebooks/workflows/remnant_characterization.ipynb); tests: [tests/test_absorber_halo_study.py](../tests/test_absorber_halo_study.py) (+6) | | | |
 | [`read_output`](../euskara/io/selected_output.py#L125) | **Public** — Read one classic or selective stream with original indices and times. | `euskara.io.read_output`, `euskara.read_output` | 5 / 21 / 11 / 3 | Retain public contract |
 | Consumer examples | package: [euskara/io/analysis.py](../euskara/io/analysis.py) (+4); notebooks: [notebooks/absorbing_boundary_study/04_compare.ipynb cell 15](../notebooks/absorbing_boundary_study/04_compare.ipynb) (+20); tests: [tests/test_absorption_output.py](../tests/test_absorption_output.py) (+10); archive: [notebooks/analysis/legacy/soliton_frequency.ipynb cell 10](../notebooks/analysis/legacy/soliton_frequency.ipynb) (+2) | | | |
 
@@ -675,17 +676,6 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | [`assess_absorption`](../euskara/observables/absorption_validation.py#L32) | **Advanced** — Return JSON/CSV-ready records and optionally emit advisory warnings. | `euskara.observables.assess_absorption` | 0 / 2 / 1 / 0 | Retain for specialist use |
 | Consumer examples | notebooks: [notebooks/workflows/absorber_incidence_3d.ipynb cell 20](../notebooks/workflows/absorber_incidence_3d.ipynb) (+1); tests: [tests/test_absorption_warnings.py](../tests/test_absorption_warnings.py) | | | |
 
-## `euskara.observables.analysis`
-
-[Implementation](../euskara/observables/analysis.py)
-
-| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
-| --- | --- | --- | --- | --- |
-| [`radial_history`](../euskara/observables/analysis.py#L8) | **Advanced** — Reduce one volume at a time, returning centres and shell counts per time. | Direct module path only | 1 / 2 / 1 / 0 | Retain for specialist use |
-| Consumer examples | package: [euskara/observables/postprocessing.py](../euskara/observables/postprocessing.py); notebooks: [notebooks/analysis/02_radial_profiles.ipynb cell 14](../notebooks/analysis/02_radial_profiles.ipynb) (+1); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) | | | |
-| [`signal_spectrum`](../euskara/observables/analysis.py#L42) | **Advanced** — Return a Hann-windowed spectrum on at least eight uniform time samples. | Direct module path only | 1 / 2 / 2 / 2 | Retain for specialist use |
-| Consumer examples | package: [euskara/observables/postprocessing.py](../euskara/observables/postprocessing.py); notebooks: [notebooks/analysis/03_frequency_analysis.ipynb cell 17](../notebooks/analysis/03_frequency_analysis.ipynb) (+1); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) (+1); archive: [notebooks/analysis/legacy/soliton_frequency.ipynb cell 13](../notebooks/analysis/legacy/soliton_frequency.ipynb) (+1) | | | |
-
 ## `euskara.observables.background_conserv_quant`
 
 [Implementation](../euskara/observables/background_conserv_quant.py)
@@ -709,33 +699,16 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | [`DiagnosticsConfig`](../euskara/observables/config.py#L10) | **Public** — Select diagnostics evaluated at synchronized evolution samples. | `euskara.DiagnosticsConfig`, `euskara.observables.DiagnosticsConfig` | 3 / 14 / 8 / 0 | Retain public contract |
 | Consumer examples | package: [euskara/evolution/preparation/configuration.py](../euskara/evolution/preparation/configuration.py) (+2); notebooks: [notebooks/simulations/multicomponent/ell_boson.ipynb cell 13](../notebooks/simulations/multicomponent/ell_boson.ipynb) (+13); tests: [tests/test_absorption_output.py](../tests/test_absorption_output.py) (+7) | | | |
 
-## `euskara.observables.postprocessing`
-
-[Implementation](../euskara/observables/postprocessing.py)
-
-| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
-| --- | --- | --- | --- | --- |
-| [`core_history`](../euskara/observables/postprocessing.py#L82) | **Advanced** — Track mass inside two complete apertures and summarize the radial history. | Direct module path only | 0 / 1 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/workflows/postprocessing.ipynb cell 7](../notebooks/workflows/postprocessing.ipynb); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) | | | |
-| [`fit_growth`](../euskara/observables/postprocessing.py#L44) | **Advanced** — Fit log amplitude vs time in a specified linear regime. | Direct module path only | 0 / 1 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/workflows/postprocessing.ipynb cell 9](../notebooks/workflows/postprocessing.ipynb); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) | | | |
-| [`match_profiles`](../euskara/observables/postprocessing.py#L122) | **Advanced** — Rank radial backgrounds by their total density on a common radial grid. | Direct module path only | 0 / 1 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/workflows/postprocessing.ipynb cell 11](../notebooks/workflows/postprocessing.ipynb); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) | | | |
-| [`mode_sidebands`](../euskara/observables/postprocessing.py#L67) | **Advanced** — Return E ± Im(lambda) for field perturbations in the same gauge and units. | Direct module path only | 0 / 1 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/workflows/postprocessing.ipynb cell 9](../notebooks/workflows/postprocessing.ipynb); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) | | | |
-| [`probe_spectra`](../euskara/observables/postprocessing.py#L19) | **Advanced** — Measure signed phase and density spectra at the saved fixed probes. | Direct module path only | 0 / 1 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/workflows/postprocessing.ipynb cell 3](../notebooks/workflows/postprocessing.ipynb); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) | | | |
-
 ## `euskara.observables.radial`
 
 [Implementation](../euskara/observables/radial.py)
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`angular_average`](../euskara/observables/radial.py#L9) | **Public** — Approximate an angular average using equal-volume Cartesian cells. | `euskara.angular_average`, `euskara.observables.angular_average` | 1 / 4 / 1 / 0 | Retain public contract |
-| Consumer examples | package: [euskara/observables/analysis.py](../euskara/observables/analysis.py); notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+3); tests: [tests/test_radial.py](../tests/test_radial.py) | | | |
-| [`temporal_average`](../euskara/observables/radial.py#L90) | **Public** — Time-weighted trapezoidal mean along the leading sample axis. | `euskara.observables.temporal_average`, `euskara.temporal_average` | 1 / 6 / 1 / 0 | Retain public contract |
-| Consumer examples | package: [euskara/observables/postprocessing.py](../euskara/observables/postprocessing.py); notebooks: [notebooks/absorbing_boundary_study/04_compare.ipynb cell 13](../notebooks/absorbing_boundary_study/04_compare.ipynb) (+5); tests: [tests/test_radial.py](../tests/test_radial.py) | | | |
+| [`angular_average`](../euskara/observables/radial.py#L11) | **Public** — Approximate an angular average using equal-volume Cartesian cells. | `euskara.angular_average`, `euskara.observables.angular_average`, `euskara.postprocessing.angular_average` | 0 / 4 / 2 / 0 | Retain public contract |
+| Consumer examples | notebooks: [notebooks/absorbing_boundary_study/_study.py](../notebooks/absorbing_boundary_study/_study.py) (+3); tests: [tests/test_radial.py](../tests/test_radial.py) (+1) | | | |
+| [`temporal_average`](../euskara/observables/radial.py#L110) | **Public** — Time-weighted trapezoidal mean along the leading sample axis. | `euskara.observables.temporal_average`, `euskara.postprocessing.temporal_average`, `euskara.temporal_average` | 6 / 6 / 2 / 0 | Retain public contract |
+| Consumer examples | package: [euskara/postprocessing/core.py](../euskara/postprocessing/core.py) (+5); notebooks: [notebooks/absorbing_boundary_study/04_compare.ipynb cell 13](../notebooks/absorbing_boundary_study/04_compare.ipynb) (+5); tests: [tests/test_radial.py](../tests/test_radial.py) (+1) | | | |
 
 ## `euskara.observables.simulation_conserv_quant`
 
@@ -758,6 +731,95 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | [`selfinterCondensateE`](../euskara/observables/simulation_conserv_quant.py#L153) | **Advanced** — Compute self-gravitational energy before multiplication by Vcell. | `euskara.observables.selfinterCondensateE`, `euskara.selfinterCondensateE` | 0 / 0 / 1 / 0 | Retain for specialist use |
 | Consumer examples | tests: [tests/test_scientific_regressions.py](../tests/test_scientific_regressions.py) | | | |
 | [`selfinterFieldE`](../euskara/observables/simulation_conserv_quant.py#L170) | **Advanced** — Compute the self-interaction energy due to the field. | `euskara.observables.selfinterFieldE`, `euskara.selfinterFieldE` | 0 / 0 / 0 / 0 | Retain for specialist use |
+
+## `euskara.postprocessing.core`
+
+[Implementation](../euskara/postprocessing/core.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`core_history`](../euskara/postprocessing/core.py#L28) | **Advanced** — Track one aperture about a fixed or tracked centre over a saved interval. | `euskara.postprocessing.core_history` | 1 / 4 / 3 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/workflow.py](../euskara/postprocessing/workflow.py); notebooks: [notebooks/analysis/06_remnant_characterization.ipynb cell 15](../notebooks/analysis/06_remnant_characterization.ipynb) (+3); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) (+2) | | | |
+
+## `euskara.postprocessing.frequencies`
+
+[Implementation](../euskara/postprocessing/frequencies.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`mode_sidebands`](../euskara/postprocessing/frequencies.py#L95) | **Advanced** — Return E ± Im(lambda) for field perturbations in the same gauge and units. | `euskara.postprocessing.mode_sidebands` | 0 / 1 / 1 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/workflows/postprocessing.ipynb cell 9](../notebooks/workflows/postprocessing.ipynb); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) | | | |
+| [`probe_spectra`](../euskara/postprocessing/frequencies.py#L70) | **Advanced** — Measure signed phase and density spectra at the saved fixed probes. | `euskara.postprocessing.probe_spectra` | 1 / 1 / 1 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/workflow.py](../euskara/postprocessing/workflow.py); notebooks: [notebooks/workflows/postprocessing.ipynb cell 3](../notebooks/workflows/postprocessing.ipynb); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) | | | |
+| [`signal_spectrum`](../euskara/postprocessing/frequencies.py#L9) | **Advanced** — Return a Hann-windowed spectrum on at least eight uniform time samples. | `euskara.postprocessing.signal_spectrum` | 2 / 2 / 2 / 2 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/stability.py](../euskara/postprocessing/stability.py) (+1); notebooks: [notebooks/analysis/03_frequency_analysis.ipynb cell 17](../notebooks/analysis/03_frequency_analysis.ipynb) (+1); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) (+1); archive: [notebooks/analysis/legacy/soliton_frequency.ipynb cell 13](../notebooks/analysis/legacy/soliton_frequency.ipynb) (+1) | | | |
+
+## `euskara.postprocessing.matching`
+
+[Implementation](../euskara/postprocessing/matching.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`match_profiles`](../euskara/postprocessing/matching.py#L6) | **Advanced** — Rank radial backgrounds by their total density on a common radial grid. | `euskara.postprocessing.match_profiles` | 1 / 1 / 1 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/remnants.py](../euskara/postprocessing/remnants.py); notebooks: [notebooks/workflows/postprocessing.ipynb cell 11](../notebooks/workflows/postprocessing.ipynb); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) | | | |
+
+## `euskara.postprocessing.modes`
+
+[Implementation](../euskara/postprocessing/modes.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`fit_growth`](../euskara/postprocessing/modes.py#L8) | **Advanced** — Fit log amplitude vs time in a specified linear regime. | `euskara.postprocessing.fit_growth` | 0 / 1 / 1 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/workflows/postprocessing.ipynb cell 9](../notebooks/workflows/postprocessing.ipynb); tests: [tests/test_postprocessing.py](../tests/test_postprocessing.py) | | | |
+
+## `euskara.postprocessing.potential`
+
+[Implementation](../euskara/postprocessing/potential.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`potential_offset`](../euskara/postprocessing/potential.py#L8) | **Advanced** — Density-weighted mean of U_num - U_eq on a common equal-volume grid. | `euskara.postprocessing.potential_offset` | 1 / 0 / 1 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/remnants.py](../euskara/postprocessing/remnants.py); tests: [tests/test_remnants.py](../tests/test_remnants.py) | | | |
+
+## `euskara.postprocessing.profiles`
+
+[Implementation](../euskara/postprocessing/profiles.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`radial_history`](../euskara/postprocessing/profiles.py#L151) | **Advanced** — Reduce volumes to shell means, centres and counts without order statistics. | `euskara.postprocessing.radial_history` | 0 / 1 / 2 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/analysis/04_compare_runs.ipynb cell 21](../notebooks/analysis/04_compare_runs.ipynb); tests: [tests/test_analysis_workflow.py](../tests/test_analysis_workflow.py) (+1) | | | |
+| [`radial_profiles`](../euskara/postprocessing/profiles.py#L160) | **Advanced** — Measure shell profiles, scatter and enclosed particle numbers in one pass. | `euskara.postprocessing.radial_profiles` | 2 / 4 / 2 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/core.py](../euskara/postprocessing/core.py) (+1); notebooks: [notebooks/analysis/02_radial_profiles.ipynb cell 14](../notebooks/analysis/02_radial_profiles.ipynb) (+3); tests: [tests/test_radial_profiles.py](../tests/test_radial_profiles.py) (+1) | | | |
+
+## `euskara.postprocessing.remnants`
+
+[Implementation](../euskara/postprocessing/remnants.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`identify_remnant`](../euskara/postprocessing/remnants.py#L280) | **Advanced** — Rank equilibria by total-density L2 error in a common time and radial window. | `euskara.postprocessing.identify_remnant` | 2 / 1 / 1 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/core.py](../euskara/postprocessing/core.py) (+1); notebooks: [notebooks/workflows/core_stability.ipynb cell 5](../notebooks/workflows/core_stability.ipynb); tests: [tests/test_remnants.py](../tests/test_remnants.py) | | | |
+| [`remnant_candidates`](../euskara/postprocessing/remnants.py#L38) | **Advanced** — Build independent equilibrium profiles, optionally scanning N_y/N. | `euskara.postprocessing.remnant_candidates` | 0 / 3 / 1 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/analysis/06_remnant_characterization.ipynb cell 9](../notebooks/analysis/06_remnant_characterization.ipynb) (+2); tests: [tests/test_remnants.py](../tests/test_remnants.py) | | | |
+
+## `euskara.postprocessing.stability`
+
+[Implementation](../euskara/postprocessing/stability.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`stability_report`](../euskara/postprocessing/stability.py#L109) | **Advanced** — Describe finite-time fluctuations without assigning a stability class. | `euskara.postprocessing.stability_report` | 1 / 5 / 1 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/workflow.py](../euskara/postprocessing/workflow.py); notebooks: [notebooks/analysis/06_remnant_characterization.ipynb cell 13](../notebooks/analysis/06_remnant_characterization.ipynb) (+4); tests: [tests/test_remnants.py](../tests/test_remnants.py) | | | |
+
+## `euskara.postprocessing.workflow`
+
+[Implementation](../euskara/postprocessing/workflow.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`characterize_remnant`](../euskara/postprocessing/workflow.py#L180) | **Advanced** — Combine measured profiles, core/halo histories, spectra and equilibrium tests. | `euskara.postprocessing.characterize_remnant` | 0 / 3 / 1 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/analysis/06_remnant_characterization.ipynb cell 9](../notebooks/analysis/06_remnant_characterization.ipynb) (+2); tests: [tests/test_remnants.py](../tests/test_remnants.py) | | | |
 
 ## `euskara.spectral.analysis`
 
@@ -900,6 +962,15 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | [`colored_line`](../euskara/visualization/plot_tools.py#L39) | **Advanced** — Plot a line with a color specified along the line by a third value. | `euskara.colored_line`, `euskara.visualization.colored_line` | 1 / 0 / 0 / 0 | Retain for specialist use |
 | Consumer examples | package: [euskara/visualization/simulation_plots.py](../euskara/visualization/simulation_plots.py) | | | |
 
+## `euskara.visualization.postprocessing`
+
+[Implementation](../euskara/visualization/postprocessing.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`plot_remnant`](../euskara/visualization/postprocessing.py#L4) | **Advanced** — Return a Matplotlib figure. The caller owns and closes it. | Direct module path only | 1 / 3 / 0 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/postprocessing/workflow.py](../euskara/postprocessing/workflow.py); notebooks: [notebooks/analysis/06_remnant_characterization.ipynb cell 11](../notebooks/analysis/06_remnant_characterization.ipynb) (+2) | | | |
+
 ## `euskara.visualization.selected_output`
 
 [Implementation](../euskara/visualization/selected_output.py)
@@ -942,4 +1013,4 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 ## Module aliases and non-callable surfaces
 
-See the [compatibility matrix](api-policy.md#compatibility-matrix) for supported re-exports, configuration arguments and class methods, file schemas, stream aliases and backend flags. `__version__` is version metadata. Root namespace exports (`backgrounds`, `spectral`, `core`, `evolution`, `io`, `observables`, `visualization`) are navigation entry points, not extra algorithms.
+See the [compatibility matrix](api-policy.md#compatibility-matrix) for supported re-exports, configuration arguments and class methods, file schemas, stream aliases and backend flags. `__version__` is version metadata. Root namespace exports (`backgrounds`, `spectral`, `core`, `evolution`, `io`, `observables`, `postprocessing`, `visualization`) are navigation entry points.

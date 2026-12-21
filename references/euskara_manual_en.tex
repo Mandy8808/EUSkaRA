@@ -58,7 +58,7 @@ of the papers or notebooks.
 \href{https://github.com/Mandy8808/EUSkaRA/blob/main/references/EUSkaRA_manual.pdf}{Espa\~nol}
 \quad | \quad English (this edition).
 \clearpage
-\tableofcontents
+{\setlength{\parskip}{1pt}\tableofcontents}
 \clearpage
 
 \section{Conventions and units}
@@ -636,8 +636,8 @@ Coordination and result reading &
 \source{euskara/evolution/evolve.py}{evolve};
 \source{euskara/io/selected_output.py}{read_output}\\
 Probe spectra &
-\source{euskara/observables/analysis.py}{signal_spectrum},
-\source{euskara/observables/postprocessing.py}{probe_spectra}\\
+\source{euskara/postprocessing/frequencies.py}{signal_spectrum},
+\source{euskara/postprocessing/frequencies.py}{probe_spectra}\\
 \bottomrule
 \end{longtable}
 
@@ -655,6 +655,7 @@ state. $T_B$ also uses discrete derivatives and interpolation; assess its error
 under radial refinement.
 
 \subsection{Probe frequencies and the Nyquist limit}
+The \code{euskara.postprocessing} package provides \code{signal_spectrum} and \code{probe_spectra}.
 With \code{Frequency=True}, the simulation samples each component at a
 fixed position chosen from its initial density maximum. For each component,
 \code{signal_spectrum} requires at least eight uniformly spaced samples.
@@ -685,6 +686,299 @@ At Nyquist, $\ee^{\ii\pi j}=\ee^{-\ii\pi j}$, so the frequency sign is
 indeterminate. If the peak lies near this limit, repeat the measurement
 with more frequent saved samples. Increasing the duration of the window
 reduces the frequency spacing while leaving the Nyquist limit unchanged.
+
+\clearpage
+\section{Analysing saved simulations}
+\subsection{Radial profiles and particle numbers in the core and halo}
+
+The outputs you save determine which questions a simulation can answer.
+Save \code{volume_rho} for the total density profile. Component comparisons
+require \code{volume_psi}. To compare absolute frequencies with an isolated
+equilibrium, also save a time series of \code{volume_phi} that covers the
+analysis interval.
+
+\textbf{From volumes to profiles.}
+\source{euskara/postprocessing/profiles.py}{radial_profiles} reads one
+volume at a time. Choose a common centre for all components and group
+cells by their distance from it. Options include the origin, the density
+maximum and the centre of mass. During a collision, the maximum can jump
+between objects. Inspect the trajectory and check that the outer sphere
+of radius $R$ fits inside the grid at every saved time.
+
+If shell $S_j(t)$ contains $c_j(t)$ cells of volume $\Delta V$, its mean
+density and particle number are
+\begin{equation}
+ \rho_j(t)=\frac{1}{c_j(t)}\sum_{i\in S_j(t)}\rho_i(t),\qquad
+ N_j(t)=\Delta V\sum_{i\in S_j(t)}\rho_i(t).
+ \label{eq:post-shell}
+\end{equation}
+The density of an empty shell is undefined. The time average $\bar\rho_j$
+uses the trapezoidal rule at the saved physical times. Irregular output
+spacing changes the weights.
+
+\textbf{Choosing an aperture.}
+\source{euskara/postprocessing/core.py}{core_history} holds the radius $R_c$
+fixed throughout the interval. This keeps changes in the measuring surface
+from contributing to the measured variation in $N_c$.
+\begin{center}
+\begin{tabular}{@{}p{.225\linewidth}p{.715\linewidth}@{}}
+\toprule
+Method & Criterion for choosing $R_c$ \\
+\midrule
+\code{fixed} & Interior shell edge supplied by the user.\\
+\code{half_density} & Edge nearest the first outward half-maximum crossing
+beyond the peak of the mean profile, including for a hollow centre.\\
+\code{mass_fraction} & First interior edge enclosing the chosen fraction
+of the mean particle number inside $R$.\\
+\code{profile_fit} & Last edge of the continuous interval of agreement
+with the best density fit.\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $R_c<R$, the core includes $r<R_c$ and the halo includes $R_c\le r\le R$.
+If agreement extends to $R_c=R$, the outer surface belongs to the core.
+The geometric particle budget and the root mean square radius satisfy
+\begin{equation}
+ N_{\rm box}=N_c+N_h+N_{\rm ext},\qquad
+ R_{\rm rms,c}^2=\frac{\Delta V}{N_c}\sum_{i\in C}r_i^2\rho_i
+ \quad (N_c>0).
+ \label{eq:post-budget}
+\end{equation}
+Here $C$ denotes the set of core cells. The halo can include escaping
+material. The budget is an identity at each instant, even when an absorber
+reduces the total particle number.
+
+\textbf{Minimal example.} From the project root, generate a short simulation
+in a fresh directory. In Python, compare two apertures using the same profiles.
+\begin{verbatim}
+python -m euskara.quickstart runs/example
+\end{verbatim}
+\begin{verbatim}
+import numpy as np
+from euskara.postprocessing import radial_profiles, core_history
+
+p = radial_profiles("runs/example", np.linspace(0., 5., 11))
+for radius in (1.5, 2.0):
+    h = core_history(p, core_radius=radius)
+    print(radius, h["mean_core_mass"], h["core_mass_std"])
+\end{verbatim}
+
+\clearpage
+\subsection{Core variability and probe spectra}
+
+\textbf{Does the core change shape?}
+Two profiles can enclose the same number of particles while having different
+root mean square radii. To compare shapes,
+\source{euskara/postprocessing/stability.py}{stability_report} recomputes
+the mean profile for each time window. It uses the set $\mathcal{C}$ of
+core shells populated throughout that window and evaluates
+\begin{equation}
+ \delta_{\rm core}(t)=
+ \left[\frac{\sum_{j\in\mathcal C} c_j(t)[\rho_j(t)-\bar\rho_j]^2}
+ {\sum_{j\in\mathcal C} c_j(t)\bar\rho_j^2}\right]^{1/2}.
+ \label{eq:post-deviation}
+\end{equation}
+Read this deviation alongside $N_c$, $R_{\rm rms,c}$ and the central and
+peak densities. A short observation window can hide a slow beat.
+
+\textbf{Evolution example.} The notebook
+\source{notebooks/workflows/core_stability.ipynb}{core_stability.ipynb}
+evolves a perturbed ground state on a grid of $40^3$ cells. The following
+measurements use 25 volumes from $t=0$ to $t=6$ with $R=8$. Scatter is
+$\sigma(N_c)/\langle N_c\rangle_t$ and drift is $[N_c(t_f)-N_c(t_i)]/N_c(t_i)$.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Aperture & $R_c$ & $\langle N_c\rangle_t$ & Scatter & Drift\\
+\midrule
+\code{fixed} & 3.0 & 2.33027 & 0.144\% & $+0.469\%$\\
+\code{half_density} & 1.0 & 0.47865 & 0.785\% & $+1.980\%$\\
+\code{mass_fraction} (50\%) & 1.5 & 1.26530 & 0.554\% & $+1.498\%$\\
+\code{profile_fit} (5\%) & 2.5 & 2.14150 & 0.243\% & $+0.777\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For an isolated oscillation, \code{relaxation_rate} estimates the decay of
+the envelope. At each maximum, interpolate a line between the two adjacent
+minima. Repeat the calculation with maxima and minima exchanged. Half the
+absolute difference from this local baseline estimates the amplitude. Fit
+its logarithm separately for maxima and minima. The rate is the negative
+mean of the two slopes and is positive for decay. Inconsistent fits or
+inadequate sampling leave the rate unresolved, reported as \code{None}.
+
+\textbf{Peaks and spectrogram.} In
+\source{notebooks/analysis/03_frequency_analysis.ipynb}{03_frequency_analysis.ipynb}
+choose one component, a fixed position and a uniformly sampled window.
+The example ranks up to five interior peaks by power. The minimum prominence
+is $0.1\%$ of the maximum power and the minimum separation is two FFT bins.
+Two frequencies $\omega_1,\omega_2$ in a single field can produce a beat
+at $|\omega_1-\omega_2|$ in its density.
+
+For a varying density with at least 32 samples, the short-time Fourier
+transform (STFT) removes the mean of each segment and uses complete Hann
+windows of $L=\min(256,\lfloor N_t/2\rfloor)$ samples with about 75\%
+overlap. The bin spacing is $2\pi/(L\Delta t)$. A shorter window localizes
+changes in time more precisely at the cost of resolving nearby peaks.
+Spectral leakage can produce secondary peaks.
+
+\textbf{Recognizing a beat.} Take 512 samples at $\Delta t=0.25$.
+With the full FFT spacing $\Delta\omega=2\pi/(512\Delta t)$, consider
+\begin{equation}
+ \psi(t)=\ee^{+\ii 40\Delta\omega t}+0.4\,\ee^{-\ii 24\Delta\omega t},
+ \qquad |\psi(t)|^2=1.16+0.8\cos(64\Delta\omega t).
+ \label{eq:post-beat}
+\end{equation}
+The field has peaks at $-40\Delta\omega$ and $+24\Delta\omega$. Their
+interference produces the density peak at $64\Delta\omega$. When comparing
+components, check that the probes sample the same position.
+
+\clearpage
+\subsection{Remnant fitting and the potential reference}
+
+\textbf{What is fitted?}
+\source{euskara/postprocessing/remnants.py}{identify_remnant} compares the
+mean total density against ground, excited linear, radial and multifrequency
+equilibria. At zero self-interaction and zero central mass, a scale factor
+$s>0$ transforms the physical equilibrium amplitudes $\sigma_a$ in evolution
+units according to
+\begin{equation}
+ \sigma_{a,s}(r)=s^2\sigma_a(sr),\quad
+ \rho_s(r)=\sum_a |\sigma_{a,s}(r)|^2,\quad
+ N_{a,s}=sN_a,\quad E_{a,s}=s^2E_a .
+ \label{eq:post-scale}
+\end{equation}
+For each populated shell, the fit uses the mean cell distance $r_j$ and
+the mean number of cells $w_j$. The objective is to minimize
+\begin{equation}
+ \epsilon_\rho(s)=
+ \left[\frac{\sum_j w_j[\bar\rho_j-\rho_s(r_j)]^2}
+ {\sum_j w_j\bar\rho_j^2}\right]^{1/2}.
+ \label{eq:post-fit}
+\end{equation}
+With self-interaction, supply fixed-scale equilibria with matching coupling.
+The default comparison assumes zero central mass.
+
+\textbf{Agreement radius.} Starting at the innermost resolved shell,
+require
+\begin{equation}
+ \frac{|\bar\rho_j-\rho_s(r_j)|}{\max(\bar\rho_j,0.01\bar\rho_{\rm max})}
+ \le \tau,\qquad \bar\rho_{\rm max}=\max_j\bar\rho_j .
+ \label{eq:post-agreement}
+\end{equation}
+The default is $\tau=0.10$. This interval must cover at least three shells
+and the peak. When it reaches the last tested edge,
+\code{radius_censored=True} indicates a lower bound. Local agreement can
+coexist with a global error above $\tau$.
+
+\textbf{Multifrequency fraction.} On the $(0,1)$ branch the fraction $f$
+belongs to the excited component. The default model uses $f=0.6$.
+With \code{refine_fractions}, choose an increasing initial grid in $(0,1)$.
+Each trial solves the equilibrium and refits $s$. The search refines the
+interval between the neighbours of the best initial trial and retains the
+endpoints as candidates. If an endpoint wins, try a wider range. The
+optimizer tolerance controls when the search stops. Assess physical uncertainty by varying the time window and aperture.
+
+\textbf{Comparing frequencies.} The periodic potential has zero spatial
+mean and the isolated equilibrium potential vanishes at infinity.
+\source{euskara/postprocessing/potential.py}{potential_offset} computes a
+common offset weighted by the equilibrium density. Average the numerical
+potential in the remnant frame over the same time interval used for the
+spectrum. On the common equal-volume Cartesian cells, the prescription
+in Appendix B of the evolution study reads
+\begin{equation}
+ U_{\rm off}=\frac{\sum_i \rho_{s,i}
+ [\langle\phi_{{\rm num},i}\rangle_t-\phi_{s,i}]}
+ {\sum_i\rho_{s,i}},\qquad E_{a,\rm shift}=E_{a,s}+U_{\rm off}.
+ \label{eq:post-shift}
+\end{equation}
+Here $\phi_s(r)=s^2\phi_{\rm eq}(sr)$. Apply the offset once to all
+background energies. A single final snapshot of the potential is insufficient.
+The comparison retains the signs of the complex field frequencies.
+
+The file \code{energy_comparison.csv} links each model component to its
+saved channel. For the matched channel the residuals are
+\begin{equation}
+ d_a=\omega_a-E_{a,\rm shift}, \qquad
+ \delta_a=\frac{|d_a|}{|E_{a,\rm shift}|}\quad(E_{a,\rm shift}\ne 0).
+ \label{eq:post-discrepancy}
+\end{equation}
+The signed residual helps reveal a systematic offset. Multiply $\delta_a$
+by 100 for a percentage discrepancy. Without the mean potential the shifted
+energy comparison remains unavailable.
+
+\clearpage
+\subsection{A two-component identification example}
+
+The notebook
+\source{notebooks/workflows/remnant_characterization.ipynb}{remnant_characterization.ipynb}
+samples a known equilibrium inspired by the remnant in Fig.~6 of the
+evolution study. The example tests the identification procedure with
+controlled data. Reproducing the transition that forms the object requires
+a separate dynamical evolution.
+
+The equilibrium components have $(n_0,n_1)=(0,1)$ and the input is $f=0.35$.
+Saving the channels in reverse order gives $(n_x,n_y)=(1,0)$ and
+$N_y/N=1-f=0.65$. The function
+\source{euskara/postprocessing/workflow.py}{characterize_remnant} combines
+the fit with component and frequency checks. The following snippet uses
+the \code{control} directory generated in the notebook.
+\begin{verbatim}
+import numpy as np
+from euskara.postprocessing import characterize_remnant
+
+report = characterize_remnant(
+    control, np.linspace(0., 5.6, 43), components=True,
+    use_potential=True, refine_fractions=(.2, .3, .4, .5),
+    fraction_tol=.001,
+)
+eq = report["equilibrium"]
+print(eq["identification"], eq["checks"])
+print(eq["component_indices"], eq["component_fractions"])
+\end{verbatim}
+The starting grid omits the answer. The result
+\code{component_indices} $=[1,0]$ maps model component 0 to saved channel 1.
+Increasing the shell count from 14 to 42 with the same cells and outer
+radius changes the fitted $N_y/N$ from 0.6578 to 0.6507. The difference
+measures sensitivity to radial averaging. With 42 shells, the estimated
+$U_{\rm off}=0.07985$ for an input of $0.08$.
+
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$a$ & $n_a$ & $\omega_a$ & $E_{a,\rm shift}$ & $100\,\delta_a$ (\%)\\
+\midrule
+$x$ & 1 & $-0.24544$ & $-0.24526$ & 0.071\\
+$y$ & 0 & $-0.55223$ & $-0.55748$ & 0.940\\
+\bottomrule
+\end{tabular}
+\end{center}
+With 128 samples spaced by $\Delta t=4$, both residuals are smaller than
+one FFT bin, $\Delta\omega\simeq0.01227$.
+
+\textbf{Reading the report.} The key \code{name} gives the best density
+fit. The value of \code{identification} summarizes the checks.
+\begin{center}
+\begin{tabular}{@{}p{.225\linewidth}p{.715\linewidth}@{}}
+\toprule
+Result & Interpretation\\
+\midrule
+\code{density_only} & Total density agrees. Both independent tests are unavailable.\\
+\code{partial} & Additional evidence is available and at least one check remains incomplete.\\
+\code{supported} & Density, component profiles and signed frequencies agree with the shifted model.\\
+\code{conflict} & A component or frequency check contradicts the fit.\\
+\code{unresolved} & Local or global density agreement fails without a separate conflict.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The assignment allows channel permutations in the saved basis. Full support
+requires every matched component to meet the tolerance and distinct carriers
+to be separated by more than two FFT bins. These categories cannot establish
+uniqueness or stability. For your own simulations, see
+\source{notebooks/analysis/06_remnant_characterization.ipynb}{06_remnant_characterization.ipynb}.
+\par Set \code{output_dir} to write the tables and figure to a fresh directory.
+Read \code{summary.csv} for the checks and \code{fraction_scan.csv} for the
+individual refinement trials.
 
 \clearpage
 \section{Validation and practical limits}
@@ -728,14 +1022,13 @@ ultralight dark matter dynamics}, JCAP 2018(10), 027.
 Schr\"odinger-Poisson systems with self-interactions}, JCAP 2023(04), 053.
 \item F. Vico, L. Greengard and M. Ferrando, \emph{Fast convolution with free-space
 Green's functions}, \href{https://arxiv.org/abs/1604.03155}{arXiv:1604.03155}.
-\item EUSkaRA source, code guides and repository tests, audited edition of
-8 October 2026. Correspondence formulas derive from implementation coefficients;
-they are not a transcription of papers.
+\item EUSkaRA 2.0.0 source code, examples and repository tests. See the
+\href{https://github.com/Mandy8808/EUSkaRA/blob/main/docs/analysis.md}{guide to saved simulations}
+for output formats and the interpretation of each diagnostic.
 \end{enumerate}
 
-\textbf{Rebuild.} From the repository root: \code{python scripts/build_theory.py}.
-Requires TeX Live/MacTeX with \code{latexmk}, pdfLaTeX and BibTeX. Auxiliary files
-remain in \code{build/theory/}; publishable PDFs go in \code{references/}.
-The standalone manuals can also be checked with the desktop LaTeX editor's
-compiler. The original text additionally needs its bibliography file.
+\textbf{Rebuild.} From the repository root, run \code{python scripts/build_theory.py}
+with TeX Live or MacTeX, \code{latexmk}, pdfLaTeX and BibTeX.
+The script writes auxiliary files to \code{build/theory/} and the three PDFs
+to \code{references/}. The original derivation also requires its bibliography.
 \end{document}

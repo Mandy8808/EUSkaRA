@@ -105,7 +105,7 @@ def test_three_frequency_template_uses_supplied_triplet():
 def test_migrated_probe_notebooks_use_signed_spectra(path):
     cells = notebook(path)["cells"]
     code = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")
-    assert "from euskara.observables.analysis import signal_spectrum" in code
+    assert "from euskara.postprocessing import signal_spectrum" in code
     assert "frequency_samples" in code and "complex_phase=True" in code
     for name in ("main_frequency", "frequMet1", "frequMet2", "import euskera", "from euskera"):
         assert name not in code

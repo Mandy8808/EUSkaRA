@@ -75,7 +75,7 @@ No son retiradas programadas. El inventario enumera definiciones/consumidores.
 | Integración | `PKP`, `absorbing_step`, `run_evolution`, contenedores y `TimePlan`; `integrators.absorbing.evolve` es ruta interna | Preparación, sincronización, buffers, tiempo obligatorio, escritores y balance. Prefiere coordinador. |
 | Gravedad | `Upotential`, `GravityGrid`, `PotentialSolver`, `build_potential_solver` | Densidad total/componentes, gauge/frontera, solver reutilizable y FFT. |
 | Observables | `Npar`, `Energ`, `Pi`, `Conserv`, `centpotetE`, `selfinterCondensateE`, `selfinterFieldE`, `kintE`, `energEng`, `Tf`, `Ff`, `EnFuncion` | Convenciones, estado sincronizado, volumen, pesos externos/propios y medidas radiales. |
-| Análisis guardado | `io.analysis.discover_runs`, `select_run`, `iter_output`, `mass_history`; `observables.analysis.radial_history`, `signal_spectrum` | Cobertura real, memoria acotada, ausencia de historial, centros, muestreo/gauge. Entradas de módulo son intencionales. |
+| Análisis guardado | `io.analysis.discover_runs`, `select_run`, `iter_output`, `mass_history`; `postprocessing.radial_history`, `radial_profiles`, `core_history`, `signal_spectrum`, `probe_spectra`, `mode_sidebands`, `fit_growth`, `match_profiles`, `stability_report`, `remnant_candidates`, `identify_remnant`, `potential_offset`, `characterize_remnant`, `visualization.postprocessing.plot_remnant` | Cobertura real, memoria acotada, ausencia de historial, centros, muestreo/gauge. Entradas de módulo son intencionales. |
 | Absorción | `AbsorptionTolerances`, `AbsorptionValidationWarning`, `assess_absorption` | Avisos, calibración y distinción balance/absorción suficiente. |
 | Almacenamiento | `StoreSolution`, `data_Objgenerator`, `fdata_save`, `nameData`, `JoinFilesInOneZip`, `read_hdf5_diagnostics`, `JoinFilesInOneHDF5` directo | Esquemas, tiempos/contadores, fuentes y recuperación. |
 | Gráficos | `plot_output`, `Visualization`, funciones/configuración | Geometría, figura/ejes, defaults globales y dependencias opcionales. |
@@ -124,7 +124,7 @@ Conteos excluyen reexports/auto-uso. Cero consumidores detectados no descarta ex
 | Kernels inicializadores exportados | Posible API futura menor; conservar ahora | Inventariar usos y ofrecer builders equivalentes. |
 
 El flujo de frecuencias usa `DiagnosticsConfig(Frequency=True)` para registrar
-muestras complejas y `euskara.observables.analysis.signal_spectrum` para analizarlas.
+muestras complejas y `euskara.postprocessing.signal_spectrum` para analizarlas.
 La [guía de migración](migration.md#frequency-analysis) explica el signo,
 el diccionario de resultados y la retirada de los estimadores anteriores.
 

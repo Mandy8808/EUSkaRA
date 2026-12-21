@@ -6,7 +6,7 @@ import h5py
 import numpy as np
 import pytest
 import euskara
-from euskara.observables.analysis import signal_spectrum
+from euskara.postprocessing import signal_spectrum
 from euskara.io import (read_output, available_outputs, read_run_parameters, read_grid,
                        align_outputs, OutputConfig, SaveRule)
 

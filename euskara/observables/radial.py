@@ -1,6 +1,8 @@
 """Spherical-shell and time averages of Cartesian simulation data."""
 
 from collections.abc import Mapping
+from typing import NamedTuple
+
 import numpy as np
 
 __all__ = ["angular_average", "temporal_average"]
@@ -30,6 +32,37 @@ def angular_average(density, coordinates, radial_edges, center=(0, 0, 0)):
         Empty shells return NaN. This is a finite-thickness volume average,
         not an interpolated surface quadrature.
     """
+    shells = _shell_grid(coordinates, radial_edges, center)
+    values = np.asarray(density)
+    if values.ndim not in (3, 4) or values.shape[-3:] != shells.shape:
+        raise ValueError("density must have shape (nx, ny, nz) or (nt, nx, ny, nz)")
+    if np.iscomplexobj(values) or not np.isfinite(values).all():
+        raise ValueError("density must be real and finite; compute abs(psi)**2 first")
+
+    snapshots = values[None] if values.ndim == 3 else values
+    profiles = np.empty((len(snapshots), len(shells.counts)))
+    for i, snapshot in enumerate(snapshots):
+        profiles[i] = _shell_mean(snapshot.ravel()[shells.selected], shells)
+    return shells.radii, profiles[0] if values.ndim == 3 else profiles, shells.counts
+
+
+class _ShellGrid(NamedTuple):
+    shape: tuple
+    radii: np.ndarray
+    counts: np.ndarray
+    selected: np.ndarray
+    indices: np.ndarray
+    distances: np.ndarray
+
+
+def _shell_mean(values, shells):
+    counts = shells.counts
+    sums = np.bincount(shells.indices, weights=values, minlength=len(counts))
+    return np.divide(sums, counts, out=np.full(len(counts), np.nan), where=counts > 0)
+
+
+def _shell_grid(coordinates, radial_edges, center):
+    """Use one assignment of cells to complete shells for all measurements."""
     axes = [coordinates[a] for a in "xyz"] if isinstance(coordinates, Mapping) else coordinates
     if len(axes) != 3:
         raise ValueError("coordinates must contain three axes")
@@ -62,13 +95,6 @@ def angular_average(density, coordinates, radial_edges, center=(0, 0, 0)):
     if edges[-1] > limit:
         raise ValueError("radial_edges extend beyond complete spheres inside the grid")
 
-    values = np.asarray(density)
-    shape = tuple(v.size for v in vectors)
-    if values.ndim not in (3, 4) or values.shape[-3:] != shape:
-        raise ValueError("density must have shape (nx, ny, nz) or (nt, nx, ny, nz)")
-    if np.iscomplexobj(values) or not np.isfinite(values).all():
-        raise ValueError("density must be real and finite; compute abs(psi)**2 first")
-
     xyz = np.meshgrid(*vectors, indexing="ij", sparse=True)
     radius = np.sqrt(sum((a - c)**2 for a, c in zip(xyz, center))).ravel()
     indices = np.searchsorted(edges, radius, side="right") - 1
@@ -77,14 +103,8 @@ def angular_average(density, coordinates, radial_edges, center=(0, 0, 0)):
     indices = indices[selected]
     nr = edges.size - 1
     counts = np.bincount(indices, minlength=nr)
-    snapshots = values[None] if values.ndim == 3 else values
-    profiles = np.full((len(snapshots), nr), np.nan)
-
-    for i, snapshot in enumerate(snapshots):
-        sums = np.bincount(indices, weights=snapshot.ravel()[selected], minlength=nr)
-        np.divide(sums, counts, out=profiles[i], where=counts > 0)
-    return (edges[:-1] + np.diff(edges) / 2,
-            profiles[0] if values.ndim == 3 else profiles, counts)
+    return _ShellGrid(tuple(v.size for v in vectors), edges[:-1] + np.diff(edges)/2,
+                      counts, selected, indices, radius[selected])
 
 
 def temporal_average(profiles, times, *, t_start=None, t_end=None, cumulative=False):

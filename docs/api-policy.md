@@ -75,7 +75,7 @@ lists every definition in these groups and its actual consumers.
 | Integration | `evolution.PKP`, `evolution.integrators.absorbing_step`, `run_evolution`, `IntegratorParameters`, `EvolutionState`, `EvolutionGrids`, `evolution.preparation.TimePlan`; direct `integrators.absorbing.evolve` is an internal route | Prepared inputs, synchronized sampling, ownership of buffers, required time plan, writer lifecycle and absorption ledger. Prefer the coordinator for complete runs. |
 | Gravity | `evolution.Upotential`, `evolution.gravity.GravityGrid`, `PotentialSolver`, `build_potential_solver` | Component vs total density, potential gauge/boundary, reusable solver ownership and FFT requirements. |
 | Observables | `observables.Npar`, `Energ`, `Pi`, `Conserv`, `centpotetE`, `selfinterCondensateE`, `selfinterFieldE`, `kintE`, `energEng`; direct `background_conserv_quant.Tf`, `Ff`, `EnFuncion` | Physical conventions, synchronized fields, cell volume, external/self-potential energy weights and radial measures. |
-| Saved-run analysis | `io.analysis.discover_runs`, `select_run`, `iter_output`, `mass_history`; `observables.analysis.radial_history`, `signal_spectrum` | Actual stream coverage, bounded-memory reading, missing ledgers, peak following, frequency sampling and gauge conventions. Direct-module entry points are intentional. |
+| Saved-run analysis | `io.analysis.discover_runs`, `select_run`, `iter_output`, `mass_history`; `postprocessing.radial_history`, `radial_profiles`, `core_history`, `signal_spectrum`, `probe_spectra`, `mode_sidebands`, `fit_growth`, `match_profiles`, `stability_report`, `remnant_candidates`, `identify_remnant`, `potential_offset`, `characterize_remnant`, `visualization.postprocessing.plot_remnant` | Actual stream coverage, bounded-memory reading, missing ledgers, peak following, frequency sampling and gauge conventions. Direct-module entry points are intentional. |
 | Absorber assessment | `observables.AbsorptionTolerances`, `AbsorptionValidationWarning`, `assess_absorption` | Advisory thresholds, calibration geometry and distinctions between mass balance and adequate absorption. |
 | Storage | `io.StoreSolution`, `data_Objgenerator`, `fdata_save`, `nameData`, `JoinFilesInOneZip`, `read_hdf5_diagnostics`; direct `save_data.JoinFilesInOneHDF5` | Formats, physical times vs counters, diagnostic schema, source snapshots and recoverable consolidation. |
 | Plotting/video | `visualization.plot_output`, `Visualization`, background/spectral/simulation plotting functions and configuration helpers | Required stream geometry, figure/axes returns, global Matplotlib settings and optional video dependencies. See the inventory for individual functions. |
@@ -141,7 +141,7 @@ and representative locations are in the inventory.
 
 The supported frequency workflow records complex probes with
 `DiagnosticsConfig(Frequency=True)` and analyses them with
-`euskara.observables.analysis.signal_spectrum`. The
+`euskara.postprocessing.signal_spectrum`. The
 [migration guide](migration.md#frequency-analysis) explains the sign convention,
 the dictionary result and the removal of the earlier estimators.
 

@@ -54,6 +54,7 @@ jobs:
               "euskara.io",
               "euskara.models",
               "euskara.observables",
+              "euskara.postprocessing",
               "euskara.spectral",
               "euskara.tools",
               "euskara.visualization",
@@ -134,7 +135,7 @@ jobs:
           python -m venv /tmp/euskara-wheel
           /tmp/euskara-wheel/bin/python -m pip install dist/*.whl pytest
           mkdir /tmp/euskara-installed-tests
-          cp tests/test_scientific_regressions.py tests/test_gravity_solvers.py tests/test_radial_solvers.py tests/test_profile_io.py tests/test_safe_diagnostics.py tests/test_quickstart.py tests/test_postprocessing.py tests/test_spectral_modes.py /tmp/euskara-installed-tests/
+          cp tests/test_scientific_regressions.py tests/test_gravity_solvers.py tests/test_radial_solvers.py tests/test_profile_io.py tests/test_safe_diagnostics.py tests/test_quickstart.py tests/test_postprocessing.py tests/test_radial_profiles.py tests/test_remnants.py tests/test_spectral_modes.py /tmp/euskara-installed-tests/
           cd /tmp/euskara-installed-tests
           /tmp/euskara-wheel/bin/python -m pytest -q
       - name: Verify installation from source distribution
