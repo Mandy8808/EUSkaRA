@@ -55,6 +55,7 @@ results/
 tmp/
 /runs/*
 !/runs/README.md
+!/runs/SHA256SUMS
 *.log
 
 # Temporary files
@@ -160,3 +161,5 @@ example_output/
 
 # Isolated documentation environment
 .venv-docs/
+
+/paper_simulación/

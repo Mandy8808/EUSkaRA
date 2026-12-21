@@ -19,8 +19,7 @@ def make_archive(path, fmt, *, diagnostics=False, times=True):
         payload = {}
         for i in [12, 15]:
             if diagnostics:
-                value = np.empty(1, dtype=object)
-                value[0] = float(i)
+                value = np.array((float(i),), dtype=[('energy', 'f8')])
             else:
                 value = np.full((2, 2, 2), i)
             payload[f'{name}{i}'] = value

@@ -1,0 +1,100 @@
+{
+  "method": "constrained radial solve_bvp with continuation",
+  "target_total": 43.5,
+  "target_fraction": 0.6,
+  "masses": [
+    17.399999997351607,
+    26.099999998353127
+  ],
+  "node_counts": [
+    0,
+    1
+  ],
+  "central_amplitudes": [
+    0.2841005102229603,
+    0.2560013255074213
+  ],
+  "energy": [
+    -0.45730272638437686,
+    -0.26405784000541327
+  ],
+  "outer_radius": 60.0,
+  "tolerance": 1e-07,
+  "node_thresholds": [
+    1e-06,
+    1e-07,
+    1e-08
+  ],
+  "history": [
+    {
+      "target": [
+        8.699999999999998,
+        34.800000000000004
+      ],
+      "fixed_amplitudes": [
+        false,
+        false
+      ],
+      "mesh_points": 1201,
+      "iterations": 1,
+      "boundary": 6.938893903907228e-18,
+      "ode": 8.270419399895751e-08,
+      "particle_numbers": [
+        8.70000022294772,
+        34.79999972451362
+      ],
+      "energies": [
+        -0.3481392918401994,
+        -0.22099736017309368
+      ]
+    },
+    {
+      "target": [
+        13.050000000000002,
+        30.45
+      ],
+      "fixed_amplitudes": [
+        false,
+        false
+      ],
+      "mesh_points": 1216,
+      "iterations": 2,
+      "boundary": 2.9687722805048795e-34,
+      "ode": 9.782124299023527e-08,
+      "particle_numbers": [
+        13.049999998881075,
+        30.449999998444856
+      ],
+      "energies": [
+        -0.39899905924230983,
+        -0.2417714893342172
+      ]
+    },
+    {
+      "target": [
+        17.400000000000002,
+        26.099999999999998
+      ],
+      "fixed_amplitudes": [
+        false,
+        false
+      ],
+      "mesh_points": 1228,
+      "iterations": 2,
+      "boundary": 6.938893903907228e-18,
+      "ode": 9.468666127697748e-08,
+      "particle_numbers": [
+        17.399999997349106,
+        26.099999998350015
+      ],
+      "energies": [
+        -0.45730272638437686,
+        -0.26405784000541327
+      ]
+    }
+  ],
+  "boundary": "f_i(R)=0; V(R)+R Vprime(R)=0",
+  "conversion": "rE=r/sqrt(2); fE=f/sqrt(2pi)",
+  "seed": "profiles_multifrequency.npz",
+  "seed_index": 1
+}

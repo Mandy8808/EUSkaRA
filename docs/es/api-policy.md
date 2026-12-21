@@ -4,7 +4,7 @@
 
 [English](../api-policy.md) · **Español**
 
-Revisión: 9 de octubre de 2026, implementación local `1.2.0rc1`, incluida
+Actualización del 21 de diciembre de 2026 para `2.0.0`, incluida la
 corrección de masa. El [inventario (referencia compartida, EN)](../api-inventory.md) registra cada definición,
 fuente, exportación, consumidor estático y decisión. Esta política guía uso y limpieza.
 
@@ -26,7 +26,7 @@ Clasificar no elimina nombres, cambia firmas ni resultados.
 
 Todos los paquetes declaran ahora `__all__`; la
 [tabla generada](../api-inventory.md#exports-by-package) cuenta niveles por paquete.
-Se conservan los exports científicos. Se retiraron ocho nombres accidentales
+La [migración de frecuencias](migration.md#frequency-analysis) detalla las funciones retiradas. Se retiraron ocho nombres accidentales
 de dependencias en `visualization`; [migración](migration.md#explicit-package-exports)
 documenta los imports directos que los sustituyen.
 
@@ -67,14 +67,15 @@ No son retiradas programadas. El inventario enumera definiciones/consumidores.
 | Workflow | Entradas | Conocimiento requerido |
 | --- | --- | --- |
 | Fondos | `system`, `systemMultifrequency`, `systemMultFreqTot`, `MultFreq_solveG2`, `MultFreq_solveG2_vO`, `profilesFromSolut` | Estado ODE, intervalos, representación; integrar corto no demuestra estado ligado. |
+| Métodos de fondo | `backgrounds.solvers.shooting`, `fitting`, `collocation`, `BackgroundResult` | Diagnósticos por método, rama, datos en unidades radiales y [restricciones](workflows/background-fitting.md). |
 | Shooting/fitting | `shoot`, `freq_shoot`, `freq_shoot2`, `identify`, `identify2`, `fitting`, `algebSyst`, `MatrizDXDu` | Eventos, máscaras, sensibilidades, campos activos y tolerancias. |
 | Extensiones radiales | `mainExt`, `extend`, `sParam`, `Asy_uProf`, `Asy_sProf`, `Asy_sProf_v2`, `extend_Met1`, `extend_Met2` | Colas, frecuencias, masas, componentes y radio de unión. |
-| Espectro | `cheb`, `cheb2`, `chevQuant`, `backgroundOper`, bloques, `MultMii`, `MultMij`, `spectrum`, `LamJval`, `Organize`, `Reference_row`, `Organize_row`, `sep` | Fronteras, orden, escalas, conversión y convergencia. |
+| Espectro | `cheb`, `cheb2`, `chevQuant`, `backgroundOper`, bloques, `MultMii`, `MultMij`, `spectrum`, `LamJval`, `match_eigenvalues`, `mode_report`, `extract_mode`, `compare_mode_reports`, `Organize`, `Reference_row`, `Organize_row`, `sep` | Fronteras, orden, escalas, conversión y convergencia. |
 | Campos iniciales | Clases/builders de modelos, `add_gaussian`, `compute_sph_harm_grid`, `compute_polarization_vec`, `solitonProf` | Formas, componentes, normalización, interpolación/composición. |
 | Integración | `PKP`, `absorbing_step`, `run_evolution`, contenedores y `TimePlan`; `integrators.absorbing.evolve` es ruta interna | Preparación, sincronización, buffers, tiempo obligatorio, escritores y balance. Prefiere coordinador. |
 | Gravedad | `Upotential`, `GravityGrid`, `PotentialSolver`, `build_potential_solver` | Densidad total/componentes, gauge/frontera, solver reutilizable y FFT. |
 | Observables | `Npar`, `Energ`, `Pi`, `Conserv`, `centpotetE`, `selfinterCondensateE`, `selfinterFieldE`, `kintE`, `energEng`, `Tf`, `Ff`, `EnFuncion` | Convenciones, estado sincronizado, volumen, pesos externos/propios y medidas radiales. |
-| Análisis guardado | `io.analysis.discover_runs`, `iter_output`, `mass_history`; `observables.analysis.radial_history`, `signal_spectrum` | Cobertura real, memoria acotada, ausencia de historial, centros, muestreo/gauge. Entradas de módulo son intencionales. |
+| Análisis guardado | `io.analysis.discover_runs`, `select_run`, `iter_output`, `mass_history`; `observables.analysis.radial_history`, `signal_spectrum` | Cobertura real, memoria acotada, ausencia de historial, centros, muestreo/gauge. Entradas de módulo son intencionales. |
 | Absorción | `AbsorptionTolerances`, `AbsorptionValidationWarning`, `assess_absorption` | Avisos, calibración y distinción balance/absorción suficiente. |
 | Almacenamiento | `StoreSolution`, `data_Objgenerator`, `fdata_save`, `nameData`, `JoinFilesInOneZip`, `read_hdf5_diagnostics`, `JoinFilesInOneHDF5` directo | Esquemas, tiempos/contadores, fuentes y recuperación. |
 | Gráficos | `plot_output`, `Visualization`, funciones/configuración | Geometría, figura/ejes, defaults globales y dependencias opcionales. |
@@ -104,7 +105,7 @@ El inventario es la clasificación de cada definición.
 | Nombres antiguos `save_rho`, `save_plane_rho`, `save_line_rho` y variantes | Conservar lectura; canónicos `volume_rho`, `plane_xy_rho`, `line_x_rho`. No inventar orientaciones clásicas. |
 | Archivos clásicos, `parameters.txt`, contador `t` | Conservar lectura admitida; preferir tiempo físico/índice/JSON/manifest. Reconstruir solo layouts comprobados; desconocido sigue desconocido. |
 | Diagnósticos HDF5 esquema 1 | Conservar lector versionado; no promete encodings arbitrarios sin versión. |
-| NPZ objeto/perfiles | Conservar lecturas científicas existentes; nuevo formato exige diseño de esquema y migración explícita. |
+| Diagnósticos NPZ y perfiles | Los datos numéricos se leen por defecto. Los objetos antiguos requieren `trusted=True`. Consulta [migración](migration.md#numeric-diagnostics). |
 | `Upotential(obj=None)` y par FFT | Conservar retorno de tres valores sin obj, dos con obj. Preferir solver preparado en extensiones. |
 | `pyfftwOpt` y overrides `pyfftw` | Simplificar solo con cobertura equivalente. Backend gravitatorio no controla todos los campos/FFT. |
 | `Ji` | True se rechaza; sin sustituto implementado. No anunciarlo ni convertirlo silenciosamente a false. |
@@ -122,12 +123,10 @@ Conteos excluyen reexports/auto-uso. Cero consumidores detectados no descarta ex
 | --- | --- | --- |
 | Kernels inicializadores exportados | Posible API futura menor; conservar ahora | Inventariar usos y ofrecer builders equivalentes. |
 
-Frecuencias **no** son candidatas inmediatas. `main_frequency` tiene consumidores
-archivados y llama a `frequMet1/2`. `signal_spectrum` valida muestreo y fase pero
-cambia retorno/convención. `frequMet2` FFT da pico `-omega` para `exp(-i*omega*t)`;
-el método nuevo reporta omega según esa convención. `frequMet1` ajusta parte real
-de `A*exp(i*E*t)` y no resuelve signo complejo desde ella. Renombrar llamada
-sin revisar interpretación sería incorrecto.
+El flujo de frecuencias usa `DiagnosticsConfig(Frequency=True)` para registrar
+muestras complejas y `euskara.observables.analysis.signal_spectrum` para analizarlas.
+La [guía de migración](migration.md#frequency-analysis) explica el signo,
+el diccionario de resultados y la retirada de los estimadores anteriores.
 
 <a id="cleanup-review-and-priority"></a>
 
@@ -143,7 +142,7 @@ fixtures temporales, sin modificar resultados científicos.
 VGF y los workflows de absorción usan imports canónicos. Se retiraron cuatro
 rutas de módulo obsoletas y los atributos antiguos del dispatcher; consulta
 [migración de imports](migration.md#evolution-integrator-imports).
-Adaptadores de configuración, lectores históricos, estimadores de frecuencia y
+Adaptadores de configuración, lectores históricos y
 kernels exportados siguen admitidos. La limpieza de gráficos y lectores de parámetros se registra en
 [migración](migration.md#run-parameters). Los candidatos restantes no tienen versión
 de retirada ni aviso de deprecación asignados.
@@ -167,8 +166,7 @@ hallazgos originales y los conteos intermedios de pruebas.
 | Validación | Ambos entornos FFT comprobados, contratos de advertencias explícitos y salidas de notebooks de investigación conservadas. Los conteos detallados pertenecen al informe fechado. |
 
 La [matriz de compatibilidad](#compatibility-matrix) sigue vigente: se admiten
-adaptadores de configuración, salida clásica, lectores históricos, estimadores
-de frecuencia y kernels científicos avanzados. No hay otras retiradas programadas.
+adaptadores de configuración, salida clásica, lectores históricos y kernels científicos avanzados. No hay otras retiradas programadas.
 La ausencia de consumidores estáticos no demuestra que pueda romperse código externo.
 
 Quedan fuera del cierre: convergencia física e investigación de la deriva de

@@ -1,5 +1,4 @@
 """SYSTEM OF DIFFERENTIAL EQUATIONS FOR THE MULTIFREQUENCY CASE"""
-import warnings
 import numpy as np
 
 
@@ -30,10 +29,6 @@ def system(r, yV, arg):
     # Validate parameters
     if sumpComp < 0:
         raise ValueError("sumpComp cannot be negative.")
-
-    # If p0 is too large, return zeros to avoid instability
-    if np.abs(p0) > 80:
-        return np.array([0, 0, 0, 0])
 
     # Evaluate the system based on r
     if r > 0:
@@ -92,12 +87,6 @@ def systemMultifrequency(r, yV, arg):
     # Preallocate result array
     valores = np.zeros(4 * numFields)
 
-    # Handling extremely large values to prevent numerical instability
-    if sumpComp > 1e6:
-        warnings.warn("The density is extremely large and will cause numerical instabilities.")
-        # raise ValueError("The density is extremely large and will cause numerical instabilities.")
-        return valores
-
     # Compute derivatives for each component
     arg_Componente = [sumpComp, LambT, gamma]
     for componente in range(0, 2*numFields, 2):
@@ -111,84 +100,57 @@ def systemMultifrequency(r, yV, arg):
     return valores
 
 
-# SYSTEM EQUATIONS FOR THE MULTIFREQUENCY CASE APPLIED IN THE FITTING METHODOLOGY
-def systemMultFreqTot(r, yVT, arg):
-    """
-    Particular implementation of the paper https://arxiv.org/pdf/2208.13221
-    for the multifrequency system (52) of https://arxiv.org/pdf/2412.06901
-    for the case of three scalar fields,
-
-    Variables:
-    syst -> System of equation with the structure: f(r, yV, arg)
-            yV = [x1, x2, ..., xn, dx1c1, dx2c1, ..., dxnc1, ..., dx1cn, dx2cn, ..., dxncn]
-            arg: arguments that will be passed to the system
-
-    argf -> arguments that will be passed to the system
-    info -> Print some extra info
-
-    yVT -> [p0x, p1x, p0y, p1y, p0z, p1z, u0x, u1x, u0y, u1y, u0z, u1z,\
-           Duxp0x, Duxp1x, Duxp0y, Duxp1y, Duxp0z, Duxp1z, Duxu0x, Duxu1x, Duxu0y, Duxu1y, Duxu0z, Duxu1z,\
-           Duyp0x, Duyp1x, Duyp0y, Duyp1y, Duyp0z, Duyp1z, Duyu0x, Duyu1x, Duyu0y, Duyu1y, Duyu0z, Duyu1z,\
-           Duzp0x, Duzp1x, Duzp0y, Duzp1y, Duzp0z, Duzp1z, Duzu0x, Duzu1x, Duzu0y, Duzu1y, Duzu0z, Duzu1z]
-    """
-
-    yV = yVT[:12]
-    f0to11 = systemMultifrequency(r, yV, arg)   # [f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11]
-
-    # Derivadas con respecto a u_i
-    Mat = MatrizDXDu(r, yV, arg, info=False)
-    yVDux = yVT[12:24]
-    yVDuy = yVT[24:36]
-    yVDuz = yVT[36:]
-
-    f12tof23 = Mat@yVDux  # Dux [f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23]
-    f24to35 = Mat@yVDuy  # Duy [f24, f25, f26, f27, f28, f29, f30, f31, f32, f33, f34, f35]
-    f36to47 = Mat@yVDuz  # Duz  [f36, f37, f38, f39, f40, f41, f42, f43, f44, f45, f46, f47]
-
-    yVOut = np.concatenate((f0to11, f12tof23, f24to35, f36to47))
-
-    return yVOut
-
 def MatrizDXDu(r, yV, arg, info=False):
-    r"""
-    Matriz creada a partir de computar d/dz(\partial X/\partial c_i)
-    ver 2208.13221v1.pdf
-    """
-    #numFields, LambT, gamma = arg
-    LambT, = arg
-    p0x, p1x, p0y, p1y, p0z, p1z, u0x, u1x, u0y, u1y, u0z, u1z = yV
-
-    sumpi = p0x**2 + p0y**2 + p0z**2
-
-    # llenando matriz
-    if r==0:
-        Mat = np.zeros((12, 12))
+    """Jacobian of the regular radial right-hand side in interleaved order."""
+    y = np.asarray(yV)
+    n = len(y) // 4
+    if n < 1 or y.shape != (4*n,):
+        raise ValueError("Expected a radial state with 4 entries per component")
+    coupling = arg[-2] if len(arg) > 1 else arg[0]
+    gamma = arg[-1] if len(arg) > 1 else 0
+    f = y[:2*n:2]
+    u = y[2*n::2]
+    weight = r**(2*gamma)
+    matrix = np.zeros((4*n, 4*n))
+    matrix[::2, 1::2] = np.eye(2*n)
+    source = coupling * weight * (2*np.outer(f, f) + (f @ f)*np.eye(n))
+    matrix[1:2*n:2, :2*n:2] = source - np.diag(u)
+    matrix[1:2*n:2, 2*n::2] = -np.diag(f)
+    matrix[2*n+1::2, :2*n:2] = -2 * weight * f
+    if r == 0:
+        matrix[1:2*n:2] /= 3 + 2*gamma
+        matrix[2*n+1::2] /= 3
     else:
-        Mat = np.diag([0, -2/r]*6)  # lleno la diagonal
-
-    diag1S = np.diag([1, 0]*6, k=1)[:-1,:-1]
-    Mat += diag1S
-
-    temp1 = np.array([-p0x, -p0y, -p0z])
-    Mat[7::2, :5:2] = 2*temp1
-    Mat[1, 6] = temp1[0]
-    Mat[3, 8] = temp1[1]
-    Mat[5, 10] = temp1[2]
-
-    t1, t2, t3 = 2*LambT*p0y*p0x, 2*LambT*p0z*p0x, 2*LambT*p0z*p0y
-    temp2 = [
-        [LambT*(sumpi+2*p0x**2)-u0x, t1, t2],
-        [t1, LambT*(sumpi+2*p0y**2)-u0y, t3],
-        [t2, t3, LambT*(sumpi+2*p0z**2)-u0z]]
-    Mat[1:6:2, :5:2] = temp2
-
-    if r==0:
-        #np.fill_diagonal(Mat, 0)
-        Mat = Mat/3
-
+        matrix[1:2*n:2, 1:2*n:2] = -2*(1+gamma)/r * np.eye(n)
+        matrix[2*n+1::2, 2*n+1::2] = -2/r * np.eye(n)
     if info:
-        print(Mat)
+        print(matrix)
+    return matrix
 
-    return Mat
+
+def systemMultFreqTot(r, yVT, arg):
+    """Integrate C fields plus one sensitivity block per central potential.
+
+    The first 4*C variables use systemMultifrequency order. Each following
+    block is the derivative of that state with respect to one u_i(0).
+    The original three-component layout therefore still has 48 entries.
+    """
+    state = np.asarray(yVT)
+    n = int((np.sqrt(1 + state.size) - 1) / 2)
+    if n < 1 or state.shape != (4*n*(n+1),):
+        raise ValueError("Expected 4*C*(C+1) physical and sensitivity entries")
+    y = state[:4*n]
+    derivatives = systemMultifrequency(r, y, arg)
+    sensitivities = state[4*n:].reshape(n, 4*n)
+    return np.concatenate((derivatives, (sensitivities @ MatrizDXDu(r, y, arg).T).ravel()))
+
+
+def _check_integration(sol, end):
+    """Reject truncated and nonfinite IVPs before using any boundary value."""
+    if (not sol.success or len(sol.t) == 0 or sol.t[-1] != end
+            or not np.isfinite(sol.y).all()):
+        last = sol.t[-1] if len(sol.t) else None
+        raise RuntimeError(f"Invalid integration to r={end}, last r={last}. {sol.message}")
+
 
 __all__ = ['system', 'systemMultifrequency', 'systemMultFreqTot', 'MatrizDXDu']

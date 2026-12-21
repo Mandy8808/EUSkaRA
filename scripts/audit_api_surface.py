@@ -13,7 +13,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "api-inventory.md"
-DATE = "2026-10-09"
+DATE = "2026-12-21"
 
 # Editorial classification of the existing API; no runtime exports change.
 PUBLIC = {
@@ -35,9 +35,15 @@ PUBLIC = {
 # Documented direct-module scientific/analysis entry points, even without a
 # package-level re-export. Methods follow the classification of their class.
 ADVANCED_DIRECT = {
-    "euskara.io.analysis.discover_runs", "euskara.io.analysis.iter_output",
+    "euskara.io.analysis.discover_runs", "euskara.io.analysis.select_run",
+    "euskara.io.analysis.iter_output",
     "euskara.io.analysis.mass_history", "euskara.observables.analysis.radial_history",
     "euskara.observables.analysis.signal_spectrum",
+    "euskara.observables.postprocessing.probe_spectra",
+    "euskara.observables.postprocessing.fit_growth",
+    "euskara.observables.postprocessing.core_history",
+    "euskara.observables.postprocessing.mode_sidebands",
+    "euskara.observables.postprocessing.match_profiles",
     "euskara.observables.background_conserv_quant.energEng",
     "euskara.observables.background_conserv_quant.Tf",
     "euskara.observables.background_conserv_quant.Ff",
@@ -51,11 +57,7 @@ INTERNAL_MODULES = {
     "euskara.evolution.preparation.gravity", "euskara.evolution.preparation.absorption",
     "euskara.evolution.preparation.output",
 }
-PROPOSALS = {
-    "euskara.observables.frequency.main_frequency": "Retain advanced; prefer signal_spectrum for new saved-run analysis; conventions/results differ",
-    "euskara.observables.frequency.frequMet1": "Retain advanced; fit is not a drop-in substitute for signal_spectrum",
-    "euskara.observables.frequency.frequMet2": "Retain advanced; FFT frequency sign differs from phase omega in signal_spectrum",
-}
+PROPOSALS = {}
 for name in ("initsoliton_kernel", "initell_kernel", "initproca_kernel"):
     mod = {"initsoliton_kernel": "soliton_model", "initell_kernel": "ell_model", "initproca_kernel": "proca_model"}[name]
     PROPOSALS[f"euskara.models.{mod}.{name}"] = "Keep current advanced export; consider internal status only after downstream review"
@@ -83,8 +85,8 @@ MODULE_ROLES = {
     "io.schedule": "Sampling selections and output rules",
     "io.config": "Validated output settings",
     "observables.analysis": "Streaming radial profiles and temporal signal analysis",
+    "observables.postprocessing": "Probe spectra, growth, core and halo histories, background comparisons",
     "observables.radial": "Angular and physical-time averaging",
-    "observables.frequency": "Historical component-wise frequency estimators",
     "observables.config": "Validated diagnostic selection",
     "observables.absorption_validation": "Advisory absorber checks and thresholds",
     "observables.background_conserv_quant": "Radial mass, energy and functional quantities",

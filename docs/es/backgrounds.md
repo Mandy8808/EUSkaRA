@@ -4,6 +4,8 @@
 
 [English](../backgrounds.md) · **Español**
 
+Para construir perfiles, consulta [disparo, ajuste y colocación](workflows/background-fitting.md) con amplitudes, números de partículas o condiciones mixtas.
+
 EUSkaRA evoluciona campos autogravitantes en malla cartesiana tridimensional.
 Schrödinger-Poisson (SP) describe un campo escalar no relativista; la extensión
 Gross-Pitaevskii-Poisson (GPP) añade auto-interacción no lineal. La evolución usa

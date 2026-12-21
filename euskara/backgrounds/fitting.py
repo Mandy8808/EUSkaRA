@@ -1,10 +1,11 @@
 """MULTIFREQUENCY FITTING METHODOLOGY"""
 import numpy as np
 from scipy.integrate import solve_ivp
+from .systems import _check_integration
 
 def fitting(syst, V0, indck, indXc, BCind, inddXc, limit, argf=None, info=False,
             tol=1e-14, met='RK45', Rtol=1e-07, Atol=1e-8, npt=100, klim=500,
-            active=None):
+            active=None, *, residual_rtol=0., history=None):
     """Fit central values using an augmented ODE sensitivity system.
 
     Parameters
@@ -30,7 +31,7 @@ def fitting(syst, V0, indck, indXc, BCind, inddXc, limit, argf=None, info=False,
     argf : object, optional
         Third argument passed unchanged to syst.
     info : bool
-        Enable correction-system diagnostics. Stop messages print regardless.
+        Print the residual and condition number at each iteration.
     tol : float
         Absolute tolerance on every selected boundary residual.
     met, Rtol, Atol : integration settings
@@ -38,7 +39,11 @@ def fitting(syst, V0, indck, indXc, BCind, inddXc, limit, argf=None, info=False,
     npt : int
         Requested uniform radial samples, including both endpoints.
     klim : int
-        Iteration stop index; exhaustion does not raise or return a status flag.
+        Maximum number of Newton updates.
+    residual_rtol : float
+        Add this fraction of the absolute boundary target to tol.
+    history : list, optional
+        Append residuals, condition numbers, radius and accepted damping factors.
     active : boolean sequence, optional
         One entry per selected unknown and boundary equation, in their shared
         order. Inactive unknowns are set to zero. Their physical fields must be
@@ -47,23 +52,21 @@ def fitting(syst, V0, indck, indXc, BCind, inddXc, limit, argf=None, info=False,
     Returns
     -------
     numpy.ndarray, shape (n,)
-        Updated full initial state V0, including sensitivity seeds. A return
-        alone does not establish convergence or successful integration.
+        Full initial state including seeds, checked against every boundary target.
 
     Raises
     ------
     ValueError
         Invalid active mask, or mismatched boundary/unknown count when it is used.
+    RuntimeError
+        Failed integration, stagnation or iteration exhaustion.
     numpy.linalg.LinAlgError
         Singular correction matrix; linear-algebra failures propagate.
 
     Notes
     -----
     All radii, states and targets use the supplied system's code units; no physical
-    conversion is applied. No files are written. Unresolved audit R2:
-    solve_ivp.success and final-radius coverage are not checked. The last available
-    point can be accepted as the outer boundary after a failed integration.
-    Independently verify coverage and residuals before using a returned background.
+    conversion is applied. No files are written.
 
     For three physical variables and two unknowns, sensitivity blocks follow the
     physical state. A mask-layout example (not a converged numerical solution)::
@@ -74,40 +77,75 @@ def fitting(syst, V0, indck, indXc, BCind, inddXc, limit, argf=None, info=False,
         inddXc = [False, False, False, True, True, False, True, True, False]
     """
 
-    # discrete points
     rmin, rmax = limit
-    rspan = np.linspace(rmin, rmax, npt)
-    V0 = np.array(V0, dtype='float64')
-    active = _active_mask(active, int(np.sum(indck)))
-    if active is not None:
-        if np.sum(indXc) != active.size:
-            raise ValueError("active requires one boundary equation per unknown.")
-        seeds = V0[indck].copy()
-        seeds[~active] = 0.0
-        V0[indck] = seeds
+    if not (np.isfinite([rmin, rmax, tol, residual_rtol]).all() and rmax > rmin
+            and tol > 0 and residual_rtol >= 0 and npt >= 2 and klim >= 0):
+        raise ValueError("Invalid radial interval, tolerance or iteration budget")
+    grid = np.linspace(rmin, rmax, npt)
+    state = np.array(V0, dtype=float, copy=True)
+    mask = _active_mask(active, int(np.sum(indck)))
+    if mask is None:
+        mask = np.ones(int(np.sum(indck)), dtype=bool)
+    n = len(mask)
+    selectors = [np.asarray(index) for index in (indck, indXc, inddXc)]
+    if (state.ndim != 1 or n == 0 or not np.isfinite(state).all()
+            or any(a.dtype != bool or a.shape != state.shape for a in selectors)
+            or np.sum(indXc) != n or np.sum(inddXc) != n*n):
+        raise ValueError("Expected boolean state masks selecting n unknowns, n boundaries and n² sensitivities")
+    target = np.atleast_1d(np.asarray(BCind, dtype=float))
+    if target.shape != (n,) or not np.isfinite(target).all():
+        raise ValueError("One finite target per boundary equation is required")
+    state[indck] = np.where(mask, state[indck], 0.)
+    scale = tol + residual_rtol * np.abs(target)
 
-    k = 0
-    while True:
-        sol = solve_ivp(syst, [rmin, rmax], V0, t_eval=rspan, args=[argf], method=met, rtol=Rtol, atol=Atol)
+    def evaluate(candidate):
+        sol = solve_ivp(syst, (rmin, rmax), candidate, t_eval=grid,
+                        args=(argf,), method=met, rtol=Rtol, atol=Atol)
+        _check_integration(sol, rmax)
+        residual = sol.y[indXc, -1] - target
+        jac = sol.y[inddXc, -1].reshape(n, n).T
+        return residual, jac, float(np.max(np.abs(residual) / scale))
 
-        Xbc = (sol.y[indXc])[:,-1]
-        if np.all(np.abs(Xbc-BCind)<tol):
-            print('Error', np.abs(Xbc-BCind), 'k', k, 'ck', V0[indck])
-            break
+    residual, jac, norm = evaluate(state)
+    for k in range(klim + 1):
+        block = jac[np.ix_(mask, mask)]
+        condition = float(np.linalg.cond(block)) if block.size else 1.
+        entry = dict(iteration=k, residual=float(np.max(abs(residual))),
+                     condition=condition, radius=float(rmax))
+        if history is not None:
+            history.append(entry)
+        if info:
+            print(entry)
+        if norm <= 1:
+            return state
+        if k == klim:
+            raise RuntimeError(f"Newton iteration limit at r={rmax}. Residual {residual}")
+        if not np.isfinite(condition) or condition >= 1 / np.finfo(float).eps:
+            raise np.linalg.LinAlgError(f"Singular sensitivity matrix at r={rmax}")
+        step = np.zeros(n)
+        step[mask] = np.linalg.solve(block, -residual[mask])
+        # Backtrack if the full Newton step leaves the finite integration domain.
+        for half in range(14):
+            candidate = state.copy()
+            candidate[indck] += step / (2**half)
+            if np.array_equal(candidate, state):
+                break
+            if not np.isfinite(candidate).all():
+                continue
+            try:
+                trial = evaluate(candidate)
+            except RuntimeError:
+                continue
+            if trial[2] < norm:
+                state = candidate
+                residual, jac, norm = trial
+                entry['damping'] = 2.**(-half)
+                break
         else:
-            temp = (sol.y[inddXc])[:,-1]
-            # notar que es necesario la traspuesta para realizar el producto de la forma adecuada: e.g. dx1*c1+dx2*c2 ...
-            dXc = np.transpose(temp.reshape((np.sum(indXc), np.sum(indck))))
-            arg = [dXc, Xbc, BCind, V0[indck]]
-            ck = algebSyst(arg, active=active, info=info)
+            raise RuntimeError(f"Newton line search failed at r={rmax}. Residual {residual}")
+        if 'damping' not in entry:
+            raise RuntimeError(f"Newton stagnated at r={rmax}. Residual {residual}")
 
-        V0[indck] = ck
-
-        if k==klim:
-            print('Stop', np.abs(Xbc-BCind), 'k', k, 'ck', V0[indck])
-            break
-        k += 1
-    return V0
 
 def _active_mask(active, size):
     if active is None:

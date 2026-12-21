@@ -15,37 +15,34 @@ las ecuaciones físicas están en [fondos](../theory/background-solutions.md).
 
 <a id="two-distinct-operations"></a>
 
-## Dos operaciones distintas
+## Tres métodos complementarios
 
 ### Shooting
 
-[shooting.py](../../../euskara/backgrounds/shooting.py) busca intervalos de frecuencia
- e identifica nodos por cruces de eventos. Actualiza intervalos y puntos medios.
+El disparo toma el punto medio de cada intervalo de potencial central. Controla ceros y extremos por componente activa y conserva los índices de campos nulos. El primer cruce de más detiene el ensayo. Se corrige el intervalo correspondiente y se vuelve a integrar. Alcanzar el radio con la rama pedida proporciona una semilla.
 
 ### Fitting
 
-[fitting.py](../../../euskara/backgrounds/fitting.py) integra variables originales
-y sensibilidades en un sistema aumentado, evalúa residuo exterior y llama a
-`algebSyst` para corregir incógnitas iniciales. No ajusta curvas a observaciones.
+La corrección de Newton fija las amplitudes centrales y ajusta los potenciales. Para $C$ campos el estado aumentado contiene $4C(C+1)$ variables. Cada bloque de sensibilidad comienza con una derivada unidad para el potencial correspondiente.
 
 <a id="fitting-iteration"></a>
 
 ## Iteración de fitting
 
-```text
-Valores iniciales y estimaciones de parámetros
-                ↓
-Integrar el sistema ODE aumentado
-                ↓
-Evaluar residuo en frontera derecha
-                ↓
-Construir sistema de corrección
-                ↓
-Actualizar incógnitas iniciales
-                ↓
-Repetir hasta tolerancia o límite
-```
+Se calcula el residuo en el radio pedido y se resuelve $J\delta c=-F$. Si el paso completo empeora el residuo, se divide sucesivamente por dos. La función de bajo nivel acepta el objetivo cuando cada error absoluto es menor o igual que `tol + residual_rtol * abs(target)`. La interfaz de alto nivel usa campos exteriores nulos. La integración incompleta, las sensibilidades no finitas, una matriz singular, el estancamiento o el agotamiento de iteraciones producen un error explícito.
 
-Controles: `tol` para residuo de frontera, `Rtol`/`Atol` para integración ODE,
-`npt` para muestras, `klim` para iteraciones y `met` para método de `solve_ivp`.
-Devuelve el vector corregido `V0` para construir perfiles.
+## Colocación
+
+La tercera opción utiliza [solve_bvp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_bvp.html) con parámetros desconocidos $E_i$. Se integra el potencial común con $u_i=E_i-V$ y se representa el término singular mediante la matriz `S`. Cada nuevo campo incorpora una integral acumulada.
+
+$$
+I_i'(r)=r^{2+2\gamma}f_i^2,\qquad I_i(0)=0,\qquad N_i=4\pi I_i(R).
+$$
+
+$$
+f_i'(0)=V'(0)=0,\qquad f_i(R)=0,\qquad V(R)+R V'(R)=0.
+$$
+
+Para $C$ componentes ocupadas hay $3C+2$ funciones y $C$ energías. Las $4C+2$ condiciones incluyen una elección por componente, fijar $f_i(0)$ o $N_i$. La condición exterior aproxima el decaimiento en un radio finito. Verifica la sensibilidad al radio y repite el cálculo con mayor resolución. El solver contrasta las masas mediante Simpson y revisa los nodos a dos resoluciones con tres umbrales relativos.
+
+Consulta la [guía de uso de los tres métodos](../workflows/background-fitting.md).

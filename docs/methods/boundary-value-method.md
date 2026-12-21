@@ -13,52 +13,34 @@ This reference is a numerical-method reference. It does not define the
 physical background equations; those are documented in
 [Background solutions](../theory/background-solutions.md).
 
-## Two distinct operations
+<a id="two-distinct-operations"></a>
 
-EUSkaRA keeps two operations separate:
+## Three complementary methods
 
 ### Shooting
 
-[`backgrounds.shooting`](../../euskara/backgrounds/shooting.py) searches
-frequency intervals and identifies the requested node structure from event
-crossings. Its correction logic uses bracketing and midpoint updates.
+Shooting takes the midpoint of each central potential interval. It monitors zeros and turning points per active field and preserves the indices of empty fields. The first excess crossing stops a trial. The corresponding bracket is updated before reintegration. Reaching the requested radius on the selected branch provides a seed.
 
 ### Fitting
 
-[`backgrounds.fitting`](../../euskara/backgrounds/fitting.py) integrates an
-augmented system containing the original variables and sensitivity
-derivatives. It evaluates the residual at the right boundary and calls
-`algebSyst` to update the unknown initial parameters.
-
-This fitting function is a boundary-condition parameter-correction step. It
-must not be confused with fitting a closed-form curve to observational data.
+Newton correction fixes central amplitudes and adjusts central potentials. For $C$ fields the augmented system contains $4C(C+1)$ variables. Each sensitivity block starts with a unit derivative for its own central potential.
 
 ## Fitting iteration
 
-The implementation follows this structure:
+The solver measures the residual at the requested radius and solves $J\delta c=-F$. It halves the update when the full step increases the residual. The low-level function accepts each absolute boundary error at or below `tol + residual_rtol * abs(target)`. The high-level target is zero outer fields. Truncated integration, nonfinite sensitivities, a singular matrix, stagnation and iteration exhaustion produce explicit errors.
 
-```text
-Initial values and parameter guesses
-                ↓
-Integrate the augmented ODE system
-                ↓
-Evaluate the right-boundary residual
-                ↓
-Build the correction system
-                ↓
-Update the unknown initial parameters
-                ↓
-Repeat until tolerance or iteration limit
-```
+## Collocation
 
-The main controls are:
+The third option uses [solve_bvp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_bvp.html) with unknown parameters $E_i$. It integrates a common potential with $u_i=E_i-V$ and represents the singular term through the matrix `S`. Each field adds a cumulative integral.
 
-- `tol`: boundary residual tolerance;
-- `Rtol`, `Atol`: ODE integration tolerances;
-- `npt`: number of evaluation points;
-- `klim`: maximum correction iterations;
-- `met`: `solve_ivp` integration method.
+$$
+I_i'(r)=r^{2+2\gamma}f_i^2,\qquad I_i(0)=0,\qquad N_i=4\pi I_i(R).
+$$
 
-The method returns the corrected initial vector `V0`, which can then be used
-by the profile workflow.
+$$
+f_i'(0)=V'(0)=0,\qquad f_i(R)=0,\qquad V(R)+R V'(R)=0.
+$$
 
+For $C$ occupied components there are $3C+2$ functions and $C$ energies. The $4C+2$ conditions include one choice per component, fixing $f_i(0)$ or $N_i$. The outer condition approximates decay at finite radius. Check radius sensitivity and repeat at higher resolution. The solver cross-checks masses with Simpson quadrature and audits nodes at two resolutions with three relative thresholds.
+
+See the [three-method workflow](../workflows/background-fitting.md).

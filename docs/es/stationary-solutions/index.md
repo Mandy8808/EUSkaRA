@@ -6,6 +6,8 @@
 
 [English](../../stationary-solutions/index.md) · **Español**
 
+Para construir perfiles, consulta [disparo, ajuste y colocación](../workflows/background-fitting.md) con amplitudes, números de partículas o condiciones mixtas.
+
 Construye perfiles radiales, selecciona una familia y evalúa cantidades físicas
 antes de usar el perfil en estabilidad o evolución. El [recorrido de fondos](../code-guide/backgrounds.md)
 explica estado, shooting, retornos y transferencia entre pipelines.
@@ -36,12 +38,14 @@ Consulta [dependencias (original)](../../../notebooks/workflows/README.md).
 ## Implementación
 
 ```mermaid
-flowchart LR
-    S[Ecuaciones radiales] --> I[Integración y shooting]
-    I --> P[Extracción de perfiles]
-    P -. corrección opcional .-> F[Fitting]
-    P --> A[Extensión asintótica]
-    P --> Q[Cantidades físicas]
+flowchart TD
+    A[Amplitudes e intervalos] --> S[Disparo]
+    S --> F[Ajuste de Newton]
+    F --> P[Perfiles]
+    S -. Semilla .-> C[Colocación]
+    I[Perfil inicial y restricciones] --> C
+    C --> P
+    P --> D[Control de nodos y masas]
 ```
 
 El orden exacto y las etapas opcionales dependen del notebook y la familia.
@@ -50,10 +54,14 @@ La tabla ofrece navegación equivalente si el visor no admite enlaces de diagram
 | Rutina | Papel | Implementación |
 | --- | --- | --- |
 | `system` | Ecuaciones radiales | [Fuente](../../../euskara/backgrounds/systems.py) |
-| `freq_shoot` | Búsqueda de frecuencia | [Fuente](../../../euskara/backgrounds/shooting.py) |
+| `solvers.shooting` | Selección de rama | [Fuente](../../../euskara/backgrounds/solvers/shooting.py) |
+| `solvers.fitting` | Corrección por sensibilidades | [Fuente](../../../euskara/backgrounds/solvers/fitting.py) |
+| `solvers.collocation` | Condiciones de contorno e integrales | [Fuente](../../../euskara/backgrounds/solvers/collocation.py) |
+| `BackgroundResult` | Perfiles y diagnósticos | [Fuente](../../../euskara/backgrounds/solvers/result.py) |
 | `profilesFromSolut` | Extraer perfiles | [Fuente](../../../euskara/backgrounds/profiles.py) |
 | `fitting` | Corrección de frontera | [Fuente](../../../euskara/backgrounds/fitting.py) |
 | `extend` | Extensión | [Fuente](../../../euskara/backgrounds/asymptotics.py) |
+| `load_profile` | Perfiles físicos, conversión y lectura de condiciones iniciales | [initial_data.py](../../../euskara/backgrounds/initial_data.py) |
 | `massVal` | Integral de masa | [Fuente](../../../euskara/observables/background_conserv_quant.py) |
 | `energEng` | Autovalor energético | [Fuente](../../../euskara/observables/background_conserv_quant.py) |
 
@@ -86,3 +94,5 @@ Comprueba frontera, nodos y convergencia radial. Consulta [pruebas de fitting](.
 y [workflows científicos](../../../tests/test_scientific_workflows.py).
 Continúa a [estabilidad](../spectral-stability/index.md) o usa un perfil apropiado
 para [evolución](../temporal-evolution/index.md), aplicando las [convenciones](../theory/conventions.md).
+
+El [ejemplo de empalme](../../../notebooks/backgrounds/05_asymptotic_matching.ipynb) compara la cola numérica y la analítica, mide la variación de partículas e inicializa un campo 3D. Consulta la [derivación y los criterios](../workflows/background-fitting.md).

@@ -171,6 +171,16 @@ def test_observables_do_not_expose_redundant_facade_modules():
     assert importlib.util.find_spec("euskara.observables.energy") is None
 
 
+def test_removed_frequency_estimators_have_no_module_or_exports():
+    import euskara
+
+    assert importlib.util.find_spec("euskara.observables.frequency") is None
+    for package in (euskara, euskara.observables):
+        for name in ("main_frequency", "frequMet1", "frequMet2"):
+            assert name not in package.__all__
+            assert not hasattr(package, name)
+
+
 def test_evolution_does_not_expose_redundant_split_step_module():
     assert importlib.util.find_spec("euskara.evolution.split_step") is None
 

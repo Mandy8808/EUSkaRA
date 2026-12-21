@@ -98,12 +98,21 @@ Integradores en `integrators/`, independientes de `gravity/`. Consulta
 $\Delta V=(\mathrm{gridlength}/\mathrm{resol})^3$, y retorna total/componentes.
 `Energ` suma cinética, potencial externo, autogravedad e interacción con volumen.
 `Pi` usa derivadas Fourier. [Implementación](../../../euskara/observables/simulation_conserv_quant.py).
-`Ji` no implementado, se rechaza.
 
-Compara cambios relativos si inicial no cero, absolutos si cero. Conservación
-depende de ecuaciones/potencial externo. Con absorción compara masa restante
-más absorbida acumulada con inicial en CSV; restante sola debe disminuir.
-Deriva pequeña no prueba convergencia espacial/temporal.
+| Régimen | $N$ y $N_a$ | Energía $E$ | Momento lineal $P_i$ |
+| --- | --- | --- | --- |
+| Gravedad periódica sin masa externa, sin absorción | Constantes salvo redondeo en los pasos unitarios | Vigilar la deriva del integrador | Se espera conservación por simetría de traslación. Revisar aliasing y resolución. |
+| Gravedad aislada VGF sin masa externa, sin absorción | Mismo balance unitario | Vigilar la deriva y los efectos del dominio finito | Probar la sensibilidad al tamaño de caja y a la frontera. El paso cinético sigue siendo periódico. |
+| Masa central fija, sin absorción | Constantes | Incluir la energía del potencial externo estático | La fuerza externa puede cambiar el momento del campo. |
+| Absorción con cualquier frontera | Comparar $N(t)+N_{\rm abs}(t)$ con $N(0)$ | El campo restante intercambia energía | La capa puede retirar momento. |
+
+La autointeracción local real con acoplamiento constante mantiene la simetría
+de fase. Para $Q(0)\ne0$ registra $(Q(t)-Q(0))/|Q(0)|$. Usa diferencias
+absolutas si el valor inicial es nulo o muy pequeño. En una salida tardía,
+indica el primer instante disponible y usa el mismo origen para la pérdida
+acumulada en `absorption_history.csv`. Una deriva pequeña por sí sola no
+demuestra convergencia. Repite el cálculo variando malla, caja y paso temporal.
+El diagnóstico de momento angular `Ji` sigue pendiente y `Ji=True` se rechaza.
 
 <a id="outputs-and-visualization"></a>
 

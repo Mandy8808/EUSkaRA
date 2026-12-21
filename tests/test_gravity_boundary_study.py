@@ -1,6 +1,7 @@
 """The notebook experiment varies only gravity and absorber activation."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -60,6 +61,8 @@ def test_study_notebooks_with_distinct_cases():
     for path, case in zip(notebooks[:4], study.CASES):
         content = path.read_text()
         if content.startswith('version https://git-lfs.github.com/spec/v1'):
+            if os.environ.get("EUSKARA_REQUIRE_LFS") == "1":
+                pytest.fail(f"Missing Git LFS content for {path}")
             pytest.skip('Notebook contents require Git LFS')
         notebook = json.loads(content)
         cells = [c for c in notebook['cells'] if c['cell_type'] == 'code']

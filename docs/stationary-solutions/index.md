@@ -4,6 +4,8 @@
 
 **English** · [Español](../es/stationary-solutions/index.md)
 
+For radial profiles, see [shooting, fitting and collocation](../workflows/background-fitting.md) with amplitudes, particle numbers or mixed constraints.
+
 Construct radial background profiles, select a solution family and evaluate
 physical quantities before using the profile in a stability or evolution study.
 
@@ -30,12 +32,14 @@ See the [notebook setup](../../notebooks/workflows/README.md) for dependencies.
 ## Implementation
 
 ```mermaid
-flowchart LR
-    S[Radial equations] --> I[Integration and shooting]
-    I --> P[Profile extraction]
-    P -. optional correction .-> F[Fitting]
-    P --> A[Asymptotic extension]
-    P --> Q[Physical quantities]
+flowchart TD
+    A[Amplitudes and brackets] --> S[Shooting]
+    S --> F[Newton fitting]
+    F --> P[Profiles]
+    S -. Seed .-> C[Collocation]
+    I[Initial profiles and constraints] --> C
+    C --> P
+    P --> D[Node and mass checks]
 ```
 
 The diagram shows the roles in profile construction; the exact order and optional
@@ -44,11 +48,15 @@ portable navigation equivalent when a viewer does not support diagram links.
 
 | Routine | Role | Implementation |
 | --- | --- | --- |
-| `system` | Radial differential equations | [Source](../../euskara/backgrounds/systems.py#L7) |
-| `freq_shoot` | Frequency search | [Source](../../euskara/backgrounds/shooting.py#L20) |
+| `system` | Radial differential equations | [Source](../../euskara/backgrounds/systems.py#L6) |
+| `solvers.shooting` | Branch selection | [Source](../../euskara/backgrounds/solvers/shooting.py) |
+| `solvers.fitting` | Sensitivity correction | [Source](../../euskara/backgrounds/solvers/fitting.py) |
+| `solvers.collocation` | Boundary and integral constraints | [Source](../../euskara/backgrounds/solvers/collocation.py) |
+| `BackgroundResult` | Profiles and diagnostics | [Source](../../euskara/backgrounds/solvers/result.py) |
 | `profilesFromSolut` | Extract profile data | [Source](../../euskara/backgrounds/profiles.py#L7) |
-| `fitting` | Boundary correction | [Source](../../euskara/backgrounds/fitting.py#L5) |
-| `extend` | Extend the profile | [Source](../../euskara/backgrounds/asymptotics.py#L65) |
+| `fitting` | Boundary correction | [Source](../../euskara/backgrounds/fitting.py#L6) |
+| `extend` | Extend the profile | [Source](../../euskara/backgrounds/asymptotics.py#L66) |
+| `load_profile` | Physical profiles, conversion and initial data loading | [initial_data.py](../../euskara/backgrounds/initial_data.py) |
 | `massVal` | Radial mass integral | [Source](../../euskara/observables/background_conserv_quant.py#L58) |
 | `energEng` | Energy eigenvalue | [Source](../../euskara/observables/background_conserv_quant.py#L11) |
 
@@ -83,3 +91,6 @@ check correction behaviour; the [scientific workflow tests](../../tests/test_sci
 provide additional small numerical checks.
 Continue to [spectral stability](../spectral-stability/index.md) or use an appropriate
 profile to construct initial data for [temporal evolution](../temporal-evolution/index.md).
+
+
+The [matching example](../../notebooks/backgrounds/05_asymptotic_matching.ipynb) compares numerical and analytic tails, measures particle drift and initializes a 3D field. See the [derivation and checks](../workflows/background-fitting.md).

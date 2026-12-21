@@ -2,17 +2,14 @@
 
 [Current analysis notebooks](../README.md)
 
-- [Original simulation visualization](visualize_simulation_data.ipynb).
-- [Original soliton frequency analysis](soliton_frequency.ipynb).
+- [Simulation visualization](visualize_simulation_data.ipynb) retains its historical imports and saved outputs.
+- [Soliton frequency](soliton_frequency.ipynb) now reads the complex samples
+  stored by `Frequency=True`. It passes their own times to `signal_spectrum`
+  with `complex_phase=True` and compares the signed phase estimate with the
+  scalar reference. Set `EUSKARA_ANALYSIS_OUTPUT` to a matching run.
 
-These files were moved without modifying their bytes, cells or saved outputs.
-They preserve the earlier scalar/Proca examples and frequency workflow. They
-contain old default paths, state-dependent cells and relative documentation links
-from their previous directory. Use the current notebooks for new analyses.
-The repository-root bootstrap still searches parent directories, but historical
-results are not evidence that these notebooks run on every new simulation.
-
-The root/tools `massVal` now integrates density directly. Before executing an
-archived cell that passes an amplitude `sd`, change its local working copy to
-`massVal(rE, np.abs(sd)**2, ...)`. The archive itself retains the original code
-and results. See the [mass migration](../../../docs/migration.md#radial-mass-one-density-contract).
+The [frequency migration](../../../docs/migration.md#frequency-analysis)
+explains the change of convention. The original notebook and outputs remain in
+Git LFS at commit `93e8912`. The migrated notebook records the original SHA-256
+in its metadata. Its optional potential comparison assumes a stationary profile
+and a constant shift. See the [analysis guide](../../../docs/analysis.md).

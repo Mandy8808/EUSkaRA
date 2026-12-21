@@ -19,8 +19,7 @@ Notebooks are organized by workflow stage and model. Start with the small
 | [spectral](spectral/) | Spectral stability of background profiles. |
 
 See the [simulation migration guide](simulations/README.md) for the new typed
-notebooks and their preserved legacy versions. The migrated simulations have
-not yet been executed.
+notebooks and their preserved legacy versions. Reduced-grid runs reached the final times of all ten templates. Production runs remain manual.
 
 ## Suggested starting sequence
 
@@ -42,9 +41,13 @@ not yet been executed.
 ### Initial profiles
 
 - [Index](backgrounds/profile.ipynb).
+- [Shooting](backgrounds/01_shooting_method.ipynb), [Newton fitting](backgrounds/02_fitting_method.ipynb) and [collocation](backgrounds/03_collocation_method.ipynb).
+- [Method comparison and radius sensitivity](backgrounds/04_solver_comparison.ipynb).
+- [Asymptotic matching, numeric profile export and 3D initialization](backgrounds/05_asymptotic_matching.ipynb).
 - [Linear polarization](backgrounds/profile_linear.ipynb).
 - [Radial polarization](backgrounds/profile_radial.ipynb).
 - [Multifrequency](backgrounds/profile_multifrequency.ipynb).
+- [Multifrequency with prescribed masses](backgrounds/profile_multifrequency_N43p5_fraction0p6.ipynb) — step-by-step constrained boundary-value guide with node checks.
 - [Self-interaction](backgrounds/profile_self_interaction.ipynb).
 
 ### Simulations
@@ -62,11 +65,17 @@ not yet been executed.
 
 ### Analysis and stability
 
+- [Postprocessing a Gaussian and checking known modes](workflows/postprocessing.ipynb).
 - [Soliton frequency](analysis/03_frequency_analysis.ipynb).
 - [Simulation visualization](analysis/05_visualization_and_videos.ipynb).
 - [Proca stability](spectral/proca.ipynb).
 - [Radial Proca stability](spectral/proca_radial.ipynb).
 - [Multifrequency stability](spectral/proca_multifrequency.ipynb).
+
+In the three spectral notebooks, select `J_MODE`, `COMPONENT` and optionally
+`MODE_ID` in the [eigenvector example](../docs/spectral-stability/index.md#mode-components-and-eigenvectors).
+The plots show a longitudinal mode, a radial and poloidal mixture, and a
+two-field mode. The full complex column and each radial pair remain available.
 
 Earlier analysis notebooks remain in [legacy](analysis/legacy/README.md) as
 historical examples. Use the current analysis sequence for new work.

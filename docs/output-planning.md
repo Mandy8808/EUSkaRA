@@ -112,9 +112,7 @@ classic files. Ambiguous classic NPZ/HDF5 duplicates are rejected.
 `last=N` or `samples=slice(...)` selects samples before loading their payloads.
 Discovery and reading a plane do not load saved full volumes. Diagnostics return
 named numeric arrays (`mass_total`, `mass_components`, `energy`, `momentum`,
-`frequency_samples`). Classic NPZ diagnostics need the enabled diagnostic names
-from the original metadata and retain their historical pickle encoding; read
-only trusted files. Field arrays do not enable pickle.
+`frequency_samples`). New NPZ diagnostics use numeric records. For legacy object arrays see [migration](migration.md#numeric-diagnostics).
 
 Stored physical times take precedence. For old classic files only, times can be
 reconstructed from snapshot indices and the original `tmax/save_number` calendar;

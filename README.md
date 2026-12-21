@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/euskara-logo.png" width="100%" alt="EUSkaRA">
+  <img src="docs/assets/euskara-logo.png" width="100%" alt="EUSkaRA — Evolution of Ultralight Self-gravitating fields using a k-space and Real-space Algorithm. A 3D density map of six interacting solitons at t = 43 appears on the left. Schematic plots of the potential and density appear on the right.">
 </p>
 
 <p align="center">
   <a href="LICENSE.txt">
-    <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
+    <img src="https://img.shields.io/badge/license-MIT%20AND%20BSD--3--Clause-green" alt="MIT and BSD-3-Clause licenses">
   </a>
   <a href="https://www.python.org">
     <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10 or newer">
@@ -43,12 +43,17 @@ EUSkaRA requires **Python 3.10 or newer**. The Python import name is `euskara`.
 Clone the repository and install the package with:
 
 ```bash
-git clone https://github.com/Mandy8808/EUSkaRA.git
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 python -m pip install .
+python -m euskara.quickstart runs/example
 # development and tests
 python -m pip install -e ".[test]"
 ```
+
+The [quickstart](docs/quickstart.md) saves `runs/example/density.png` using an
+analytic initial field. See [selective downloads](docs/installation.md#notebook-and-reference-data)
+for individual profiles and notebooks.
 
 [`pyFFTW`](https://github.com/pyfftw/pyfftw) is optional (`python -m pip install pyfftw`); NumPy FFTs are the
 fallback. See [installation](docs/installation.md) for details.
@@ -66,10 +71,21 @@ EUSkaRA is organized around three main scientific areas:
 | Area | Description | Documentation |
 |---|---|---|
 | **Stationary solutions** | Construction of radial equilibrium configurations | [Guide](docs/stationary-solutions/index.md) |
-| **Spectral stability** | Linear perturbations and eigenvalue analysis | [Guide](docs/spectral-stability/index.md) |
+| **Spectral stability** | Linear perturbations, [mode components and eigenvectors](docs/spectral-stability/index.md#mode-components-and-eigenvectors) | [Guide](docs/spectral-stability/index.md) |
 | **Temporal evolution** | Nonlinear numerical simulations, diagnostics, and output | [Guide](docs/temporal-evolution/index.md) |
 
+The [postprocessing workflow](notebooks/workflows/postprocessing.ipynb)
+measures probe spectra, tracks mass in the core and surrounding shell, and
+tests growth rates and multifrequency fits against controlled examples.
+
 Each area connects practical notebooks with the underlying theory, numerical methods, and source routines.
+
+Use the [radial solver guide](docs/workflows/background-fitting.md) to construct
+backgrounds by shooting, Newton fitting or collocation. The
+[comparison notebook](notebooks/backgrounds/04_solver_comparison.ipynb) checks
+the same two-component branch at several outer radii.
+The [tail matching example](notebooks/backgrounds/05_asymptotic_matching.ipynb) follows a signed profile
+through asymptotic extension, numeric export and initialization on a 3D grid.
 
 ## Documentation
 
@@ -105,7 +121,7 @@ Scientific background and references are collected in [`references/`](references
 
 If **EUSkaRA** contributes to research that leads to a publication, please acknowledge the authors and cite the associated scientific work.
 
-Citation information is provided in [`CITATION.cff`](CITATION.cff).
+Software authors are G. Diaz-Andrade, A. Diez-Tejedor, J. L. Medina-Garcia and A. A. Roque. See [`CITATION.cff`](CITATION.cff).
 
 ## Acknowledgements
 
@@ -115,9 +131,9 @@ See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for licensing and attribu
 
 ## License
 
-EUSkaRA is distributed under the [MIT License](LICENSE.txt).
-
-Third-party code and derived components retain their corresponding licenses and notices. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Original EUSkaRA code is covered by the [MIT License](LICENSE.txt).
+Portions derived from PyUltraLight retain the [BSD 3-Clause License](THIRD_PARTY_NOTICES.md).
+Both notices ship with the distribution (`MIT AND BSD-3-Clause`).
 
 ## Contact
 

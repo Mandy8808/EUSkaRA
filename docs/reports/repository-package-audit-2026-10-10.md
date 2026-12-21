@@ -53,7 +53,7 @@ Los fallos de una ejecución histórica anterior no siguen presentes en esta CI.
 
 ### R1 — Alta: faltan eventos para el segundo campo en el shooting de tres campos
 
-En [MultFreq_solveG2](../../euskara/backgrounds/solvers.py#L143), los eventos del
+En [MultFreq_solveG2](../../euskara/backgrounds/solvers/__init__.py), los eventos del
 campo y se añaden solo si `numFields == 2`. Con tres campos se añaden los de x y z,
 pero se omiten los de y. El analizador espera dos eventos por cada campo activo.
 

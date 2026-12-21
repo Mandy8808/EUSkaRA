@@ -1,19 +1,20 @@
 # Archived simulation notebooks
 
-These are the ten original simulation notebooks, moved without changing their
-bytes, cells or saved outputs. `manifest.json` records their original paths,
-byte counts and SHA-256 hashes. The scalar/vector/multicomponent layout is kept.
+Use the [current simulation notebooks](../README.md) for new work. Nine archived
+examples retain their historical source and outputs. The
+[multifrequency example](vector/multifrequency.ipynb) has been migrated to
+EUSkaRA and now analyses each active component with the
+[signed spectrum](../../../docs/analysis.md#frequency-probes).
 
-Use the [current simulation notebooks](../README.md) for new work. Archived
-notebooks preserve mixed legacy/typed configuration and earlier analysis code;
-their saved results do not demonstrate that they execute with current defaults.
-Relative links from their former locations may no longer resolve. Repository
-root detection still searches parent directories.
+The migrated example uses `three_frequencies_012.npz` for new runs. The
+original external profile is unavailable. Preserved historical plots and
+videos came from the earlier experiment. The new profile is independent.
+Set `EUSKARA_ANALYSIS_OUTPUT` to read a saved run and skip evolution.
 
-Archive contents are scientific provenance. Do not clear outputs or rewrite
-these notebooks as part of routine formatting or migration.
+`manifest.json` records the byte count and SHA-256 of each file. The
+`original` entry for the migrated notebook points to the original Git LFS
+object at commit `93e8912`. Preserve these records when updating the archive.
 
-The root/tools `massVal` now integrates density directly. Before executing an
-archived cell that passes an amplitude `sd`, change its local working copy to
-`massVal(rE, np.abs(sd)**2, ...)`. The archive itself retains the original code
-and results. See the [mass migration](../../../docs/migration.md#radial-mass-one-density-contract).
+For other historical notebooks, check the package imports, paths and
+[mass convention](../../../docs/migration.md#radial-mass-one-density-contract)
+before running a copy. Pass density `np.abs(sd)**2` to `massVal`.

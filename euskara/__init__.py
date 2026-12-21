@@ -1,11 +1,11 @@
 """Convenience imports for general and advanced scientific workflows.
 
-The root retains existing scientific entry points. Use the owning namespaces
+The root exposes selected scientific entry points. Use the owning namespaces
 and docs/api-policy.md to distinguish general use from specialist interfaces;
 membership in __all__ alone does not establish a Public support level.
 """
 
-__version__ = "1.2.0rc2"
+__version__ = "2.0.0"
 
 # Main evolution routines
 from .evolution.evolve import evolve
@@ -13,7 +13,6 @@ from .evolution.integrators.pkp import PKP
 from .core.grids import RealGrid, KGrid, meshgrid
 from .evolution.potential import Upotential
 from .observables.simulation_conserv_quant import Conserv, Npar, Energ, centpotetE, selfinterCondensateE, selfinterFieldE, kintE, Pi
-from .observables.frequency import main_frequency, frequMet1, frequMet2
 
 # Video visualization
 from .visualization.video_make import Visualization
@@ -54,7 +53,6 @@ __all__ = [
     'RealGrid', 'KGrid', 'meshgrid',
     'Upotential',
     'Conserv', 'Npar', 'Energ', 'centpotetE', 'selfinterCondensateE', 'selfinterFieldE', 'kintE', 'Pi',
-    'main_frequency', 'frequMet1', 'frequMet2',
     
     # Video visualization
     'Visualization',

@@ -54,6 +54,19 @@ para acelerar las transformadas:
 python -m pip install ".[fftw]"
 ```
 
+En macOS con Apple Silicon, algunas instalaciones con pip de Numba y pyFFTW
+cargan dos copias de OpenMP. Si aparece `OMP: Error #15` al iniciar los hilos,
+prueba el siguiente comando en un proceso nuevo. Selecciona la capa
+`workqueue` de Numba solo para esa ejecución. Para Jupyter, establece la
+variable antes de arrancar el kernel. Usa esta opción para una simulación
+a la vez. La capa `workqueue` no admite llamadas paralelas simultáneas desde
+varios hilos de Python. La instalación básica con NumPy también permite
+ejecutar el ejemplo.
+
+```bash
+NUMBA_THREADING_LAYER=workqueue python -m euskara.quickstart runs/example-workqueue
+```
+
 FFmpeg solo se necesita al exportar animaciones. La salida HDF5 utiliza `h5py`,
 instalado con el paquete.
 
@@ -67,13 +80,20 @@ python -c "import euskara; print(euskara.evolve)"
 
 ## Notebooks y datos de referencia
 
-El paquete Python se puede instalar sin descargar datos de investigación.
-Para los notebooks que cargan perfiles de referencia, instala Git LFS y obtén
-las rutas necesarias desde la raíz del repositorio:
+Para omitir los archivos grandes al clonar, usa el siguiente comando. El
+[ejemplo instalado](quickstart.md) funciona sin Git LFS.
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/Mandy8808/EUSkaRA.git
+cd EUSkaRA
+```
+
+Para el ejemplo del solitón basta con descargar un perfil y un notebook.
+Consulta [las sumas de comprobación](../../runs/README.md#checksums) para las campañas históricas.
 
 ```bash
 git lfs install
-git lfs pull --include="profiles/*,notebooks/*" --exclude=""
+git lfs pull --include="profiles/profiles_const_lam_0_n_0_1.npz,notebooks/simulations/scalar/soliton_lambda_0.ipynb" --exclude=""
 python -m pip install -e ".[notebooks]"
 ```
 

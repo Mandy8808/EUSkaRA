@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Manual teórico y matemático\\[0.4em]\large Convenciones, métodos y correspondencia con el código}
 \author{Documentación del repositorio EUSkaRA}
-\date{Edición auditada: 8 de octubre de 2026}
+\date{EUSkaRA 2.0.0, 21 de diciembre de 2026}
 \hypersetup{pdftitle={EUSkaRA: manual teórico y matemático},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -208,16 +208,92 @@ La corrección por sensibilidades de \code{fitting} utiliza
  \qquad A\,\delta\mathbf{c}=-F,\qquad
  \mathbf{c}_{\mathrm{new}}=\mathbf{c}+\delta\mathbf{c}.
 \end{equation}
-Aquí $A=\partial\mathbf{y}_{\mathrm{sel}}(R)/\partial\mathbf{c}$ procede de las
-ecuaciones variacionales. El código resuelve equivalentemente
-$A\mathbf{c}_{\mathrm{new}}=A\mathbf{c}-F$. La máscara \code{active} reduce
-el sistema algebraico para campos estructuralmente nulos, manteniendo el estado
-ODE completo. No es un ajuste estadístico de curvas.
+La matriz $A$ contiene las derivadas del residuo con respecto a los potenciales
+centrales. Para $C$ campos, las sensibilidades y el estado físico suman
+$4C(C+1)$ variables. La máscara \code{active} excluye del sistema lineal los
+campos idénticamente nulos. Se reduce el paso de Newton si aumenta el residuo.
+La integración debe alcanzar $R$ con valores finitos. El agotamiento de
+iteraciones o el estancamiento produce un error explícito.
 
-\code{profilesFromSolut} integra una semilla dada y devuelve nueve objetos:
-energías, masas, radios, cuatro grupos de perfiles, acoplamiento y $\gamma$.
-No realiza shooting ni garantiza éxito hasta el radio solicitado; el consumidor
-debe comprobar el punto final y el número de muestras.
+\subsection{Colocación con restricciones de amplitud y número de partículas}
+El subpaquete \code{backgrounds.solvers} ofrece \code{shooting},
+\code{fitting} y \code{collocation}. El tercer método ajusta simultáneamente
+los perfiles y las energías $E_{B,a}$, con $u_a=E_{B,a}-\phi_B$.
+Se añade una integral por componente ocupada.
+\begin{align}
+ I_a'(r)&=r^{2+2\gamma} f_a^2,\qquad I_a(0)=0,\qquad N_a=4\pi I_a(R),\\
+ f_a'(0)&=\phi_B'(0)=0,\qquad f_a(R)=0,\qquad \phi_B(R)+R\phi_B'(R)=0 .
+\end{align}
+Cada una de las $C$ componentes requiere una restricción adicional,
+$f_a(0)$ o $N_a$. Se obtienen $4C+2$ condiciones para $3C+2$ funciones y
+$C$ energías. Es posible combinar las dos clases de restricciones.
+Para $N=43.5$ y $N_y/N=0.6$ se fijan $N_x=17.4$ y $N_y=26.1$.
+La continuación en fracción mantiene una semilla cercana. En cada etapa
+se comprueban los nodos y se integran de manera independiente los números
+de partículas. Conviene variar $R$ y la tolerancia antes de interpretar el
+resultado.
+
+\code{BackgroundResult} expone perfiles, energías, residuos e historial.
+El disparo comprueba la rama por sus cruces. Newton corrige los residuos
+en el extremo exterior. La función de bajo nivel \code{profilesFromSolut}
+comprueba el éxito de la integración al muestrear una semilla dada.
+
+\subsection{Empalme asintótico y exportación para la evolución}
+Sea $R$ el radio de integración. El cero impuesto en $R$ impide normalizar
+allí una cola exponencial. Escogemos un radio $a<R$ después del último nodo
+y en una región de baja densidad. La ecuación de Poisson da
+$\phi_B\simeq-B/r$, donde $B=\sum_i N_i/(4\pi)$ incluye todos los campos.
+Al despreciar la autointeracción en el exterior queda
+\begin{equation}
+ f_i''+\frac{2(1+\gamma)}r f_i'+\left(E_{B,i}+\frac{B}{r}\right)f_i\simeq0.
+\end{equation}
+Al sustituir $r^{p_i}\ee^{-k_i r}$ y anular los términos de orden
+$1$ y $1/r$ se obtiene la cola ligada, normalizada con su signo en $a$,
+\begin{equation}
+ k_i=\sqrt{-E_{B,i}},\qquad p_i=\frac{B}{2k_i}-1-\gamma,\qquad
+ L_i(r)=f_i(a)\ee^{-k_i(r-a)}(r/a)^{p_i}.
+\end{equation}
+Esta forma es el término dominante. A radio finito, $z=2k_i r$ y
+$f_i=\ee^{-k_i r}u(z)$ dan $zu''+(2+2\gamma-z)u'+p_i u=0$.
+La rama decreciente usa la función de Tricomi $U$,
+\begin{equation}
+ T_i(r)= f_i(a)\ee^{-k_i(r-a)}
+ \frac{U(-p_i,2+2\gamma,2k_i r)}{U(-p_i,2+2\gamma,2k_i a)},\qquad
+ \partial_z U(-p,b,z)=pU(1-p,b+1,z).
+\end{equation}
+Para $a\leq r\leq b$ tomamos $b$ próximo a $(a+R)/2$ en la malla
+y usamos $s=(r-a)/(b-a)$, $w=s^2(3-2s)$. El perfil y su derivada son
+\begin{align}
+ F_i&=(1-w)f_i+wT_i,\\
+ F_i'&=(1-w)f_i'+wT_i'+w'(T_i-f_i).
+\end{align}
+Como $w'(a)=w'(b)=0$, la unión conserva la continuidad del campo y
+su primera derivada. Se aplica el mismo peso al potencial y a $-B/r$.
+Por debajo de $a$ se conserva la solución numérica y por encima de $b$ se
+usa la cola. El método local alternativo, para $\gamma=0$ y sin la
+corrección gravitatoria, estima
+$k=\log|r_1 f_1/(r_2 f_2)|/(r_2-r_1)$. La división por el paso radial
+permite comparar mallas distintas.
+
+\textbf{Ejemplo.} Con $f(0)=(0.145,0.23)$, nodos $(0,1)$, $R=60$ y
+radio final $140$, el empalme entre $43.2$ y $51.6$ cambia
+$N_y\simeq35.097824$ en unas $+3\times10^{-12}$ unidades.
+El punto inicial por defecto es $0.72R$. Para cada componente ocupada se
+exige una pendiente logarítmica compatible con la cola dentro de $0.1k_i$
+y un cambio relativo de $N_i$ inferior o igual a $10^{-6}$ por defecto.
+Estas pruebas miden el efecto del empalme. Para estudiar la convergencia
+del fondo hay que variar también $R$ y la tolerancia del cálculo.
+
+Una solución hasta $R=90$ da $f_y(60)\simeq-1.59231\times10^{-9}$.
+En ese punto, el error relativo frente a esta referencia es de un $7.5\%$
+con $L_y$ y unas tres partes por millón con $T_y$. La integral de masa
+por sí sola es poco sensible a estas diferencias.
+
+\code{result.export_profile} convierte $r^\gamma F_i$ a unidades de
+evolución. El lector \code{load_profile} reconoce las unidades de los
+archivos numéricos. El ejemplo
+\source{notebooks/backgrounds/05_asymptotic_matching.ipynb}{05_asymptotic_matching.ipynb}
+muestra las dos colas y la inicialización de la malla tridimensional.
 
 \subsection{Masa y frecuencia del fondo}
 \begin{align}
@@ -350,19 +426,82 @@ Para cada columna $v_j$, se calculan
  r_{j,\mathrm{rel}}=r_j/\|v_j\|_2,\qquad
  r_{j,\mathrm{esc}}=r_j/(\|v_j\|_2\|M\|_2).
 \end{equation}
-Autovectores y residuos se ordenan con el primer retorno
-\code{LambdaSorted}; el segundo retorno conserva el orden original.
-\code{classify_modes} utiliza residuos absolutos alineados y tolerancias
-explícitas. Un modo puede oscilar y crecer a la vez. \code{LamJval(real=True)}
-filtra por parte real exactamente distinta de cero; no aplica un umbral ni
-extrae simplemente partes reales. Para clasificación completa se usa
-\code{real=False}.
+Los autovectores y residuos siguen el orden de \code{LambdaSorted}. El segundo
+retorno conserva el orden original. Con \code{real=False}, \code{classify_modes}
+permite detectar crecimiento y oscilación simultáneos. En cambio,
+\code{LamJval(real=True)} selecciona autovalores con partes reales
+distintas de cero sin aplicar una tolerancia.
 
-Un residuo pequeño valida el problema matricial, no el límite continuo.
-Para interpretar estabilidad hay que variar $N$, $R$, precisión del fondo y
-emparejar modos entre cálculos. Los autovectores son sectores radiales, no
-campos tridimensionales listos para insertarse en el integrador.
+Un residuo pequeño comprueba el problema discreto. Para evaluar la convergencia
+hay que variar $N$, $R$ y la precisión del fondo.
 
+\clearpage
+\subsection{Componentes y reconstrucción de un modo}
+La base depende de la polarización del fondo. Para campos cartesianos, $J$
+etiqueta el armónico orbital de cada componente. En un fondo radial, $J$
+representa el momento angular total. Las ecuaciones (20), (27), (32) y (C11)
+de \href{https://arxiv.org/abs/2512.04376}{arXiv:2512.04376} fijan las
+convenciones del siguiente cálculo.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Fondo & Interpretación de los tres bloques \\\midrule
+Lineal & $x$ longitudinal respecto al fondo, $y,z$ transversales \\
+Circular & $x,y$ en el plano de polarización, $z$ normal al plano \\
+Radial & Radial y poloidal acopladas, toroidal desacoplada para $J\geq1$ \\
+Multifrecuencia & $x,y,z$ en la base de las frecuencias del fondo \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Para $J=0$ radial solo existe el armónico radial. Los otros dos bloques
+numéricos se marcan como auxiliares. En multifrecuencia, una componente
+desocupada puede admitir perturbaciones. En el ejemplo con $\sigma_z=u_z=0$
+y acoplamientos nulos, el bloque $z$ para $J=0$ da $|\Lambda_n|=(n\pi/R)^2$.
+El resultado depende del dominio y del potencial efectivo utilizado.
+
+Cada columna del problema discreto concatena tres pares $v_c$. Para
+$j=1,\ldots,N-1$, la contribución relativa de la componente $c$ es
+\begin{equation}
+ v_c=\bigl((r_j A_c(r_j))_j,(r_j B_c(r_j))_j\bigr),\qquad
+ I_c=\int_0^R \bigl(|rA_c|^2+|rB_c|^2\bigr)\dd r,\qquad
+ w_c=\frac{I_c}{\sum_d I_d}.
+\end{equation}
+
+La función \code{mode_report} aproxima las integrales mediante trapecios
+en la malla radial con valores nulos en los extremos. Por defecto etiqueta
+las componentes necesarias para reunir el 99,9\% del peso.
+Los pesos miden la composición del autovector. Pueden variar al cambiar de
+base en un subespacio degenerado y no representan fracciones de partículas.
+
+La función \code{extract_mode} recupera la columna original y divide cada
+bloque por los radios interiores para obtener $A_c,B_c$. Para una función
+angular real, el coeficiente radial de la perturbación es
+\begin{equation}
+ \delta\sigma_c(t,r)=(A_c+B_c)\ee^{\Lambda t}
+             +(A_c-B_c)^*\ee^{\Lambda^* t}.
+\end{equation}
+
+La fase y la normalización del autovector son arbitrarias. En el ejemplo
+radial $n=1$, $J=1$, $N=96$, $R=100$, un modo con
+$\Lambda\simeq0{,}01528-0{,}27569\ii$ combina un 40,02\% radial
+y un 59,98\% poloidal. Construir una perturbación tridimensional exige
+también fijar el armónico angular y la amplitud.
+
+\textbf{Comparación entre mallas.} Para el mismo fondo y $J$,
+\code{compare_mode_reports} separa los sectores y los modos cercanos a cero
+tras filtrar por residuo. En cada grupo, \code{match_eigenvalues} busca una
+asignación uno a uno $p$ que minimice la suma de las distancias $d_i$.
+Fuera de la banda cercana a cero se compara
+\begin{equation}
+ d_i=|\Lambda^{\rm new}_{p(i)}-\Lambda^{\rm old}_i|,\qquad
+ \epsilon=\max_i\frac{d_i}{|\Lambda^{\rm new}_{p(i)}|}.
+\end{equation}
+Dentro de esa banda se usa el cambio absoluto. Si cambia el número de modos
+en la banda, se revisan los cruces del umbral antes de interpretar el resto.
+
+\clearpage
 \section{Integración temporal, gravedad y absorción}
 \subsection{Kick--drift--kick}
 Sea $V=\phi+\lambda_E\rho/2$ y $h$ el paso fijo. La secuencia conservativa es
@@ -436,6 +575,27 @@ El registro de absorción compara norma restante y norma retirada acumulada
 con la norma inicial. No promete conservación de energía o momento del campo
 restante. Absorción y frontera gravitatoria son opciones independientes.
 
+\subsection{Conservación y alcance de los modelos}
+Sin absorción, los subpasos unitarios conservan $N_a$ salvo redondeo.
+Para un potencial estático se comprueba la deriva de $E$ incluyendo su
+contribución externa. Sin fuerza externa, la simetría de traslación implica
+conservación de $P_i$ en el continuo. Deben comprobarse los efectos de
+frontera, la discretización y el aliasing. Una masa central fija puede
+intercambiar momento con el campo. Con absorción se controla
+$N+N_{\mathrm{abs}}$ y pueden variar $E$ y $P_i$ del campo restante.
+El diagnóstico de momento angular \code{Ji} está pendiente.
+
+El inicializador \code{ell_boson} combina perfiles suministrados con los
+$2\ell+1$ armónicos $Y_{\ell m}$. Esta inicialización tridimensional no
+implica disponer de fondos y operadores lineales para $\ell$ arbitrario.
+El índice $J$ selecciona perturbaciones de una rama implementada.
+
+\paragraph{Comprobación reproducible.}
+El comando \source{euskara/quickstart.py}{python -m euskara.quickstart runs/example} evoluciona
+$\psi(0)=\exp(-r^2/2)$ en una malla $25^3$ de lado 12. Comprueba el corte
+inicial de densidad, la norma $N(0)\simeq\pi^{3/2}$ y compara los cortes
+en $t=0$ y $t=0.5$ en \code{density.png}.
+
 \section{Correspondencia entre ecuaciones y funciones}
 Los enlaces apuntan a la rama principal del repositorio; para un experimento
 reproducible se conserva también su revisión y configuración en la metadata.
@@ -447,11 +607,14 @@ Operación matemática & Implementación\\\midrule\endhead
 Ecuaciones radiales y regularidad &
 \source{euskara/backgrounds/systems.py}{system, systemMultifrequency}\\
 Shooting y eventos &
-\source{euskara/backgrounds/solvers.py}{MultFreq_solveG2};
-\source{euskara/backgrounds/shooting.py}{identify, freq_shoot}\\
+\source{euskara/backgrounds/solvers/__init__.py}{MultFreq_solveG2};
+\source{euskara/backgrounds/solvers/shooting.py}{shooting}\\
 Sensibilidades y corrección &
 \source{euskara/backgrounds/systems.py}{systemMultFreqTot};
-\source{euskara/backgrounds/fitting.py}{fitting, algebSyst}\\
+\source{euskara/backgrounds/solvers/fitting.py}{fitting}\\
+Colocación y resultados &
+\source{euskara/backgrounds/solvers/collocation.py}{collocation};
+\source{euskara/backgrounds/solvers/result.py}{BackgroundResult}\\
 Muestreo y masa radial &
 \source{euskara/backgrounds/profiles.py}{profilesFromSolut};
 \source{euskara/observables/background_conserv_quant.py}{massVal, energEng}\\
@@ -464,7 +627,9 @@ Bloques de polarización &
 \source{euskara/spectral/blocks.py}{linBlock, circBlock, radBlock, multBlock}\\
 Autovalores y clasificación &
 \source{euskara/spectral/eigensolver.py}{spectrum, LamJval};
-\source{euskara/spectral/analysis.py}{classify_modes}\\
+\source{euskara/spectral/analysis.py}{classify_modes, match_eigenvalues}\\
+Componentes y convergencia &
+\source{euskara/spectral/modes.py}{mode_report, extract_mode, compare_mode_reports}\\
 Composición de campos iniciales &
 \source{euskara/models/models.py}{Models};
 \source{euskara/models/registry.py}{ModelDefinition, MODEL_DEFINITIONS}\\
@@ -482,6 +647,9 @@ Subpaso disipativo &
 Coordinación y lectura de resultados &
 \source{euskara/evolution/evolve.py}{evolve};
 \source{euskara/io/selected_output.py}{read_output}\\
+Espectros de sondas &
+\source{euskara/observables/analysis.py}{signal_spectrum},
+\source{euskara/observables/postprocessing.py}{probe_spectra}\\
 \bottomrule
 \end{longtable}
 
@@ -497,6 +665,39 @@ convención radial; la rutina la evalúa incluso si el perfil suministrado no
 es un equilibrio. No sustituye calcular directamente el funcional gravitatorio
 de un estado arbitrario. Además, $T_B$ usa derivadas discretas e interpolación;
 su error debe evaluarse al variar la resolución radial.
+
+\subsection{Frecuencias de las sondas y límite de Nyquist}
+Al activar \code{Frequency=True}, cada componente se muestrea en una posición
+fija elegida a partir de su máximo inicial de densidad. Para analizar una
+componente con \code{signal_spectrum}, usa al menos ocho tiempos uniformes.
+Sea $\Delta t$ el intervalo entre muestras guardadas y $N_t$ el número de
+muestras en la ventana elegida. El paso interno del integrador puede ser
+mucho menor que $\Delta t$.
+
+Para una densidad real, se resta la media y se aplica la ventana de Hann.
+La separación entre frecuencias angulares, el límite de Nyquist y los
+valores que se devuelven son
+\begin{equation}
+ \Delta\omega=\frac{2\pi}{N_t\Delta t},\qquad
+ \omega_{\mathrm{Ny}}=\frac{\pi}{\Delta t},\qquad
+ \omega_k=k\Delta\omega,\quad k=1,\ldots,\lfloor N_t/2\rfloor .
+\end{equation}
+
+Cuando $N_t$ es par, la última frecuencia coincide con
+$\omega_{\mathrm{Ny}}$ y se incluye una sola vez. Cuando es impar, queda
+en $\omega_{\mathrm{Ny}}-\Delta\omega/2$. La potencia corresponde al
+módulo al cuadrado de la transformada discreta sin duplicar los términos
+interiores. Para $\rho_j=2+(-1)^j$, $N_t=64$ y $\Delta t=1$, el máximo
+está en $\omega=\pi$. Una densidad constante carece de pico oscilatorio.
+
+Para el campo complejo $\psi=A\ee^{-\ii Et}$ se usa
+\code{complex_phase=True}. Se conserva el espectro con signo y, si la
+amplitud lo permite, se estima $E$ a partir de la pendiente negativa de la fase
+desenvuelta. En el límite de Nyquist, $\ee^{\ii\pi j}=\ee^{-\ii\pi j}$.
+Por tanto, el signo no puede determinarse en ese punto. Si el máximo
+está cerca del límite, conviene repetir la medida guardando muestras con
+mayor frecuencia. Alargar la ventana afina la separación entre frecuencias
+sin modificar el límite de Nyquist.
 
 \clearpage
 \section{Validación y límites prácticos}

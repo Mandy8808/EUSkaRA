@@ -1,16 +1,43 @@
 """Small I/O and plotting helpers; physical models remain in the notebooks."""
 
+import hashlib
+import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from euskara import massVal
+from euskara.backgrounds import load_profile
 from euskara.io import available_outputs, read_output, read_run_parameters
 
 
-def load_reference(path):
-    """Load a trusted local profile, closing NPZ archives after materialization."""
+def find_j0_mode(profile_path, spectral_root):
+    """Match the most recent validated J=0 mode to the exact input profile."""
+    digest = hashlib.sha256(Path(profile_path).read_bytes()).hexdigest()
+    for path in sorted(Path(spectral_root).glob("*/summary.json"), reverse=True):
+        info = json.loads(path.read_text())
+        if (info.get("profile_sha256") == digest and info.get("passed_checks") is True
+                and info.get("J") == 0 and (path.parent/"growing_mode_J0.npz").is_file()):
+            return path.parent
+    raise FileNotFoundError(
+        "Run the J=0 spectral notebook for this profile first. No matching verified mode found."
+    )
+
+
+def prepare_field(path, reference, index, dr, cutoff):
+    """Load one scalar radial table with the density normalization of the simulation."""
+    profile = load_profile(path, index=index, trusted=(path == reference))
+    if len(profile.betas) != 1:
+        raise ValueError('Select a single-field profile')
+    mass = massVal(profile.r, np.abs(profile.profiles[0])**2, gamma=0,
+                   fac=4*np.pi, kind='quadratic', fill_value='extrapolate')
+    return profile.sample(dr, cutoff)[0], profile.betas[0], mass, profile.coupling
+
+
+def load_reference(path, *, trusted=False):
+    """Open numeric profiles by default and opt in only for verified legacy objects."""
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(
@@ -21,14 +48,14 @@ def load_reference(path):
         if source.read(43).startswith(b"version https://git-lfs.github.com/spec/v1"):
             raise ValueError(f"{path} is a Git LFS pointer; fetch its content first")
     # Historical reference archives contain Python objects. Use trusted files only.
-    result = np.load(path, allow_pickle=True)
+    result = np.load(path, allow_pickle=trusted is True)
     if isinstance(result, np.lib.npyio.NpzFile):
         with result:
             return {name: result[name] for name in result.files}
     return result
 
 
-def load_diagnostics(address):
+def load_diagnostics(address, *, trusted=False):
     """Read small diagnostic streams, each with its own saved physical times."""
     address = Path(address)
     parameters = read_run_parameters(address)
@@ -40,7 +67,7 @@ def load_diagnostics(address):
         stream = f"save_energies_{name}"
         if stream not in available:
             continue
-        saved = read_output(address, stream)
+        saved = read_output(address, stream, trusted=trusted)
         if not len(saved["snapshot_index"]):
             continue
         times = np.asarray(saved["time"])

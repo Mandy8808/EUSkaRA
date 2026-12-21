@@ -57,4 +57,12 @@ Los autovalores describen modos lineales de un fondo construido previamente.
 Valida el fondo antes de interpretar estabilidad. El cálculo espectral no
 sustituye al solver radial ni ajusta sus datos. Con `exp(lambda*t)`, crecimiento
 y oscilación son independientes. Consulta [clasificación](../spectral-stability/index.md#shared-mode-classification)
-para umbrales, máscaras superpuestas y convergencia.
+para los umbrales y las máscaras superpuestas. Al variar la resolución o el
+dominio, [empareja los autovalores](../spectral-stability/index.md#matching-eigenvalues-across-runs)
+dentro de cada sector angular antes de estimar el cambio relativo.
+
+Para interpretar una mezcla radial y poloidal, consulta la
+[extracción de autovectores](../spectral-stability/index.md#mode-components-and-eigenvectors)
+y la [comparación de resoluciones](../spectral-stability/index.md#comparing-mode-reports).
+El [manual](../../../references/EUSkaRA_manual.pdf) detalla la normalización
+de los pares radiales y la reconstrucción temporal.

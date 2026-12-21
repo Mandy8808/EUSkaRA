@@ -24,8 +24,13 @@
     "bytes": 49879240
   },
   "vector/multifrequency.ipynb": {
-    "sha256": "522cd3293f0ad563ba5b5bbd5202c8af6e74145aedd58dfdd2af8ef8b6f69903",
-    "bytes": 74270641
+    "sha256": "1bac897d9f69db3b937b0a3320b8ca9536e04059b5cc68371487fd10891e4827",
+    "bytes": 74191964,
+    "original": {
+      "sha256": "522cd3293f0ad563ba5b5bbd5202c8af6e74145aedd58dfdd2af8ef8b6f69903",
+      "bytes": 74270641,
+      "revision": "93e8912faf37417a553867a349b47f238106ff7f"
+    }
   },
   "vector/proca_circular.ipynb": {
     "sha256": "1c0f6cc9f655dd9bc85deadd371b344fb754dc7c210be4a97ea471d94b63e684",

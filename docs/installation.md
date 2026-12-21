@@ -51,6 +51,18 @@ acceleration:
 python -m pip install ".[fftw]"
 ```
 
+On Apple Silicon, some macOS pip installations of Numba and pyFFTW load two
+copies of OpenMP. If thread initialization reports `OMP: Error #15`, try the
+following command in a fresh process. It selects Numba's `workqueue` layer
+for this invocation only. For Jupyter, set the variable before starting the
+kernel. Use it for one simulation at a time. The `workqueue` layer does not
+support simultaneous parallel calls from multiple Python threads. The base
+NumPy installation also runs the example.
+
+```bash
+NUMBA_THREADING_LAYER=workqueue python -m euskara.quickstart runs/example-workqueue
+```
+
 FFmpeg is only needed when exporting animations. HDF5 output uses the
 `h5py` dependency installed with the package.
 
@@ -62,13 +74,20 @@ python -c "import euskara; print(euskara.evolve)"
 
 ## Notebook and reference data
 
-The Python package can be installed without downloading research data. To use
-repository notebooks that load reference profiles, install Git LFS and fetch
-the required paths from the repository root:
+Skip large files during checkout with this command. The
+[installed example](quickstart.md) runs without Git LFS.
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/Mandy8808/EUSkaRA.git
+cd EUSkaRA
+```
+
+The soliton example needs only one profile and notebook. For historical
+campaigns see the [verification instructions](../runs/README.md#checksums).
 
 ```bash
 git lfs install
-git lfs pull --include="profiles/*,notebooks/*" --exclude=""
+git lfs pull --include="profiles/profiles_const_lam_0_n_0_1.npz,notebooks/simulations/scalar/soliton_lambda_0.ipynb" --exclude=""
 python -m pip install -e ".[notebooks]"
 ```
 

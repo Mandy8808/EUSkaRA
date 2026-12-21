@@ -1,8 +1,10 @@
 """Analytical and stored-stream checks for generic analysis (no evolution)."""
 import json
+from pathlib import Path
+
 import numpy as np
 import pytest
-from euskara.io.analysis import discover_runs, mass_history, iter_output
+from euskara.io.analysis import discover_runs, select_run, mass_history, iter_output
 from euskara.observables.analysis import signal_spectrum, radial_history
 from euskara.io import OutputConfig, SaveRule
 from euskara.io.selected_output import OutputSchedule
@@ -24,11 +26,87 @@ def make_run(path, fmt='hdf5', absorption=False):
     (path/'run_metadata.json').write_text(json.dumps(dict(evolution=dict(gridlength=16.,resol=16,tmax=15.,absorber_enabled=absorption))))
 
 
+@pytest.fixture
+def run_inventory(tmp_path):
+    for i, name in enumerate(("first", "last"), 1):
+        run = tmp_path / "runs" / name
+        run.mkdir(parents=True)
+        (run / "run_metadata.json").write_text(json.dumps({
+            "field_components": i, "evolution": {"resol": 16*i, "gridlength": 12, "tmax": 8},
+        }))
+        # A metadata-only selection must not open the field archive.
+        (run / "end_save_line_rho.npz").touch()
+    return discover_runs(tmp_path / "runs")
+
+
+def test_select_run_uses_displayed_order_and_explicit_choice(tmp_path, run_inventory, monkeypatch):
+    monkeypatch.setenv("EUSKARA_ANALYSIS_OUTPUT", "runs/first")
+    selected = tmp_path / "runs" / "last"
+    run, settings, streams = select_run(tmp_path, run_inventory[::-1], index=0)
+    assert run == selected
+    assert settings == {"resol": 32, "gridlength": 12, "tmax": 8, "field_components": 2}
+    assert "line_x_rho" in streams
+    assert select_run(tmp_path, [], path="runs/last")[0] == selected
+    assert select_run(tmp_path / "other", [], path=selected)[0] == selected
+    assert select_run(tmp_path, [])[0] == tmp_path / "runs" / "first"
+
+
+@pytest.mark.parametrize("index", [-1, 2, 0.5, True, "1"])
+def test_select_run_rejects_bad_indices_even_with_env(tmp_path, run_inventory, monkeypatch, index):
+    monkeypatch.setenv("EUSKARA_ANALYSIS_OUTPUT", "runs/first")
+    with pytest.raises(ValueError, match="RUN_INDEX"):
+        select_run(tmp_path, run_inventory, index=index)
+
+
+def test_select_run_stops_before_writing(tmp_path, run_inventory, monkeypatch):
+    monkeypatch.delenv("EUSKARA_ANALYSIS_OUTPUT", raising=False)
+    with pytest.raises(ValueError, match="RUN_PATH"):
+        select_run(tmp_path, run_inventory)
+    with pytest.raises(ValueError, match="not both"):
+        select_run(tmp_path, run_inventory, index=0, path="runs/last")
+    with pytest.raises(ValueError, match="Empty inventory"):
+        select_run(tmp_path, [], index=0)
+    with pytest.raises(FileNotFoundError):
+        select_run(tmp_path, [], path="missing")
+    with pytest.raises(ValueError, match="No saved outputs"):
+        select_run(tmp_path, [], path="runs")
+    assert not (tmp_path / "runs" / "analysis").exists()
+
+
+@pytest.mark.parametrize("number", range(1, 6))
+def test_analysis_notebook_selects_requested_run(tmp_path, run_inventory, monkeypatch, number):
+    folder = Path(__file__).resolve().parents[1] / "notebooks" / "analysis"
+    notebook, = folder.glob(f"{number:02d}_*.ipynb")
+    cells = json.loads(notebook.read_text())["cells"]
+    source, = ("".join(c["source"]) for c in cells
+               if c["cell_type"] == "code" and "RUN_PATH =" in "".join(c["source"]))
+    scope = dict(ROOT=tmp_path, inventory=run_inventory, select_run=select_run)
+    monkeypatch.setenv("EUSKARA_ANALYSIS_OUTPUT", "runs/last")
+    exec(source, scope)
+    assert scope["RUN"] == tmp_path / "runs" / "last"
+    exec(source.replace("RUN_INDEX = None", "RUN_INDEX = 0"), scope)
+    assert scope["RUN"] == tmp_path / "runs" / "first"
+    exec(source.replace('RUN_PATH = ""', 'RUN_PATH = "runs/first"'), scope)
+    assert scope["RUN"] == tmp_path / "runs" / "first"
+    monkeypatch.delenv("EUSKARA_ANALYSIS_OUTPUT")
+    with pytest.raises(ValueError, match="RUN_PATH"):
+        exec(source, scope)
+    assert scope["RUN"] is None and scope["OUT"] is None
+
+
+@pytest.mark.parametrize("energy", [-0.4, 0.4])
+def test_signed_complex_frequency(energy):
+    # Ten complete cycles avoid rounding the FFT peak to a neighbouring bin.
+    t = np.arange(1024) * (2 * np.pi * 10 / (abs(energy) * 1024))
+    wave = np.exp(1j * (0.32 - energy * t))
+    result = signal_spectrum(t, wave, complex_phase=True)
+    assert result["phase_omega"] == pytest.approx(energy)
+    assert result["peak_omega"] == pytest.approx(energy)
+    assert signal_spectrum(t, abs(wave)**2)["peak_omega"] is None
+
+
 def test_frequency_sign_and_sampling():
     t=np.arange(128)*.1;omega=2*np.pi*8/(128*.1)
-    result=signal_spectrum(t,np.exp(-1j*omega*t),complex_phase=True)
-    assert result['phase_omega']==pytest.approx(omega)
-    assert result['peak_omega']==pytest.approx(omega)
     density=signal_spectrum(t,2+np.cos(omega*t))
     assert density['peak_omega']==pytest.approx(omega)
     assert signal_spectrum(t,np.ones_like(t))['peak_omega'] is None
@@ -36,6 +114,43 @@ def test_frequency_sign_and_sampling():
         signal_spectrum(t+np.linspace(0,1,len(t))**2,np.ones_like(t))
     y=np.exp(-1j*omega*t);y[12]=0
     assert signal_spectrum(t,y,complex_phase=True)['phase_omega'] is None
+
+
+@pytest.mark.parametrize("n,dt", [(8, 1.), (64, .125), (100, .3)])
+def test_real_nyquist_is_a_single_positive_endpoint(n, dt):
+    k = np.arange(n)
+    result = signal_spectrum(7. + dt*k, 2. + (-1.)**k)
+    assert result["peak_omega"] == pytest.approx(np.pi/dt)
+    assert result["omega"][-1] == pytest.approx(result["nyquist"])
+    assert np.count_nonzero(np.isclose(result["omega"], np.pi/dt)) == 1
+    assert result["power"][-1] == pytest.approx(np.hanning(n).sum()**2)
+
+
+@pytest.mark.parametrize("n", [63, 64])
+@pytest.mark.parametrize("complex_input", [False, True])
+def test_density_bins_match_the_full_fft_without_dc_or_power_rescaling(n, complex_input):
+    rng = np.random.default_rng(42)
+    y = rng.normal(size=n)
+    if complex_input:
+        y = y + 1j*rng.normal(size=n)
+    result = signal_spectrum(np.arange(n)*.25, y)
+    expected = np.fft.fft((y - y.mean()) * np.hanning(n))[1:n//2 + 1]
+    np.testing.assert_allclose(result["power"], abs(expected)**2, atol=1e-12)
+    np.testing.assert_allclose(result["omega"], result["bin_width"] * np.arange(1, n//2 + 1))
+    if n % 2:
+        assert result["omega"][-1] == pytest.approx(result["nyquist"] - result["bin_width"]/2)
+
+
+@pytest.mark.parametrize("k", [-31, 31, 32])
+def test_complex_spectrum_keeps_signed_bins_near_nyquist(k):
+    t = np.arange(64) * .25
+    omega = 2*np.pi*k / (64*.25)
+    result = signal_spectrum(t, np.exp(-1j*omega*t), complex_phase=True)
+    assert result["peak_omega"] == pytest.approx(omega)
+    assert len(result["omega"]) == 64
+    assert np.all(np.diff(result["omega"]) > 0)
+    if abs(k) < 32:  # Exactly at Nyquist the phase increments have ambiguous sign.
+        assert result["phase_omega"] == pytest.approx(omega)
 
 
 @pytest.mark.parametrize('fmt',['npz','hdf5'])

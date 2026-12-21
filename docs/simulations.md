@@ -134,8 +134,7 @@ for counter, quantities in snapshots.items():
 The reader returns a dictionary in numerical snapshot order; each value is a
 quantity dictionary containing numeric scalars or arrays. It checks the schema
 version and does not read legacy unlabelled diagnostic datasets. Standard HDF5
-field and grid datasets remain readable with `h5py` as before. NPZ output and
-`Conserv`'s positional return format are unchanged.
+field and grid datasets remain readable with `h5py` as before. The positional return of `Conserv` is unchanged. New NPZ diagnostics use numeric records. For legacy object arrays see [migration](migration.md#numeric-diagnostics).
 
 For direct storage calls, provide names in the exact order of the `Conserv`
 output, for example:
@@ -282,3 +281,16 @@ the simulation itself.
 See [output planning](output-planning.md) for `estimate_resources`, configurable
 output/RAM budgets, protection of existing results, and a common reader for
 classic/selective NPZ and HDF5 output.
+
+## Ell-boson scope
+
+`ell_boson` initializes a 3D multiplet for nonnegative integer $\ell$,
+with $2\ell+1$ components and $m=-\ell,\ldots,\ell$. Supply the radial
+profiles. The initializer evaluates $Y_{\ell m}$ on the grid. For example,
+$\ell=2$ requires five components. This specifies initial data only.
+
+The [background solvers](backgrounds.md) implement particular radial branches.
+The regularity exponent $\gamma$ does not automatically select an arbitrary
+$\ell$ background. In [linear stability](spectral-stability/index.md), $J$
+labels a perturbation sector of a supported background. Varying $J$ does
+not construct the linearized operator for a general $\ell$ multiplet.

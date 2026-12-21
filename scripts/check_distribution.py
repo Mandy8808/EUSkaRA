@@ -35,12 +35,16 @@ def main():
     if len({wheel_metadata['Version'], source_metadata['Version'], runtime_version,
             citation_version}) != 1:
         raise ValueError('Archive, runtime and citation versions disagree')
+    for metadata in (wheel_metadata, source_metadata):
+        if metadata["License-Expression"] != "MIT AND BSD-3-Clause":
+            raise ValueError("Unexpected distribution license expression")
     for key in ('Requires-Python', 'Requires-Dist'):
         if sorted(wheel_metadata.get_all(key, [])) != sorted(source_metadata.get_all(key, [])):
             raise ValueError(f'Wheel and source metadata disagree: {key}')
     for names in (wheel_names, source_names):
         for required in ("LICENSE.txt", "THIRD_PARTY_NOTICES.md", "euskara/__init__.py",
-                         "euskara/evolution/gravity/vgf.py"):
+                         "euskara/quickstart.py", "euskara/observables/postprocessing.py",
+                         "euskara/spectral/modes.py", "euskara/evolution/gravity/vgf.py"):
             if not any(name.endswith("/" + required) or name == required for name in names):
                 raise ValueError(f"Missing archive member: {required}")
         if any(name.endswith((".ipynb", ".npz", ".hdf5", ".mp4")) for name in names):

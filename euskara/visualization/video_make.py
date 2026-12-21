@@ -28,13 +28,17 @@ class Visualization:
 
     # Data loading
     #########################################################################
-    def loadData(self, address=None):
-        """Load the data from the self.address (default) or from a specify address (default None)"""
+    def loadData(self, address=None, *, trusted=False):
+        """Open numeric NPY/NPZ data. Use trusted=True only for verified legacy objects.
+
+        Pickle can execute code. NPZ members are decoded on access, so use a
+        context manager and keep this option off for unfamiliar files.
+        """
 
         file_path = address if address else self.address
         if not file_path: raise ValueError("No valid address provided.")
         if not os.path.exists(file_path): raise FileNotFoundError(f"File '{file_path}' does not exist.")
-        return np.load(file_path, allow_pickle=True)
+        return np.load(file_path, allow_pickle=trusted is True)
 
     def extDataSave(self, nameL, nameS=None, coord=('x', 'y', 'z'), namegrid='end_grid.npz',
                     format='.npz', address=None):

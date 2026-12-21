@@ -2,8 +2,7 @@
 
 The ten current notebooks use `EvolutionConfig`, `OutputConfig` and
 `DiagnosticsConfig`, explicit output rules, saved physical times and a common
-analysis helper. **They have not been executed after migration.** Syntax and
-structure checks do not establish successful execution or scientific convergence.
+analysis helper. Their evolution calls have been tested through the configured final times on reduced grids. See [validation status](#validation-status).
 
 ## Catalogue
 
@@ -17,13 +16,26 @@ structure checks do not establish successful execution or scientific convergence
 | Circular Proca | [Circular](vector/proca_circular.ipynb) | Constant-polarization radial archive |
 | Radial Proca | [Radial](vector/proca_radial.ipynb) | Radial-polarization archive |
 | Radial/linear collision | [Collision](vector/collision_proca_radial_linear.ipynb) | Both radial archives |
-| Three distinct frequencies | [Multifrequency](vector/multifrequency.ipynb) | `profiles/sigma_0_Mult_19.npy`, not supplied in this checkout |
+| Three distinct frequencies | [Multifrequency](vector/multifrequency.ipynb) | `profiles/three_frequencies_012.npz` |
 | ℓ-boson | [ℓ-boson](multicomponent/ell_boson.ipynb) | Radial archive for the selected ℓ; supplied setup uses ℓ=1 |
 
 Reference archives are `profiles/profiles_const_lam_0_n_0_1.npz` and
-`profiles/profiles_crad_lam_0_n_0_1.npz`. Fetch trusted archives using Git LFS;
+`profiles/profiles_rad_lam_0_n_0_1.npz`. Fetch trusted archives using Git LFS;
 see [installation](../../docs/installation.md). These object archives require
 pickle support and must not be replaced with untrusted downloads.
+
+A single numeric export uses `PROFILE_FILE` and `index = 0`. Keep `REFERENCE` set to
+the trusted historical archive. For a locally generated historical collection,
+point `REFERENCE` explicitly to that trusted file. The collision template exposes
+two pairs of paths. The selected profiles must cover the physical cutoff in evolution units.
+The reader converts units exactly once. See the [matching notebook](../backgrounds/05_asymptotic_matching.ipynb).
+
+The three-frequency template loads `profiles/three_frequencies_012.npz` directly.
+This equilibrium has nodes (0, 1, 2). The two-frequency collection has an empty
+third slot and cannot provide three distinct occupied modes. See the
+[reference table and regeneration instructions](../../profiles/README.md).
+Reproducing the archived experiment would require its original external
+`sigma_0_Mult_19.npy` file.
 
 ## Workflow
 
@@ -57,9 +69,7 @@ and do not label energy/momentum removal as conservative drift.
 
 The physical model definitions, radial conversions, radial table spacing, grid
 sizes, durations, couplings, phases and velocities are retained. The halo retains
-the original `np.random.seed(12335)` sequence. The original fine radial spacing
-can use substantial memory even before the 3D resource estimate; it is not the
-3D grid spacing and has not been optimized as part of this migration.
+the original `np.random.seed(12335)` sequence. Radial tables retain the original spacing and now stop at the model cutoff. The radial spacing is independent of the 3D grid.
 
 The Gaussian model's unused zero `Plim`/`rmax` placeholders are replaced by valid
 typed defaults. Mass, energy and momentum diagnostics are enabled in the new
@@ -67,22 +77,23 @@ examples. Output uses `SaveRule` rather than legacy saving dictionaries; planes,
 lines and volume selections are explicit and editable. Frequency sampling choices
 are retained where previously enabled. Figures use independent diagnostic times.
 
-`_common.py` contains only reference loading and saved-data analysis/plotting;
-physical preparation remains visible in each notebook. The original notebooks,
-including outputs, are preserved byte for byte under [legacy](legacy/README.md).
-Their hashes and original relative paths are recorded in `legacy/manifest.json`.
+`_common.py` uses the package reader to prepare a scalar table and its radial mass. Physical model choices remain visible in each notebook. The
+[archive notes](legacy/README.md) describe the frequency migration in the legacy
+multifrequency example. The manifest records current hashes and the original
+revision for the migrated notebook.
 
 ## Validation status
 
-No notebook cells or simulations were run during this migration. Before scientific
-use, execute reduced cases in fresh kernels with NumPy and pyFFTW, then perform
-resolution and time-step checks for the intended full runs. Multifrequency also
-needs its missing compatible input profile and a check of radial support before
-interpolation. CI's ordinary workflow runner does not execute these manual studies.
+All ten templates reached their configured final times in reduced-grid tests,
+including both scalar states (eleven evolutions). The three-frequency example
+reached $t=1000$. The checks ran the initialization and evolution cells on
+$48^3$, $49^3$ or $60^3$ grids, with fewer saved outputs and adjusted time steps.
+They checked saved times, particle number and energy. The mixed scalar and halo
+examples needed shorter steps to control energy drift. The notebooks keep
+their original production grids and are distributed without execution outputs.
+Check convergence in space and time before interpreting the physics.
+CI runs the small [matching example](../backgrounds/05_asymptotic_matching.ipynb).
 
-Radial mass calls now form density explicitly as `np.abs(sd)**2` before calling
-`massVal`. All import paths use the same density integral; see the
-[migration note](../../docs/migration.md#radial-mass-one-density-contract).
-The archived notebooks retain the old amplitude calls and must be adapted in a
-working copy before execution. The new density interpolation can slightly change
-reported radial masses on a finite grid; the evolution's initial fields are unchanged.
+The reader reconstructs physical amplitudes. The mass calculation uses
+`np.abs(profile.profiles[0])**2` with `gamma=0` to avoid applying the radial
+factor twice. See the [density convention](../../docs/migration.md#radial-mass-one-density-contract).

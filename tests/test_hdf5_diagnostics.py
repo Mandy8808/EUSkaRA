@@ -41,6 +41,16 @@ def test_diagnostic_subsets_and_complex_samples_roundtrip(tmp_path, enabled):
         for value in archive['save_energies_0'].values():
             assert value.dtype.kind in 'fc'
 
+    numeric = data_Objgenerator({'save_energies': True}, str(tmp_path), 'npz', options)['save_energies']
+    numeric.save_file(values, 0)
+    numeric.close_file('end_save_energies')
+    with np.load(tmp_path / 'end_save_energies.npz', allow_pickle=False) as archive:
+        record = archive['save_energies0']
+        assert not record.dtype.hasobject
+        assert set(record.dtype.names) == set(expected)
+        for key, value in expected.items():
+            np.testing.assert_allclose(record[key], value)
+
 
 def test_hdf5_full_evolution_default_diagnostics(tmp_path):
     euskara.evolve(

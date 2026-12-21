@@ -91,15 +91,15 @@ does not apply an additional operation.
 | Routine | Role | Implementation |
 | --- | --- | --- |
 | `evolve` | Coordinate configuration and simulation | [Source](../../euskara/evolution/evolve.py#L33) |
-| `Models` | Validate and construct initial fields | [Source](../../euskara/models/models.py#L22) |
+| `Models` | Validate and construct initial fields | [Source](../../euskara/models/models.py#L11) |
 | `RealGrid` | Spatial grid | [Source](../../euskara/core/grids.py#L17) |
-| `KGrid` | Fourier grid | [Source](../../euskara/core/grids.py#L47) |
+| `KGrid` | Fourier grid | [Source](../../euskara/core/grids.py#L52) |
 | `Upotential` | Combine self-gravity, central potential and total density | [Source](../../euskara/evolution/potential.py#L11) |
 | `run_evolution` | Select the original or absorbing integrator | [Source](../../euskara/evolution/integrators/dispatcher.py) |
 | `absorbing_step` | Complete a step with damping and return component losses | [Source](../../euskara/evolution/integrators/absorbing.py) |
 | `PKP` | Advance fields without absorption and sample results | [Source](../../euskara/evolution/integrators/pkp.py#L28) |
 | `Conserv` | Dispatch requested diagnostics | [Source](../../euskara/observables/simulation_conserv_quant.py#L15) |
-| `StoreSolution` | Persist simulation samples | [Source](../../euskara/io/save_data.py#L123) |
+| `StoreSolution` | Persist simulation samples | [Source](../../euskara/io/save_data.py#L122) |
 
 ## Conserved quantities and diagnostics
 
@@ -115,14 +115,21 @@ It returns both the total norm and component norms.
 contributions and applies the cell volume. `Pi` computes momentum using Fourier
 derivatives. Their implementations are in
 [simulation observables](../../euskara/observables/simulation_conserv_quant.py).
-`Ji` angular-momentum diagnostics are currently unimplemented and rejected.
 
-Track changes relative to the initial value when it is nonzero; use absolute
-changes for quantities initially zero. Conservation expectations depend on the
-configured equations and external potential. With absorption enabled, compare remaining plus absorbed mass with the initial
-mass, using `absorption_history.csv`; remaining mass alone is expected to decrease.
-A small drift does not by itself
-establish spatial or temporal convergence.
+| Regime | $N$ and $N_a$ | Energy $E$ | Linear momentum $P_i$ |
+| --- | --- | --- | --- |
+| Periodic gravity, no external mass or absorption | Constant up to roundoff for unitary steps | Monitor integrator drift | Translation symmetry predicts conservation. Check aliasing and resolution. |
+| Isolated VGF gravity, no external mass or absorption | Same unitary balance | Check drift and finite-domain effects | Test box and boundary sensitivity. The kinetic step is still periodic. |
+| Fixed central mass, no absorption | Constant | Include the static external potential energy | An external force can change field momentum. |
+| Absorption with either gravity boundary | Compare $N(t)+N_{\rm abs}(t)$ to $N(0)$ | The remaining field exchanges energy | The layer can remove momentum. |
+
+Real local self-interaction with constant coupling preserves phase symmetry.
+For $Q(0)\ne0$ record $(Q(t)-Q(0))/|Q(0)|$. Use absolute changes when the
+initial value vanishes or is very small. For late-only output report the
+first available time and use the same reference for cumulative losses from
+`absorption_history.csv`. Small drift alone cannot establish convergence.
+Vary grid spacing, box size and time step. Angular momentum `Ji` remains
+unimplemented and `Ji=True` is rejected.
 
 ## Outputs and visualization
 

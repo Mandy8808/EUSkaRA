@@ -3,8 +3,9 @@ import ast
 import json
 from pathlib import Path
 import numpy as np
+import pandas as pd
 import pytest
-from euskara.spectral import classify_modes
+from euskara.spectral import classify_modes, match_eigenvalues
 
 
 def test_complex_growth_decay_and_small_frequency():
@@ -46,7 +47,7 @@ def test_empty_spectrum_and_oscillation_threshold():
 
 def test_notebook_consumers_keep_growing_oscillations_visible():
     root = Path(__file__).resolve().parents[1]
-    for path in (root/'notebooks/spectral').glob('*.ipynb'):
+    for path in (root/'notebooks/spectral').glob('proca*.ipynb'):
         notebook = json.loads(path.read_text())
         sources = [''.join(c['source']) for c in notebook['cells'] if c['cell_type']=='code']
         assert any('from euskara.spectral import LamJval, classify_modes' in s for s in sources)
@@ -63,9 +64,33 @@ def test_notebook_consumers_keep_growing_oscillations_visible():
             plotted |= mask
             if mask.any(): selected.append(category)
         assert selected == ['growing']
-        convergence = next(s for s in sources if 'def relative_changes' in s)
-        namespace['NEAR_ZERO_THRESHOLD'] = .01
-        exec(convergence, namespace)
-        changes, near = namespace['relative_changes']([np.array([.001j,1j]), np.array([.002j,1.1j])])
-        assert changes[0] == pytest.approx(.1/1.1)
-        np.testing.assert_array_equal(near[0], [.002j])
+        assert any("compare_mode_reports(" in cell for cell in sources)
+        assert any("extract_mode(" in cell for cell in sources)
+        assert any("mode_report(" in cell for cell in sources)
+
+
+@pytest.mark.parametrize("name", ["proca", "proca_radial", "proca_multifrequency"])
+def test_notebook_tracks_distinct_candidates_with_their_own_residuals(name):
+    root = Path(__file__).resolve().parents[1]
+    path = root / "notebooks" / "spectral" / f"{name}.ipynb"
+    notebook = json.loads(path.read_text())
+    code = ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"]
+    assert not any("def match_eigenvalues" in cell for cell in code)
+
+    # Both candidates individually prefer .051. A mode in the wrong
+    # sector must never fill a missing match in the second run.
+    runs = {
+        n: pd.DataFrame({
+            "eigenvalue": [np.nan, .051, .07 if n == 40 else np.nan, .055],
+            "residual": [np.inf, 1e-12, 2e-12, 3e-12],
+            "sector": ["polar", "polar", "polar", "toroidal"],
+        })
+        for n in (40, 50)
+    }
+    namespace = dict(np=np, match_eigenvalues=match_eigenvalues)
+    exec(next(s for s in code if "def track_candidates_across_resolutions" in s), namespace)
+    values, residuals = namespace["track_candidates_across_resolutions"](
+        [.055, .05], runs, "polar"
+    )
+    np.testing.assert_array_equal(values, [[.07, np.nan], [.051, .051]])
+    np.testing.assert_array_equal(residuals, [[2e-12, np.nan], [1e-12, 1e-12]])

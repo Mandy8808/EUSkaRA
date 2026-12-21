@@ -2,6 +2,8 @@
 
 **English** · [Español](es/backgrounds.md)
 
+For radial profiles, see [shooting, fitting and collocation](workflows/background-fitting.md) with amplitudes, particle numbers or mixed constraints.
+
 EUSkaRA evolves self-gravitating fields on a three-dimensional Cartesian
 grid. The Schrödinger–Poisson (SP) system describes a non-relativistic
 self-gravitating scalar field; the Gross–Pitaevskii–Poisson (GPP) extension

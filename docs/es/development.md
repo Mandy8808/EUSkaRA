@@ -53,9 +53,24 @@ Enlaces Mermaid deben ser HTTPS absolutos. No verifica otras URLs externas.
 Conserva modelos por diccionario, notebooks en sus rutas y evita salidas generadas.
 CI en [.github/workflows/ci.yml](../../.github/workflows/ci.yml).
 
-CI descarga explícitamente los notebooks de colisiones y momento desde Git LFS
-para comprobar fuentes y errores guardados. Conserva sus resultados de investigación
-y no vuelve a ejecutar los estudios completos.
+Las matrices de Python y de dependencias mínimas descargan los seis perfiles
+de referencia, las diez plantillas de simulación actuales y las demás entradas
+pequeñas de `TEST_LFS`. Ejecutan `pytest -m "not lfs_archive"`. El trabajo
+`notebooks` descarga los archivos grandes una vez y ejecuta **toda la batería**
+con pyFFTW instalado. Las pruebas `lfs_archive` verifican las sumas de
+comprobación de los originales, la equivalencia de configuraciones, los signos
+de las frecuencias y los errores guardados en los estudios de colisiones.
+La comprobación lee los notebooks sin repetir las campañas.
+
+La integración continua usa `EUSKARA_REQUIRE_LFS=1` para que falle la prueba
+si un notebook necesario sigue siendo un puntero de Git LFS. Para verificar
+los archivos históricos en una copia con descarga selectiva, instala las
+dependencias de pruebas y ejecuta estos comandos desde la raíz del proyecto.
+
+```bash
+git lfs pull --include="notebooks/simulations/*/*.ipynb,notebooks/simulations/legacy/*/*.ipynb,notebooks/frontal_collisions/*.ipynb" --exclude=""
+EUSKARA_REQUIRE_LFS=1 python -m pytest -q -m lfs_archive
+```
 
 <a id="expected-warnings"></a>
 
@@ -134,21 +149,30 @@ metadata y perfiles en ambos formatos; no sustituye convergencia física.
 
 ## Ejemplos ejecutables de notebooks
 
-Instala extra y ejecuta siete workflows automáticos:
+Instala las dependencias de los notebooks y ejecuta los ocho ejemplos
+automáticos, incluido el control de frecuencia de Nyquist en `postprocessing.ipynb`.
+
+Usa una de las tres variantes. La segunda conserva los resultados y la tercera
+añade tres ejemplos didácticos y diez notebooks de fondos, como en la
+integración continua.
 
 ```bash
 python -m pip install -e ".[test,notebooks]"
 python scripts/run_notebook_smoke.py
-# Retain executed notebooks and generated outputs for inspection:
 python scripts/run_notebook_smoke.py --output-dir notebook-results
+python scripts/run_notebook_smoke.py --collection all --output-dir all-notebook-results
 ```
 
-Cada notebook corre completo en kernel nuevo, intérprete actual, timeout 120s por
-celda. `EUSKARA_SMOKE_TEST=1` reduce solo parámetros. Directorio temporal separado;
-falla con errores y no modifica salidas de fuentes. `--output-dir` conserva resultados;
-CI los retiene como artefactos. No afirma ejecutar notebooks grandes. Ejemplo
-radial integra IVP, no fondo convergido. Sin codificador de video. Calibración
-autogravitante requiere perfil LFS: [catálogo (original)](../../notebooks/workflows/README.md).
+Cada notebook se ejecuta en un kernel nuevo con el intérprete actual y un límite
+de 120 segundos por celda. `EUSKARA_SMOKE_TEST=1` reduce los parámetros numéricos.
+El programa usa directorios separados, se detiene si falla una celda y conserva
+intactos los originales. Con `--output-dir` se guardan los resultados. La
+integración continua conserva los de la colección completa como artefactos.
+
+Las pruebas excluyen los estudios de investigación largos. El ejemplo radial
+ilustra la integración de un problema de valores iniciales y deja la comprobación
+de convergencia para un estudio aparte. La calibración con autogravedad requiere
+el perfil distribuido mediante Git LFS. Consulta el [catálogo de ejemplos](../../notebooks/workflows/README.md).
 
 <a id="output-planning-and-reader-regression-checks"></a>
 
@@ -156,9 +180,10 @@ autogravitante requiere perfil LFS: [catálogo (original)](../../notebooks/workf
 
 `test_resource_planning.py` verifica rechazo antes de asignar, disco, preservación,
 reserva exclusiva y estimación contra payloads. `test_unified_reading.py` compara
-NPZ/HDF5 clásicos/selectivos, tiempos, diagnósticos, aliases/videos y celdas reales
-Gaussianas en caso pequeño. Cuatro casos omiten si solo hay pointer LFS; CI
-notebooks descarga y ejecuta explícitamente.
+NPZ y HDF5, tiempos, diagnósticos, alias y lectura de videos. Cuatro simulaciones
+gaussianas pequeñas prueban la función compartida de `notebooks/simulations/_common.py`
+en ambos formatos, con salida clásica y selectiva. Estas pruebas funcionan
+independientemente de la descarga de los notebooks históricos.
 
 <a id="manual-absorption-studies"></a>
 

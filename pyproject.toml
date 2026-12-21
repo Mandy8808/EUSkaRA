@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "EUSkaRA"
-version = "1.2.0rc2"
+version = "2.0.0"
 description = "Numerical tools for stationary solutions, spectral stability, and time evolution of self-gravitating quantum fields"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,7 +22,10 @@ dependencies = [
     "scipy>=1.15",
 ]
 authors = [
-    {name = "EUSkaRA contributors"}
+    {name = "G. Diaz-Andrade"},
+    {name = "A. Diez-Tejedor"},
+    {name = "J. L. Medina-Garcia"},
+    {name = "A. A. Roque"},
 ]
 
 keywords = [
@@ -63,5 +66,6 @@ include = ["euskara*"]
 testpaths = ["tests"]
 addopts = ["-ra"]
 markers = [
+    "lfs_archive: static checks requiring large historical notebooks from Git LFS",
     "scientific: small numerical validation and resolution-comparison tests",
 ]

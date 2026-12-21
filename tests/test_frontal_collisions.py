@@ -56,6 +56,7 @@ def test_models_and_frozen_phase(tmp_path, kind, count):
         study.prepare(ROOT, tmp_path, dict(settings, relative_phase=np.pi))
 
 
+@pytest.mark.lfs_archive
 def test_notebook_code_compiles_without_saved_errors():
     paths = sorted(FOLDER.glob('*.ipynb'))
     assert len(paths) == 5

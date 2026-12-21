@@ -14,9 +14,9 @@ precisa dimensiones, alineación y conversión de autovalores a modos.
 
 ## Inicio rápido
 
-Usa los notebooks [Proca lineal (original)](../../../notebooks/spectral/proca.ipynb),
-[radial (original)](../../../notebooks/spectral/proca_radial.ipynb) o
-[multifrecuencia (original)](../../../notebooks/spectral/proca_multifrequency.ipynb).
+Usa los notebooks [Proca lineal](../../../notebooks/spectral/proca.ipynb),
+[radial](../../../notebooks/spectral/proca_radial.ipynb) o
+[multifrecuencia](../../../notebooks/spectral/proca_multifrequency.ipynb).
 Sigue su preparación del fondo antes de ensamblar el espectro. Son ejemplos de
 investigación, separados de las [pruebas pequeñas](../development.md#executable-notebook-examples).
 
@@ -46,7 +46,11 @@ flowchart LR
 | `backgroundOper` | Operadores de fondo | [operators.py](../../../euskara/spectral/operators.py) |
 | `linBlock`, `radBlock`, `multBlock` | Bloques de polarización | [blocks.py](../../../euskara/spectral/blocks.py) |
 | `spectrum` | Ensamblar y resolver | [eigensolver.py](../../../euskara/spectral/eigensolver.py) |
-| `Organize` | Organizar resultados | [analysis.py](../../../euskara/spectral/analysis.py) |
+| `match_eigenvalues` | Emparejar autovalores entre dos cálculos | [analysis.py](../../../euskara/spectral/analysis.py#L9) |
+| `mode_report` | Identificar componentes y pesos | [modes.py](../../../euskara/spectral/modes.py) |
+| `extract_mode` | Extraer el autovector y los pares radiales | [modes.py](../../../euskara/spectral/modes.py) |
+| `compare_mode_reports` | Comparar la convergencia por sector y banda | [modes.py](../../../euskara/spectral/modes.py) |
+| `Organize` | Alinear las columnas espectrales de una tabla | [analysis.py](../../../euskara/spectral/analysis.py#L55) |
 | `plotImag` | Graficar | [spectral_plot.py](../../../euskara/visualization/spectral_plot.py) |
 
 <a id="results-and-validation"></a>
@@ -95,10 +99,175 @@ demuestra simetría ni artefacto. El umbral también fija crecimiento/decaimient
 mínimo reportado; tasas menores quedan sin resolver. Elige tolerancias y verifica
 convergencia.
 
-Los tres notebooks usan esta implementación. Al graficar priorizan no fiables,
-crecimiento/decaimiento, cerca de cero y oscilación; cada punto se dibuja una vez.
-Convergencia excluye módulos completos menores al umbral, incluidas oscilaciones
-lentas, reportadas aparte. Todos los candidatos crecientes entran en comparación
-de resolución/dominio. Se limpiaron salidas tras ese cambio: ejecuta nuevamente
-antes de interpretar conteos. No se recalcularon espectros físicos completos como
-parte de ese cambio. Consulta [pruebas de clasificación](../../../tests/test_spectral_classification.py).
+Los tres notebooks grafican una muestra de modos fiables por sector y banda.
+Cada modo se dibuja una vez, dando prioridad al crecimiento o decaimiento.
+
+<a id="mode-components-and-eigenvectors"></a>
+
+## Componentes de los modos y autovectores
+
+`mode_report` utiliza los autovectores de `extra` y los residuos de `diagnostics`
+de una misma llamada a `LamJval(..., real=False, diagnostics=True)`. El índice
+`mode` de cada fila identifica la columna original. Usa la polarización y el
+sector angular de ese cálculo. Al cambiar la malla, los filtros o el orden de
+los resultados, puede cambiar también el índice.
+
+| Polarización | Componentes en el orden del solver | Sectores que se comparan |
+| --- | --- | --- |
+| Lineal | `x`, `y`, `z` | Longitudinal respecto al eje $x$ del fondo y transversal en $y,z$ |
+| Circular | `x`, `y`, `z` | En el plano $x,y$ y normal al plano en $z$ |
+| Radial | `radial`, `poloidal`, `toroidal` | Las componentes radial y poloidal se acoplan en el sector polar. La toroidal se desacopla. |
+| Multifrecuencia | `x`, `y`, `z` | Indica `occupied=("x", "y")` para el ejemplo de dos campos. Por defecto se consideran ocupados los tres. |
+
+Para un fondo radial, $J$ representa el momento angular total. En $J=0$ solo
+existe el armónico radial. La matriz completa conserva los demás bloques y la
+tabla los identifica como auxiliares. En la expansión cartesiana, $J$ indica
+el armónico orbital de cada componente.
+
+La [formulación espectral](https://arxiv.org/abs/2512.04376) define las bases
+en las ecuaciones (27) y (32) y el orden del autovector en (C11). Cada par
+almacena $rA_c,rB_c$. El peso `w_` de la componente $c$ se obtiene integrando
+$|rA_c|^2+|rB_c|^2$ y dividiendo por la suma de las integrales de todas las
+componentes. Se usa la regla trapezoidal sobre la malla no uniforme de
+Chebyshev con valores nulos en los extremos. El signo `+` une el conjunto
+mínimo de componentes que explica al menos el 99,9 % de la norma por defecto
+(`component_tol=1e-3`). La tabla conserva los tres pesos. Estos pesos dependen
+de la base y pueden cambiar al rotar un subespacio degenerado sin que cambie
+el autovalor.
+
+<a id="extract-one-column"></a>
+
+### Extraer una columna
+
+Este ejemplo sintético ilustra el formato de los datos. Para trabajar con un
+fondo calculado, usa el [notebook radial](../../../notebooks/spectral/proca_radial.ipynb).
+Tras filtrar la tabla, `polar.index[0]` conserva el índice original.
+
+```python
+import numpy as np
+from euskara.spectral import LamJval, mode_report, extract_mode
+
+functions = ([lambda r: r*np.exp(-r*r)], [lambda r: -0.3*np.ones_like(r)])
+_, extra, diagnostics = LamJval(
+    functions, 4.0, (0.0, 0.0), 0, "radial", Jval=[1], Nptos=12,
+    real=False, diagnostics=True,
+)
+table = mode_report(extra, diagnostics, J=1, polarization="radial")
+polar = table.loc[(table["sector"] == "polar") & ~table["unreliable"]]
+i = polar.index[0]
+mode = extract_mode(extra, J=1, mode=i, polarization="radial")
+A_r, B_r = mode["components"]["radial"]
+A_p, B_p = mode["components"]["poloidal"]
+r = mode["radii"]
+np.testing.assert_allclose(r * A_r, mode["vector"][:len(r)], atol=1e-14)
+print(table.loc[i, ["eigenvalue", "component", "w_radial", "w_poloidal"]])
+```
+
+`mode["vector"]` contiene la columna compleja completa. En `mode["components"]`
+se guardan los pares $(A_c,B_c)$ en los radios interiores positivos. Se
+conservan la fase y la normalización del solver. En los notebooks ajusta
+`J_MODE`, `COMPONENT` y, si lo deseas, `MODE_ID` para ver las partes real e
+imaginaria y la reconstrucción del coeficiente radial mediante la ecuación
+(20). La perturbación espacial también requiere la base angular y elegir $M$.
+
+![Modo radial y poloidal con sus coeficientes y la perturbación en t=1](../../spectral-stability/figures/radial-mode-j1.png)
+
+La figura usa el fondo radial $n=1$ con $J=1$, $N=96$ y $R=100$. Uno de los
+candidatos crecientes presenta un peso radial del 40,02 % y poloidal del
+59,98 %. El cálculo corresponde a la teoría lineal. La tasa de crecimiento
+en la evolución 3D no lineal requiere una validación independiente.
+
+<a id="matching-eigenvalues-across-runs"></a>
+
+## Cómo emparejar autovalores entre cálculos
+
+Compara el mismo fondo, polarización y sector angular $J$. Al cambiar la
+resolución, dos modos con módulos casi iguales pueden intercambiar posiciones.
+`match_eigenvalues` empareja los autovalores uno a uno y minimiza la suma de
+las distancias $|\lambda_i-\lambda'_j|$ en el plano complejo. Si un autovalor
+se repite, cada aparición cuenta por separado.
+
+En este ejemplo, el modo $2i$ pasa del último lugar al primero. Los índices
+permiten recuperar también el residuo que corresponde a cada modo.
+
+```python
+import numpy as np
+from euskara.spectral import match_eigenvalues
+
+previous = np.array([1j, 1.008j, 2j])
+current = np.array([2j, 1.001j, 1.007j])
+residuals = np.array([3e-12, 1e-12, 2e-12])
+rows, cols = match_eigenvalues(previous, current, return_indices=True)
+np.testing.assert_array_equal(rows, [0, 1, 2])
+np.testing.assert_array_equal(cols, [1, 2, 0])
+np.testing.assert_array_equal(residuals[cols], [1e-12, 2e-12, 3e-12])
+```
+
+Por defecto, la función devuelve dos vectores de autovalores emparejados en el
+orden de la referencia. Las entradas deben ser unidimensionales y finitas.
+Sin un límite de distancia, cada elemento del vector más corto recibe una
+pareja, incluso si el desplazamiento es grande. Si una entrada está vacía,
+se devuelven dos vectores vacíos.
+
+Para limitar los desplazamientos, indica `rtol` o `atol`. La tolerancia omitida
+vale cero. Las partes real e imaginaria deben cumplir **por separado**
+`abs(current - previous) <= atol + rtol * abs(previous)`. El algoritmo maximiza
+primero el número de parejas admisibles y después minimiza su distancia total.
+Los resultados omiten los valores sin pareja.
+
+`Organize(data, Rtol=1e-2, Atol=1e-3)` aplica esta regla a una copia del
+DataFrame. Conserva la primera columna como metadato y alinea las demás con la
+primera fila completa cuyos autovalores sean finitos. Los valores sin pareja,
+incluidos los datos ausentes, ocupan las columnas libres en su orden original.
+Si falta una fila de referencia, la copia queda intacta. Para distinguir los
+emparejamientos aceptados de los valores que se conservan para completar la
+tabla, usa los índices del ejemplo.
+
+<a id="comparing-mode-reports"></a>
+
+### Comparar dos resoluciones
+
+Este ejemplo continúa el cálculo sintético anterior. Se conserva el fondo,
+el sector angular y el radio exterior. Solo cambia el grado de Chebyshev.
+Para repetir la prueba con un perfil del repositorio, usa las tablas
+`nptos_runs` y `r_max_runs` de los notebooks.
+
+```python
+from euskara.spectral import compare_mode_reports
+
+_, fine_extra, fine_checks = LamJval(
+    functions, 4.0, (0.0, 0.0), 0, "radial", Jval=[1], Nptos=18,
+    real=False, diagnostics=True,
+)
+fine = mode_report(fine_extra, fine_checks, J=1, polarization="radial")
+changes = compare_mode_reports(table, fine, n_modes=4, rtol=1e-4)
+print(changes[["sector", "near_zero", "pairs", "max_relative", "status"]])
+```
+
+Los notebooks de Proca usan `compare_mode_reports` entre cálculos consecutivos
+del mismo fondo y sector angular. Primero separan los modos con residuos
+demasiado grandes y luego emparejan por sector. Para los modos cercanos a cero
+miden cambios absolutos. Para los ocho menores módulos restantes de cada
+sector miden cambios relativos usando el módulo actual como denominador.
+El seguimiento de candidatos crecientes también respeta el sector. Revisa
+los desplazamientos y los residuos. En un cruce puede ser necesario comparar
+los autovectores o sus subespacios para identificar la rama física.
+
+| Estado | Cómo leerlo |
+| --- | --- |
+| `within tolerance` / `above tolerance` | El máximo cambio relativo de la muestra completa es menor o igual a `rtol` o lo supera, respectivamente. |
+| `absolute only` | La banda cercana a cero se compara mediante `max_absolute`. Dividir por un módulo diminuto puede exagerar el cambio. |
+| `band changed` | Cambió el número de modos bajo el umbral. Revisa los valores que lo cruzaron antes de comparar el resto. |
+| `incomplete` / `unavailable` | Faltan emparejamientos o no hay ninguna pareja. Un cambio ausente no equivale a cero. |
+
+En el ejemplo multifrecuencia, el archivo almacena a cero tanto la amplitud
+como el potencial efectivo de $z$. Con interacciones nulas, el bloque $J=0$
+da $|\lambda_n|=(n\pi/R)^2$ en el intervalo finito. Estos valores dependen
+del radio exterior. Para interpretar físicamente las perturbaciones de la
+componente desocupada hay que fijar su frecuencia de referencia y el potencial
+gravitatorio común.
+
+Consulta las [pruebas de emparejamiento](../../../tests/test_spectral_numerics.py)
+y las [pruebas de los notebooks](../../../tests/test_spectral_classification.py).
+
+Consulta el [alcance de los modelos con momento angular](../simulations.md#ell-boson-scope) para distinguir la inicialización tridimensional y los sectores de perturbación.

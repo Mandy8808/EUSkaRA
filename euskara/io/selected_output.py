@@ -7,7 +7,7 @@ import numpy as np
 import h5py
 
 from .schedule import Last
-from .save_data import StoreSolution, _diagnostic_datasets
+from .save_data import StoreSolution
 
 __all__ = ["read_output"]
 
@@ -122,7 +122,7 @@ def _read_field_samples(indices, read):
     return data
 
 
-def read_output(address, name, *, last=None, samples=None):
+def read_output(address, name, *, last=None, samples=None, trusted=False):
     """Read one classic or selective stream with original indices and times.
 
     Returns metadata, coordinate vectors, time, snapshot_index, and data.
@@ -131,25 +131,27 @@ def read_output(address, name, *, last=None, samples=None):
     snapshot IDs), with a positive step. These options are mutually exclusive.
     Only selected payloads are loaded; small index/time metadata are read in full.
     Fields are stacked along a leading sample axis. Diagnostics are a mapping
-    of numeric arrays. Only read NPZ diagnostics from trusted simulations:
-    the legacy object-array encoding requires pickle.
+    of numeric arrays. Only verified legacy NPZ diagnostics need
+    ``trusted=True``. This enables pickle, which can execute arbitrary code.
+    The option never enables pickle for spatial fields or grid files.
     """
-    from .reading import canonical_name, _read_legacy_output
+    from .reading import canonical_name, _npz_diagnostics, _read_legacy_output
     path = Path(address)
     name = canonical_name(name)
     if not (path / "output_manifest.json").exists():
-        return _read_legacy_output(path, name, last=last, samples=samples)
+        return _read_legacy_output(path, name, last=last, samples=samples, trusted=trusted)
     metadata = json.loads((path / "output_manifest.json").read_text())["streams"][name]
     diag = metadata["geometry"] == "diagnostics"
     fmt = metadata["format"]
     filename = path / f"end_{name}.{fmt}"
     if fmt == "npz":
-        with np.load(filename, allow_pickle=diag) as archive:
+        with np.load(filename, allow_pickle=diag and trusted is True) as archive:
             indices = archive["snapshot_index"].astype(int)
             times = archive["time"] if "time" in archive else np.empty(0)
             indices, times = _sample_selection(indices, times, last, samples)
             if diag:
-                diagnostic_samples = [_diagnostic_datasets(archive[f"{name}{i}"], [metadata["variable"]]) for i in indices]
+                diagnostic_samples = [_npz_diagnostics(archive, f"{name}{i}", [metadata["variable"]])
+                                      for i in indices]
             else:
                 data = _read_field_samples(indices, lambda i: archive[f"{name}{i}"])
         coordinates = {}

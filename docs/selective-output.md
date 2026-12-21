@@ -98,7 +98,7 @@ print(energy["time"], energy["data"]["energy"])
 ```
 
 `read_output` supports classic and selective NPZ/HDF5. Use `last=N` or
-`samples=slice(...)` to load only selected samples, especially for large volumes. Fields are stacked along the sample axis; diagnostics are returned as a dictionary of numeric arrays. NPZ retains the existing object encoding for diagnostics: only open files from trusted sources. HDF5 uses numeric datasets.
+`samples=slice(...)` to load only selected samples, especially for large volumes. Fields are stacked along the sample axis; diagnostics are returned as a dictionary of numeric arrays. New NPZ diagnostics use numeric records. For legacy object arrays see [migration](migration.md#numeric-diagnostics).
 
 `plot_output` draws lines and planes using their actual coordinates and times. `sample` is a position within the output (−1 means the last sample), not a global index. For `psi`, it displays the modulus of the selected component. Classic files can use the same canonical stream names through `read_output`. The existing animation now intersects output indices and uses physical times when available; for new slices, `plot_output` avoids manual axis specification.
 

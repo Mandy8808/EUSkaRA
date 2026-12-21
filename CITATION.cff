@@ -2,15 +2,23 @@ cff-version: 1.2.0
 message: "If you use EUSkaRA in your research, please cite the software and the associated scientific work."
 title: "EUSkaRA"
 type: software
-version: "1.2.0rc2"
+version: "2.0.0"
 
 authors:
-  - family-names: "_"
-    given-names: "_"
+  - family-names: "Diaz-Andrade"
+    given-names: "G."
+  - family-names: "Diez-Tejedor"
+    given-names: "A."
+  - family-names: "Medina-Garcia"
+    given-names: "J. L."
+  - family-names: "Roque"
+    given-names: "A. A."
 
 repository-code: "https://github.com/Mandy8808/EUSkaRA"
 
-license: MIT
+license:
+  - MIT
+  - BSD-3-Clause
 
 keywords:
   - Schrödinger-Poisson

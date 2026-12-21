@@ -15,12 +15,53 @@ distinguish supported adapters from future cleanup candidates. Candidate status
 does not introduce a deprecation warning or removal date. This page records
 actual interface changes and how to adapt existing code.
 
+## Numeric diagnostics
+
+Since 2.0.0 classic and selective NPZ diagnostics store one numeric record per
+snapshot with the same field names as HDF5. Snapshot keys and the mapping
+returned by `read_output` are preserved. Replace raw positional NPZ indexing
+with named reads. Set `run` to the output directory.
+
+```python
+from euskara.io import read_output
+
+mass = read_output(run, "save_energies_Numb_Part")
+print(mass["time"], mass["data"]["mass_total"])
+```
+
+Historical NPZ object diagnostics require `trusted=True` in `read_output`,
+`iter_output` or `mass_history`. Verify file origin and integrity first.
+Pickle can execute code. The flag never enables pickle for field or grid streams.
+Keep the original diagnostic order in classic run metadata.
+`Visualization.loadData` and `load_profile` also require explicit trust
+for old object arrays. With lazy NPZ loading, errors can occur on member access.
+
+## Frequency analysis
+
+`main_frequency`, `frequMet1` and `frequMet2` have been removed from the root,
+`euskara.observables` and the deleted `euskara.observables.frequency` module.
+There are no aliases. The simulation option `DiagnosticsConfig(Frequency=True)`
+and the stored `frequency_samples` arrays are unchanged. Existing runs with
+these probes and known physical times can be analysed directly.
+
+Use [`signal_spectrum`](analysis.md#frequency-probes) with one component at a
+time. Pass the physical times first, then the one-dimensional signal.
+For a complex field $\psi=A e^{-iEt}$, `complex_phase=True` gives the signed
+FFT peak in `peak_omega` and $-d\arg\psi/dt$ in `phase_omega`. The old FFT
+would report the opposite sign. Its padding and window also differed, so
+recompute from the original complex samples. Fitting the real part alone
+could not determine the sign. Fit parameters and covariance matrices are
+no longer returned. For real density oscillations use the default mode.
+
+For density spectra with an even number of samples, `omega` and `power`
+now include the [Nyquist endpoint](analysis.md#nyquist-and-sampling).
+Their length increases by one to `N // 2`. Plot against the returned
+frequencies. The simulation file format is unchanged.
+
 ## Explicit package exports
 
-All package namespaces declare `__all__`. Existing EUSkaRA functions/classes
-remain available, including the 89 root names, advanced model kernels and direct
-preparation services. The background package now uses explicit imports with the
-same 22 declared names. This change does not narrow the scientific API.
+All packages declare `__all__`. The [current export table](api-inventory.md#exports-by-package)
+lists the available root names, advanced model kernels and preparation services. The background package retains existing entries and adds `RadialProfile` and `load_profile`.
 
 Visualization exposes 21 explicit EUSkaRA helpers. Its accidental dependency
 names `np`, `plt`, `mpl`, `font_manager`, `mcolors`, `cycler`,
@@ -184,7 +225,7 @@ available. For direct module imports, use:
 | `euskara.evolution.dispatcher` | `euskara.evolution.integrators.dispatcher` |
 | `euskara.evolution.gravity.fft_backend` | `euskara.evolution.fft_backend` |
 
-The four old module paths have been removed in the current `1.2.0rc2` working
+The four old module paths have been removed in the current `2.0.0` working
 version. Update direct imports before using this checkout. The dispatcher's old
 module attributes have also been removed: import `pkp` or `absorbing` from
 `euskara.evolution.integrators` directly. Apply backend overrides to the canonical
@@ -250,8 +291,10 @@ in the same run metadata.
 
 ## Explicit active fields in background fitting
 
-`fitting` now accepts `active=None` as its final optional argument and passes
-it to `algebSyst`. The latter replaces `remNul` with `active`: replace
+The low-level `backgrounds.fitting` retains `active=None` and adds keyword-only
+`history` and `residual_rtol`. It raises on failure or exhaustion. Use
+`backgrounds.solvers.fitting` for automatic masks and a sampled result.
+In `algebSyst`, replace
 `remNul=False` with `active=None`; replace `remNul=True` with a boolean mask
 such as `active=[True, True, False]`, based on the physical configuration.
 Update positional calls as well; a single boolean is not an active-field mask.
@@ -337,11 +380,22 @@ whose physical amplitude is `r*s(r)`; an already physical density uses `gamma=0`
 from the removed implementation, which squared an interpolated amplitude.
 Recompute any derived mass values and check radial convergence when comparing
 old and new results. Current simulation notebooks now form density explicitly;
-archived notebooks retain their original bytes and require this migration before
-execution. Background profile construction already supplied squared profiles.
+check any unmigrated legacy notebook before running it. Background profile construction already supplied squared profiles.
 
 `integrationMetho` accepts `quad`, `simpson`, `trapz` and `trapezoid`; the last two
 select the same SciPy trapezoidal implementation. Unknown methods now raise
 `ValueError`. Radii must be finite, nonnegative and strictly increasing; density
 must be finite, real, nonnegative and match the radial array. The default
 quadratic interpolator requires at least three samples.
+
+## Radial export and matching
+
+The four reference collections have been regenerated with the same filenames
+and array layouts. Smooth matching can change samples and integrated masses.
+Keep earlier files to reproduce previous runs. To replace a collection from
+its notebook, set `EXPORT=True` and `OVERWRITE_PROFILE=True`. Export is off by default.
+
+The local fit divides by the radial step and the Coulomb fit normalizes with the
+component energy. Use `result.export_profile` and `load_profile` for a single
+configuration. The distributed radial profile is `profiles_rad_lam_0_n_0_1.npz`.
+See the [matching guide](workflows/background-fitting.md).

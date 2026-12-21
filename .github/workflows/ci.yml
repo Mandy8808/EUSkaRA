@@ -2,13 +2,19 @@ name: CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "review/**"]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  MPLBACKEND: Agg
+  EUSKARA_REQUIRE_LFS: "1"
+  # Keep the large historical notebooks out of the seven matrix runs.
+  TEST_LFS: "profiles/*.npz,notebooks/spectral/*.ipynb,notebooks/gravity_boundary_study/0[1-4]*.ipynb,notebooks/simulations/*/*.ipynb,notebooks/analysis/0*.ipynb,notebooks/analysis/legacy/soliton_frequency.ipynb,notebooks/momentum_study/*.ipynb"
 
 jobs:
   validate:
@@ -21,8 +27,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v5
 
-      - name: Fetch reference profile and notebooks used by tests
-        run: git lfs pull --include="profiles/profiles_const_lam_0_n_0_1.npz,notebooks/spectral/*.ipynb,notebooks/gravity_boundary_study/0[1-4]*.ipynb,notebooks/simulations/scalar/gaussian.ipynb,notebooks/frontal_collisions/*.ipynb,notebooks/momentum_study/*.ipynb" --exclude=""
+      - name: Fetch reference profiles and notebooks used by tests
+        run: git lfs pull --include="$TEST_LFS" --exclude=""
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -48,6 +54,7 @@ jobs:
               "euskara.io",
               "euskara.models",
               "euskara.observables",
+              "euskara.spectral",
               "euskara.tools",
               "euskara.visualization",
           )
@@ -57,7 +64,7 @@ jobs:
           PY
 
       - name: Run tests
-        run: python -m pytest
+        run: python -m pytest -m "not lfs_archive"
 
   minimum-dependencies:
     runs-on: ubuntu-latest
@@ -71,7 +78,7 @@ jobs:
         with:
           python-version: "3.10"
       - name: Fetch test reference data
-        run: git lfs pull --include="profiles/profiles_const_lam_0_n_0_1.npz,notebooks/spectral/*.ipynb,notebooks/gravity_boundary_study/0[1-4]*.ipynb,notebooks/simulations/scalar/gaussian.ipynb,notebooks/frontal_collisions/*.ipynb,notebooks/momentum_study/*.ipynb" --exclude=""
+        run: git lfs pull --include="$TEST_LFS" --exclude=""
       - name: Install the declared NumPy and SciPy lower bounds
         run: python -m pip install ".[test]" -c requirements/minimum-numerical.txt
       - name: Install optional FFT backend
@@ -80,9 +87,7 @@ jobs:
       - name: Check dependency consistency
         run: python -m pip check
       - name: Run tests at the lower bounds
-        env:
-          MPLBACKEND: Agg
-        run: python -m pytest -q
+        run: python -m pytest -q -m "not lfs_archive"
 
   notebooks:
     runs-on: ubuntu-latest
@@ -92,17 +97,19 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install ".[test,notebooks,fftw]"
-      - name: Analytic checks with both FFT backends
-        run: python -m pytest tests/test_scientific_regressions.py -q
-      - name: Download notebooks and the didactic reference profile from Git LFS
-        run: git lfs pull --include="notebooks/workflows/*.ipynb,notebooks/didactics/*.ipynb,notebooks/simulations/scalar/gaussian.ipynb,profiles/profiles_const_lam_0_n_0_1.npz" --exclude=""
-      - name: Validate notebook output routing and common readers
-        run: python -m pytest tests/test_unified_reading.py -q
+      - name: Fetch all test inputs and executable notebooks
+        env:
+          NOTEBOOK_LFS: "notebooks/simulations/legacy/*/*.ipynb,notebooks/frontal_collisions/*.ipynb,notebooks/workflows/*.ipynb,notebooks/didactics/*.ipynb,notebooks/backgrounds/*.ipynb"
+        run: git lfs pull --include="$TEST_LFS,$NOTEBOOK_LFS" --exclude=""
+      - name: Run the complete suite including archived notebooks and both FFT backends
+        run: |
+          python -c "import pyfftw"
+          python -m pytest -q
       - name: Execute bilingual pipeline and extension guides
         run: python scripts/run_code_guide.py
-      - name: Execute workflow and didactic notebooks
+      - name: Execute workflow, didactic and radial solver notebooks
         run: python scripts/run_notebook_smoke.py --collection all --output-dir notebook-results
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: notebook-results
@@ -127,7 +134,7 @@ jobs:
           python -m venv /tmp/euskara-wheel
           /tmp/euskara-wheel/bin/python -m pip install dist/*.whl pytest
           mkdir /tmp/euskara-installed-tests
-          cp tests/test_scientific_regressions.py tests/test_gravity_solvers.py /tmp/euskara-installed-tests/
+          cp tests/test_scientific_regressions.py tests/test_gravity_solvers.py tests/test_radial_solvers.py tests/test_profile_io.py tests/test_safe_diagnostics.py tests/test_quickstart.py tests/test_postprocessing.py tests/test_spectral_modes.py /tmp/euskara-installed-tests/
           cd /tmp/euskara-installed-tests
           /tmp/euskara-wheel/bin/python -m pytest -q
       - name: Verify installation from source distribution
@@ -135,7 +142,7 @@ jobs:
           /tmp/euskara-wheel/bin/python -m pip install --force-reinstall --no-deps dist/*.tar.gz
           cd /tmp/euskara-installed-tests
           /tmp/euskara-wheel/bin/python -m pytest -q
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: distributions
           path: dist/
@@ -155,7 +162,7 @@ jobs:
         run: |
           python scripts/check_documentation.py
           python scripts/build_docs.py --revision "$GITHUB_SHA"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: documentation-website
           path: build/documentation/html/

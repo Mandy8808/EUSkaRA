@@ -40,6 +40,8 @@ def read_run_parameters(address):
         data = json.loads(provenance.read_text())
         result = {**data.get("evolution", {}), **data.get("output", {}), **data.get("diagnostics", {})}
         result.update(result.pop("data_save", {}))
+        if "field_components" in data:
+            result["field_components"] = data["field_components"]
         return result
     result = {}
     parameters = path / "parameters.txt"
@@ -111,7 +113,25 @@ def read_grid(address, *, format=None):
         return {axis: np.asarray(grid[axis][()]).reshape(-1) for axis in "xyz"}
 
 
-def _read_legacy_output(address, name, *, last=None, samples=None):
+def _npz_diagnostics(archive, key, names):
+    """Unpack named numeric records or historical positional diagnostics."""
+    try:
+        item = archive[key]
+    except ValueError as exc:
+        if "Object arrays cannot be loaded" in str(exc):
+            raise ValueError(
+                "Legacy NPZ diagnostics require trusted=True. Pickle can execute "
+                "code. Only opt in after verifying the file's origin."
+            ) from exc
+        raise
+    if item.dtype.names is not None:
+        return {field: item[field] for field in item.dtype.names}
+    if not names:
+        raise ValueError("Legacy NPZ diagnostics require enabled diagnostic names in parameters.txt")
+    return _diagnostic_datasets(item, names)
+
+
+def _read_legacy_output(address, name, *, last=None, samples=None, trusted=False):
     from .selected_output import _sample_selection, _read_field_samples
     path = Path(address)
     name = canonical_name(name)
@@ -125,7 +145,8 @@ def _read_legacy_output(address, name, *, last=None, samples=None):
     parameters = read_run_parameters(path)
     filename = path / f"end_{stem}.{fmt}"
     time_source = "unavailable"
-    with (np.load(filename, allow_pickle=diag) if fmt == "npz" else h5py.File(filename, "r")) as archive:
+    with (np.load(filename, allow_pickle=diag and trusted is True) if fmt == "npz"
+          else h5py.File(filename, "r")) as archive:
         pattern = re.compile(re.escape(stem) + (r"(\d+)" if fmt == "npz" else r"_(\d+)") + r"$")
         keys = {int(match.group(1)): key for key in archive.keys() if (match := pattern.fullmatch(key))}
         indices = (np.asarray(archive["snapshot_index"][()], dtype=int) if "snapshot_index" in archive
@@ -146,12 +167,11 @@ def _read_legacy_output(address, name, *, last=None, samples=None):
             names = [k for k, v in parameters.items() if k in _DIAGNOSTICS and v is True]
             values = []
             for index in indices:
-                item = archive[keys[int(index)]]
+                key = keys[int(index)]
                 if fmt == "npz":
-                    if not names:
-                        raise ValueError("Legacy NPZ diagnostics require enabled diagnostic names in parameters.txt")
-                    row = _diagnostic_datasets(item, names)
+                    row = _npz_diagnostics(archive, key, names)
                 else:
+                    item = archive[key]
                     if not isinstance(item, h5py.Group) or item.attrs.get("schema_version") != 1:
                         raise ValueError("Unsupported legacy HDF5 diagnostic schema")
                     row = {k: v[()] for k, v in item.items()}

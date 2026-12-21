@@ -86,7 +86,14 @@ def test_bilingual_curated_pages_connect_to_guides_and_preserve_levels(reference
         index.write_text((ROOT / 'docs' / prefix / 'reference-api.md').read_text())
     reference.generate(ROOT, tmp_path, 'test-revision', 'https://github.com/Mandy8808/EUSkaRA')
     _, _, exports, _, _ = reference.inspect_sources()
-    assert len(reference.ADVANCED_REFERENCE) == 21
+    assert len(reference.ADVANCED_REFERENCE) == 31
+    for name in ("analysis.match_eigenvalues", "modes.mode_report",
+                 "modes.extract_mode", "modes.compare_mode_reports"):
+        assert reference.ADVANCED_REFERENCE[f"euskara.spectral.{name}"] == "spectral"
+    for name in ('RadialProfile', 'load_profile'):
+        assert f'euskara.backgrounds.initial_data.{name}' in reference.ADVANCED_REFERENCE
+    for solver in ('shooting', 'fitting', 'collocation'):
+        assert f'euskara.backgrounds.solvers.{solver}.{solver}' in reference.ADVANCED_REFERENCE
     selected = reference.PUBLIC | reference.ADVANCED_REFERENCE.keys()
     for prefix in ('', 'es/'):
         index = (tmp_path / prefix / 'reference-api.md').read_text()

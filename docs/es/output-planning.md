@@ -104,8 +104,7 @@ clásicos viejos. Duplicados clásicos ambiguos NPZ/HDF5 se rechazan.
 `last=N`/`samples=slice(...)` seleccionan antes de cargar. Descubrir o leer planos
 no carga volúmenes completos. Diagnósticos retornan arreglos con nombres
 `mass_total`, `mass_components`, `energy`, `momentum`, `frequency_samples`.
-NPZ clásico necesita nombres habilitados desde metadata y conserva pickle histórico:
-lee solo archivos confiables. Campos no habilitan pickle.
+Los NPZ nuevos contienen registros numéricos. Para diagnósticos NPZ antiguos con objetos consulta [migración](migration.md#numeric-diagnostics).
 
 Tiempos guardados prevalecen. Solo clásico antiguo permite reconstrucción con
 índices y calendario original `tmax/save_number`: `time_source="reconstructed_legacy"`.

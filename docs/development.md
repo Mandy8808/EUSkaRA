@@ -63,9 +63,23 @@ committing generated simulation output. The CI workflow is documented in
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
 
-CI explicitly fetches the collision and momentum notebooks from Git LFS for
-static source/error checks. These checks preserve saved research outputs and do
-not rerun the full studies.
+The Python and minimum-dependency matrices download the six reference
+profiles, the ten current simulation templates and the other small test
+inputs listed in `TEST_LFS`. They run `pytest -m "not lfs_archive"`.
+The `notebooks` job fetches the larger archives once and runs the **entire**
+suite with pyFFTW installed. This includes the `lfs_archive` checks for
+historical hashes, configuration equivalence, probe sign conventions and
+saved errors in collision studies. These checks read the archived notebooks
+without running the research campaigns.
+
+CI sets `EUSKARA_REQUIRE_LFS=1` so a required notebook still stored as an LFS
+pointer fails its check. To run the archive checks from a selective clone,
+install the test dependencies and run the following commands at the repository root.
+
+```bash
+git lfs pull --include="notebooks/simulations/*/*.ipynb,notebooks/simulations/legacy/*/*.ipynb,notebooks/frontal_collisions/*.ipynb" --exclude=""
+EUSKARA_REQUIRE_LFS=1 python -m pytest -q -m lfs_archive
+```
 
 ## Expected warnings
 
@@ -144,13 +158,18 @@ for resolution studies of a physical solution.
 
 ## Executable notebook examples
 
-Install the notebook extra and run the seven automatic workflows:
+Install the notebook dependencies and run the eight automated workflows,
+including the Nyquist check in `postprocessing.ipynb`.
+
+Choose one of the three commands after installation. The second keeps the
+outputs and the third adds three didactic examples and ten background
+notebooks, as in continuous integration.
 
 ```bash
 python -m pip install -e ".[test,notebooks]"
 python scripts/run_notebook_smoke.py
-# Retain executed notebooks and generated outputs for inspection:
 python scripts/run_notebook_smoke.py --output-dir notebook-results
+python scripts/run_notebook_smoke.py --collection all --output-dir all-notebook-results
 ```
 
 The runner executes every cell of each automatic notebook under `notebooks/workflows/`
@@ -158,8 +177,8 @@ in a fresh kernel using the current Python interpreter, with a 120-second
 per-cell timeout. `EUSKARA_SMOKE_TEST=1` reduces numerical parameters only.
 Each notebook gets a separate temporary working/output directory. The runner
 fails on cell errors and never writes execution outputs into source notebooks.
-Without `--output-dir`, all generated outputs are temporary. CI runs the same
-command and retains executed notebooks and output files as artifacts.
+Without `--output-dir`, all generated outputs are temporary. CI runs the full
+collection and retains executed notebooks and output files as artifacts.
 
 These new self-contained examples complement the existing research notebooks;
 the runner does not claim to execute the large research notebooks. The
@@ -174,9 +193,9 @@ calibration requires the trusted radial profile shipped through Git LFS; see the
 free-disk checks, preservation of existing results, exclusive destination reservation,
 and estimates against actual field payloads. `tests/test_unified_reading.py` compares
 classic/selective NPZ/HDF5, physical times, diagnostics, aliases and video loading.
-It also executes the Gaussian notebook's actual configuration/analysis cells around
-a tiny simulation. Those four notebook cases skip if only the Git LFS pointer is
-present; the notebook CI job downloads that notebook and runs them explicitly.
+Four small Gaussian simulations exercise the shared analysis helper in
+`notebooks/simulations/_common.py` for both formats and both output layouts.
+They run independently of the archived notebook files.
 
 ## Manual absorption studies
 

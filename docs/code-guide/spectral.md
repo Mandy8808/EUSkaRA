@@ -34,6 +34,10 @@ flowchart LR
 | `spectrum(...)` | [eigensolver.py](../../euskara/spectral/eigensolver.py) | Assembles a square complex matrix of size `6*(N-1)` and solves its dense eigenproblem. Returns four objects, or five with `diagnostics=True`. |
 | `LamJval(...)` | [eigensolver.py](../../euskara/spectral/eigensolver.py) | Calls `spectrum` for each `J`. Returns per-J eigenvalues and extra data; adds aligned diagnostics when requested. |
 | `classify_modes(...)` | [analysis.py](../../euskara/spectral/analysis.py) | Takes aligned one-dimensional `Lambda` and residual arrays with explicit tolerances; returns overlapping boolean flags for unreliable, growing, decaying, oscillatory and near-zero modes. |
+| `match_eigenvalues(previous, current, ...)` | [analysis.py](../../euskara/spectral/analysis.py) | Returns two arrays of matched values in reference order. Pass `return_indices=True` to align residuals and eigenvector columns by index. |
+| `mode_report`, `compare_mode_reports` | [modes.py](../../euskara/spectral/modes.py) | Identify component weights and compare spectra within each sector and band. |
+| `extract_mode` | [modes.py](../../euskara/spectral/modes.py) | Retrieve the original column and the radial $(A,B)$ pair for each component. See the [example](../spectral-stability/index.md#mode-components-and-eigenvectors). |
+| `Organize(data, Rtol, Atol)` | [analysis.py](../../euskara/spectral/analysis.py) | Aligns the spectral columns of a copy of the table. The first column holds metadata. |
 
 There are `N-1` interior radii. Endpoint removal implements the homogeneous
 Dirichlet perturbation conditions used by these operators. Each radial matrix
@@ -76,7 +80,8 @@ stability. The independent polynomial check verifies the differentiation matrix.
 
 ```python
 import numpy as np
-from euskara.spectral import cheb, spectrum, classify_modes
+from euskara.spectral import cheb, spectrum, classify_modes, match_eigenvalues
+from euskara.spectral import LamJval, mode_report, extract_mode
 
 D, x = cheb(8)
 np.testing.assert_allclose(D @ x**2, 2*x, atol=1e-12)
@@ -100,11 +105,25 @@ groups = classify_modes(
     near_zero_threshold=1e-2, oscillation_tol=1e-8,
 )
 assert not groups["unreliable"].any()
+
+rows, cols = match_eigenvalues(values, unsorted_values, atol=0, return_indices=True)
+assert len(rows) == len(values)
+np.testing.assert_array_equal(values[rows], unsorted_values[cols])
+_, extra, checks = LamJval(
+    functions, 4.0, (1.0, 0.2), 0, "linear", Nptos=N, Jval=[0],
+    real=False, diagnostics=True,
+)
+table = mode_report(extra, checks, J=0, polarization="linear")
+index = table.loc[table["sector"] == "longitudinal"].index[0]
+mode = extract_mode(extra, J=0, mode=index, polarization="linear")
+A_x, B_x = mode["components"]["x"]
+np.testing.assert_allclose(mode["radii"] * A_x, mode["vector"][:N-1], atol=1e-14)
 print("Spectral dimensions, differentiation and residual alignment: OK")
 ```
 
 A small residual checks the discrete eigenproblem only. Repeat with increasing
-resolution and radial domain, compare matched modes and validate background
+resolution and radial domain, [match modes](../spectral-stability/index.md#matching-eigenvalues-across-runs)
+and validate background
 accuracy before interpreting growth or oscillation. See the
 [spectral notebooks](../../notebooks/spectral/) and
 [classification criteria](../spectral-stability/index.md#shared-mode-classification).

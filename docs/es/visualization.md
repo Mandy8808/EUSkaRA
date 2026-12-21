@@ -37,10 +37,13 @@ volúmenes y tiempos físicos.
 
 ## Runs de referencia y locales
 
-Consulta [inventario](../../runs/README.md). Los notebooks nuevos exigen selección
-explícita `RUN_PATH` o `EUSKARA_ANALYSIS_OUTPUT` tras inventariar metadata. Sin
+Consulta el [inventario](../../runs/README.md). Elige una corrida con `RUN_INDEX`
+o `RUN_PATH`. Deja ambos valores predeterminados para usar
+`EUSKARA_ANALYSIS_OUTPUT`. Sin
 volúmenes de densidad ni onda, omiten promedios radiales completos. Lee la
 [guía de análisis](analysis.md). El [workflow pequeño (original)](../../notebooks/workflows/visualize_generated_data.ipynb)
 genera sus volúmenes y es el ejemplo completo más corto. Consulta
 [lectura y recursos](output-planning.md) para detección de formato, muestras,
 tiempos y lector de videos.
+
+`Visualization.loadData` desactiva pickle por defecto. Los NPZ nuevos contienen registros numéricos. Para diagnósticos NPZ antiguos con objetos consulta [migración](migration.md#numeric-diagnostics).

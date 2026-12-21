@@ -2,7 +2,7 @@
 
 **English** · [Español](es/api-policy.md)
 
-Review date: 9 October 2026. Applies to the local `1.2.0rc1` implementation,
+Updated 21 December 2026 for `2.0.0`,
 including the stage-1 radial-mass correction. The
 [definition and consumer inventory](api-inventory.md) records each reviewed
 function/class, implementation, package exports, static consumers and decision.
@@ -28,7 +28,7 @@ remove exports, change signatures or change numerical results.
 
 Every package now declares `__all__`; the generated
 [export table](api-inventory.md#exports-by-package) counts each level by package.
-Scientific exports remain available. Eight accidental third-party names were
+See [frequency migration](migration.md#frequency-analysis) for the removed scientific exports. Eight accidental third-party names were
 removed from `visualization`; [migration](migration.md#explicit-package-exports)
 records the direct dependency imports to use instead.
 
@@ -67,14 +67,15 @@ lists every definition in these groups and its actual consumers.
 | Workflow | Entry points | Required understanding |
 | --- | --- | --- |
 | Construct radial backgrounds | `backgrounds.system`, `systemMultifrequency`, `systemMultFreqTot`, `MultFreq_solveG2`, `MultFreq_solveG2_vO`, `profilesFromSolut` | ODE state/parameter ordering, integration interval, radial representation and distinction between a short IVP and a converged bound state. |
+| Radial solvers | `backgrounds.solvers.shooting`, `fitting`, `collocation`, `BackgroundResult` | Method-specific diagnostics, branch selection, radial units and [constraints](workflows/background-fitting.md). |
 | Shooting and fitting | `backgrounds.shoot`, `freq_shoot`, `freq_shoot2`, `identify`, `identify2`, `fitting`, `algebSyst`, `MatrizDXDu` | Bracketing/events, unknown/equation masks, sensitivities, active fields and residual tolerances. |
 | Extend profiles | `backgrounds.mainExt`, `extend`, `sParam`, `Asy_uProf`, `Asy_sProf`, `Asy_sProf_v2`, `extend_Met1`, `extend_Met2` | Tail assumptions, frequency and mass normalization, component structure and matching radius. |
-| Spectral stability | `spectral.cheb`, `cheb2`, `chevQuant`, `backgroundOper`, `linBlock`, `circBlock`, `radBlock`, `MultMii`, `MultMij`, `multBlock`, `spectrum`, `LamJval`, `Organize`, `Reference_row`, `Organize_row`, `sep` | Boundary elimination, block ordering, spectral scaling, eigenvalue conversion and convergence. |
+| Spectral stability | `spectral.cheb`, `cheb2`, `chevQuant`, `backgroundOper`, `linBlock`, `circBlock`, `radBlock`, `MultMii`, `MultMij`, `multBlock`, `spectrum`, `LamJval`, `match_eigenvalues`, `mode_report`, `extract_mode`, `compare_mode_reports`, `Organize`, `Reference_row`, `Organize_row`, `sep` | Boundary elimination, block ordering, spectral scaling, eigenvalue conversion and convergence. |
 | Initial field building | `models.Soli_Model`, `ell_Model`, `Gaussiana_Model`, `proca_Model`, `build_soliton`, `build_ell`, `build_proca`, `build_1d_gaussian`, `add_gaussian`, `compute_sph_harm_grid`, `compute_polarization_vec`, `solitonProf` | Array shapes, component counts, normalization, profile interpolation and composition. |
 | Integration | `evolution.PKP`, `evolution.integrators.absorbing_step`, `run_evolution`, `IntegratorParameters`, `EvolutionState`, `EvolutionGrids`, `evolution.preparation.TimePlan`; direct `integrators.absorbing.evolve` is an internal route | Prepared inputs, synchronized sampling, ownership of buffers, required time plan, writer lifecycle and absorption ledger. Prefer the coordinator for complete runs. |
 | Gravity | `evolution.Upotential`, `evolution.gravity.GravityGrid`, `PotentialSolver`, `build_potential_solver` | Component vs total density, potential gauge/boundary, reusable solver ownership and FFT requirements. |
 | Observables | `observables.Npar`, `Energ`, `Pi`, `Conserv`, `centpotetE`, `selfinterCondensateE`, `selfinterFieldE`, `kintE`, `energEng`; direct `background_conserv_quant.Tf`, `Ff`, `EnFuncion` | Physical conventions, synchronized fields, cell volume, external/self-potential energy weights and radial measures. |
-| Saved-run analysis | `io.analysis.discover_runs`, `iter_output`, `mass_history`; `observables.analysis.radial_history`, `signal_spectrum` | Actual stream coverage, bounded-memory reading, missing ledgers, peak following, frequency sampling and gauge conventions. Direct-module entry points are intentional. |
+| Saved-run analysis | `io.analysis.discover_runs`, `select_run`, `iter_output`, `mass_history`; `observables.analysis.radial_history`, `signal_spectrum` | Actual stream coverage, bounded-memory reading, missing ledgers, peak following, frequency sampling and gauge conventions. Direct-module entry points are intentional. |
 | Absorber assessment | `observables.AbsorptionTolerances`, `AbsorptionValidationWarning`, `assess_absorption` | Advisory thresholds, calibration geometry and distinctions between mass balance and adequate absorption. |
 | Storage | `io.StoreSolution`, `data_Objgenerator`, `fdata_save`, `nameData`, `JoinFilesInOneZip`, `read_hdf5_diagnostics`; direct `save_data.JoinFilesInOneHDF5` | Formats, physical times vs counters, diagnostic schema, source snapshots and recoverable consolidation. |
 | Plotting/video | `visualization.plot_output`, `Visualization`, background/spectral/simulation plotting functions and configuration helpers | Required stream geometry, figure/axes returns, global Matplotlib settings and optional video dependencies. See the inventory for individual functions. |
@@ -120,7 +121,7 @@ explicit exceptions in intended usage, not separate algorithms.
 | Legacy stream names `save_rho`, `save_plane_rho`, `save_line_rho` and psi/phi variants | Normalized by `io.reading.canonical_name`; reader regressions cover them | `volume_rho`, `plane_xy_rho`, `line_x_rho` and corresponding psi/phi streams | Preserve reading aliases. Classic geometry is xy plane / x line; do not invent other orientations. |
 | NPZ/HDF5 classic output, `parameters.txt`, legacy counters `t` | Common readers and visualization support existing results | Prefer stored physical `time`, `snapshot_index`, JSON metadata and selective manifest where present | Preserve supported reading. Physical-time reconstruction is allowed only for the legacy layouts covered by readers/tests. Unknown time stays unavailable. |
 | HDF5 diagnostic schema 1 | Named groups/datasets consumed by `read_hdf5_diagnostics` and common readers | Keep schema-aware reader | Preserve schema 1. Arbitrary older unversioned encodings are not promised by this policy. |
-| Object-array NPZ diagnostics / profile archives | Existing scientific data and readers use them | Numeric/versioned representations for new formats after an explicit schema design | Preserve existing supported reads; encoding changes require fixture-based round trips and explicit migration. |
+| NPZ diagnostics and profiles | Numeric reads by default | Named numeric diagnostic records since 2.0.0 | Legacy objects require `trusted=True`. See [migration](migration.md#numeric-diagnostics). |
 | `Upotential(obj=None)` / FFT plan pair | Direct API returns three values without prepared solver, two with `obj`; backend/solver tests exercise both | Prepared `PotentialSolver` for extensions | Keep both contracts. Do not merge return signatures silently. |
 | `pyfftwOpt` flags / module `pyfftw` overrides | Backend tests force fallback through some of these; model flags also govern allocation | Configured potential backend and shared FFT service where applicable | Internal controls to simplify only after equivalent fallback/FFTW coverage. Potential backend selection does not by itself select every model/wave allocation route. |
 | `Ji` diagnostic flag | Explicitly rejected when true | None implemented | Document as unsupported; do not advertise as an observable or silently interpret true as false. |
@@ -138,15 +139,11 @@ and representative locations are in the inventory.
 | --- | --- | --- | --- |
 | Exported model initialization kernels | Called locally by builders; root/models exports expose numerical details. | Consider a narrower future API; keep working exports now. | Inventory downstream uses and provide supported builders with equivalent scientific contracts. |
 
-Frequency methods are **not** immediate removal candidates. `main_frequency` has
-archived consumers and calls `frequMet1` / `frequMet2` locally. The newer
-`observables.analysis.signal_spectrum` is preferable for saved-run workflows
-because it validates sampling and reports phase diagnostics, but it has a
-different return structure and convention. `frequMet2` reports an FFT angular
-frequency: a signal `exp(-i*omega*t)` peaks at `-omega`; the newer phase estimate
-reports omega in that explicit phase convention. `frequMet1` fits the real part
-of `A*exp(i*E*t)`, so it cannot resolve a complex phase sign from that part alone.
-Replacing these methods by renaming a call would change interpretation.
+The supported frequency workflow records complex probes with
+`DiagnosticsConfig(Frequency=True)` and analyses them with
+`euskara.observables.analysis.signal_spectrum`. The
+[migration guide](migration.md#frequency-analysis) explains the sign convention,
+the dictionary result and the removal of the earlier estimators.
 
 ## Cleanup review and priority
 
@@ -160,7 +157,7 @@ use temporary fixtures and do not modify scientific results.
 VGF and the absorber workflows now use canonical imports. Four obsolete module
 paths and the dispatcher's old module attributes have been removed; see
 [import migration](migration.md#evolution-integrator-imports).
-Configuration adapters, old output readers, frequency estimators and exported
+Configuration adapters, old output readers and exported
 initialization kernels remain supported. Completed plotting and parameter-reader
 cleanup is recorded in
 [migration](migration.md#run-parameters). The remaining candidates have
@@ -183,7 +180,7 @@ preserve the original findings and intermediate test counts.
 | Validation | Both FFT environments checked, warning contracts explicit and research notebook outputs preserved. Detailed counts belong to the dated report. |
 
 The [compatibility matrix](#compatibility-matrix) remains in force: configuration
-adapters, classic output, historical readers, frequency estimators and advanced
+adapters, classic output, historical readers and advanced
 scientific kernels are supported. No further removal is scheduled. An absence
 of static consumers is not evidence that downstream code can be broken safely.
 

@@ -33,7 +33,9 @@ boundary-value method described in
 Relevant modules:
 
 ```python
-from euskara.backgrounds import profiles, shooting, systems
+from euskara.backgrounds import solvers
+seed = solvers.shooting([1.], [0], [[0.001, 2.]], r_max=12.)
+print(seed.summary())
 ```
 
 After a profile is constructed, use the background observables and plotting

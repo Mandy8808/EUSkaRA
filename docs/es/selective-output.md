@@ -124,8 +124,7 @@ print(energy["time"], energy["data"]["energy"])
 ```
 
 `read_output` admite clásico/selectivo NPZ/HDF5. `last`/`samples` limitan carga.
-Campos se apilan por muestra; diagnósticos son diccionario numérico. NPZ conserva
-encoding objeto histórico en diagnósticos: solo archivos confiables. HDF5 numérico.
+Campos se apilan por muestra; diagnósticos son diccionario numérico. Los NPZ nuevos contienen registros numéricos. Para diagnósticos NPZ antiguos con objetos consulta [migración](migration.md#numeric-diagnostics).
 `plot_output` usa coordenadas/tiempos reales. `sample=-1` es última posición del
 stream, no índice global; `psi` muestra módulo del componente elegido.
 Clásicos admiten nombres canónicos. Animación intersecta índices y usa tiempos

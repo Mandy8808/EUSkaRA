@@ -2,6 +2,8 @@
 
 **English** · [Español](es/api.md)
 
+For radial profiles, see [shooting, fitting and collocation](workflows/background-fitting.md) with amplitudes, particle numbers or mixed constraints.
+
 Start with the [API boundaries and compatibility policy](api-policy.md) to
 distinguish recommended public entry points, specialist interfaces and internal
 services. The [definition and consumer inventory](api-inventory.md) lists each
@@ -36,11 +38,11 @@ their caller must supply the shapes, conventions and lifecycle described in the
 [code guide](code-guide/index.md). Internal preparation exports remain available
 for existing coordination and tests; use `evolve` for a complete run.
 
-The root has 89 declared names: 22 Public and 59 Advanced function/class
+The root has 86 declared names encompassing 22 Public and 56 Advanced function/class
 bindings, seven workflow namespaces and version metadata. It remains a
 convenience surface, not the complete API. For example, `classify_modes` is
 available from `euskara.spectral`. The generated
-[package export table](api-inventory.md#exports-by-package) records all 13
+[package export table](api-inventory.md#exports-by-package) records all 14
 packages. Every package now declares `__all__` explicitly; the 21 visualization
 helpers are EUSkaRA functions/classes, not re-exports of NumPy or Matplotlib.
 Import those external libraries directly as described in
@@ -162,8 +164,9 @@ The main numerical helpers are:
   [periodic and isolated solvers](temporal-evolution/gravity-solvers.md);
 - `Npar(psi, Vcell)` for particle number;
 - `Energ(...)` and the component energy helpers for energy diagnostics;
-- `main_frequency(...)`, `frequMet1(...)` and `frequMet2(...)` for frequency
-  analysis.
+- `DiagnosticsConfig(Frequency=True)` to record complex field probes and
+  [`euskara.observables.analysis.signal_spectrum`](analysis.md#frequency-probes)
+  to analyse each probe on its own saved time grid.
 
 These functions operate on arrays produced by the grid and model stages.
 The [evolution walkthrough](code-guide/evolution.md) specifies their shapes,
@@ -183,6 +186,8 @@ contracts](temporal-evolution/gravity-solvers.md).
 
 ## Background workflow
 
+`BackgroundResult.to_profile()` reconstructs physical amplitudes and `export_profile(path)` writes a numeric configuration. `euskara.backgrounds.load_profile` returns a `RadialProfile` in evolution units by default. See the [matching and export guide](workflows/background-fitting.md).
+
 `euskara.backgrounds` provides the independent background-solution workflow.
 Its
 main entry points include:
@@ -197,7 +202,7 @@ Chebyshev discretisation (`cheb`) and spectral operators belong to
 `euskara.observables`; these are distinct namespaces from the background solvers.
 
 The canonical modules are `euskara.backgrounds.systems`, `.solvers`,
-`.shooting`, `.asymptotics`, `.profiles` and `.fitting`:
+`.shooting`, `.asymptotics`, `.initial_data`, `.profiles` and `.fitting`:
 
 ```python
 from euskara.backgrounds import system

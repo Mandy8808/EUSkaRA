@@ -15,11 +15,19 @@ from audit_api_surface import PUBLIC, classify, inspect_sources
 # Each group links back to a maintained bilingual walkthrough.
 REFERENCE_GROUPS = {
     "backgrounds": ("Radial backgrounds", "Fondos radiales", "code-guide/backgrounds", (
+        "euskara.backgrounds.solvers.shooting.shooting",
+        "euskara.backgrounds.solvers.fitting.fitting",
+        "euskara.backgrounds.solvers.collocation.collocation",
+        "euskara.backgrounds.solvers.result.BackgroundResult",
+        "euskara.backgrounds.initial_data.RadialProfile",
+        "euskara.backgrounds.initial_data.load_profile",
         "euskara.backgrounds.solvers.MultFreq_solveG2",
         "euskara.backgrounds.fitting.fitting",
         "euskara.backgrounds.profiles.profilesFromSolut")),
     "spectral": ("Spectral analysis", "Análisis espectral", "code-guide/spectral", (
-        "euskara.spectral.eigensolver.spectrum", "euskara.spectral.eigensolver.LamJval")),
+        "euskara.spectral.eigensolver.spectrum", "euskara.spectral.eigensolver.LamJval",
+        "euskara.spectral.analysis.match_eigenvalues", "euskara.spectral.modes.mode_report",
+        "euskara.spectral.modes.extract_mode", "euskara.spectral.modes.compare_mode_reports")),
     "models": ("Initial-model contract", "Contrato de modelos iniciales", "code-guide/tutorials/new-model", (
         "euskara.models.registry.ModelDefinition",)),
     "gravity": ("Gravitational boundaries", "Fronteras gravitatorias", "code-guide/tutorials/new-gravity-boundary", (
@@ -157,7 +165,7 @@ def generate(root: Path, source: Path, revision: str, repository: str) -> None:
                 content += ("Referencia especializada; no cambia el nivel de estabilidad ni añade un selector de producción.\n\n" if translated else "Specialist reference; this does not change stability levels or add a production selector.\n\n")
                 if name in {"euskara.backgrounds.solvers.MultFreq_solveG2", "euskara.backgrounds.fitting.fitting"}:
                     issue = "R1" if name.endswith("MultFreq_solveG2") else "R2"
-                    content += (f"**Limitación pendiente {issue}:** consulta el contrato y la " if translated else f"**Unresolved limitation {issue}:** see the contract and ")
+                    content += (f"**{issue}** · Caso de regresión documentado en la " if translated else f"**{issue}** · Regression case documented in the ")
                     content += "[auditoría](../../reports/repository-package-audit-2026-10-10.html).\n\n" if translated else "[audit](../reports/repository-package-audit-2026-10-10.html).\n\n"
             aliases = sorted(exports[name])
             if aliases:

@@ -14,7 +14,7 @@ flowchart TD
     P[Central amplitudes and potential brackets] --> S[MultFreq_solveG2]
     S --> R[solve_ivp with systemMultifrequency]
     R --> E[Zeros of amplitudes and derivatives]
-    E --> U[identify and freq_shoot update a bracket]
+    E --> U[Update active field bracket]
     U --> R
     E --> C[Selected central potentials and outer radius]
     C --> F[Optional sensitivity-based fitting]
@@ -30,11 +30,12 @@ flowchart TD
 | --- | --- | --- |
 | Radial equations | [systems.py](../../euskara/backgrounds/systems.py), `systemMultifrequency` | `y` has length `4*C`: alternating `f_i, df_i` for all fields, then alternating `u_i, du_i`. `arg=(C, LambT, gamma)`; returns derivatives in the same order. For multiple fields `gamma=0`. |
 | Single-field RHS | [systems.py](../../euskara/backgrounds/systems.py), `system` | State `[f, df, u, du]`; `arg=(sumpComp, LambT, gamma)`, where `sumpComp` is supplied density, not a field count. Uses a regular-origin branch at `r=0`. |
-| Shooting orchestration | [solvers.py](../../euskara/backgrounds/solvers.py), `MultFreq_solveG2` | `Ini0` has `3*C` entries: alternating `f_i, df_i`, then `du_i`; `Uintrs` contains `C` two-endpoint brackets for `u_i(0)`. Returns `(u0, radius, amplitude_events)` or `None` on loop exhaustion. Event counts and a narrowed bracket must still be checked. |
+| Shooting orchestration | [solvers](../../euskara/backgrounds/solvers/__init__.py), `MultFreq_solveG2` | `Ini0` has `3*C` entries: alternating `f_i, df_i`, then `du_i`; `Uintrs` contains `C` two-endpoint brackets for `u_i(0)`. Returns `(u0, radius, amplitude_events)` or `None` on loop exhaustion. Event counts and a narrowed bracket must still be checked. |
 | Bracket helpers | [shooting.py](../../euskara/backgrounds/shooting.py), `shoot`, `identify`, `freq_shoot` | `shoot` takes a midpoint. Event arrays alternate amplitude zeros and derivative zeros. `identify` selects a field; `freq_shoot` returns a new interval and event radius. These helpers do not integrate the ODE. |
 | Boundary correction | [fitting.py](../../euskara/backgrounds/fitting.py), `fitting` | Corrects unknown entries of an augmented initial vector using sensitivity equations and boundary masks. Returns the corrected vector; see [fitting workflow](../workflows/background-fitting.md) for mask semantics. |
 | Dense sampling | [profiles.py](../../euskara/backgrounds/profiles.py), `profilesFromSolut` | Integrates supplied central values and returns a nine-element tuple described below. Does not call shooting. |
 | Tail construction | [asymptotics.py](../../euskara/backgrounds/asymptotics.py) | Problem-dependent profile extension; choose the single/multiple-field function and check its normalization and matching radius in the research example. |
+| `RadialProfile`, `load_profile` | [initial_data.py](../../euskara/backgrounds/initial_data.py) | Physical profiles, conversion and initial data loading |
 | Radial observables | [background_conserv_quant.py](../../euskara/observables/background_conserv_quant.py), `massVal`, `energEng` | Consume radial samples and density, with the selected `gamma` convention. No files are written. |
 
 `profilesFromSolut` has two input layouts:
@@ -46,9 +47,7 @@ flowchart TD
 
 The return is `(energy, mass, r, f, df, u, du, LambT, gamma)`.
 The four profile groups are lists of `C` arrays, each aligned with `r`.
-On successful integration `r.shape == (Nptos,)`. The implementation does not
-explicitly check integration success before calculating observables, so verify
-the endpoint and sample count in a scientific consumer.
+On successful integration `r.shape == (Nptos,)`. The integration must reach the requested endpoint with finite values. See [the three methods](../workflows/background-fitting.md).
 
 An important existing behavior: every entry in the returned `mass` list is
 computed from the **same total density**, `sum(f_i**2)`. It is not a list of
@@ -108,3 +107,5 @@ and saved output in the calling notebook/script; radial RHS functions should
 remain numerical functions without file effects.
 
 See the [API reference contracts](../reference-api.md#advanced-backgrounds) for signatures, shapes and limitations of these functions.
+
+The [matching example](../../notebooks/backgrounds/05_asymptotic_matching.ipynb) compares numerical and analytic tails, measures particle drift and initializes a 3D field. See the [derivation and checks](../workflows/background-fitting.md).

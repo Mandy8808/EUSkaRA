@@ -10,7 +10,7 @@ Classes also include public methods and, for dataclasses, constructor fields.
 Use the [practical API guide](api.md) to learn how to call EUSkaRA, the
 [pipeline guides](code-guide/index.md) to understand the flow, and the
 [extension tutorials](code-guide/extensions.md) to add capabilities. The generated
-reference complements these explanations. A curated selection of 21 additional scientific functions and extension contracts
+reference complements these explanations. A curated selection of 31 additional scientific functions and extension contracts
 also has generated pages. Their Public/Advanced/Internal inventory levels are
 preserved; documentation does not make every importable function stable.
 
@@ -28,7 +28,7 @@ files. The generated symbol pages are available in the web edition.
 These sections connect the numerical pipeline to individual contracts. Each
 web reference page links back to its walkthrough and source. Source docstrings describe
 shapes, code-unit conventions, results, side effects and limitations; their
-English text is shared by both editions. The 124 Advanced inventory entries
+English text is shared by both editions. The Advanced inventory entries
 are not all included, and internal extension contracts remain labeled Internal.
 
 <a id="advanced-backgrounds"></a>
@@ -37,11 +37,8 @@ are not all included, and internal extension contracts remain labeled Internal.
 
 <!-- api-reference:backgrounds -->
 
-`MultFreq_solveG2`, `fitting` and `profilesFromSolut` connect shooting, boundary
-fitting and sampling. Read the [background walkthrough](code-guide/backgrounds.md).
-**R1 and R2 remain unresolved:** shooting events can fail for three fields and
-fitting can accept an incomplete integration. Sampling also does not reject
-premature termination. See the [audit](reports/repository-package-audit-2026-10-10.md).
+Use `solvers.shooting`, `solvers.fitting` and `solvers.collocation` with the [solver guide](workflows/background-fitting.md).
+Shooting preserves each component index. The solver checks integration before accepting a boundary or sampling profiles. Regression tests cover R1 and R2 from the [audit](reports/repository-package-audit-2026-10-10.md).
 
 <a id="advanced-spectral"></a>
 
@@ -53,6 +50,12 @@ premature termination. See the [audit](reports/repository-package-audit-2026-10-
 [spectral walkthrough](code-guide/spectral.md) for background interpolation,
 eigenvalue conventions and residuals. Discrete residuals do not replace
 resolution/radius convergence checks.
+
+Use `mode_report` to identify a component and `extract_mode` to retrieve its
+[complex eigenvector and radial coefficients](spectral-stability/index.md#mode-components-and-eigenvectors).
+Use `compare_mode_reports` for the
+[sector and near-zero checks](spectral-stability/index.md#comparing-mode-reports).
+It calls `match_eigenvalues` for each group.
 
 <a id="advanced-models"></a>
 

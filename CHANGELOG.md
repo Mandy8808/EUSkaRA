@@ -2,6 +2,55 @@
 
 ## Unreleased
 
+## 2.0.0 — prepared locally, pending publication
+
+- Include [Nyquist](docs/analysis.md#nyquist-and-sampling) once in even-length
+  density spectra. `signal_spectrum` now returns `N // 2` nonzero frequency
+  bins for real data. The signed complex convention is unchanged.
+- Add [mode reports and eigenvector extraction](docs/spectral-stability/index.md#mode-components-and-eigenvectors)
+  for all four polarizations. The Proca notebooks separate near-zero modes,
+  compare sectors independently and plot the radial coefficients of a selected mode.
+- Add [one-to-one eigenvalue matching](docs/spectral-stability/index.md#matching-eigenvalues-across-runs)
+  in `euskara.spectral.match_eigenvalues`. Fix `Organize` losing or duplicating
+  nearby modes. The three Proca notebooks use the same assignment for convergence
+  and for tracking growing candidates with their residuals in each angular sector.
+
+- Add [postprocessing](docs/analysis.md#postprocessing) for fixed-probe spectra,
+  amplitude growth, linear sidebands, core and halo mass, and template fits.
+- Use `import euskara` and the `EUSKARA_` environment prefix. This release
+  removes the former package name and the three legacy frequency estimators.
+- Write named numeric NPZ diagnostic records. Historical object arrays now
+  require explicit `trusted=True` in `read_output` and `Visualization.loadData`.
+  See [reading old diagnostics](docs/migration.md#numeric-diagnostics).
+- Run `python -m euskara.quickstart runs/example` after installation to generate
+  and check a density figure without downloading research data.
+- Record software authors and distinguish the original MIT code from the
+  bundled BSD-3-Clause portions of PyUltraLight.
+
+- Removed `main_frequency`, `frequMet1` and `frequMet2`, including the
+  `euskara.observables.frequency` module and package exports. Use
+  `euskara.observables.analysis.signal_spectrum` on each complex probe with
+  `complex_phase=True`. The signed FFT convention has changed for consumers
+  of the old estimators. `Frequency=True` still records the original samples.
+  See [migration](docs/migration.md#frequency-analysis).
+
+- Added `BackgroundResult.to_profile`, `export_profile` and `backgrounds.load_profile`
+  for physical radial amplitudes, unit conversion and checked tail matching.
+  Corrected the local decay estimate for the radial spacing. Smooth matching
+  uses Tricomi’s function for the decaying solution in the exterior potential.
+  See the [matching example](notebooks/backgrounds/05_asymptotic_matching.ipynb).
+- Corrected the radial archive name in the simulation templates. Added a
+  three-frequency example with occupied node counts (0, 1, 2) and the fixed-mass
+  example. Regenerated the four [reference collections](profiles/README.md)
+  under the same filenames. Preserve old inputs for exact reproduction.
+
+- Added `backgrounds.solvers` with event-based shooting, damped sensitivity
+  fitting and collocation with amplitude, particle-number or mixed constraints.
+  [Worked examples](docs/workflows/background-fitting.md) include a two-field branch.
+- Fixed active-field event indexing (R1). Fitting and profile sampling now reject
+  truncated integration (R2). Newton exhaustion raises instead of returning
+  unchecked central data. Callers should catch failures and review tolerances.
+
 - Renamed the project to **EUSkaRA**. This is a breaking change. Reinstall
   the package, use `import euskara` and update environment variables to the
   `EUSKARA_` prefix. See the [migration guide](docs/migration.md).

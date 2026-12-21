@@ -16,7 +16,7 @@ flowchart TD
     P[Amplitudes centrales e intervalos de potencial] --> S[MultFreq_solveG2]
     S --> R[solve_ivp con systemMultifrequency]
     R --> E[Ceros de amplitudes y derivadas]
-    E --> U[identify y freq_shoot actualizan intervalo]
+    E --> U[Actualizar intervalo del campo activo]
     U --> R
     E --> C[Potenciales centrales y radio exterior seleccionados]
     C --> F[Fitting opcional por sensibilidades]
@@ -34,11 +34,12 @@ flowchart TD
 | --- | --- | --- |
 | Ecuaciones radiales | [systems.py](../../../euskara/backgrounds/systems.py), `systemMultifrequency` | `y` tiene `4*C` entradas: alterna `f_i, df_i` para todos los campos, después `u_i, du_i`. `arg=(C,LambT,gamma)`; devuelve derivadas en ese orden. Varios campos requieren `gamma=0`. |
 | Lado derecho de un campo | [systems.py](../../../euskara/backgrounds/systems.py), `system` | Estado `[f,df,u,du]`; `arg=(sumpComp,LambT,gamma)`, donde `sumpComp` es densidad suministrada, no cantidad de campos. Usa una rama regular en `r=0`. |
-| Coordinación de shooting | [solvers.py](../../../euskara/backgrounds/solvers.py), `MultFreq_solveG2` | `Ini0` tiene `3*C` entradas: alterna `f_i,df_i`, después `du_i`. `Uintrs` contiene `C` intervalos de dos extremos para `u_i(0)`. Devuelve `(u0,radius,amplitude_events)` o `None` al agotar iteraciones. Comprueba eventos e intervalos finales. |
+| Coordinación de shooting | [solvers](../../../euskara/backgrounds/solvers/__init__.py), `MultFreq_solveG2` | `Ini0` tiene `3*C` entradas: alterna `f_i,df_i`, después `du_i`. `Uintrs` contiene `C` intervalos de dos extremos para `u_i(0)`. Devuelve `(u0,radius,amplitude_events)` o `None` al agotar iteraciones. Comprueba eventos e intervalos finales. |
 | Auxiliares de intervalos | [shooting.py](../../../euskara/backgrounds/shooting.py), `shoot`, `identify`, `freq_shoot` | `shoot` toma un punto medio. Los eventos alternan ceros de amplitud y derivada. `identify` selecciona campo; `freq_shoot` devuelve intervalo nuevo y radio del evento. No integran la ODE. |
 | Corrección de frontera | [fitting.py](../../../euskara/backgrounds/fitting.py), `fitting` | Corrige incógnitas de un vector inicial aumentado mediante sensibilidades y máscaras de frontera. Devuelve el vector corregido; consulta [fitting](../workflows/background-fitting.md). |
 | Muestreo denso | [profiles.py](../../../euskara/backgrounds/profiles.py), `profilesFromSolut` | Integra valores centrales suministrados y devuelve la tupla de nueve elementos descrita abajo. No llama a shooting. |
 | Construcción de cola | [asymptotics.py](../../../euskara/backgrounds/asymptotics.py) | Extensión dependiente del problema; elige la función de uno o varios campos y comprueba normalización y radio de unión en el ejemplo de investigación. |
+| `RadialProfile`, `load_profile` | [initial_data.py](../../../euskara/backgrounds/initial_data.py) | Perfiles físicos, conversión y lectura de condiciones iniciales |
 | Observables radiales | [background_conserv_quant.py](../../../euskara/observables/background_conserv_quant.py), `massVal`, `energEng` | Reciben muestras radiales y densidad según `gamma`. No escriben archivos. |
 
 `profilesFromSolut` admite dos disposiciones:
@@ -50,8 +51,7 @@ flowchart TD
 
 Retorna `(energy,mass,r,f,df,u,du,LambT,gamma)`. Los cuatro grupos de perfiles
 son listas de `C` arreglos alineados con `r`. Si la integración termina bien,
-`r.shape == (Nptos,)`. La implementación no comprueba explícitamente el éxito
-antes de calcular observables: verifica punto final y número de muestras.
+`r.shape == (Nptos,)`. La integración debe alcanzar el extremo solicitado con datos finitos. Consulta [los tres métodos](../workflows/background-fitting.md).
 
 Cada entrada de `mass` utiliza la **misma densidad total**, `sum(f_i**2)`.
 No es una lista de masas por componente. Para obtenerlas, llama a `massVal`
@@ -114,3 +114,5 @@ consumidor; los lados derechos radiales deben seguir siendo funciones numéricas
 sin efectos sobre archivos.
 
 Consulta los [contratos de referencia API](../reference-api.md#advanced-backgrounds) para firmas, formas y limitaciones de estas funciones.
+
+El [ejemplo de empalme](../../../notebooks/backgrounds/05_asymptotic_matching.ipynb) compara la cola numérica y la analítica, mide la variación de partículas e inicializa un campo 3D. Consulta la [derivación y los criterios](../workflows/background-fitting.md).

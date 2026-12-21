@@ -41,8 +41,8 @@ examples using full density volumes and physical output times.
 ## Reference and local runs
 
 See the [dataset inventory](../runs/README.md) for preserved reference data.
-The new notebooks require an explicit run selection using `RUN_PATH` or
-`EUSKARA_ANALYSIS_OUTPUT`, after displaying a metadata inventory. Full-volume
+Select a run with `RUN_INDEX` or `RUN_PATH` after inspecting the inventory.
+Leave both at their defaults to use `EUSKARA_ANALYSIS_OUTPUT`. Full-volume
 radial averages are skipped when neither density nor complex volumes exist.
 See the [analysis guide](analysis.md) for the five-notebook workflow.
 The [small visualization workflow](../notebooks/workflows/visualize_generated_data.ipynb)
@@ -50,3 +50,5 @@ generates its own volumes and is the shortest complete example.
 
 See [common reading and resource planning](output-planning.md) for automatic format
 detection, sample selection, physical-time handling and the updated video reader.
+
+`Visualization.loadData` disables pickle by default. New NPZ diagnostics use numeric records. For legacy object arrays see [migration](migration.md#numeric-diagnostics).

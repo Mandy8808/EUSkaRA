@@ -14,3 +14,17 @@ Frames retain their full composition and are resampled to 1600 pixels wide,
 encoded as WebP (quality 88) for a lightweight website. The banner on the home
 page uses the existing `galleries/encabezado.png` montage unchanged. Source videos
 remain on GitHub via LFS instead of being downloaded during a website build.
+
+## README banner
+
+The left panel of [euskara-logo.png](../euskara-logo.png) shows the density
+$\rho = |\psi|^2$ of six interacting solitons at $t=43$ in code units.
+The [periodic simulation](../../../notebooks/gravity_boundary_study/01_periodic.ipynb)
+uses a $160^3$ grid without an absorbing layer. The source is dataset
+`volume_psi_172` in the local output file
+`runs/gravity_boundary_study/six_solitons_v1/periodic/end_volume_psi.hdf5`.
+
+The cube shows the central $48^3$ cells, spanning 24 code units per side.
+The volume rendering uses a logarithmic density scale, with dense regions in
+yellow and less dense material in violet. The potential and density plots
+on the right are schematic illustrations.

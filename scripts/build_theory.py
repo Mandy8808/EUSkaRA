@@ -20,10 +20,11 @@ def main() -> int:
     env = dict(os.environ)
     # Stabilize dates for this source edition. A pinned TeX distribution is
     # still necessary when comparing output bytes across different machines.
-    env['SOURCE_DATE_EPOCH'] = str(int(datetime(2026, 10, 8, tzinfo=timezone.utc).timestamp()))
     env['FORCE_SOURCE_DATE'] = '1'
     env['BIBINPUTS'] = str(REFERENCES) + os.pathsep + env.get('BIBINPUTS', '')
     for source, name in DOCUMENTS:
+        edition = (2026, 10, 8) if source == 'main.tex' else (2026, 12, 21)
+        env['SOURCE_DATE_EPOCH'] = str(int(datetime(*edition, tzinfo=timezone.utc).timestamp()))
         directory = ROOT / 'build' / 'theory' / name
         directory.mkdir(parents=True, exist_ok=True)
         print(f'Building references/{source}', flush=True)

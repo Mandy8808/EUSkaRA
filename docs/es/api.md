@@ -4,6 +4,8 @@
 
 [English](../api.md) · **Español**
 
+Para construir perfiles, consulta [disparo, ajuste y colocación](workflows/background-fitting.md) con amplitudes, números de partículas o condiciones mixtas.
+
 Consulta [límites y compatibilidad](api-policy.md) para distinguir entradas
 recomendadas, avanzadas e internas. El [inventario (referencia compartida, EN)](../api-inventory.md) lista
 funciones/clases, exportaciones y consumidores. Que un nombre esté exportado
@@ -36,10 +38,10 @@ el consumidor aporta formas, convenciones y ciclo descritos en la
 [guía de código](code-guide/index.md). La preparación interna sigue exportada
 para coordinación y pruebas existentes; usa `evolve` para una ejecución completa.
 
-La raíz declara 89 nombres: 22 bindings de funciones/clases Public, 59 Advanced,
+La raíz declara 86 nombres que incluyen 22 funciones o clases Public, 56 Advanced,
 siete namespaces y metadatos de versión. Es una entrada de conveniencia, no toda
 la API: por ejemplo, `classify_modes` está en `euskara.spectral`. La
-[tabla de exports](../api-inventory.md#exports-by-package) registra los 13
+[tabla de exports](../api-inventory.md#exports-by-package) registra los 14
 paquetes. Todos declaran `__all__` explícitamente; los 21 auxiliares gráficos son
 funciones/clases de EUSkaRA, sin reexportar NumPy o Matplotlib. Importa esas
 bibliotecas directamente según [migración](migration.md#explicit-package-exports).
@@ -157,7 +159,9 @@ y [corrección incompatible root/tools](migration.md#radial-mass-one-density-con
 - `euskara.evolution.gravity.build_potential_solver(...)`: [solver preparado (EN, estudio especializado)](../temporal-evolution/gravity-solvers.md).
 - `Npar(psi,Vcell)`: número de partículas.
 - `Energ(...)` y auxiliares: energía.
-- `main_frequency`, `frequMet1`, `frequMet2`: análisis de frecuencias.
+- `DiagnosticsConfig(Frequency=True)` registra las muestras complejas.
+  [`euskara.observables.analysis.signal_spectrum`](analysis.md#frequency-probes)
+  analiza cada componente con sus tiempos guardados.
 
 El [recorrido de evolución](code-guide/evolution.md) precisa formas, unidades,
 referencias, muestreo y salida; [fondos](code-guide/backgrounds.md) y
@@ -175,10 +179,12 @@ kernel. Consulta [contratos gravitatorios (EN, estudio especializado)](../tempor
 
 ## Workflow de fondos
 
+`BackgroundResult.to_profile()` reconstruye las amplitudes físicas y `export_profile(path)` guarda una configuración numérica. `euskara.backgrounds.load_profile` devuelve un `RadialProfile` en unidades de evolución por defecto. Consulta la [guía de empalme y exportación](workflows/background-fitting.md).
+
 `euskara.backgrounds` ofrece `system`, `systemMultifrequency`, `systemMultFreqTot`,
 `shoot`, `freq_shoot`, `profilesFromSolut`. Chebyshev y operadores pertenecen a
 `euskara.spectral`; `energEng` y `massVal` a `euskara.observables`.
-Módulos canónicos: `.systems`, `.solvers`, `.shooting`, `.asymptotics`, `.profiles`, `.fitting`.
+Módulos canónicos: `.systems`, `.solvers`, `.shooting`, `.asymptotics`, `.initial_data`, `.profiles`, `.fitting`.
 
 ```python
 from euskara.backgrounds import system

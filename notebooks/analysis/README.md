@@ -2,10 +2,23 @@
 
 [Documentation](../../docs/analysis.md) · [Notebook catalogue](../README.md) · [Legacy notebooks](legacy/README.md)
 
+For a self-contained run and controlled validation, see the [postprocessing workflow](../workflows/postprocessing.ipynb).
+
 These five manual notebooks read existing results and never launch evolution.
-Use `ciencia`. First inspect the metadata inventory, then set `RUN_PATH` or the
-`EUSKARA_ANALYSIS_OUTPUT` environment variable. Relative paths resolve from the
-repository root. No arbitrary default simulation is silently selected.
+Inspect the inventory, then choose the input in the selection cell.
+
+| Selection | `RUN_INDEX` | `RUN_PATH` |
+| --- | --- | --- |
+| Fourth displayed row | `3` | `""` |
+| Saved directory | `None` | `"runs/profile_proca_radial_n_1"` |
+| Path from `EUSKARA_ANALYSIS_OUTPUT` | `None` | `""` |
+
+An explicit index or path overrides the environment. The cell stops if you
+set both, select an invalid row or leave the run unspecified. A path can be
+relative to the project root or absolute, even outside the checkout.
+Indices start at zero and can change when the inventory is refreshed.
+For reproducibility use a path and check the printed metadata. The resolved
+directory and settings are recorded in `source.json` beside each analysis.
 
 | Notebook | Purpose |
 | --- | --- |
@@ -27,16 +40,19 @@ not original simulation files; preserve a copy for different analysis variants.
 - Global diagnostics: the respective saved mass, energy or momentum stream.
 - Radial profiles and projections: full `rho` or `psi` volumes. Multicomponent
   density is the sum of component squared amplitudes.
-- Frequency: a complex x line or full complex volume at a fixed probe. The
-  generic `Frequency` diagnostic is not used automatically because its probe
-  provenance must first be established.
+- For frequencies the notebook tries a complex x line, a full complex volume
+  and then the saved `Frequency` diagnostic. Set `STREAM = "save_energies_Frequency"`
+  to select the diagnostic directly. Each component is sampled at its fixed
+  initial density maximum. Verify the probe convention for older runs.
 - Videos: saved density planes, or component-density planes reconstructed from
   complex planes for single-run views. Comparison videos require matched physical
   times and coordinates and use one colour normalization.
 
 Missing optional streams are reported individually. Missing/invalid physical
 times stop the affected calculation; no guessed calendar or silent interpolation
-is used. Read only trusted legacy NPZ diagnostic archives.
+is used. Older object diagnostics require an explicit trust decision. Verify the files
+before setting `TRUST_LEGACY_NPZ = True` or adding a specific comparison label
+to `TRUSTED_LEGACY_RUNS`. Pickle can execute code.
 
 ## Physical interpretation
 
@@ -66,8 +82,6 @@ Shared read-only helpers are in `euskara.io.analysis`; radial streaming and
 frequency checks are in `euskara.observables.analysis`, reusing the existing
 readers and radial averaging API. No integrator changes are required.
 
-The former notebooks were moved byte-for-byte to `legacy/`, preserving all
-cells, execution counts and outputs. Their original relative documentation links
-reflect their former location; they are historical references, not the new entry
-points. Numerical tests use analytical signals and synthetic saved NPZ/HDF5
-streams; they do not execute research simulations.
+The [legacy soliton notebook](legacy/soliton_frequency.ipynb) uses the current
+signed spectrum and the potential convention of the stationary reference.
+See [archive notes](legacy/README.md) for the original versions.

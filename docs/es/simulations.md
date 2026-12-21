@@ -117,7 +117,7 @@ for counter, quantities in snapshots.items():
 
 El lector retorna diccionario en orden numérico con cantidades escalares/arreglos,
 valida esquema y no lee diagnósticos históricos sin etiquetas. Campos/malla siguen
-legibles con h5py. NPZ y retorno posicional de `Conserv` no cambian.
+legibles con h5py. Se conserva el retorno posicional de `Conserv`. Los NPZ nuevos contienen registros numéricos. Para diagnósticos NPZ antiguos con objetos consulta [migración](migration.md#numeric-diagnostics).
 En escritura directa, aporta nombres en orden exacto de `Conserv`:
 
 ```python
@@ -243,3 +243,18 @@ fuentes durante consolidación. Protege consolidación, no escrituras de snapsho
 
 Consulta [planificación](output-planning.md): estimaciones, presupuestos, resultados
 existentes y lector común clásico/selectivo NPZ/HDF5.
+
+<a id="ell-boson-scope"></a>
+
+## Alcance de los modelos con momento angular
+
+`ell_boson` inicializa en 3D un multiplete con $\ell$ entero no negativo,
+$2\ell+1$ componentes y $m=-\ell,\ldots,\ell$. El usuario aporta los perfiles
+radiales. El inicializador evalúa $Y_{\ell m}$ en la malla. Por ejemplo,
+$\ell=2$ requiere cinco componentes. Esto solo define el dato inicial.
+
+Los [fondos](backgrounds.md) implementan las ramas específicas del modelo
+radial. El exponente de regularidad $\gamma$ no selecciona automáticamente un
+fondo de $\ell$ arbitrario. En [estabilidad lineal](spectral-stability/index.md)
+$J$ etiqueta el sector de perturbación de un fondo soportado. Variar $J$
+no construye el operador linealizado de un multiplete de $\ell$ arbitrario.

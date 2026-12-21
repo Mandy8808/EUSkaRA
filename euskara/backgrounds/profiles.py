@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.integrate import solve_ivp
 from euskara.observables import background_conserv_quant as em
-from .systems import systemMultifrequency
+from .systems import systemMultifrequency, _check_integration
 
 def profilesFromSolut(datos, mult=False, rmin=0, fac=4*np.pi, Nptos=2000, info=False,
                       met='DOP853', Rtol=1e-09, Atol=1e-10):  # 'RK45'
@@ -31,7 +31,7 @@ def profilesFromSolut(datos, mult=False, rmin=0, fac=4*np.pi, Nptos=2000, info=F
         (energy, mass, r, profiles_f, profiles_df, profiles_u, profiles_du,
         LambT, gamma). Profile groups are lists of one-dimensional arrays,
         one per field, aligned with r. Successful integration gives Nptos
-        radii; this routine does not explicitly reject premature termination.
+        radii. Incomplete or nonfinite integrations raise RuntimeError.
         energy and mass are lists. Each mass entry integrates the same total
         density sum(f_i**2), weighted by r**(2*(gamma+1)); entries are not
         individual component masses. For mult=True, gamma is fixed to zero.
@@ -64,6 +64,8 @@ def profilesFromSolut(datos, mult=False, rmin=0, fac=4*np.pi, Nptos=2000, info=F
 
     sol = solve_ivp(systemMultifrequency, [rmin, rmax], V0, t_eval=rspan,
                      args=[arg], method=met, rtol=Rtol, atol=Atol)
+
+    _check_integration(sol, rmax)
 
     # Extracting profiles
     perfSig = [sol.y[i] for i in range(0, 2 * numFields, 2)]

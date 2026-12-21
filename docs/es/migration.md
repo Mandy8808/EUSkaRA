@@ -18,14 +18,62 @@ La [política API](api-policy.md#compatibility-matrix) distingue adaptadores adm
 y candidatos de limpieza. Un candidato no implica advertencia activa ni fecha
 de retirada. Aquí se registran cambios reales y cómo adaptar consumidores.
 
+<a id="numeric-diagnostics"></a>
+
+## Diagnósticos numéricos y archivos antiguos
+
+Desde 2.0.0 los diagnósticos NPZ clásicos y selectivos guardan un registro
+numérico por muestra con los mismos nombres que HDF5. Se conservan las claves
+de las muestras y el diccionario que devuelve `read_output`. Sustituye el
+acceso por posición en los NPZ por lecturas por nombre. Define `run` como la
+carpeta de resultados.
+
+```python
+from euskara.io import read_output
+
+mass = read_output(run, "save_energies_Numb_Part")
+print(mass["time"], mass["data"]["mass_total"])
+```
+
+Los diagnósticos NPZ antiguos con objetos requieren `trusted=True` en
+`read_output`, `iter_output` o `mass_history`. Verifica antes la procedencia e
+integridad de los archivos. Pickle puede ejecutar código. La opción no habilita
+pickle en campos ni mallas. En los NPZ clásicos conserva la metadata original
+con el orden de los diagnósticos. `Visualization.loadData` y `load_profile`
+también requieren autorización explícita para los objetos antiguos.
+En un NPZ, el error puede aparecer al acceder a un miembro del archivo.
+
+<a id="frequency-analysis"></a>
+
+## Análisis de frecuencias
+
+Se retiraron `main_frequency`, `frequMet1` y `frequMet2` de la raíz y de
+`euskara.observables`. También se eliminó el módulo `euskara.observables.frequency`.
+No quedan alias. Se conservan `DiagnosticsConfig(Frequency=True)` y los datos
+`frequency_samples`. Si la simulación ya guardó las muestras complejas y sus
+tiempos físicos, puedes analizarlas directamente.
+
+Usa [`signal_spectrum`](analysis.md#frequency-probes) para cada componente.
+Pasa primero los tiempos físicos y después la señal unidimensional. Para
+$\psi=A e^{-iEt}$, `complex_phase=True` devuelve el pico con signo en
+`peak_omega` y la estimación $-d\arg\psi/dt$ en `phase_omega`. La FFT anterior
+daba el signo opuesto y utilizaba otra ventana y otro relleno. Recalcula a
+partir de las muestras complejas originales. El ajuste de la parte real por
+sí solo no distinguía el signo. El resultado actual no incluye parámetros
+de ajuste ni su covarianza. Para oscilaciones de densidad real usa el modo
+predeterminado.
+
+En espectros de densidad con un número par de muestras, `omega` y `power`
+incluyen ahora el [extremo de Nyquist](analysis.md#nyquist-and-sampling).
+Su longitud aumenta en uno hasta `N // 2`. Usa las frecuencias devueltas por
+la función al representar los datos. El formato de las simulaciones se conserva.
+
 <a id="explicit-package-exports"></a>
 
 ## Exportaciones explícitas de paquetes
 
-Todos los namespaces de paquete declaran `__all__`. Se conservan las funciones
-y clases de EUSkaRA, incluidos los 89 nombres raíz, kernels avanzados y servicios
-directos de preparación. Fondos usa imports explícitos con los mismos 22 nombres
-declarados. Este cambio no reduce la API científica.
+Todos los paquetes declaran `__all__`. La [tabla de exportaciones](../api-inventory.md#exports-by-package)
+recoge los nombres de la raíz, los kernels avanzados y los servicios de preparación. Fondos conserva las entradas anteriores y añade `RadialProfile` y `load_profile`.
 
 Visualización expone 21 auxiliares explícitos de EUSkaRA. Se retiraron del
 namespace sus nombres accidentales de dependencias: `np`, `plt`, `mpl`,
@@ -175,7 +223,7 @@ Las implementaciones están en `euskara.evolution.integrators`. Siguen disponibl
 | `euskara.evolution.gravity.fft_backend` | `euskara.evolution.fft_backend` |
 
 Se retiraron las cuatro rutas antiguas en la versión de trabajo actual
-`1.2.0rc2`. Actualiza los imports directos antes de usar este checkout. También
+`2.0.0`. Actualiza los imports directos antes de usar este checkout. También
 se retiraron los atributos de módulo antiguos del dispatcher: importa `pkp`
 o `absorbing` directamente de `euskara.evolution.integrators`. Aplica overrides
 de backend a los módulos canónicos. Tres notebooks de absorción mantenidos ya
@@ -231,8 +279,11 @@ no se reescriben. Comprueba `evolution.potential_boundary` y `potential_solver`.
 
 ## Campos activos explícitos en fitting
 
-`fitting` recibe `active=None` al final y lo pasa a `algebSyst`, reemplazando
-`remNul`. Cambia `remNul=False` por `active=None` y `remNul=True` por máscara
+La función de bajo nivel `backgrounds.fitting` conserva `active=None` y añade
+`history` y `residual_rtol` como argumentos por nombre. Los fallos y el agotamiento
+de iteraciones generan excepciones. Usa `backgrounds.solvers.fitting` para
+obtener máscaras automáticas y perfiles muestreados.
+En `algebSyst`, cambia `remNul=False` por `active=None` y `remNul=True` por máscara
 física como `[True,True,False]`; actualiza llamadas posicionales. Un booleano
 único no es máscara.
 
@@ -306,10 +357,22 @@ perfiles reducidos de amplitud física `r*s(r)`; densidad ya física usa `gamma=
 
 `quad` interpola densidad; puede diferir a resolución finita de cuadrar una
 amplitud interpolada. Recalcula masas derivadas y revisa convergencia radial.
-Notebooks actuales forman densidad explícita; archivos históricos conservan bytes
-y requieren migración antes de ejecutar. Fondos ya aportaban cuadrados.
+Notebooks actuales forman densidad explícita; revisa los notebooks históricos sin migrar antes de ejecutarlos. Fondos ya aportaban cuadrados.
 
 Métodos `quad`, `simpson`, `trapz`, `trapezoid`; últimos dos usan el mismo trapecio
 SciPy. Métodos desconocidos dan `ValueError`. Radios finitos, no negativos,
 estrictamente crecientes; densidad finita, real, no negativa y alineada.
 Interpolación cuadrática por defecto necesita tres muestras.
+
+## Exportación y empalme radial
+
+Las cuatro colecciones de referencia se regeneraron con los nombres y formatos
+que usan las simulaciones. El empalme suave puede cambiar las muestras y las
+masas integradas. Conserva los archivos anteriores para reproducir resultados
+previos. Para reemplazar una colección desde su notebook activa `EXPORT=True`
+y `OVERWRITE_PROFILE=True`. La exportación está desactivada por defecto.
+
+El método local divide por el paso radial y el método gravitatorio normaliza con
+la energía del campo. Para un perfil individual usa `result.export_profile` y
+`load_profile`. El perfil radial distribuido se llama `profiles_rad_lam_0_n_0_1.npz`.
+Consulta la [guía de empalme](workflows/background-fitting.md).

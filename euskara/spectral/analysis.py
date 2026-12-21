@@ -1,69 +1,109 @@
 """Spectral analysis implementation."""
 
+from numbers import Real
+
 import numpy as np
+from scipy.optimize import linear_sum_assignment
+
+
+def match_eigenvalues(previous, current, *, rtol=None, atol=None, return_indices=False):
+    """Match two finite 1D spectra one-to-one by minimum total complex distance.
+
+    Return two arrays of matched values in previous-index order, or their
+    original indices with return_indices=True. Each occurrence counts separately.
+    Without tolerances all entries of the shorter spectrum are matched.
+
+    If either tolerance is supplied, the other defaults to zero. Both real and
+    imaginary parts must satisfy abs(current - previous) <= atol + rtol *
+    abs(previous) separately. Maximize the number of admissible pairs before
+    minimizing their total distance. Unmatched entries are omitted.
+    """
+    previous = np.asarray(previous, dtype=complex)
+    current = np.asarray(current, dtype=complex)
+    for name, values in (("previous", previous), ("current", current)):
+        if values.ndim != 1 or not np.isfinite(values).all():
+            raise ValueError(f"{name} must be a finite one-dimensional spectrum")
+    for name, tol in (("rtol", rtol), ("atol", atol)):
+        if tol is not None and (isinstance(tol, bool) or not isinstance(tol, Real)
+                                or not np.isfinite(tol) or tol < 0):
+            raise ValueError(f"{name} must be nonnegative and finite")
+
+    reference = previous[:, None]
+    cost = np.abs(reference - current)
+    allowed = None
+    if rtol is not None or atol is not None:
+        rtol = 0.0 if rtol is None else rtol
+        atol = 0.0 if atol is None else atol
+        allowed = (np.isclose(current.real, reference.real, rtol=rtol, atol=atol)
+                   & np.isclose(current.imag, reference.imag, rtol=rtol, atol=atol))
+        # One forbidden edge must cost more than all admissible edges combined.
+        # Filtering only after an unconstrained solve can lose feasible pairs.
+        scale = np.max(cost, where=allowed, initial=0.0)
+        if scale > 0:
+            np.divide(cost, scale, out=cost, where=allowed)
+        cost[~allowed] = min(cost.shape) + 1
+
+    rows, cols = linear_sum_assignment(cost)
+    if allowed is not None:
+        keep = allowed[rows, cols]
+        rows, cols = rows[keep], cols[keep]
+    if return_indices:
+        return rows, cols
+    return previous[rows], current[cols]
+
 
 def Organize(data, Rtol=1e-02, Atol=1e-03):
-   """
-   Organizes the data based on a reference row.
-   """
-   R_row, i = Reference_row(data)  # Pivot row
-   data_T = data.copy()
+    """Align spectral columns with the first complete row of a DataFrame.
 
-   Nrow = len(data_T.index)
-   for ind in range(Nrow):
-      if ind == i:  # Skip the pivot row
-         continue
-      data_T = Organize_row(ind, R_row, data_T, Rtol, Atol)
+    Column zero is metadata. Return a copy, unchanged if no reference exists.
+    Unmatched entries, including missing values, fill unused columns in input
+    order. Use match_eigenvalues with return_indices=True for accepted pairs.
+    """
+    reference, pivot = Reference_row(data)
+    result = data.copy()
+    if reference is not None:
+        for ind in range(len(result)):
+            if ind != pivot:
+                Organize_row(ind, reference, result, Rtol, Atol)
+    return result
 
-   return data_T
 
 def Reference_row(data):
-   """
-   Gets the reference row (first one without NaN values).
-   """
-   Nrow = len(data.index)
-   for i in range(Nrow):
-      R_row = data.iloc[[i]]
-      if not R_row.isnull().values.any():
-         print(f'The reference row is {i}')
-         return R_row, i
-   return None, None  # In case all rows contain NaN values
+    """Return the first complete row with finite modes and its positional index."""
+    for i in range(len(data)):
+        row = data.iloc[[i]]
+        if not row.isna().values.any() and np.isfinite(row.iloc[0, 1:].to_numpy(complex)).all():
+            return row, i
+    return None, None
+
 
 def Organize_row(ind, R_row, data_T, Rtol, Atol):
-   """
-   Organizes row `ind` based on the reference row `R_row`.
-   """
-   for col in R_row.columns[1:]:  # Skip the first column if it is an index
-      # Get real and imaginary parts from the reference row
-      valSupI = np.imag(R_row[col].values[0])
-      valSupR = np.real(R_row[col].values[0])
+    """Reorder one row in place by position, keeping metadata and multiplicity."""
+    reference = R_row.iloc[0, 1:].to_numpy(dtype=complex, na_value=np.nan)
+    modes = data_T.iloc[:, 1:]
+    current = modes.iloc[ind].to_numpy(dtype=complex, na_value=np.nan)
+    finite = np.flatnonzero(np.isfinite(current))
+    rows, cols = match_eigenvalues(reference, current[finite], rtol=Rtol, atol=Atol,
+                                   return_indices=True)
 
-      # Get values from the row being sorted
-      tempFrame = data_T.iloc[[ind]]
-      # tempArray = tempFrame[col].values  # Extract values as an array
-      tempArrayI = np.imag(tempFrame)[0] # np.imag(tempArray)
-      tempArrayR = np.real(tempFrame)[0] # np.real(tempArray)
+    # Build a permutation before writing anything, even for repeated eigenvalues.
+    order = np.full(current.size, -1, dtype=int)
+    order[rows] = finite[cols]
+    unused = np.ones(current.size, dtype=bool)
+    unused[order[rows]] = False
+    order[order < 0] = np.flatnonzero(unused)
+    if np.array_equal(order, np.arange(current.size)):
+        return data_T
 
-      # Comparison with tolerance
-      compI = np.isclose(tempArrayI, valSupI, rtol=Rtol, atol=Atol)
-      compR = np.isclose(tempArrayR, valSupR, rtol=Rtol, atol=Atol)
-      filt = compI & compR  # Element-wise AND
+    # A real column can receive a complex mode, or an integer column a float.
+    if modes.dtypes.nunique() > 1:
+        dtype = modes.to_numpy().dtype
+        for pos, original in enumerate(modes.dtypes):
+            if original != dtype:
+                data_T.isetitem(pos + 1, modes.iloc[:, pos].astype(dtype))
+    data_T.iloc[ind, 1:] = modes.iloc[ind].to_numpy()[order]
+    return data_T
 
-      if filt.any():
-         # Get the matching index
-         j = np.where(filt)[0]  # np.where returns a tuple, extract the first element
-         # val1 = tempArray[filt]  # Matching values
-         val1 = (np.array(tempFrame)[0])[filt]  # Matching values
-         if len(val1) > 1:
-            val1 = val1[0]  # Take only the first if there are multiple
-         val2 = data_T.at[ind, col]  # Original value
-
-         # Swap values
-         data_T.at[ind, col] = val1
-         #data_T.at[ind, data_T.columns[j[0]]] = val2  # Ensure correct access
-         data_T.loc[ind, j] = val2
-
-   return data_T
 
 def sep(Auto_Valores, Auto_Funciones, Imag=False):
    """

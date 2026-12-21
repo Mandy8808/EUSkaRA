@@ -11,7 +11,7 @@ dataclasses, los campos del constructor.
 Usa la [guía práctica API](api.md) para aprender a llamar a EUSkaRA, las
 [guías de los pipelines](code-guide/index.md) para comprender el flujo y los
 [tutoriales de extensión](code-guide/extensions.md) para añadir capacidades. La
-referencia generada complementa estas explicaciones. Una selección de 21 funciones científicas y contratos de extensión adicionales
+referencia generada complementa estas explicaciones. Una selección de 31 funciones científicas y contratos de extensión adicionales
 también dispone de fichas generadas. Conservan su nivel Public/Advanced/Internal
 del inventario; documentarlos no convierte toda función importable en API estable.
 
@@ -31,7 +31,7 @@ fuente enlazados. Las fichas generadas están disponibles en la edición web.
 Estas secciones conectan el pipeline numérico con sus contratos individuales.
 Cada ficha web enlaza su guía e implementación. Los docstrings describen formas,
 convenciones de unidades del código, resultados, efectos y limitaciones; su texto
-en inglés se comparte entre ediciones. No se incluyen las 124 entradas Advanced
+en inglés se comparte entre ediciones. No se incluyen todas las entradas Advanced
 del inventario completas; los contratos internos siguen marcados Internal.
 
 <a id="advanced-backgrounds"></a>
@@ -40,11 +40,8 @@ del inventario completas; los contratos internos siguen marcados Internal.
 
 <!-- api-reference:backgrounds -->
 
-`MultFreq_solveG2`, `fitting` y `profilesFromSolut` conectan shooting, ajuste de
-frontera y muestreo. Consulta el [pipeline de fondos](code-guide/backgrounds.md).
-**R1 y R2 siguen pendientes:** los eventos pueden fallar con tres campos y el
-ajuste puede aceptar una integración incompleta. El muestreo tampoco rechaza
-terminaciones prematuras. Consulta la [auditoría](../reports/repository-package-audit-2026-10-10.md).
+Usa `solvers.shooting`, `solvers.fitting` y `solvers.collocation` con [esta guía](workflows/background-fitting.md).
+El disparo conserva cada índice de componente y se comprueba la integración antes de aceptar la frontera o muestrear perfiles. Las pruebas reproducen R1 y R2 de la [auditoría](../reports/repository-package-audit-2026-10-10.md).
 
 <a id="advanced-spectral"></a>
 
@@ -56,6 +53,11 @@ terminaciones prematuras. Consulta la [auditoría](../reports/repository-package
 [pipeline espectral](code-guide/spectral.md) para interpolación del fondo,
 convenciones de autovalores y residuos. Los residuos discretos no sustituyen
 la convergencia respecto a resolución y radio.
+
+Usa `mode_report` para identificar una componente y `extract_mode` para obtener su
+[autovector complejo y sus coeficientes radiales](spectral-stability/index.md#mode-components-and-eigenvectors).
+Para la [comparación por sectores y bandas](spectral-stability/index.md#comparing-mode-reports),
+`compare_mode_reports` llama a `match_eigenvalues` dentro de cada grupo.
 
 <a id="advanced-models"></a>
 

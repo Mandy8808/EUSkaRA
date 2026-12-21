@@ -33,7 +33,9 @@ iniciales mediante el [método de frontera](../methods/boundary-value-method.md)
 Módulos relevantes:
 
 ```python
-from euskara.backgrounds import profiles, shooting, systems
+from euskara.backgrounds import solvers
+seed = solvers.shooting([1.], [0], [[0.001, 2.]], r_max=12.)
+print(seed.summary())
 ```
 
 Inspecciona observables y gráficos del perfil antes de transferirlo a evolución.

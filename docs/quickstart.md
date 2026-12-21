@@ -2,6 +2,26 @@
 
 **English** · [Español](es/quickstart.md)
 
+## From initial condition to figure
+
+Choose a fresh output directory in a writable location. The example uses
+only the installed package.
+
+```bash
+python -m euskara.quickstart runs/example
+```
+
+Open `runs/example/density.png`. The two curves show density along the $x$ axis
+at $t=0$ and $t=0.5$. The example evolves $\psi=\exp(-r^2/2)$ on a $25^3$
+grid of side 12 with periodic gravity and no absorption. It saves 17 samples,
+checks the initial cut $\rho(x,0,0)=\exp(-x^2)$ and requires a maximum relative
+norm drift below $10^{-10}$. Expect $N(0)\simeq5.568328$. This tests installation
+and output reading. Physical convergence requires varying the grid, domain
+and time step. See the [source](../euskara/quickstart.py) and the
+[frequency analysis](analysis.md#frequency-probes). The example also stores density volumes for [core analysis](analysis.md#postprocessing).
+
+## Python configuration
+
 The stable simulation entry point is `euskara.evolve`. Model selection keeps
 the existing dictionary format:
 

@@ -1,8 +1,13 @@
 """Numerical regression tests for the standalone spectral package."""
 
 import numpy as np
+import pandas as pd
+import pytest
 
-from euskara.spectral import backgroundOper, cheb, chevQuant
+from euskara.spectral import (
+    Organize, Organize_row, Reference_row, backgroundOper, cheb, chevQuant,
+    match_eigenvalues,
+)
 from euskara.spectral.blocks import linBlock
 from euskara.spectral.eigensolver import _eigenvalue_residuals, spectrum, LamJval
 
@@ -150,3 +155,99 @@ def test_spectrum_without_diagnostics_keeps_the_four_element_return():
     result = spectrum(functions, [0, 6, 4.0], (1.0, 0.2), 0, "linear")
 
     assert len(result) == 4
+
+
+def test_joint_match_avoids_greedy_reuse_and_preserves_input_order():
+    previous = np.array([1.1j, 1j, -1j])
+    current = np.array([1.01j, 1.2j])
+    # Both positive modes are individually closest to 1.01j.
+    left, right = match_eigenvalues(previous, current)
+    np.testing.assert_array_equal(left, [1.1j, 1j])
+    np.testing.assert_array_equal(right, [1.2j, 1.01j])
+    np.testing.assert_array_equal(previous, [1.1j, 1j, -1j])
+    np.testing.assert_array_equal(current, [1.01j, 1.2j])
+
+
+def test_repeated_eigenvalues_use_distinct_original_indices():
+    rows, cols = match_eigenvalues([1j, 1j, 2j], [2j, 1j, 3j, 1j],
+                                   atol=0, return_indices=True)
+    np.testing.assert_array_equal(rows, [0, 1, 2])
+    assert set(cols[:2]) == {1, 3}
+    assert cols[2] == 0
+
+
+def test_tolerance_is_part_of_the_assignment():
+    # The cheapest unconstrained assignment uses the exact match, leaving
+    # 0 -> 2+1j outside tolerance. A different permutation admits both pairs.
+    rows, cols = match_eigenvalues([0, 1+1j], [1+1j, 2+1j], atol=1, return_indices=True)
+    np.testing.assert_array_equal(rows, [0, 1])
+    np.testing.assert_array_equal(cols, [0, 1])
+
+
+def test_tolerance_is_relative_to_each_reference_component():
+    left, right = match_eigenvalues([10+1j, 1+10j, 1j], [11+1j, 1.2+10j, .0001+1j],
+                                    rtol=.1)
+    np.testing.assert_array_equal(left, [10+1j])
+    np.testing.assert_array_equal(right, [11+1j])
+
+
+@pytest.mark.parametrize("a,b", [([], []), ([1], []), ([], [1]), ([1j], [-1j])])
+def test_no_admissible_matches(a, b):
+    rows, cols = match_eigenvalues(a, b, atol=0, return_indices=True)
+    assert rows.shape == cols.shape == (0,)
+    assert rows.dtype.kind == cols.dtype.kind == "i"
+
+
+@pytest.mark.parametrize("values", [1j, [[1j]], [np.nan], [complex(1, np.inf)]])
+def test_matching_requires_finite_vectors(values):
+    with pytest.raises(ValueError, match="previous"):
+        match_eigenvalues(values, [])
+    with pytest.raises(ValueError, match="current"):
+        match_eigenvalues([], values)
+
+
+@pytest.mark.parametrize("tol", [-1, True, np.inf, np.nan, 1j, [0.1]])
+def test_invalid_matching_tolerances(tol):
+    with pytest.raises(ValueError, match="rtol"):
+        match_eigenvalues([1], [1], rtol=tol)
+    with pytest.raises(ValueError, match="atol"):
+        match_eigenvalues([1], [1], atol=tol)
+
+
+@pytest.mark.parametrize("second", [1j, 1.008j])
+def test_organize_keeps_every_mode_and_preserves_metadata_and_labels(second):
+    data = pd.DataFrame([[40, 1j, second, 2j], [50, 2j, 1.001j, 1.007j]],
+                        index=["coarse", "fine"], columns=["N", "a", "b", "c"])
+    original = data.copy()
+    result = Organize(data)
+    pd.testing.assert_frame_equal(data, original)
+    assert result.index.equals(data.index) and result.columns.equals(data.columns)
+    pd.testing.assert_series_equal(result["N"], data["N"])
+    fine = result.iloc[1, 1:].to_numpy()
+    np.testing.assert_array_equal(np.sort(fine), [1.001j, 1.007j, 2j])
+    assert fine[2] == 2j
+    if second != 1j:
+        np.testing.assert_array_equal(fine, [1.001j, 1.007j, 2j])
+
+
+def test_organize_ignores_numeric_metadata_and_promotes_mixed_columns():
+    data = pd.DataFrame([[0, 1, 2.0], [1, 2, 1.005]], index=[5, 6])
+    reference, pivot = Reference_row(data)
+    assert pivot == 0
+    result = Organize_row(1, reference, data, 1e-2, 1e-3)
+    assert result is data
+    np.testing.assert_array_equal(result.iloc[1], [1, 1.005, 2])
+
+
+def test_organize_preserves_unmatched_modes_and_missing_entries():
+    data = pd.DataFrame([["a", np.nan, 8j, 1j], ["b", 1j, 2j, 3j],
+                         ["c", 2j, np.inf, 9j]])
+    assert Reference_row(data)[1] == 1
+    result = Organize(data)
+    np.testing.assert_array_equal(result.iloc[0, 1:].to_numpy(complex), [1j, np.nan, 8j])
+    np.testing.assert_array_equal(result.iloc[2, 1:].to_numpy(complex), [np.inf, 2j, 9j])
+    incomplete = data.iloc[[0, 2]]
+    assert Reference_row(incomplete) == (None, None)
+    copy = Organize(incomplete)
+    assert copy is not incomplete
+    pd.testing.assert_frame_equal(copy, incomplete)

@@ -135,7 +135,7 @@ class StoreSolution:
         - file_format (str): Format to save files ("npz" or "hdf5").
         - info (bool): Print information about file saving.
         - diagnostic_names: Enabled Conserv names in output order. Required
-          for HDF5 save_energies; ignored for NPZ and numeric field datasets.
+          for NPZ and HDF5 diagnostics. Ignored for field datasets.
         - cleanup_policy: Delete sources after publication ("after_success") or
           after each verified batch ("incremental", with a data-loss risk).
         - consolidation_batch_size: Positive source-file count per batch.
@@ -183,14 +183,21 @@ class StoreSolution:
                     f.create_dataset("z", data=data[2])
         else:
             # Save simulation step data
+            diagnostics = None
+            if self.name == "save_energies" or self.name.startswith("save_energies_"):
+                diagnostics = _diagnostic_datasets(data, self.diagnostic_names)
             if self.format == "npz":
+                if diagnostics is not None:
+                    # Preserve the snapshot keys and all component shapes without
+                    # serializing Python objects or relying on dictionary order.
+                    dtype = [(k, v.dtype, v.shape) for k, v in diagnostics.items()]
+                    data = np.empty((), dtype=dtype)
+                    for key, value in diagnostics.items():
+                        data[key] = value
                 kwargs = {f"{self.name}{ti}": data}
                 fname = os.path.join(self.address, f"{self.name}_u_{ti}.dat.npz")
                 np.savez(fname, **kwargs)
             elif self.format == "hdf5":
-                diagnostics = None
-                if self.name == "save_energies" or self.name.startswith("save_energies_"):
-                    diagnostics = _diagnostic_datasets(data, self.diagnostic_names)
                 fname = os.path.join(self.address, f"{self.name}_u_{ti}.h5")
                 with h5py.File(fname, "w") as f:
                     if diagnostics is None:
@@ -253,7 +260,7 @@ class StoreSolution:
 def _diagnostic_datasets(data, names):
     """Convert Conserv's ordered object array into named numeric datasets."""
     if names is None or len(names) != len(data):
-        raise ValueError("HDF5 diagnostics require diagnostic_names matching the Conserv output order.")
+        raise ValueError("Diagnostics require diagnostic_names matching the Conserv output order.")
     result = {}
     for name, value in zip(names, data):
         if name == "Numb_Part":

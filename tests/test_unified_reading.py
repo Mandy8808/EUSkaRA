@@ -6,11 +6,33 @@ import h5py
 import numpy as np
 import pytest
 import euskara
+from euskara.observables.analysis import signal_spectrum
 from euskara.io import (read_output, available_outputs, read_run_parameters, read_grid,
                        align_outputs, OutputConfig, SaveRule)
 
 MODEL = {'gaussian_function': [{'positions_gaussiana': [0., 0., 0.],
                                 'sigma': [1., 1., 1.], 'amplitude': 1.}]}
+
+
+@pytest.mark.parametrize("fmt", ["npz", "hdf5"])
+def test_frequency_diagnostic_records_complex_probe_for_analysis(tmp_path, fmt):
+    path = tmp_path / "probe"
+    output = OutputConfig(address=str(path), format=fmt, save_number=12, rules=[
+        SaveRule("line", ["psi"], ["x"]),
+        SaveRule("diagnostics", ["Frequency"]),
+    ])
+    euskara.evolve(MODEL, evolution_config={"resol": 5, "gridlength": 4., "tmax": .12},
+                   output_config=output, diagnostics_config=euskara.DiagnosticsConfig(Frequency=True))
+    probe = read_output(path, "save_energies_Frequency")
+    line = read_output(path, "line_x_psi")
+    samples = probe["data"]["frequency_samples"]
+    assert samples.shape == (13, 1) and np.iscomplexobj(samples)
+    np.testing.assert_allclose(probe["time"], line["time"])
+    # A centred Gaussian on an odd grid peaks at the central cell.
+    np.testing.assert_allclose(samples[:, 0], line["data"][:, 0, 2])
+    spectrum = signal_spectrum(probe["time"], samples[:, 0], complex_phase=True)
+    assert np.isfinite(spectrum["phase_omega"])
+    assert np.isfinite(spectrum["peak_omega"])
 
 
 def test_run_parameters_preserve_text_literals_and_prefer_json(tmp_path):

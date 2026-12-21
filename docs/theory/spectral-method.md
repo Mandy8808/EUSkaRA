@@ -55,4 +55,12 @@ replace the radial solver and it does not fit the background data.
 
 For the `exp(lambda*t)` convention, growth and oscillation are independent.
 See [shared mode classification](../spectral-stability/index.md#shared-mode-classification)
-for thresholds, overlapping masks and convergence checks.
+for thresholds and overlapping masks. When varying resolution or domain size,
+[match eigenvalues](../spectral-stability/index.md#matching-eigenvalues-across-runs)
+within each angular sector before estimating relative changes.
+
+For a radial and poloidal mixture, see the
+[eigenvector example](../spectral-stability/index.md#mode-components-and-eigenvectors)
+and [resolution comparison](../spectral-stability/index.md#comparing-mode-reports).
+The [manual](../../references/EUSkaRA_manual_en.pdf) explains the radial
+normalization and time reconstruction.

@@ -14,7 +14,7 @@ def main():
     from jupyter_client.kernelspec import KernelSpecManager
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output-dir', type=Path, help='Retain executed notebooks and generated data here')
-    parser.add_argument('--collection', choices=['workflows', 'didactics', 'all'],
+    parser.add_argument('--collection', choices=['workflows', 'didactics', 'backgrounds', 'all'],
                         default='workflows', help='Notebook collection to execute')
     parser.add_argument('--include-manual', action='store_true',
                         help='Explicitly include notebooks marked for manual execution')
@@ -29,9 +29,10 @@ def main():
         (spec/'kernel.json').write_text(json.dumps({
             'argv':[sys.executable,'-m','ipykernel_launcher','-f','{connection_file}'],
             'display_name':'EUSkaRA smoke', 'language':'python'}))
-        collections = ['workflows', 'didactics'] if args.collection == 'all' else [args.collection]
+        collections = ['workflows', 'didactics', 'backgrounds'] if args.collection == 'all' else [args.collection]
         paths = [path for collection in collections
-                 for path in sorted((root/'notebooks'/collection).glob('*.ipynb'))]
+                 for path in sorted((root/'notebooks'/collection).glob('*.ipynb'))
+                 if collection != 'backgrounds' or path.name != 'profile.ipynb']
         for path in paths:
             notebook = nbformat.read(path, as_version=4)
             if notebook.metadata.get('euskara', {}).get('execution') == 'manual' and not args.include_manual:

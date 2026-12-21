@@ -4,17 +4,21 @@
 
 [English](../releasing.md) · **Español**
 
-Versión candidata declarada `1.2.0rc2`. Preparar distribución no publica, etiqueta ni cambia
+Versión prevista `2.0.0`. Preparar distribución no publica, etiqueta ni cambia
 visibilidad del repositorio.
 
 <a id="verification"></a>
 
 ## Verificación
 
-Antes de etiquetar exige CI correcta para el commit exacto. CI prueba Python
-3.10 a 3.14 sin pyFFTW, regresiones analíticas con pyFFTW, colecciones automáticas
-de notebooks y distribuciones. Descarga perfiles/notebooks necesarios con LFS.
-Estudios completos siguen manuales. Validación local:
+Sube el candidato a una rama `review/` para probarlo antes de integrarlo.
+Comprueba que la validación del commit exacto termine correctamente antes de
+etiquetarlo. La matriz de Python 3.10 a 3.14 prueba la alternativa NumPy.
+El [trabajo de notebooks](development.md) ejecuta la batería completa con pyFFTW,
+incluidas las comprobaciones estáticas del archivo histórico, y los ejemplos
+automáticos. Las campañas completas siguen siendo manuales.
+
+Para validar la distribución localmente, ejecuta estos comandos.
 
 ```bash
 python -m pip install ".[test,notebooks,fftw]" build twine
@@ -28,7 +32,7 @@ python scripts/check_distribution.py dist
 ```
 
 Comprueba también entorno sin pyFFTW. CI instala wheel y fuente fuera del checkout
-y ejecuta pruebas analíticas/gravitatorias para detectar archivos faltantes que
+y prueba fondos, modos, evolución, diagnósticos y el ejemplo inicial para detectar archivos que
 una instalación editable ocultaría. Distribuciones incluyen licencia del proyecto
 y aviso BSD PyUltraLight. No incluyen pruebas de integración, notebooks, perfiles
 ni runs: obténlos del repositorio/LFS. El archivo fuente puede construir el paquete.
@@ -37,14 +41,14 @@ La [guía de instalación](installation.md) explica la prueba separada en Python
 3.10 con NumPy 1.26.1 / SciPy 1.15.0. El verificador de identidad exige que
 proyecto, versión importable, cita y changelog coincidan; la validación de
 archivos también compara las versiones empaquetadas. Conserva intacta la etiqueta
-`v1.2.0rc1`. Crea `v1.2.0rc2` solo tras CI correcta para el commit elegido.
+`v1.2.0rc1`. Crea `v2.0.0` solo tras CI correcta para el commit elegido.
 
 <a id="release-decisions-still-requiring-maintainer-input"></a>
 
 ## Decisiones que requieren al mantenedor
 
-- Completar autores en `CITATION.cff`; placeholders no son cita terminada. Aplazado.
-- La candidata preparada es `1.2.0rc2`; decidir cuándo etiquetarla y publicarla.
+- Revisar la autoría de software y los dos avisos de licencia antes de publicar `2.0.0`.
+- Confirmar la ejecución del [ejemplo instalado](quickstart.md) con ambos formatos de distribución.
 - Elegir canal/visibilidad. En revisión de 2026-10-05 era privado sin releases.
 - Configurar credenciales/publicador confiable; CI solo crea artefactos descargables.
 
@@ -56,8 +60,7 @@ No reutilices versión publicada para archivos distintos.
 ## Alcance científico
 
 La [auditoría del 2026-10-10](../reports/repository-package-audit-2026-10-10.md)
-registra fallos pendientes R1/R2 de los solvers de fondo. Esta candidata no los
-corrige; deben resolverse antes de promoverla a versión final.
+documentó R1 y R2. Antes de publicar, ejecuta las [pruebas de regresión](../../tests/test_radial_solvers.py) de los tres métodos y revisa la comparación en varios dominios. Comprueba también el [empalme y la lectura de perfiles](../../tests/test_profile_io.py) en ambas distribuciones instaladas.
 
 Pasar pruebas valida sus casos, no convergencia de cualquier run. El estudio
 completo de seis solitones muestra deriva de momento reproducida por diagnósticos

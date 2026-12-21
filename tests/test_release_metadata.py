@@ -22,3 +22,17 @@ def test_rejects_stale_release_metadata(tmp_path, filename):
     stale.write_text(stale.read_text().replace(version, "0.0.0"))
     with pytest.raises(ValueError):
         release_check.check_release(tmp_path)
+
+
+@pytest.mark.parametrize("old,new", [
+    ("Diaz-Andrade", "_"), ("Medina-Garcia", "Medina"), ("BSD-3-Clause", "MIT"),
+])
+def test_citation_must_match_package(tmp_path, old, new):
+    for name in ("pyproject.toml", "euskara/__init__.py", "CITATION.cff", "CHANGELOG.md"):
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
+    citation = tmp_path / "CITATION.cff"
+    citation.write_text(citation.read_text().replace(old, new))
+    with pytest.raises(ValueError):
+        release_check.check_release(tmp_path)

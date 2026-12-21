@@ -27,6 +27,11 @@ Open a notebook using that environment and run every cell:
    core observables, absorption sweeps and undamped/larger-box/timestep controls.
    This example requires the trusted radial profile shipped via Git LFS.
 
+8. [Postprocessing](postprocessing.ipynb) measures core mass and probe spectra
+   on a short run. It checks the Nyquist endpoint and recovers a known growth rate and a scaled multifrequency
+   template in separate controlled checks. Fetch `profiles/three_frequencies_012.npz`
+   and `profiles/multifrequency_N43p5_fraction0p6.npz` with Git LFS.
+
 Each notebook runs independently and writes under `runs/workflows/<notebook>/` at the repository root by default.
 Set `EUSKARA_EXAMPLE_OUTPUT` to choose another output directory. The examples
 need no checked-in simulation output. The self-gravity calibration uses
@@ -35,12 +40,12 @@ example directories.
 
 Three additional notebooks are prepared for manual execution in `ciencia`:
 
-8. [Convergence study](absorber_convergence_study.ipynb): perturbed soliton,
+9. [Convergence study](absorber_convergence_study.ipynb): perturbed soliton,
    timestep/grid refinements and longer observation windows; preview resources first.
-9. [Warning analysis](absorber_warning_analysis.ipynb): configurable advisory
+10. [Warning analysis](absorber_warning_analysis.ipynb): configurable advisory
    thresholds applied to existing calibration and convergence CSVs; no simulations.
 
-10. [3D incidence](absorber_incidence_3d.ipynb): normalized face, edge, corner and
+11. [3D incidence](absorber_incidence_3d.ipynb): normalized face, edge, corner and
     oblique directions; analytical free-field/current reference, inward-flux
     indicators, both profiles and optional larger-box/grid/timestep checks.
 
@@ -49,7 +54,7 @@ user-executed results and plot-only refreshes. The runner skips notebooks marked
 `euskara.execution="manual"` unless `--include-manual` is explicitly supplied.
 That option can launch the full convergence study; it is not a cheap smoke check.
 
-For fast automated execution of the seven automatic examples, from the repository root:
+Run all eight automated examples from the repository root.
 
 ```bash
 python scripts/run_notebook_smoke.py --output-dir notebook-results

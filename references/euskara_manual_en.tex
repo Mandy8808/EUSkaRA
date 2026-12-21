@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Theoretical and mathematical manual\\[0.4em]\large Conventions, methods and correspondence with the code}
 \author{EUSkaRA repository documentation}
-\date{Audited edition: 8 October 2026}
+\date{EUSkaRA 2.0.0, 21 December 2026}
 \hypersetup{pdftitle={EUSkaRA: theoretical and mathematical manual},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -204,16 +204,90 @@ The sensitivity correction in \code{fitting} uses
  \qquad A\,\delta\mathbf{c}=-F,\qquad
  \mathbf{c}_{\mathrm{new}}=\mathbf{c}+\delta\mathbf{c}.
 \end{equation}
-Here $A=\partial\mathbf{y}_{\mathrm{sel}}(R)/\partial\mathbf{c}$ comes from
-variational equations. The code equivalently solves
-$A\mathbf{c}_{\mathrm{new}}=A\mathbf{c}-F$. The \code{active} mask reduces
-the algebraic system for structurally zero fields while keeping the full ODE
-state. This is not a statistical curve fit.
+Matrix $A$ contains derivatives of the residual with respect to central
+potentials. The sensitivities and the physical state have $4C(C+1)$ entries
+for $C$ fields. The \code{active} mask excludes identically zero fields from
+the linear solve. Newton updates are damped if the residual increases.
+Integration must reach $R$ with finite values. Exhaustion of the iteration
+budget and stagnation raise explicit errors.
 
-\code{profilesFromSolut} integrates a supplied seed and returns nine objects:
-energies, masses, radii, four profile groups, coupling and $\gamma$.
-It does not perform shooting or guarantee success up to the requested radius;
-consumers must check the endpoint and sample count.
+\subsection{Collocation with amplitude and particle-number constraints}
+The \code{backgrounds.solvers} package provides \code{shooting},
+\code{fitting} and \code{collocation}. The third method solves for profiles
+and energies $E_{B,a}$ together, using $u_a=E_{B,a}-\phi_B$.
+One integral is added per occupied component.
+\begin{align}
+ I_a'(r)&=r^{2+2\gamma} f_a^2,\qquad I_a(0)=0,\qquad N_a=4\pi I_a(R),\\
+ f_a'(0)&=\phi_B'(0)=0,\qquad f_a(R)=0,\qquad \phi_B(R)+R\phi_B'(R)=0 .
+\end{align}
+Each of the $C$ components requires one additional constraint, either
+$f_a(0)$ or $N_a$. This gives $4C+2$ conditions for $3C+2$ functions and
+$C$ energies. Both types of constraints may be combined.
+For $N=43.5$ and $N_y/N=0.6$ the targets are $N_x=17.4$ and $N_y=26.1$.
+Fraction continuation supplies a nearby seed. At each step the algorithm
+checks nodes and independently integrates particle numbers. Vary $R$ and
+the tolerance before interpreting the result.
+
+\code{BackgroundResult} exposes profiles, energies, residuals and history.
+Shooting checks the branch through its crossings. Newton corrects residuals
+at the outer endpoint. The low-level function \code{profilesFromSolut}
+checks integration success when sampling a given seed.
+
+\subsection{Asymptotic matching and export for evolution}
+Let $R$ denote the integration radius. The imposed zero at $R$ prevents
+normalization of an exponential tail there. Choose a low-density point
+$a<R$ beyond the last node. Poisson's equation gives $\phi_B\simeq-B/r$,
+where $B=\sum_i N_i/(4\pi)$ includes every field. Neglecting the exterior
+self-interaction gives
+\begin{equation}
+ f_i''+\frac{2(1+\gamma)}r f_i'+\left(E_{B,i}+\frac{B}{r}\right)f_i\simeq0.
+\end{equation}
+Substitute $r^{p_i}\ee^{-k_i r}$ and cancel the constant and $1/r$
+terms. The bound tail, normalized with its sign at $a$, is
+\begin{equation}
+ k_i=\sqrt{-E_{B,i}},\qquad p_i=\frac{B}{2k_i}-1-\gamma,\qquad
+ L_i(r)=f_i(a)\ee^{-k_i(r-a)}(r/a)^{p_i}.
+\end{equation}
+This is the leading term. At finite radius, $z=2k_i r$ and
+$f_i=\ee^{-k_i r}u(z)$ give $zu''+(2+2\gamma-z)u'+p_i u=0$.
+The decaying branch uses Tricomi's function $U$,
+\begin{equation}
+ T_i(r)= f_i(a)\ee^{-k_i(r-a)}
+ \frac{U(-p_i,2+2\gamma,2k_i r)}{U(-p_i,2+2\gamma,2k_i a)},\qquad
+ \partial_z U(-p,b,z)=pU(1-p,b+1,z).
+\end{equation}
+For $a\leq r\leq b$ take $b$ near $(a+R)/2$ on the grid
+and set $s=(r-a)/(b-a)$, $w=s^2(3-2s)$. The field and derivative are
+\begin{align}
+ F_i&=(1-w)f_i+wT_i,\\
+ F_i'&=(1-w)f_i'+wT_i'+w'(T_i-f_i).
+\end{align}
+Since $w'(a)=w'(b)=0$, the field and its first derivative join
+continuously. Apply the same weight to the potential and $-B/r$.
+Keep the numerical solution below $a$ and the analytic tail beyond $b$.
+For $\gamma=0$ and without the gravitational correction, the alternative
+local fit estimates $k=\log|r_1 f_1/(r_2 f_2)|/(r_2-r_1)$.
+Dividing by the radial step allows comparison across grids.
+
+\textbf{Example.} For $f(0)=(0.145,0.23)$, nodes $(0,1)$, $R=60$ and
+an outer radius of $140$, blending between $43.2$ and $51.6$ changes
+$N_y\simeq35.097824$ by about $+3\times10^{-12}$.
+The default starting point is $0.72R$. Each occupied component must have
+a logarithmic slope within $0.1k_i$ of the tail prediction and a relative
+change in $N_i$ at most $10^{-6}$ by default. These checks measure the
+effect of matching. Assess convergence of the underlying solution by
+also varying $R$ and the solver tolerance.
+
+Solving out to $R=90$ gives $f_y(60)\simeq-1.59231\times10^{-9}$.
+At that radius, the relative error against this reference is $7.5\%$
+with $L_y$ and about three parts per million with $T_y$. The mass
+integral alone is insensitive to these differences.
+
+\code{result.export_profile} converts $r^\gamma F_i$ to evolution units.
+The reader \code{load_profile} recognizes the units of numeric files.
+The example
+\source{notebooks/backgrounds/05_asymptotic_matching.ipynb}{05_asymptotic_matching.ipynb}
+illustrates both tails and initialization on the three-dimensional grid.
 
 \subsection{Background mass and frequency}
 \begin{align}
@@ -351,6 +425,75 @@ Physical interpretation needs varying $N$, $R$, background precision and matchin
 modes across calculations. Eigenvectors are radial sectors, not ready-made
 three-dimensional initial fields.
 
+\clearpage
+\subsection{Mode components and reconstruction}
+The background polarization determines the basis. In a Cartesian expansion
+$J$ labels the orbital harmonic of each component. For a radial background
+$J$ denotes total angular momentum. The calculation uses the conventions
+of Eqs. (20), (27), (32) and (C11) of
+\href{https://arxiv.org/abs/2512.04376}{arXiv:2512.04376}.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Background & Interpretation of the three blocks \\\midrule
+Linear & $x$ longitudinal to the background, $y,z$ transverse \\
+Circular & $x,y$ in the polarization plane, $z$ normal to that plane \\
+Radial & Coupled radial and poloidal blocks, separate toroidal block for $J\geq1$ \\
+Multifrequency & $x,y,z$ in the basis of the background frequencies \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For a radial background only the radial harmonic exists at $J=0$. The other
+two numerical blocks are marked as auxiliary. In a multifrequency system an
+unoccupied component can support perturbations. In the example with
+$\sigma_z=u_z=0$ and zero couplings, the $z$ block at $J=0$ gives
+$|\Lambda_n|=(n\pi/R)^2$. These values depend on the domain and on the
+chosen effective potential.
+
+Each column of the discrete problem concatenates three pairs $v_c$.
+For $j=1,\ldots,N-1$, the relative contribution of component $c$ is
+\begin{equation}
+ v_c=\bigl((r_j A_c(r_j))_j,(r_j B_c(r_j))_j\bigr),\qquad
+ I_c=\int_0^R \bigl(|rA_c|^2+|rB_c|^2\bigr)\dd r,\qquad
+ w_c=\frac{I_c}{\sum_d I_d}.
+\end{equation}
+
+The function \code{mode_report} approximates the integrals by the trapezoidal
+rule on the radial grid with zero endpoint values. The default label includes
+the components needed to account for $99.9\,\%$ of the weight.
+Weights describe the eigenvector composition. They can change under basis
+rotations within a degenerate eigenspace and do not measure particle fractions.
+
+The function \code{extract_mode} retrieves the original column and divides
+each block by the interior radii to recover $A_c,B_c$. For a real angular
+basis function the perturbation has radial coefficient
+\begin{equation}
+ \delta\sigma_c(t,r)=(A_c+B_c)\ee^{\Lambda t}
+             +(A_c-B_c)^*\ee^{\Lambda^* t}.
+\end{equation}
+
+The eigenvector phase and normalization are arbitrary. In the radial example
+with $n=1$, $J=1$, $N=96$ and $R=100$, one mode with
+$\Lambda\simeq0.01528-0.27569\ii$ has $40.02\,\%$ radial and $59.98\,\%$
+poloidal weight. Constructing a three-dimensional perturbation also requires
+an angular harmonic and an amplitude.
+
+\textbf{Comparison across grids.} For the same background and $J$,
+\code{compare_mode_reports} separates the sectors and near-zero modes after
+filtering by residual. Within each group, \code{match_eigenvalues} finds a
+one-to-one assignment $p$ minimizing the sum of the distances $d_i$.
+Outside the near-zero band the comparison uses
+\begin{equation}
+ d_i=|\Lambda^{\rm new}_{p(i)}-\Lambda^{\rm old}_i|,\qquad
+ \epsilon=\max_i\frac{d_i}{|\Lambda^{\rm new}_{p(i)}|}.
+\end{equation}
+Inside that band the diagnostic uses the absolute shift. If the number of
+modes in the band changes, inspect threshold crossings before interpreting
+the remaining spectrum.
+
+\clearpage
 \section{Time integration, gravity and absorption}
 \subsection{Kick--drift--kick}
 Let $V=\phi+\lambda_E\rho/2$ and $h$ be the fixed step. The conservative sequence is
@@ -421,6 +564,27 @@ The ledger compares remaining plus accumulated removed norm with initial norm.
 It does not promise energy or momentum conservation of the remaining field.
 Absorption and gravitational boundaries are independent choices.
 
+\subsection{Conservation and model scope}
+Without absorption, unitary substeps preserve $N_a$ up to roundoff.
+For a static potential, monitor energy drift including its external
+contribution. Without external forces, translation symmetry conserves
+$P_i$ in the continuum. Check boundary effects, discretization and
+aliasing. A fixed central mass can exchange momentum with the field.
+With absorption, monitor $N+N_{\mathrm{abs}}$. The energy and momentum
+of the remaining field can change. Angular momentum diagnostics
+(\code{Ji}) remain unimplemented.
+
+The \code{ell_boson} initializer combines supplied profiles with the
+$2\ell+1$ harmonics $Y_{\ell m}$. This 3D initialization does not imply
+support for backgrounds and linear operators at arbitrary $\ell$.
+The index $J$ selects perturbations of an implemented branch.
+
+\paragraph{Reproducible check.}
+The command \source{euskara/quickstart.py}{python -m euskara.quickstart runs/example} evolves
+$\psi(0)=\exp(-r^2/2)$ on a $25^3$ grid of side 12. It checks the initial
+density cut and norm $N(0)\simeq\pi^{3/2}$ and compares the cuts
+at $t=0$ and $t=0.5$ in \code{density.png}.
+
 \section{Correspondence between equations and functions}
 Links point to the repository's main branch. For a reproducible experiment also
 retain revision and configuration in metadata. These paths describe this edition.
@@ -431,11 +595,14 @@ Mathematical operation & Implementation\\\midrule\endhead
 Radial equations and regularity &
 \source{euskara/backgrounds/systems.py}{system, systemMultifrequency}\\
 Shooting and events &
-\source{euskara/backgrounds/solvers.py}{MultFreq_solveG2};
-\source{euskara/backgrounds/shooting.py}{identify, freq_shoot}\\
+\source{euskara/backgrounds/solvers/__init__.py}{MultFreq_solveG2};
+\source{euskara/backgrounds/solvers/shooting.py}{shooting}\\
 Sensitivities and correction &
 \source{euskara/backgrounds/systems.py}{systemMultFreqTot};
-\source{euskara/backgrounds/fitting.py}{fitting, algebSyst}\\
+\source{euskara/backgrounds/solvers/fitting.py}{fitting}\\
+Collocation and results &
+\source{euskara/backgrounds/solvers/collocation.py}{collocation};
+\source{euskara/backgrounds/solvers/result.py}{BackgroundResult}\\
 Sampling and radial mass &
 \source{euskara/backgrounds/profiles.py}{profilesFromSolut};
 \source{euskara/observables/background_conserv_quant.py}{massVal, energEng}\\
@@ -448,7 +615,9 @@ Polarization blocks &
 \source{euskara/spectral/blocks.py}{linBlock, circBlock, radBlock, multBlock}\\
 Eigenvalues and classification &
 \source{euskara/spectral/eigensolver.py}{spectrum, LamJval};
-\source{euskara/spectral/analysis.py}{classify_modes}\\
+\source{euskara/spectral/analysis.py}{classify_modes, match_eigenvalues}\\
+Mode components and convergence &
+\source{euskara/spectral/modes.py}{mode_report, extract_mode, compare_mode_reports}\\
 Initial field composition &
 \source{euskara/models/models.py}{Models};
 \source{euskara/models/registry.py}{ModelDefinition, MODEL_DEFINITIONS}\\
@@ -466,6 +635,9 @@ Damping substep &
 Coordination and result reading &
 \source{euskara/evolution/evolve.py}{evolve};
 \source{euskara/io/selected_output.py}{read_output}\\
+Probe spectra &
+\source{euskara/observables/analysis.py}{signal_spectrum},
+\source{euskara/observables/postprocessing.py}{probe_spectra}\\
 \bottomrule
 \end{longtable}
 
@@ -481,6 +653,38 @@ routine evaluates it even for a supplied nonequilibrium profile. It does not
 replace direct evaluation of the gravitational functional for an arbitrary
 state. $T_B$ also uses discrete derivatives and interpolation; assess its error
 under radial refinement.
+
+\subsection{Probe frequencies and the Nyquist limit}
+With \code{Frequency=True}, the simulation samples each component at a
+fixed position chosen from its initial density maximum. For each component,
+\code{signal_spectrum} requires at least eight uniformly spaced samples.
+Let $\Delta t$ be the interval between saved samples and $N_t$ the sample
+count in the selected window. The internal integrator step can be much
+smaller than $\Delta t$.
+
+For a real density, the analysis subtracts the mean and applies a Hann
+window. The angular frequency spacing, the Nyquist limit and the returned
+frequencies are
+\begin{equation}
+ \Delta\omega=\frac{2\pi}{N_t\Delta t},\qquad
+ \omega_{\mathrm{Ny}}=\frac{\pi}{\Delta t},\qquad
+ \omega_k=k\Delta\omega,\quad k=1,\ldots,\lfloor N_t/2\rfloor .
+\end{equation}
+
+For even $N_t$, the last frequency equals $\omega_{\mathrm{Ny}}$ and
+appears once. For odd $N_t$, it equals
+$\omega_{\mathrm{Ny}}-\Delta\omega/2$. Power is the squared magnitude of
+the discrete transform without doubling the interior bins. For
+$\rho_j=2+(-1)^j$, $N_t=64$ and $\Delta t=1$, the peak occurs at
+$\omega=\pi$. A constant density has no oscillatory peak.
+
+For a complex field $\psi=A\ee^{-\ii Et}$, set \code{complex_phase=True}.
+The analysis retains the signed spectrum and, when the amplitude permits,
+estimates $E$ from the negative slope of the unwrapped phase.
+At Nyquist, $\ee^{\ii\pi j}=\ee^{-\ii\pi j}$, so the frequency sign is
+indeterminate. If the peak lies near this limit, repeat the measurement
+with more frequent saved samples. Increasing the duration of the window
+reduces the frequency spacing while leaving the Nyquist limit unchanged.
 
 \clearpage
 \section{Validation and practical limits}
