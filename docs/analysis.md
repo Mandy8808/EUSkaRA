@@ -19,6 +19,8 @@ selective NPZ/HDF5 through common readers. It does not launch evolution.
    time curves over shared physical coverage and optionally matched radial means.
 5. [Spatial views and videos](../notebooks/analysis/05_visualization_and_videos.ipynb):
    view slices and true projections, and explicitly enable video exports.
+   See [scientific videos](visualization.md#scientific-videos) for rotating
+   volumes, optional field arrows and the transition between 2D and 3D.
 6. [Remnant characterization](../notebooks/analysis/06_remnant_characterization.ipynb)
    measures the core and halo, compares windows and tests equilibrium candidates.
 

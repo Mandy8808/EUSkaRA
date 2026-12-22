@@ -23,7 +23,7 @@ def main() -> int:
     env['FORCE_SOURCE_DATE'] = '1'
     env['BIBINPUTS'] = str(REFERENCES) + os.pathsep + env.get('BIBINPUTS', '')
     for source, name in DOCUMENTS:
-        edition = (2026, 10, 8) if source == 'main.tex' else (2026, 12, 21)
+        edition = (2026, 10, 8) if source == 'main.tex' else (2026, 12, 22)
         env['SOURCE_DATE_EPOCH'] = str(int(datetime(*edition, tzinfo=timezone.utc).timestamp()))
         directory = ROOT / 'build' / 'theory' / name
         directory.mkdir(parents=True, exist_ok=True)
@@ -32,7 +32,7 @@ def main() -> int:
                    '-file-line-error', '-no-shell-escape', '-outdir=' + str(directory),
                    '-jobname=' + name, source]
         result = subprocess.run(command, cwd=REFERENCES, env=env,
-                                capture_output=True, text=True)
+                                capture_output=True, text=True, errors='replace')
         (directory / 'build-output.txt').write_text(result.stdout + result.stderr)
         if result.returncode:
             print((result.stdout + result.stderr)[-6000:])

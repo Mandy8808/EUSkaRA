@@ -38,6 +38,10 @@ notebooks and their preserved legacy versions. Reduced-grid runs reached the fin
 - [Generated-data visualization](workflows/visualize_generated_data.ipynb).
 - [Selective output](workflows/selective_output.ipynb).
 
+- [Density and optional polarization](workflows/01_video_planes_and_profiles.ipynb).
+- [3D volumes and synchronized slices](workflows/02_video_volume_3d.ipynb).
+- [Transition from a plane to a volume](workflows/03_video_cinematic_transition.ipynb).
+
 ### Initial profiles
 
 - [Index](backgrounds/profile.ipynb).

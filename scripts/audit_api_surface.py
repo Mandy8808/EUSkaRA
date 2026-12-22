@@ -13,7 +13,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "api-inventory.md"
-DATE = "2026-12-21"
+DATE = "2026-12-22"
 
 # Editorial classification of the existing API; no runtime exports change.
 PUBLIC = {

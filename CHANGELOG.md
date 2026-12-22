@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Extend [Visualization](docs/visualization.md#scientific-videos) with slice,
+  component profile, volume, split and slice-to-volume movies. Polarization
+  arrows are now opt-in. Use `plot2D="polarization"` with the original
+  `video` method or `polarization=True` with `movie` for a Cartesian field.
+  The viewer shares the NPZ and HDF5 reader with `read_output`.
+
 - Add [multiple spectral peaks and a density spectrogram](docs/analysis.md#multiple-peaks-and-a-density-spectrogram)
   to the frequency notebook. The remnant report now distinguishes density-only
   candidates from fits supported by component profiles and signed frequencies.

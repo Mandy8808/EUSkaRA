@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Theoretical and mathematical manual\\[0.4em]\large Conventions, methods and correspondence with the code}
 \author{EUSkaRA repository documentation}
-\date{EUSkaRA 2.0.0, 21 December 2026}
+\date{EUSkaRA 2.0.0, 22 December 2026}
 \hypersetup{pdftitle={EUSkaRA: theoretical and mathematical manual},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -979,6 +979,71 @@ uniqueness or stability. For your own simulations, see
 \par Set \code{output_dir} to write the tables and figure to a fresh directory.
 Read \code{summary.csv} for the checks and \code{fraction_scan.csv} for the
 individual refinement trials.
+
+\clearpage
+\subsection{From saved fields to a scientific video}
+
+\textbf{Choose the observable.}
+For a scalar, a collection of independent fields or a run that saves only
+density, leave \code{polarization=False}. A density plane is enough for
+\code{plane}. The \code{profiles} layout requires the complex field to
+display each real part and component density. Its curves sample the first
+axis at the grid point of the second axis nearest zero. A plane is a slice
+at a recorded coordinate. Integrating along the third axis would instead
+give a column density.
+
+For a vector in a known Cartesian basis, \code{polarization=(0, 1)}
+overlays arrows in the selected component order. The displayed pair
+$(a,b)$ and the mask are defined by
+\begin{equation}
+ n=\sum_j |\psi_j|^2,\qquad
+ \boldsymbol{u}_{ab} =
+ \begin{cases}
+  (\operatorname{Re}\psi_a,\operatorname{Re}\psi_b)/\sqrt{n},
+        & n>10^{-3}\max_{\rm plane} n,\\
+  (0,0),&n\leq 10^{-3}\max_{\rm plane} n.
+ \end{cases}
+ \label{eq:video-plane}
+\end{equation}
+A common phase rotation changes these arrows while preserving $n$. They
+describe the instantaneous real field. A current or a phase-independent
+polarization measurement requires a separate observable. For a carrier
+$\psi_j\propto\ee^{-\ii\omega_j t}$, \code{omegas} applies the display
+factor $\ee^{+\ii\omega_j t}$ before plotting the components.
+
+\textbf{Separate simulation time from camera motion.}
+For an XY evolution followed by a frozen orbit, save
+\code{plane_xy_rho} throughout the run and \code{volume_rho} at the final
+sample. The plane and volume must coincide in original index and physical
+time. For an existing directory \code{run}, inspect the first frame of the
+camera sequence before exporting with FFmpeg.
+\begin{verbatim}
+from euskara import Visualization
+
+viewer = Visualization(run)
+clip = viewer.movie("transition", center="com", fps=24,
+                    transition_seconds=3, orbit_seconds=8)
+clip.preview(clip.cut).savefig("start_of_zoom.png")
+clip.save("remnant.mp4")
+\end{verbatim}
+With \code{freeze=True}, the label $t$ stays fixed during the zoom, tilt
+and orbit. With \code{freeze=False}, save several volumes using
+\code{Last} and the camera follows the time interval between the first and
+last common states. Intermediate frames interpolate the density or align
+the phase of each complex component before blending. Measure frequencies
+and growth rates on the original samples.
+
+\textbf{Read the 3D image.}
+The \code{volume} view integrates emission and attenuation along parallel
+rays. Pixel brightness depends on opacity, lighting and depth. The
+\code{split} layout includes a simultaneous slice for quantitative
+comparison. Use common density limits across runs. A camera following the
+maximum can switch objects during a collision, while the centre of mass
+can lie between them.
+
+\textbf{Implementation and example.} \source{euskara/visualization/video_make.py}{Visualization},
+\source{docs/visualization.md}{visualization.md},
+\source{notebooks/workflows/03_video_cinematic_transition.ipynb}{03_video_cinematic_transition.ipynb}.
 
 \clearpage
 \section{Validation and practical limits}

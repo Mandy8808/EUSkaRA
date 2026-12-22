@@ -44,6 +44,14 @@ Open a notebook using that environment and run every cell:
     tests the relaxation estimator on 288 controlled signals. It needs no
     external files.
 
+11. [Planes and profiles](01_video_planes_and_profiles.ipynb) compares an
+    unadorned density slice with the optional real-component arrows.
+12. [Volume rendering](02_video_volume_3d.ipynb) displays a scalar run as a
+    rotating volume and a synchronized slice.
+13. [Camera transition](03_video_cinematic_transition.ipynb) zooms from a plane
+    to a volume and compares frozen and evolving orbits. All three video
+    workflows preview frames without FFmpeg. Set `EXPORT = True` for a file.
+
 Each notebook runs independently and writes under `runs/workflows/<notebook>/` at the repository root by default.
 Set `EUSKARA_EXAMPLE_OUTPUT` to choose another output directory. The examples
 need no checked-in simulation output. The self-gravity calibration uses
@@ -52,12 +60,12 @@ example directories.
 
 Three additional notebooks are prepared for manual execution in `ciencia`:
 
-11. [Convergence study](absorber_convergence_study.ipynb): perturbed soliton,
+14. [Convergence study](absorber_convergence_study.ipynb): perturbed soliton,
    timestep/grid refinements and longer observation windows; preview resources first.
-12. [Warning analysis](absorber_warning_analysis.ipynb): configurable advisory
+15. [Warning analysis](absorber_warning_analysis.ipynb): configurable advisory
    thresholds applied to existing calibration and convergence CSVs; no simulations.
 
-13. [3D incidence](absorber_incidence_3d.ipynb): normalized face, edge, corner and
+16. [3D incidence](absorber_incidence_3d.ipynb): normalized face, edge, corner and
     oblique directions; analytical free-field/current reference, inward-flux
     indicators, both profiles and optional larger-box/grid/timestep checks.
 
@@ -66,7 +74,7 @@ user-executed results and plot-only refreshes. The runner skips notebooks marked
 `euskara.execution="manual"` unless `--include-manual` is explicitly supplied.
 That option can launch the full convergence study; it is not a cheap smoke check.
 
-Run all ten automated examples from the repository root.
+Run all thirteen automated examples from the repository root.
 
 ```bash
 python scripts/run_notebook_smoke.py --output-dir notebook-results

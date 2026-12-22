@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Manual teórico y matemático\\[0.4em]\large Convenciones, métodos y correspondencia con el código}
 \author{Documentación del repositorio EUSkaRA}
-\date{EUSkaRA 2.0.0, 21 de diciembre de 2026}
+\date{EUSkaRA 2.0.0, 22 de diciembre de 2026}
 \hypersetup{pdftitle={EUSkaRA: manual teórico y matemático},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -994,6 +994,71 @@ propia, consulta
 \par Con \code{output_dir} se guardan las tablas y la figura en una carpeta
 nueva. \code{summary.csv} resume las comprobaciones y \code{fraction_scan.csv}
 recoge los ensayos del refinamiento.
+
+\clearpage
+\subsection{De los campos guardados al video científico}
+
+\textbf{Elección del observable.}
+Para un escalar, varios campos independientes o una corrida que solo guarda
+densidad, mantenga \code{polarization=False}. El modo \code{plane} admite
+un plano de densidad. El modo \code{profiles} requiere el campo complejo
+para mostrar la parte real y la densidad de cada componente. Las curvas
+recorren el primer eje en el punto del segundo más cercano a cero. El
+plano es un corte en la coordenada registrada. Integrar sobre el tercer
+eje daría la densidad columnar.
+
+Para un vector en una base cartesiana conocida, \code{polarization=(0, 1)}
+superpone flechas según el orden de las componentes elegidas. El par
+$(a,b)$ y la máscara se definen mediante
+\begin{equation}
+ n=\sum_j |\psi_j|^2,\qquad
+ \boldsymbol{u}_{ab} =
+ \begin{cases}
+  (\operatorname{Re}\psi_a,\operatorname{Re}\psi_b)/\sqrt{n},
+        & n>10^{-3}\max_{\rm plane} n,\\
+  (0,0),&n\leq 10^{-3}\max_{\rm plane} n.
+ \end{cases}
+ \label{eq:video-plane}
+\end{equation}
+Una rotación global de fase cambia estas flechas y conserva $n$. Las
+flechas describen el campo real instantáneo. La corriente o una medida
+de polarización independiente de la fase requieren otro observable. Para
+una portadora $\psi_j\propto\ee^{-\ii\omega_j t}$, \code{omegas} aplica
+el factor $\ee^{+\ii\omega_j t}$ antes de graficar las componentes.
+
+\textbf{Tiempo físico y movimiento de cámara.}
+Para mostrar la evolución XY y después girar alrededor del estado final,
+guarde \code{plane_xy_rho} durante la corrida y \code{volume_rho} en la
+última instantánea. El plano y el volumen deben coincidir en índice
+original y tiempo físico. Para una carpeta existente \code{run}, revise el
+primer cuadro del movimiento de cámara antes de exportar con FFmpeg.
+\begin{verbatim}
+from euskara import Visualization
+
+viewer = Visualization(run)
+clip = viewer.movie("transition", center="com", fps=24,
+                    transition_seconds=3, orbit_seconds=8)
+clip.preview(clip.cut).savefig("start_of_zoom.png")
+clip.save("remnant.mp4")
+\end{verbatim}
+Con \code{freeze=True}, el tiempo $t$ permanece fijo durante el acercamiento,
+la inclinación y el giro. Con \code{freeze=False}, guarde varios volúmenes
+mediante \code{Last}. La cámara recorre el intervalo entre el primer estado
+común y el último. Los cuadros intermedios interpolan la densidad o alinean
+la fase de cada componente compleja antes de interpolarla. Mida las
+frecuencias y tasas de crecimiento sobre las muestras originales.
+
+\textbf{Lectura de la imagen 3D.}
+El modo \code{volume} integra emisión y atenuación a lo largo de rayos
+paralelos. El brillo depende de la opacidad, la iluminación y la profundidad.
+El modo \code{split} incluye un corte simultáneo para comparar valores.
+Use límites de densidad comunes entre corridas. Una cámara que sigue el
+máximo puede cambiar de objeto en una colisión y el centro de masa puede
+quedar entre los objetos.
+
+\textbf{Implementación y ejemplo.} \source{euskara/visualization/video_make.py}{Visualization},
+\source{docs/visualization.md}{visualization.md},
+\source{notebooks/workflows/03_video_cinematic_transition.ipynb}{03_video_cinematic_transition.ipynb}.
 
 \clearpage
 \section{Validación y límites prácticos}

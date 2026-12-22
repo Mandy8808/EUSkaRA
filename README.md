@@ -75,6 +75,11 @@ EUSkaRA covers four scientific workflows.
 | **Temporal evolution** | Nonlinear numerical simulations, diagnostics, and output | [Guide](docs/temporal-evolution/index.md) |
 | **Postprocessing** | Radial profiles, enclosed particle numbers, frequencies and comparisons with equilibrium solutions | [Guide](docs/analysis.md#postprocessing) |
 
+[Create scientific videos](docs/visualization.md#scientific-videos) from saved
+planes and volumes. The [camera transition example](notebooks/workflows/03_video_cinematic_transition.ipynb)
+starts with a scalar density slice and rotates around the final 3D state.
+Polarization arrows are optional for vector fields.
+
 The [remnant guide](docs/analysis.md#remnant-characterization) explains core
 and halo particle budgets, time-window diagnostics and equilibrium comparisons.
 [Validate the four core definitions](notebooks/workflows/core_stability.ipynb)

@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 import warnings
 import numpy as np
-import h5py
 
 from .schedule import Last
 from .save_data import StoreSolution
@@ -135,44 +134,27 @@ def read_output(address, name, *, last=None, samples=None, trusted=False):
     ``trusted=True``. This enables pickle, which can execute arbitrary code.
     The option never enables pickle for spatial fields or grid files.
     """
-    from .reading import canonical_name, _npz_diagnostics, _read_legacy_output
+    from .reading import canonical_name, available_outputs, read_grid, _open_stream
     path = Path(address)
     name = canonical_name(name)
-    if not (path / "output_manifest.json").exists():
-        return _read_legacy_output(path, name, last=last, samples=samples, trusted=trusted)
-    metadata = json.loads((path / "output_manifest.json").read_text())["streams"][name]
+    streams = available_outputs(path)
+    if name not in streams:
+        raise KeyError(f"Output {name!r} is unavailable in {path}. Available: {', '.join(streams)}")
+    metadata = streams[name]
     diag = metadata["geometry"] == "diagnostics"
-    fmt = metadata["format"]
-    filename = path / f"end_{name}.{fmt}"
-    if fmt == "npz":
-        with np.load(filename, allow_pickle=diag and trusted is True) as archive:
-            indices = archive["snapshot_index"].astype(int)
-            times = archive["time"] if "time" in archive else np.empty(0)
-            indices, times = _sample_selection(indices, times, last, samples)
-            if diag:
-                diagnostic_samples = [_npz_diagnostics(archive, f"{name}{i}", [metadata["variable"]])
-                                      for i in indices]
-            else:
-                data = _read_field_samples(indices, lambda i: archive[f"{name}{i}"])
-        coordinates = {}
-        if not diag:
-            with np.load(path / "end_grid.npz") as grid:
-                coordinates = {a: grid[a].reshape(-1) for a in metadata["axes"]}
-    else:
-        with h5py.File(filename) as archive:
-            indices = archive["snapshot_index"][:].astype(int)
-            times = archive["time"][:] if "time" in archive else np.empty(0)
-            indices, times = _sample_selection(indices, times, last, samples)
-            if diag:
-                diagnostic_samples = [{k: v[()] for k, v in archive[f"{name}_{i}"].items()} for i in indices]
-            else:
-                data = _read_field_samples(indices, lambda i: archive[f"{name}_{i}"][()])
-        coordinates = {}
-        if not diag:
-            with h5py.File(path / "end_grid.hdf5") as grid:
-                coordinates = {a: grid[a][:].reshape(-1) for a in metadata["axes"]}
-    if diag:
-        data = ({k: np.stack([s[k] for s in diagnostic_samples]) for k in diagnostic_samples[0]}
-                if diagnostic_samples else {})
+    with _open_stream(path, name, metadata, trusted=trusted) as (indices, times, source, read):
+        indices, times = _sample_selection(indices, times, last, samples)
+        if diag:
+            rows = [read(i) for i in indices]
+            data = {k: np.stack([r[k] for r in rows]) for k in rows[0]} if rows else {}
+        else:
+            data = _read_field_samples(indices, read)
+    grid = {} if diag else read_grid(path, format=metadata["format"])
+    coordinates = {a: grid[a] for a in metadata["axes"]}
+    if not (path / "output_manifest.json").is_file():
+        fixed = {a: float(v[len(v)//2]) for a, v in grid.items() if a not in coordinates}
+        metadata = {**metadata, "fixed_coordinates": fixed}
+    elif not times.size:
+        source = "unavailable"
     return {**metadata, "coordinates": coordinates, "snapshot_index": indices,
-            "time": times, "time_source": "stored" if times.size else "unavailable", "data": data}
+            "time": times, "time_source": source, "data": data}

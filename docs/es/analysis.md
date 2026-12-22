@@ -20,6 +20,8 @@ mediante lectores comunes. No inicia evolución.
    sobre cobertura física común y medias radiales compatibles opcionales.
 5. [Vistas y videos (original)](../../notebooks/analysis/05_visualization_and_videos.ipynb):
    cortes, proyecciones verdaderas y exportación explícita.
+   Consulta [videos científicos](visualization.md#scientific-videos) para
+   volúmenes en rotación, flechas opcionales y la transición entre 2D y 3D.
 6. [Caracterización del remanente](../../notebooks/analysis/06_remnant_characterization.ipynb)
    mide el core y el halo, compara ventanas y contrasta candidatos de equilibrio.
 

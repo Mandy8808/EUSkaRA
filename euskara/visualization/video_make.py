@@ -2,18 +2,18 @@ import os
 import numpy as np
 import matplotlib.animation as animation
 from matplotlib.collections import LineCollection
-from IPython.display import HTML
 
 from . import plot_tools as pl
 
 #############################################################################
 class Visualization:
+    """Animate saved EUSkaRA fields with custom axes or built-in movie layouts."""
 
     # Constructor
     #########################################################################
-    def __init__(self, address, figData, info=False):
+    def __init__(self, address, figData=None, info=False):
         self.address = address
-        self.fig, ax = figData
+        self.fig, ax = figData if figData is not None else (None, [])
         self.ax = np.atleast_1d(ax)  # Always array-safe
 
         # Internal state
@@ -77,21 +77,19 @@ class Visualization:
 
     # Polarization
     #########################################################################
-    def _compute_polarization(self, psi2d):
-        """Compute the density and polarization vectors from the 2D wavefunction."""
+    @staticmethod
+    def _compute_polarization(psi2d, components=(0, 1)):
+        from .videos.planes import _polarization
+        return _polarization(psi2d, components)
 
-        rho_i = np.real(psi2d * np.conj(psi2d))
-        density = np.sum(rho_i, axis=0)
+    def movie(self, mode="plane", **options):
+        """Prepare a previewable plane, profiles, volume, split or transition movie.
 
-        threshold = 0.001 * density.max()  #  # 0.1% of maximum density
-        mask = density > threshold
-
-        inv_sqrt = np.zeros_like(density)
-        inv_sqrt[mask] = 1.0 / np.sqrt(density[mask])
-
-        Ux = np.real(psi2d[0]) * inv_sqrt
-        Uy = np.real(psi2d[1]) * inv_sqrt
-        return density, Ux, Uy
+        For example, use `Visualization(run).movie("transition").save("run.mp4")`.
+        Custom Matplotlib axes are only needed by the original video method.
+        """
+        from .videos.movies import Movie
+        return Movie(self.address, mode, **options)
 
     # First frame creation
     #########################################################################
@@ -109,11 +107,13 @@ class Visualization:
                 perf2d = density
                 self._gxi, self._gyi = np.meshgrid(xi, yi, indexing='ij')
             else:
-                perf2d = perfPsi2d
+                perf2d = self._plane_values(perfPsi2d)
             perf2d = perf2d.T
 
             vmax = np.abs(perf2d).max()
             vmin = np.abs(perf2d).min()
+            if vmin == vmax:
+                vmin, vmax = 0, vmax or 1
             cmap, norm = pl.colorBar_and_normaliz(vmax, vmin, cmapStr=False, cmapint=cmapint)
 
             frame = self.ax[panel].imshow(perf2d, cmap=cmap,
@@ -208,7 +208,7 @@ class Visualization:
                     Uy[::self._step, ::self._step]
                 )
             else:
-                if array_dataS: perf2d = array_dataS[f"{nameS}{ind}"]
+                perf2d = self._plane_values(array_dataS[f"{nameS}{ind}"])
             frame.set_array(perf2d.T)
             panel += 1
 
@@ -297,14 +297,24 @@ class Visualization:
                                               interval=interval, blit=False)
         return anim
 
+    @staticmethod
+    def _plane_values(values):
+        """Show total density for a component stack and pass scalar planes through."""
+        return (np.abs(values)**2).sum(axis=0) if values.ndim == 3 else values
+
     # Main video creation function
     #########################################################################
     def video(self, nameL, nameS, save_name, coord=('x', 'y', 'z'),
-              address=None, plot2D="polarization", n0=0,
+              address=None, plot2D=None, n0=0,
               xlim=(-1, 1), ylim=(-1, 1), cmapint=('#050505', '#f0784d'),
               interval=50, vconf=(20, 2000000, ['-vcodec', 'libx264']),
               save=True, dt=1.0):
-        """Main function to create the video from the data."""
+        """Animate lines and/or planes. Set plot2D="polarization" for vector arrows."""
+
+        if self.fig is None:
+            import matplotlib.pyplot as plt
+            self.fig, axes = plt.subplots(1, max(1, bool(nameL) + bool(nameS)))
+            self.ax = np.atleast_1d(axes)
 
         grid, array_dataL, array_dataS = self.extDataSave( nameL=nameL, nameS=nameS, coord=coord, address=address)
 
@@ -315,9 +325,5 @@ class Visualization:
             anim.save(f"{save_name}.mp4", fps=fps, bitrate=bitrate, extra_args=extra_args)
             return None
 
-        html_video = anim.to_jshtml()
-        return HTML(f"""
-                    <div style="width:600px; margin:auto;">
-                    {html_video}
-                    </div>
-                    """)
+        from .videos.export import _html
+        return _html(anim)

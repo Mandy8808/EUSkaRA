@@ -20,6 +20,9 @@ genera sus propios datos. Para trabajar con una simulación existente, consulta
 la [guía de análisis](../docs/es/analysis.md) y el
 [notebook de identificación](../notebooks/analysis/06_remnant_characterization.ipynb).
 
+La sección 8.5 explica la [generación de videos](../docs/es/visualization.md#scientific-videos),
+el tiempo físico y las flechas opcionales que dependen de la fase.
+
 ## Convenciones
 
 Para el sector de densidad usado en notebooks: `r_E=r_B/sqrt(2)`,
@@ -39,7 +42,7 @@ ignorado por Git. Copia PDF correctos a `references/`; rechaza referencias/citas
 pendientes, etiquetas duplicadas y cajas desbordadas. Manuales autónomos; original
 requiere bibliografía externa. Constructor sin dependencias científicas Python.
 
-Fija la fecha de los manuales en 2026-12-21 y conserva 2026-10-08 para la
+Fija la fecha de los manuales en 2026-12-22 y conserva 2026-10-08 para la
 derivación original de SP. Igualdad byte a byte entre máquinas exige
 misma distribución TeX, fuentes y paquetes. Actualiza fechas y `SOURCE_DATE_EPOCH`
 juntos al cambiar edición. Regenerar no sustituye revisión visual ni numérica.

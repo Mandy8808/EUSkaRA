@@ -1,6 +1,7 @@
 """Discover and read classic and selective simulation output without guessing runs."""
 
 import ast
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import re
@@ -131,59 +132,52 @@ def _npz_diagnostics(archive, key, names):
     return _diagnostic_datasets(item, names)
 
 
-def _read_legacy_output(address, name, *, last=None, samples=None, trusted=False):
-    from .selected_output import _sample_selection, _read_field_samples
-    path = Path(address)
-    name = canonical_name(name)
-    streams = available_outputs(path)
-    if name not in streams:
-        raise KeyError(f"Output {name!r} is unavailable in {path}. Available: {', '.join(streams)}")
-    metadata = streams[name]
+@contextmanager
+def _open_stream(path, name, metadata, *, trusted=False):
+    """Share one archive and its calendar across reads. The callback takes an original ID."""
+    classic = not (path / "output_manifest.json").is_file()
     diag = metadata["geometry"] == "diagnostics"
-    stem = "save_energies" if diag else _LEGACY[name][0]
     fmt = metadata["format"]
-    parameters = read_run_parameters(path)
+    if fmt not in ("hdf5", "npz"):
+        raise ValueError(f"Unknown format for {name}")
+    stem = ("save_energies" if diag else _LEGACY[name][0]) if classic else name
     filename = path / f"end_{stem}.{fmt}"
-    time_source = "unavailable"
+    parameters = read_run_parameters(path) if classic else {}
+    names = ([k for k, v in parameters.items() if k in _DIAGNOSTICS and v is True]
+             if classic else [metadata["variable"]])
     with (np.load(filename, allow_pickle=diag and trusted is True) if fmt == "npz"
           else h5py.File(filename, "r")) as archive:
-        pattern = re.compile(re.escape(stem) + (r"(\d+)" if fmt == "npz" else r"_(\d+)") + r"$")
-        keys = {int(match.group(1)): key for key in archive.keys() if (match := pattern.fullmatch(key))}
-        indices = (np.asarray(archive["snapshot_index"][()], dtype=int) if "snapshot_index" in archive
-                   else np.array(sorted(keys), dtype=int))
-        times = np.empty(0)
+        sep = "" if fmt == "npz" else "_"
+        if classic:
+            pattern = re.compile(re.escape(stem + sep) + r"(\d+)$")
+            keys = {int(m[1]): key for key in archive.keys() if (m := pattern.fullmatch(key))}
+        indices = (np.array(sorted(keys), dtype=int) if classic and "snapshot_index" not in archive
+                   else np.asarray(archive["snapshot_index"][()], dtype=int))
+        times, source = np.empty(0), "unavailable"
         if "time" in archive:
             times = np.asarray(archive["time"][()], dtype=float)
-            time_source = "stored"
-        elif "tmax" in parameters and parameters.get("save_number", 0) > 0:
-            # Only classic output has this uniform index calendar. Never use this
-            # inference for arbitrary selective streams or treat legacy t as time.
+            source = "stored"
+        elif classic and "tmax" in parameters and parameters.get("save_number", 0) > 0:
+            # Only the classic calendar is uniform. Never infer selective times.
             times = indices * float(parameters["tmax"]) / int(parameters["save_number"])
-            time_source = "reconstructed_legacy"
+            source = "reconstructed_legacy"
         if times.size and times.shape != indices.shape:
             raise ValueError(f"Time/index metadata length mismatch in {filename}")
-        indices, times = _sample_selection(indices, times, last, samples)
-        if diag:
-            names = [k for k, v in parameters.items() if k in _DIAGNOSTICS and v is True]
-            values = []
-            for index in indices:
-                key = keys[int(index)]
-                if fmt == "npz":
-                    row = _npz_diagnostics(archive, key, names)
-                else:
-                    item = archive[key]
-                    if not isinstance(item, h5py.Group) or item.attrs.get("schema_version") != 1:
-                        raise ValueError("Unsupported legacy HDF5 diagnostic schema")
-                    row = {k: v[()] for k, v in item.items()}
-                values.append({key: row[key] for key in _DIAGNOSTICS[metadata["variable"]]})
-            data = {k: np.stack([v[k] for v in values]) for k in values[0]} if values else {}
-        else:
-            data = _read_field_samples(indices, lambda i: np.asarray(archive[keys[int(i)]][()]))
-    coordinates = {} if diag else read_grid(path, format=fmt)
-    fixed = {a: float(v[len(v)//2]) for a, v in coordinates.items() if a not in metadata["axes"]}
-    return {**metadata, "coordinates": {a: coordinates[a] for a in metadata["axes"]},
-            "fixed_coordinates": fixed, "snapshot_index": indices, "time": times,
-            "time_source": time_source, "data": data}
+
+        def read(index):
+            key = keys[int(index)] if classic else f"{stem}{sep}{index}"
+            if not diag:
+                return np.asarray(archive[key][()])
+            if fmt == "npz":
+                row = _npz_diagnostics(archive, key, names)
+            else:
+                item = archive[key]
+                if classic and (not isinstance(item, h5py.Group) or item.attrs.get("schema_version") != 1):
+                    raise ValueError("Unsupported legacy HDF5 diagnostic schema")
+                row = {k: v[()] for k, v in item.items()}
+            return {k: row[k] for k in _DIAGNOSTICS[metadata["variable"]]} if classic else row
+
+        yield indices, times, source, read
 
 
 def align_outputs(*outputs):
