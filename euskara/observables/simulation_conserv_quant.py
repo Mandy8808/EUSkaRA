@@ -3,6 +3,8 @@
 import numpy as np
 import numexpr as ne
 
+from .angular_momentum import _angular, _momenta
+
 # Check if pyFFTW is available
 try:
     import pyfftw
@@ -16,11 +18,12 @@ def Conserv(data, comp_conserv, simulation_parameters,
             obj2=None, methodEnerg=1, pyfftwOpt=False,
             max_pos=None):
     """
-    Compute conserved quantities in a numerical simulation.
-    """
-    if comp_conserv.get("Ji", False):
-        raise ValueError("Ji diagnostics are not implemented; set Ji=False.")
+    Compute synchronized diagnostics in the order of the enabled flags.
 
+    Ji is a mapping with three real vectors. Its orbital part uses the
+    center of the simulation box. Direct callers with three scalar fields
+    must specify field_representation="scalar" in simulation_parameters.
+    """
     psi, rho, phisp, distarray, karray2, kvec = data
     # Preserve sparse grid shapes so each frequency vector acts on its own axis.
 
@@ -43,34 +46,27 @@ def Conserv(data, comp_conserv, simulation_parameters,
 
     Vcell = (gridlength / float(resol))**3  # volumen element
 
-    # Define available functions
-    comp = {
-        "Numb_Part": "Npar(psi, Vcell)", #"Numb_Part": "Npar(rho, Vcell)",
-        "Energ": "Energ(rho, psi, phisp, Vcell, distarray, karray2, kvec, obj2, simulation_parameters, method=methodEnerg)",
-        "Pi": "Pi(psi, kvec, Vcell, obj2)", "Ji": None,
-        "Frequency": "psiData(psi, max_pos)"
-    }
-
-    # Restrict eval() to known functions
-    safe_globals = {"Npar": Npar, 
-                    "Energ": Energ, 
-                    "Pi": Pi, 
-                    "rho": rho, 
-                    "psi": psi,
-                    "phisp": phisp, 
-                    "Vcell": Vcell, 
-                    "distarray": distarray,
-                    "karray2": karray2, 
-                    "kvec": kvec, 
-                    "obj2": obj2,
-                    "simulation_parameters": simulation_parameters, 
-                    "methodEnerg": methodEnerg,
-                    "psiData": psiData, "max_pos": max_pos,
-    }
-
-    data_out = [eval(comp[cant], safe_globals) for cant, opt in comp_conserv.items() if opt and cant in comp]
-
-    return np.array(data_out, dtype=object)
+    # Reuse the derivatives when Pi and Ji are requested in either order.
+    if comp_conserv.get("Ji", False):
+        linear, angular = _angular(psi, gridlength,
+                                   simulation_parameters.get("field_representation", "auto"),
+                                   (0., 0., 0.), kvec, obj2)
+    result = []
+    for name, enabled in comp_conserv.items():
+        if not enabled:
+            continue
+        if name == "Numb_Part":
+            result.append(Npar(psi, Vcell))
+        elif name == "Energ":
+            result.append(Energ(rho, psi, phisp, Vcell, distarray, karray2, kvec,
+                                obj2, simulation_parameters, method=methodEnerg))
+        elif name == "Pi":
+            result.append(linear if comp_conserv.get("Ji") else Pi(psi, kvec, Vcell, obj2))
+        elif name == "Ji":
+            result.append(angular)
+        elif name == "Frequency":
+            result.append(psiData(psi, max_pos))
+    return np.array(result, dtype=object)
 
 ########### Particle Number
 ################################################################################
@@ -239,17 +235,7 @@ def Pi(psi, kvec, Vcell, obj):
     list of float
         Total momentum [Px, Py, Pz], summed over all components.
     """
-    fft_psi, ifft_funct = obj
-    funct = np.copy(fft_psi(psi))
-    psiconj = np.conjugate(psi)
-
-    momentum = []
-    for k in range(3):
-        temp = ifft_funct(kvec[k] * funct)
-        density = np.real(psiconj * temp)
-        momentum.append(Vcell * np.sum(density))
-
-    return momentum
+    return _momenta(psi, kvec, Vcell, obj)[0]
 
 ########################################
 def psiData(psi, max_pos):

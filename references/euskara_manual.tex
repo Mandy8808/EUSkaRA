@@ -583,7 +583,6 @@ conservación de $P_i$ en el continuo. Deben comprobarse los efectos de
 frontera, la discretización y el aliasing. Una masa central fija puede
 intercambiar momento con el campo. Con absorción se controla
 $N+N_{\mathrm{abs}}$ y pueden variar $E$ y $P_i$ del campo restante.
-El diagnóstico de momento angular \code{Ji} está pendiente.
 
 El inicializador \code{ell_boson} combina perfiles suministrados con los
 $2\ell+1$ armónicos $Y_{\ell m}$. Esta inicialización tridimensional no
@@ -591,10 +590,59 @@ implica disponer de fondos y operadores lineales para $\ell$ arbitrario.
 El índice $J$ selecciona perturbaciones de una rama implementada.
 
 \paragraph{Comprobación reproducible.}
-El comando \source{euskara/quickstart.py}{python -m euskara.quickstart runs/example} evoluciona
+Ejecuta \code{python -m euskara.quickstart runs/example}.
+El ejemplo \source{euskara/quickstart.py}{quickstart.py} evoluciona
 $\psi(0)=\exp(-r^2/2)$ en una malla $25^3$ de lado 12. Comprueba el corte
 inicial de densidad, la norma $N(0)\simeq\pi^{3/2}$ y compara los cortes
 en $t=0$ y $t=0.5$ en \code{density.png}.
+
+\paragraph{Momento en una colisión con velocidad común.}
+En \source{notebooks/momentum_study/04_spatial_convergence.ipynb}{04_spatial_convergence.ipynb}
+dos solitones en fase parten de $x=\mp 10$ con velocidades $0.15\pm0.4$
+en el eje $x$. El movimiento común evita que la simetría oculte una deriva
+de $\mathbf P$. Para gravedad periódica sin absorción, con $L=64$,
+$\lambda_E=0$ y $\Delta t=0.0625$, medimos
+\[
+ \epsilon_P(t_j)=\frac{\lVert\mathbf P(t_j)-\mathbf P(0)\rVert_2}{N(0)},
+ \qquad t_j=j/2,\quad j=0,\ldots,80 .
+\]
+Esta magnitud tiene unidades de velocidad. En EUSkaRA 2.0, el máximo
+entre las muestras pasó de $5.174\times10^{-3}$ en $96^3$ a
+$4.167\times10^{-4}$ en $128^3$, una reducción por un factor de $12.42$.
+La deriva relativa máxima de la energía, $\max_j |E(t_j)-E(0)|/|E(0)|$,
+aumentó de $3.05\times10^{-3}$ a $3.43\times10^{-3}$.
+Dos mallas a paso temporal fijo no permiten establecer un orden de
+convergencia.
+
+\paragraph{Momento angular.}
+El diagnóstico opcional \code{Ji} da los tres vectores en el orden $x,y,z$.
+Para un campo vectorial cartesiano y un origen fijo $\mathbf a$ usamos
+\begin{align*}
+ \mathbf L_{\mathbf a} &= \sum_b \int (\mathbf r-\mathbf a)\times
+    \operatorname{Re}[\psi_b^*(-\ii\nabla)\psi_b]\,\mathrm d^3x,\\
+ \mathbf S &= -\ii\int\boldsymbol\psi^*\times\boldsymbol\psi\,\mathrm d^3x,
+ \qquad \mathbf J_{\mathbf a} = \mathbf L_{\mathbf a}+\mathbf S .
+\end{align*}
+En la evolución, $\mathbf a=0$ es el centro de la caja. Para instantáneas,
+\code{Li} y \code{Ji} admiten \code{origin}. En las mismas coordenadas,
+$\mathbf L_{\mathbf a}=\mathbf L_0-\mathbf a\times\mathbf P$.
+Para escalares se fija $\mathbf S=0$. En una base dextrógira,
+$(1,\ii,0)f/\sqrt{2}$ da $S_z=N$. El espín se obtiene del campo complejo.
+
+El modo automático reconoce \code{proca} como vector y \code{ell_boson}
+como multiplete escalar, también para $\ell=1$. En los demás casos,
+incluidos los arreglos sueltos, interpreta tres componentes como un vector.
+Para tres escalares independientes usa \code{field_representation="scalar"}.
+Los datos se guardan en \code{orbital_momentum}, \code{spin} y
+\code{angular_momentum}.
+
+Una caja periódica cúbica carece de simetría rotacional continua. En
+\source{notebooks/angular_momentum_study/05_convergence.ipynb}{05_convergence.ipynb}
+dos solitones chocan con parámetro de impacto no nulo. El máximo de
+$\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ sobre 41 muestras hasta
+$t=20$ bajó de $0.00964$ a $0.00308$ al pasar de $L=48$ a $60$ con
+$\Delta x=0.75$ y $\Delta t=0.0625$. Una capa absorbente puede retirar
+momento angular del campo.
 
 \section{Correspondencia entre ecuaciones y funciones}
 Los enlaces apuntan a la rama principal del repositorio; para un experimento
@@ -642,6 +690,8 @@ Pasos temporales &
 \source{euskara/evolution/integrators/absorbing.py}{evolve}\\
 Norma, energía y momento &
 \source{euskara/observables/simulation_conserv_quant.py}{Npar, Energ, Pi}\\
+Momento orbital, espín y momento angular total &
+\source{euskara/observables/angular_momentum.py}{Li, Si, Ji}\\
 Subpaso disipativo &
 \source{euskara/evolution/absorber.py}{build_absorber, apply_absorber}\\
 Coordinación y lectura de resultados &

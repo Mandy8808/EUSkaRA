@@ -193,7 +193,7 @@ def test_diagnostics_merge_is_saved(tmp_path, new_config, expected):
 @pytest.mark.parametrize('values,error', [
     ({'unknown_option': True}, ValueError),
     ({'Energ': 1}, TypeError),
-    ({'Ji': True}, ValueError),
+    ({'Ji': 1}, TypeError),
     ('invalid', TypeError),
 ])
 def test_invalid_merged_diagnostics_has_no_files(tmp_path, values, error):

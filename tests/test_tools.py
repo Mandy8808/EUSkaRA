@@ -3,23 +3,15 @@
 import pytest
 
 from euskara.observables.config import DiagnosticsConfig
-from euskara.observables.simulation_conserv_quant import Conserv
 from euskara.tools.tools import dtime, update_simulation_parameters
 
 
-def test_ji_diagnostics_are_rejected_by_typed_configuration():
-    with pytest.raises(ValueError, match="Ji diagnostics are not implemented"):
-        DiagnosticsConfig(Ji=True)
-
-
-def test_ji_diagnostics_are_rejected_by_legacy_configuration():
-    with pytest.raises(ValueError, match="Ji diagnostics are not implemented"):
-        update_simulation_parameters({"Ji": True}, {"Ji": False})
-
-
-def test_ji_diagnostics_are_rejected_by_conserv():
-    with pytest.raises(ValueError, match="Ji diagnostics are not implemented"):
-        Conserv(None, {"Ji": True}, {})
+def test_ji_diagnostics_are_opt_in_for_typed_and_legacy_configuration():
+    assert not DiagnosticsConfig().Ji
+    assert DiagnosticsConfig(Ji=True).Ji
+    assert update_simulation_parameters({"Ji": True}, {"Ji": False})["Ji"]
+    with pytest.raises(ValueError, match="Ji"):
+        update_simulation_parameters({"Ji": 1}, {"Ji": False})
 
 
 def test_dtime_does_not_add_a_save_interval_when_already_divisible():

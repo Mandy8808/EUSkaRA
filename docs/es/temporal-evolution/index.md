@@ -112,7 +112,95 @@ absolutas si el valor inicial es nulo o muy pequeño. En una salida tardía,
 indica el primer instante disponible y usa el mismo origen para la pérdida
 acumulada en `absorption_history.csv`. Una deriva pequeña por sí sola no
 demuestra convergencia. Repite el cálculo variando malla, caja y paso temporal.
-El diagnóstico de momento angular `Ji` sigue pendiente y `Ji=True` se rechaza.
+El diagnóstico de momento angular es opcional.
+
+<a id="linear-momentum-in-a-boosted-collision"></a>
+
+### Momento lineal en una colisión con velocidad común
+
+Dos solitones en fase, ambos en el estado base, parten de $x=-10$ y $x=10$
+con $v_x=0.55$ y $v_x=-0.25$, respectivamente. Al sumar una velocidad
+común de $0.15$, el momento total inicial es distinto de cero. En una
+colisión frontal simétrica, los errores de signo opuesto pueden cancelarse.
+Ambas simulaciones usan gravedad periódica, $L=64$, autointeracción nula,
+sin masa central ni absorción.
+
+EUSkaRA 2.0 realizó 640 pasos de $\Delta t=0.0625$. En cada uno de los
+81 instantes guardados $t_j=j/2$ calculamos
+$\epsilon_P(t_j)=\lVert\mathbf{P}(t_j)-\mathbf{P}(0)\rVert_2/N(0)$.
+Esta deriva tiene unidades de velocidad. En cada malla usamos el momento
+y el número de partículas iniciales medidos en esa misma simulación.
+
+| Malla | Máximo de $\epsilon_P$ | Instante del máximo | $\epsilon_P(40)$ |
+| --- | ---: | ---: | ---: |
+| $96^3$ | $5.174\times10^{-3}$ | $37.0$ | $5.068\times10^{-3}$ |
+| $128^3$ | $4.167\times10^{-4}$ | $18.5$ | $3.940\times10^{-4}$ |
+
+El máximo entre las muestras disminuyó por un factor de 12.42 a paso
+temporal fijo. La deriva relativa máxima de la energía aumentó ligeramente,
+de $3.05\times10^{-3}$ a $3.43\times10^{-3}$.
+La comparación muestra la sensibilidad a la resolución
+espacial en esta colisión. Dos mallas no permiten establecer un orden de
+convergencia ni aislar el origen de la deriva. En ambas simulaciones, una
+suma independiente en Fourier mediante la identidad de Parseval reprodujo
+cada componente de `Pi` en $t=0$ y $t=40$ con diferencias inferiores a $10^{-12}$.
+
+Consulta los [parámetros de reproducción](../../../notebooks/momentum_study/README.md)
+y las [series temporales de los diagnósticos](../../../notebooks/momentum_study/boosted_collision.csv).
+
+<a id="angular-momentum"></a>
+
+### Momento angular
+
+Activa `Ji=True` para calcular $\mathbf J=\mathbf L+\mathbf S$ respecto al
+centro de la caja. Pasa `diagnostics` a `evolve` mediante `diagnostics_config`.
+Para el guardado selectivo incluye `rule` en `OutputConfig(rules=[rule], ...)`.
+La salida clásica utiliza `save_energies`. Ambos formatos devuelven tres
+arreglos reales de forma `(nt, 3)` en el orden $x,y,z$.
+
+```python
+import euskara as eu
+
+diagnostics = eu.DiagnosticsConfig(Pi=True, Ji=True)
+rule = eu.SaveRule("diagnostics", ["Pi", "Ji"], save_initial=True)
+
+def angular_history(run):
+    result = eu.read_output(run, "save_energies_Ji")
+    data = result["data"]
+    return result["time"], data["orbital_momentum"], data["spin"], data["angular_momentum"]
+```
+
+El término orbital integra el producto vectorial de la posición con la
+corriente que utiliza `Pi`. Ambos diagnósticos comparten las derivadas
+espectrales en los instantes comunes. En una base cartesiana dextrógira
+el término intrínseco es
+$\mathbf S=-i\int\boldsymbol\psi^*\times\boldsymbol\psi\,d^3x$.
+Para calcularlo basta el campo complejo, sin indicar la polarización.
+
+| Entrada con `field_representation="auto"` | Interpretación |
+| --- | --- |
+| `proca` | Vector cartesiano de tres componentes |
+| `ell_boson`, incluido $\ell=1$ | Multiplete escalar, $\mathbf S=0$ |
+| Modelo genérico o arreglo suelto | Tres componentes se interpretan como vector cartesiano. Para cualquier otra cantidad de componentes se asumen campos escalares. |
+
+Para tres escalares independientes en un modelo genérico, usa
+`EvolutionConfig(field_representation="scalar")`. Con `Ji` activo, las
+declaraciones incompatibles producen un error. La elección efectiva queda
+en los metadatos. Si una componente cartesiana se anula, conserva su arreglo
+de ceros. Al analizar un volumen guardado, pasa la representación registrada a
+`eu.Ji(psi, gridlength, field_representation=..., origin=(0, 0, 0))`.
+Usa `eu.Li` o `eu.Si` para obtener una sola contribución. Un plano de densidad
+es insuficiente.
+
+Al trasladar el origen en $\mathbf a$ dentro del mismo sistema de coordenadas,
+el término orbital cambia en $-\mathbf a\times\mathbf P$. Una caja periódica
+cúbica carece de simetría rotacional continua. Comprueba el tamaño de caja y
+la materia cerca de las caras, además de la malla y del paso temporal.
+La absorción puede retirar momento angular. En el [estudio de colisión
+descentrada](../../../notebooks/angular_momentum_study/README.md), al pasar
+de $L=48$ a $L=60$ con $\Delta x=0.75$ y $\Delta t=0.0625$ fijos, el máximo
+muestreado de $\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ bajó de 0.00964
+a 0.00308. La comparación corresponde al estado inicial y al intervalo estudiados.
 
 <a id="outputs-and-visualization"></a>
 

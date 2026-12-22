@@ -224,8 +224,9 @@ with defaults. Output rules continue to use the validated `OutputConfig`.
 Diagnostics follow the same order: `DiagnosticsConfig` defaults, then
 `comp_conserv_update`, then `diagnostics_config`, followed by validation.
 A dictionary updates only supplied diagnostic flags; a `DiagnosticsConfig`
-instance supplies all flags. Unknown keys, nonboolean values and unsupported
-`Ji=True` are rejected before output preparation.
+instance supplies all flags. Unknown keys and nonboolean values are rejected before output preparation.
+`Ji=True` now enables [angular momentum](temporal-evolution/index.md#angular-momentum).
+It remains off by default. Existing time series do not gain additional samples.
 
 ## Evolution integrator imports
 

@@ -571,8 +571,7 @@ contribution. Without external forces, translation symmetry conserves
 $P_i$ in the continuum. Check boundary effects, discretization and
 aliasing. A fixed central mass can exchange momentum with the field.
 With absorption, monitor $N+N_{\mathrm{abs}}$. The energy and momentum
-of the remaining field can change. Angular momentum diagnostics
-(\code{Ji}) remain unimplemented.
+of the remaining field can change.
 
 The \code{ell_boson} initializer combines supplied profiles with the
 $2\ell+1$ harmonics $Y_{\ell m}$. This 3D initialization does not imply
@@ -580,10 +579,58 @@ support for backgrounds and linear operators at arbitrary $\ell$.
 The index $J$ selects perturbations of an implemented branch.
 
 \paragraph{Reproducible check.}
-The command \source{euskara/quickstart.py}{python -m euskara.quickstart runs/example} evolves
+Run \code{python -m euskara.quickstart runs/example}.
+The example \source{euskara/quickstart.py}{quickstart.py} evolves
 $\psi(0)=\exp(-r^2/2)$ on a $25^3$ grid of side 12. It checks the initial
 density cut and norm $N(0)\simeq\pi^{3/2}$ and compares the cuts
 at $t=0$ and $t=0.5$ in \code{density.png}.
+
+\paragraph{Momentum in a boosted collision.}
+In \source{notebooks/momentum_study/04_spatial_convergence.ipynb}{04_spatial_convergence.ipynb},
+two in-phase solitons start at $x=\mp 10$ with velocities $0.15\pm0.4$
+along $x$. The common velocity prevents cancellation by symmetry from
+masking drift in $\mathbf P$. For periodic gravity without absorption,
+with $L=64$, $\lambda_E=0$ and $\Delta t=0.0625$, we measure
+\[
+ \epsilon_P(t_j)=\frac{\lVert\mathbf P(t_j)-\mathbf P(0)\rVert_2}{N(0)},
+ \qquad t_j=j/2,\quad j=0,\ldots,80 .
+\]
+This quantity has units of velocity. In EUSkaRA 2.0, the sampled maximum
+fell from $5.174\times10^{-3}$ on $96^3$ to $4.167\times10^{-4}$ on $128^3$,
+a factor of $12.42$. The maximum relative energy drift,
+$\max_j |E(t_j)-E(0)|/|E(0)|$, increased from $3.05\times10^{-3}$ to
+$3.43\times10^{-3}$. Two grids at a fixed time step cannot establish a
+convergence order.
+
+\paragraph{Angular momentum.}
+The optional \code{Ji} diagnostic returns three vectors in $x,y,z$ order.
+For a Cartesian vector field and fixed origin $\mathbf a$ we use
+\begin{align*}
+ \mathbf L_{\mathbf a} &= \sum_b \int (\mathbf r-\mathbf a)\times
+    \operatorname{Re}[\psi_b^*(-\ii\nabla)\psi_b]\,\mathrm d^3x,\\
+ \mathbf S &= -\ii\int\boldsymbol\psi^*\times\boldsymbol\psi\,\mathrm d^3x,
+ \qquad \mathbf J_{\mathbf a} = \mathbf L_{\mathbf a}+\mathbf S .
+\end{align*}
+Evolution uses the box center $\mathbf a=0$. For snapshots, \code{Li}
+and \code{Ji} accept \code{origin}. In the same coordinate chart,
+$\mathbf L_{\mathbf a}=\mathbf L_0-\mathbf a\times\mathbf P$.
+Scalar fields have $\mathbf S=0$. In a right-handed basis,
+$(1,\ii,0)f/\sqrt{2}$ gives $S_z=N$. Spin is computed from the complex field.
+
+Automatic detection treats \code{proca} as a vector and \code{ell_boson}
+as a scalar multiplet even for $\ell=1$. For other inputs, including raw
+snapshots, three components default to a Cartesian vector. For three
+independent scalars use \code{field_representation="scalar"}.
+The stored datasets are \code{orbital_momentum}, \code{spin} and
+\code{angular_momentum}.
+
+A periodic cube lacks continuous rotational symmetry. In
+\source{notebooks/angular_momentum_study/05_convergence.ipynb}{05_convergence.ipynb}
+two solitons collide with nonzero impact parameter. The maximum of
+$\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ over 41 samples up to
+$t=20$ fell from $0.00964$ to $0.00308$ as the box side increased from
+$48$ to $60$ at $\Delta x=0.75$ and $\Delta t=0.0625$.
+An absorber can remove angular momentum from the field.
 
 \section{Correspondence between equations and functions}
 Links point to the repository's main branch. For a reproducible experiment also
@@ -630,6 +677,8 @@ Time stepping &
 \source{euskara/evolution/integrators/absorbing.py}{evolve}\\
 Norm, energy and momentum &
 \source{euskara/observables/simulation_conserv_quant.py}{Npar, Energ, Pi}\\
+Orbital, spin and total angular momentum &
+\source{euskara/observables/angular_momentum.py}{Li, Si, Ji}\\
 Damping substep &
 \source{euskara/evolution/absorber.py}{build_absorber, apply_absorber}\\
 Coordination and result reading &

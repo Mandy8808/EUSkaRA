@@ -38,11 +38,12 @@ and public-symbol map. Use `--check` to verify it without writing files. Review
 
 ## Notebook execution checks
 
-Run `python scripts/run_notebook_smoke.py --collection all` for both workflows
-and didactic notebooks, or select `workflows` (the default) or `didactics`.
-Each notebook runs in a fresh kernel with temporary outputs. Use `--output-dir`
-to retain results. The reduced didactic runs check execution, not orbital periods
-or scientific convergence.
+Run `python scripts/run_notebook_smoke.py --collection all` for all automated
+examples, or select `workflows` (default), `didactics`, `backgrounds` or
+`angular_momentum_study`. Each notebook runs in a fresh kernel. Use
+`--output-dir` to retain results. Angular momentum examples 04 and 05 share
+one new simulation directory per invocation and run the full six cases.
+The reduced didactic runs check execution only.
 
 ## Distribution validation
 

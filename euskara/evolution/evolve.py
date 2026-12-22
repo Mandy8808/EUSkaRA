@@ -17,7 +17,7 @@ from euskara.evolution.integrators import dispatcher as ev, IntegratorParameters
 from euskara.models import models as md
 from euskara.visualization import simulation_plots as pl
 from euskara.tools import tools as to
-from euskara.models.validation import validate_models, validate_model_evolution
+from euskara.models.validation import validate_models, validate_model_evolution, _resolve_representation
 from euskara.io.provenance import write_run_metadata
 from euskara.evolution.preparation import (
     resolve_configuration, prepare_time_plan, prepare_initial_conditions, prepare_gravity,
@@ -95,6 +95,9 @@ def evolve(model_parameters,
 
     # Validate model-dependent constraints and prepare the temporal plan.
     validate_model_evolution(model_parameters, simulation_parameters)
+    if comp_conserv["Ji"]:
+        simulation_parameters["field_representation"] = _resolve_representation(
+            model_parameters, field_components, simulation_parameters["field_representation"])
     time_plan = prepare_time_plan(config.evolution, config.output)
 
 

@@ -149,22 +149,23 @@ metadata y perfiles en ambos formatos; no sustituye convergencia física.
 
 ## Ejemplos ejecutables de notebooks
 
-Instala las dependencias de los notebooks y ejecuta los ocho ejemplos
-automáticos, incluido el control de frecuencia de Nyquist en `postprocessing.ipynb`.
-
-Usa una de las tres variantes. La segunda conserva los resultados y la tercera
-añade tres ejemplos didácticos y diez notebooks de fondos, como en la
-integración continua.
+La ejecución por defecto incluye trece ejemplos automáticos y comprueba la
+frecuencia de Nyquist en `postprocessing.ipynb`. Tras la instalación, elige un
+comando. La opción `all` de la integración continua añade tres ejemplos didácticos,
+diez notebooks de fondos y cinco [ejemplos de momento angular](../../notebooks/angular_momentum_study/README.md).
 
 ```bash
-python -m pip install -e ".[test,notebooks]"
+python -m pip install -e ".[test,notebooks,fftw]"
 python scripts/run_notebook_smoke.py
 python scripts/run_notebook_smoke.py --output-dir notebook-results
+python scripts/run_notebook_smoke.py --collection angular_momentum_study --output-dir angular-results
 python scripts/run_notebook_smoke.py --collection all --output-dir all-notebook-results
 ```
 
 Cada notebook se ejecuta en un kernel nuevo con el intérprete actual y un límite
-de 120 segundos por celda. `EUSKARA_SMOKE_TEST=1` reduce los parámetros numéricos.
+de 120 segundos por celda, ampliado a 900 segundos para los ejemplos 04 y 05 de
+momento angular. Estos dos comparten una carpeta nueva para las seis evoluciones
+3D completas, incluso cuando `EUSKARA_SMOKE_TEST=1` reduce otros ejemplos.
 El programa usa directorios separados, se detiene si falla una celda y conserva
 intactos los originales. Con `--output-dir` se guardan los resultados. La
 integración continua conserva los de la colección completa como artefactos.

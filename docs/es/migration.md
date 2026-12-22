@@ -222,8 +222,10 @@ histórico más `num_threads=4` canónico parcial conserva ambos. Se valida la m
 Salida sigue igual: `data_save` explícito reemplaza toda la selección, sin activar
 flags omitidos; si falta, conserva la anterior. La instancia `OutputConfig`
 completa `data_save` con defaults según su constructor. Las reglas usan el objeto
-validado. Diagnósticos siguen ese orden; se rechazan claves desconocidas,
-valores no booleanos y `Ji=True` antes de preparar salida.
+validado. Los diagnósticos siguen ese orden. Se rechazan claves desconocidas
+y valores no booleanos antes de preparar la salida. `Ji=True` ahora activa el
+[momento angular](temporal-evolution/index.md#angular-momentum). Sigue desactivado
+por defecto. Las series anteriores conservan sus muestras originales.
 
 <a id="evolution-integrator-imports"></a>
 

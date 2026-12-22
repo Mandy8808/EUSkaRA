@@ -6,6 +6,8 @@ from pathlib import Path
 import sys
 import tempfile
 
+COLLECTIONS = ('workflows', 'didactics', 'backgrounds', 'angular_momentum_study')
+
 
 def main():
     from nbclient import NotebookClient
@@ -14,7 +16,7 @@ def main():
     from jupyter_client.kernelspec import KernelSpecManager
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output-dir', type=Path, help='Retain executed notebooks and generated data here')
-    parser.add_argument('--collection', choices=['workflows', 'didactics', 'backgrounds', 'all'],
+    parser.add_argument('--collection', choices=(*COLLECTIONS, 'all'),
                         default='workflows', help='Notebook collection to execute')
     parser.add_argument('--include-manual', action='store_true',
                         help='Explicitly include notebooks marked for manual execution')
@@ -29,7 +31,10 @@ def main():
         (spec/'kernel.json').write_text(json.dumps({
             'argv':[sys.executable,'-m','ipykernel_launcher','-f','{connection_file}'],
             'display_name':'EUSkaRA smoke', 'language':'python'}))
-        collections = ['workflows', 'didactics', 'backgrounds'] if args.collection == 'all' else [args.collection]
+        collections = COLLECTIONS if args.collection == 'all' else [args.collection]
+        # Share the reference collision between 04 and 05 only within this run.
+        if 'angular_momentum_study' in collections:
+            angular_runs = tempfile.mkdtemp(prefix='angular-momentum-', dir=work)
         paths = [path for collection in collections
                  for path in sorted((root/'notebooks'/collection).glob('*.ipynb'))
                  if collection != 'backgrounds' or path.name != 'profile.ipynb']
@@ -45,10 +50,15 @@ def main():
                 MPLCONFIGDIR=str(Path(temporary)/'matplotlib'),
                 IPYTHONDIR=str(Path(temporary)/'ipython'),
                 PYTHONPATH=str(root)+os.pathsep+os.environ.get('PYTHONPATH',''))
+            timeout = 120
+            if path.parent.name == 'angular_momentum_study':
+                environment['EUSKARA_ANGULAR_STUDY'] = angular_runs
+                if path.name.startswith(('04_', '05_')):
+                    timeout = 900  # Full 3D evolutions, up to 96³, on shared CI runners.
             manager = KernelManager(kernel_name='euskara',
                 kernel_spec_manager=KernelSpecManager(kernel_dirs=[str(kernels)]),
                 connection_file=str(Path(temporary)/(path.stem+'.json')))
-            client = NotebookClient(notebook, km=manager, timeout=120, allow_errors=False,
+            client = NotebookClient(notebook, km=manager, timeout=timeout, allow_errors=False,
                                     resources={'metadata':{'path':str(destination)}})
             try:
                 client.execute(env=environment)

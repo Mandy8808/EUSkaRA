@@ -14,7 +14,8 @@ from .save_data import _diagnostic_datasets
 __all__ = ["available_outputs", "read_run_parameters", "read_grid"]
 
 _DIAGNOSTICS = {"Numb_Part": ("mass_total", "mass_components"), "Energ": ("energy",),
-                "Pi": ("momentum",), "Frequency": ("frequency_samples",)}
+                "Pi": ("momentum",), "Ji": ("orbital_momentum", "spin", "angular_momentum"),
+                "Frequency": ("frequency_samples",)}
 _LEGACY = {}
 for variable in ("rho", "psi", "phi"):
     for geometry, orientation, prefix in (("volume", None, "save"), ("plane", "xy", "save_plane"),

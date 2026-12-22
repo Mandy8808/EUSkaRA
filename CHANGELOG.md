@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add [orbital, spin and total angular momentum](docs/temporal-evolution/index.md#angular-momentum).
+  `DiagnosticsConfig(Ji=True)` records all three vectors in classic or selective
+  NPZ and HDF5 output. The model and component count determine the default
+  representation. Generic scalar triplets can select `field_representation="scalar"`.
+  Include [five executable examples](notebooks/angular_momentum_study/README.md)
+  and the [boosted linear momentum study](notebooks/momentum_study/README.md).
+
 - Extend [Visualization](docs/visualization.md#scientific-videos) with slice,
   component profile, volume, split and slice-to-volume movies. Polarization
   arrows are now opt-in. Use `plot2D="polarization"` with the original

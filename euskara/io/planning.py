@@ -58,7 +58,7 @@ def estimate_resources(evolution_config=None, output_config=None,
     total = output.save_number
     sizes = {"rho": 8, "phi": 8, "psi": 16 * field_components}
     diag_sizes = {"Numb_Part": 8 * (1 + field_components), "Energ": 8,
-                  "Pi": 8 * 3, "Frequency": 16 * field_components}
+                  "Pi": 8 * 3, "Ji": 8 * 9, "Frequency": 16 * field_components}
     streams = {}
 
     def add(name, geometry, variable, count):
@@ -108,6 +108,9 @@ def estimate_resources(evolution_config=None, output_config=None,
     peak_disk = math.ceil(2 * output_bytes * 1.1)
     # Complex fields/work buffers + real density/potential/grids + half Fourier grids.
     memory = n**3 * (64 * field_components + 64) + n*n*(n//2+1)*32 + profile_bytes
+    if diagnostics.Ji:
+        # Component FFT, conjugate, gradient buffers and a component-summed current.
+        memory += n**3 * (64 * field_components + 16)
     if evolution.absorber_enabled:
         memory += 32 * n**3 + 32 * field_components
     if evolution.potential_boundary == "isolated":

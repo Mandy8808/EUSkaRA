@@ -98,7 +98,7 @@ does not apply an additional operation.
 | `run_evolution` | Select the original or absorbing integrator | [Source](../../euskara/evolution/integrators/dispatcher.py) |
 | `absorbing_step` | Complete a step with damping and return component losses | [Source](../../euskara/evolution/integrators/absorbing.py) |
 | `PKP` | Advance fields without absorption and sample results | [Source](../../euskara/evolution/integrators/pkp.py#L28) |
-| `Conserv` | Dispatch requested diagnostics | [Source](../../euskara/observables/simulation_conserv_quant.py#L15) |
+| `Conserv` | Dispatch requested diagnostics | [Source](../../euskara/observables/simulation_conserv_quant.py#L17) |
 | `StoreSolution` | Persist simulation samples | [Source](../../euskara/io/save_data.py#L122) |
 
 ## Conserved quantities and diagnostics
@@ -128,8 +128,86 @@ For $Q(0)\ne0$ record $(Q(t)-Q(0))/|Q(0)|$. Use absolute changes when the
 initial value vanishes or is very small. For late-only output report the
 first available time and use the same reference for cumulative losses from
 `absorption_history.csv`. Small drift alone cannot establish convergence.
-Vary grid spacing, box size and time step. Angular momentum `Ji` remains
-unimplemented and `Ji=True` is rejected.
+Vary grid spacing, box size and time step. The angular diagnostic below is opt-in.
+
+### Linear momentum in a boosted collision
+
+Two in-phase ground-state solitons start at $x=-10$ and $x=10$ with
+$v_x=0.55$ and $v_x=-0.25$, respectively. The common boost of $0.15$
+gives the pair nonzero total momentum. In a symmetric head-on collision,
+opposite errors can cancel. Both runs use periodic gravity, $L=64$,
+zero self-interaction, no central mass and no absorber.
+
+EUSkaRA 2.0 took 640 steps of $\Delta t=0.0625$. At each of the 81 saved
+times $t_j=j/2$, we computed
+$\epsilon_P(t_j)=\lVert\mathbf{P}(t_j)-\mathbf{P}(0)\rVert_2/N(0)$.
+This measures drift in velocity units. Each grid uses its own measured
+initial momentum and particle number.
+
+| Grid | Maximum $\epsilon_P$ | Time of maximum | $\epsilon_P(40)$ |
+| --- | ---: | ---: | ---: |
+| $96^3$ | $5.174\times10^{-3}$ | $37.0$ | $5.068\times10^{-3}$ |
+| $128^3$ | $4.167\times10^{-4}$ | $18.5$ | $3.940\times10^{-4}$ |
+
+The sampled maximum fell by a factor of 12.42 at fixed time step.
+The maximum relative energy drift increased slightly, from
+$3.05\times10^{-3}$ to $3.43\times10^{-3}$.
+This comparison tests spatial sensitivity for this collision. Two grids
+cannot establish a convergence order or isolate the source of the drift.
+For both runs, an independent Fourier sum using Parseval's identity
+reproduced each component of `Pi` at $t=0$ and $t=40$ to within $10^{-12}$.
+
+See the [reproduction settings](../../notebooks/momentum_study/README.md)
+and [diagnostic time series](../../notebooks/momentum_study/boosted_collision.csv).
+
+### Angular momentum
+
+Enable `Ji=True` to compute $\mathbf J=\mathbf L+\mathbf S$ about the box center.
+Pass `diagnostics` to `evolve` as `diagnostics_config`. For selective output include
+`rule` in `OutputConfig(rules=[rule], ...)`. Classic output uses `save_energies`.
+Both formats return three real arrays of shape `(nt, 3)` in $x,y,z$ order.
+
+```python
+import euskara as eu
+
+diagnostics = eu.DiagnosticsConfig(Pi=True, Ji=True)
+rule = eu.SaveRule("diagnostics", ["Pi", "Ji"], save_initial=True)
+
+def angular_history(run):
+    result = eu.read_output(run, "save_energies_Ji")
+    data = result["data"]
+    return result["time"], data["orbital_momentum"], data["spin"], data["angular_momentum"]
+```
+
+The orbital term integrates position crossed with the current used by `Pi`.
+Both diagnostics share the spectral derivatives at coincident samples.
+In a right-handed Cartesian basis the intrinsic term is
+$\mathbf S=-i\int\boldsymbol\psi^*\times\boldsymbol\psi\,d^3x$.
+Polarization labels are unnecessary for this calculation.
+
+| Input with `field_representation="auto"` | Interpretation |
+| --- | --- |
+| `proca` | Cartesian vector with three components |
+| `ell_boson`, including $\ell=1$ | Scalar multiplet, $\mathbf S=0$ |
+| Generic model or raw array | Three components give a Cartesian vector. Other counts give scalar fields. |
+
+For three independent scalar fields in a generic model, set
+`EvolutionConfig(field_representation="scalar")`. Conflicting model declarations
+raise an error when `Ji` is enabled. The resolved choice is saved in run metadata.
+Represent a Cartesian vector with a vanishing component by retaining its zero array.
+For a saved volume, pass the recorded choice to
+`eu.Ji(psi, gridlength, field_representation=..., origin=(0, 0, 0))`.
+Use `eu.Li` or `eu.Si` for one contribution. A density plane alone is insufficient.
+
+The orbital term changes by $-\mathbf a\times\mathbf P$ when the origin moves
+by $\mathbf a$ in the same box coordinates. Rotations are not a continuous
+symmetry of a periodic cube. Check the box size and matter near the faces
+as well as the mesh and time step. Absorption can remove angular momentum.
+In the [off-axis study](../../notebooks/angular_momentum_study/README.md),
+increasing the box side from 48 to 60 at fixed $\Delta x=0.75$ and
+$\Delta t=0.0625$ reduced the sampled maximum of
+$\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ from 0.00964 to 0.00308.
+This comparison applies to the reported initial state and time interval.
 
 ## Outputs and visualization
 

@@ -158,23 +158,23 @@ for resolution studies of a physical solution.
 
 ## Executable notebook examples
 
-Install the notebook dependencies and run the eight automated workflows,
-including the Nyquist check in `postprocessing.ipynb`.
-
-Choose one of the three commands after installation. The second keeps the
-outputs and the third adds three didactic examples and ten background
-notebooks, as in continuous integration.
+The default run covers thirteen automated workflows, including the Nyquist
+check in `postprocessing.ipynb`. Choose a command after installation.
+The `all` collection used in CI adds three didactic examples, ten background
+notebooks and five [angular momentum examples](../notebooks/angular_momentum_study/README.md).
 
 ```bash
-python -m pip install -e ".[test,notebooks]"
+python -m pip install -e ".[test,notebooks,fftw]"
 python scripts/run_notebook_smoke.py
 python scripts/run_notebook_smoke.py --output-dir notebook-results
+python scripts/run_notebook_smoke.py --collection angular_momentum_study --output-dir angular-results
 python scripts/run_notebook_smoke.py --collection all --output-dir all-notebook-results
 ```
 
-The runner executes every cell of each automatic notebook under `notebooks/workflows/`
-in a fresh kernel using the current Python interpreter, with a 120-second
-per-cell timeout. `EUSKARA_SMOKE_TEST=1` reduces numerical parameters only.
+Each notebook runs in a fresh kernel using the current Python interpreter.
+The timeout is 120 seconds per cell, or 900 seconds for angular momentum
+notebooks 04 and 05. These two examples share a fresh output directory for
+the six full 3D runs, even when `EUSKARA_SMOKE_TEST=1` reduces other examples.
 Each notebook gets a separate temporary working/output directory. The runner
 fails on cell errors and never writes execution outputs into source notebooks.
 Without `--output-dir`, all generated outputs are temporary. CI runs the full

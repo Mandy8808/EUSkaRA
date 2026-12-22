@@ -100,7 +100,7 @@ jobs:
       - run: python -m pip install ".[test,notebooks,fftw]"
       - name: Fetch all test inputs and executable notebooks
         env:
-          NOTEBOOK_LFS: "notebooks/simulations/legacy/*/*.ipynb,notebooks/frontal_collisions/*.ipynb,notebooks/workflows/*.ipynb,notebooks/didactics/*.ipynb,notebooks/backgrounds/*.ipynb"
+          NOTEBOOK_LFS: "notebooks/simulations/legacy/*/*.ipynb,notebooks/frontal_collisions/*.ipynb,notebooks/workflows/*.ipynb,notebooks/didactics/*.ipynb,notebooks/backgrounds/*.ipynb,notebooks/angular_momentum_study/*.ipynb"
         run: git lfs pull --include="$TEST_LFS,$NOTEBOOK_LFS" --exclude=""
       - name: Run the complete suite including archived notebooks and both FFT backends
         run: |
@@ -108,7 +108,7 @@ jobs:
           python -m pytest -q
       - name: Execute bilingual pipeline and extension guides
         run: python scripts/run_code_guide.py
-      - name: Execute workflow, didactic and radial solver notebooks
+      - name: Execute workflow, didactic, radial solver and angular momentum notebooks
         run: python scripts/run_notebook_smoke.py --collection all --output-dir notebook-results
       - uses: actions/upload-artifact@v6
         if: always()

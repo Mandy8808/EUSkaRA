@@ -30,7 +30,7 @@ def data_Objgenerator(data_save, address, format, comp_conserv=None,
                         cleanup_policy=cleanup_policy, consolidation_batch_size=consolidation_batch_size,
                         diagnostic_names=None if comp_conserv is None else [
                             key for key, enabled in comp_conserv.items()
-                            if enabled and key in ("Numb_Part", "Energ", "Pi", "Frequency")])
+                            if enabled and key in ("Numb_Part", "Energ", "Pi", "Ji", "Frequency")])
                           for name, save in data_save.items() if save}
     return data_save_obj
 
@@ -270,6 +270,9 @@ def _diagnostic_datasets(data, names):
             result["energy"] = np.asarray(value, dtype=float)
         elif name == "Pi":
             result["momentum"] = np.asarray(value, dtype=float)
+        elif name == "Ji":
+            for key in ("orbital_momentum", "spin", "angular_momentum"):
+                result[key] = np.asarray(value[key], dtype=float)
         elif name == "Frequency":
             result["frequency_samples"] = np.asarray(value, dtype=complex)
         else:

@@ -66,7 +66,7 @@ class SaveRule:
     def __post_init__(self):
         if self.geometry not in ("volume", "plane", "line", "diagnostics"):
             raise ValueError("Unknown output geometry")
-        allowed = ("Numb_Part", "Energ", "Pi", "Frequency") if self.geometry == "diagnostics" else ("rho", "psi", "phi")
+        allowed = ("Numb_Part", "Energ", "Pi", "Ji", "Frequency") if self.geometry == "diagnostics" else ("rho", "psi", "phi")
         if not isinstance(self.variables, (list, tuple)) or not self.variables or any(v not in allowed for v in self.variables):
             raise ValueError(f"variables must be a nonempty sequence drawn from {allowed}")
         axes = {"plane": ("xy", "xz", "yz"), "line": ("x", "y", "z")}.get(self.geometry, ())

@@ -88,6 +88,7 @@ MODULE_ROLES = {
     "postprocessing.frequencies": "Spectra and sidebands",
     "postprocessing.matching": "Radial background comparisons",
     "postprocessing.modes": "Perturbation growth",
+    "observables.angular_momentum": "Orbital, spin and total angular momentum",
     "observables.radial": "Angular and physical-time averaging",
     "observables.config": "Validated diagnostic selection",
     "observables.absorption_validation": "Advisory absorber checks and thresholds",

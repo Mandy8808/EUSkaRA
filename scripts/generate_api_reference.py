@@ -43,6 +43,10 @@ REFERENCE_GROUPS = {
         "euskara.evolution.integrators.grids.EvolutionGrids",
         "euskara.evolution.integrators.parameters.IntegratorParameters",
         "euskara.evolution.preparation.time_plan.TimePlan")),
+    "angular-momentum": ("Angular momentum", "Momento angular", "temporal-evolution/index", (
+        "euskara.observables.angular_momentum.Li",
+        "euskara.observables.angular_momentum.Si",
+        "euskara.observables.angular_momentum.Ji")),
     "functionals": ("Radial energy functionals", "Funcionales de energía radial", "theory/background-solutions", (
         "euskara.observables.background_conserv_quant.energEng",
         "euskara.observables.background_conserv_quant.Tf",

@@ -11,7 +11,7 @@ dataclasses, los campos del constructor.
 Usa la [guía práctica API](api.md) para aprender a llamar a EUSkaRA, las
 [guías de los pipelines](code-guide/index.md) para comprender el flujo y los
 [tutoriales de extensión](code-guide/extensions.md) para añadir capacidades. La
-referencia generada complementa estas explicaciones. Una selección de 31 funciones científicas y contratos de extensión adicionales
+referencia generada complementa estas explicaciones. Una selección de 34 funciones científicas y contratos de extensión adicionales
 también dispone de fichas generadas. Conservan su nivel Public/Advanced/Internal
 del inventario; documentarlos no convierte toda función importable en API estable.
 
@@ -96,6 +96,14 @@ describen sus entradas. Consulta el
 [tutorial de absorción](code-guide/tutorials/new-absorber-profile.md).
 No hay un selector general de integradores; el resultado `(rho, phi)` no es el
 resultado de `evolve` de alto nivel, y `EvolutionState` no contiene el estado final.
+
+<a id="advanced-angular-momentum"></a>
+
+### Momento angular
+
+<!-- api-reference:angular-momentum -->
+
+Consulta la [detección de campos y el convenio de espín](temporal-evolution/index.md#angular-momentum) antes de interpretar una terna de amplitudes.
 
 <a id="advanced-functionals"></a>
 

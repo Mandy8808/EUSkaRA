@@ -146,8 +146,8 @@ Para registrar una cantidad durante evolución, conecta también:
 
 Verifica muestra inicial y evolucionadas, salida clásica/selectiva, NPZ/HDF5,
 comportamiento desactivado y cadencia independiente. Usa un caso analítico
-independiente. `Ji=True` se rechaza porque no está implementado; su campo de
-configuración no demuestra que exista un diagnóstico funcional.
+independiente. Las [pruebas de momento angular](../../../tests/test_angular_momentum.py)
+cubren estas rutas y comprueban que `Pi` y `Ji` compartan la FFT.
 
 <a id="add-an-output-or-geometry"></a>
 

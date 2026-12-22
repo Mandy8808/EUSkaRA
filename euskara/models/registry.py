@@ -29,6 +29,7 @@ class ModelDefinition:
     Configuration validators must reject invalid contributions before allocation;
     evolution validators receive resolved run settings. Required parameters not
     present in parameter_types raise ValueError at definition construction.
+    field_representation fixes the rotation law when the model defines one.
     This class does not convert units, run an integrator or write output.
     """
 
@@ -37,8 +38,12 @@ class ModelDefinition:
     validate_configuration: Callable
     required_parameters: tuple[str, ...] = ()
     validate_evolution: Callable | None = None
+    # A model may fix how its amplitudes transform under spatial rotations.
+    field_representation: str | None = None
 
     def __post_init__(self):
+        if self.field_representation not in (None, "scalar", "vector"):
+            raise ValueError("Invalid model field_representation")
         object.__setattr__(self, "parameter_types", MappingProxyType(dict(self.parameter_types)))
         if set(self.required_parameters) - self.parameter_types.keys():
             raise ValueError("Required model parameters must belong to the parameter schema")
@@ -108,9 +113,11 @@ MODEL_DEFINITIONS = {
     'gaussian_function': ModelDefinition(Gaussiana_Model, _GAUSSIAN_TYPES,
                                          _validate_gaussian, tuple(_GAUSSIAN_TYPES)),
     'ell_boson': ModelDefinition(ell_Model, {**_RADIAL_TYPES, 'ell': (tuple, list)},
-                                 _validate_ell, validate_evolution=_validate_radial_evolution),
+                                 _validate_ell, validate_evolution=_validate_radial_evolution,
+                                 field_representation="scalar"),
     'proca': ModelDefinition(proca_Model, {**_RADIAL_TYPES, 'polarization': (tuple, list)},
-                             _validate_proca, validate_evolution=_validate_radial_evolution),
+                             _validate_proca, validate_evolution=_validate_radial_evolution,
+                                 field_representation="vector"),
 }
 
 

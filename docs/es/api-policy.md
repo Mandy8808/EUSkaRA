@@ -74,7 +74,7 @@ No son retiradas programadas. El inventario enumera definiciones/consumidores.
 | Campos iniciales | Clases/builders de modelos, `add_gaussian`, `compute_sph_harm_grid`, `compute_polarization_vec`, `solitonProf` | Formas, componentes, normalización, interpolación/composición. |
 | Integración | `PKP`, `absorbing_step`, `run_evolution`, contenedores y `TimePlan`; `integrators.absorbing.evolve` es ruta interna | Preparación, sincronización, buffers, tiempo obligatorio, escritores y balance. Prefiere coordinador. |
 | Gravedad | `Upotential`, `GravityGrid`, `PotentialSolver`, `build_potential_solver` | Densidad total/componentes, gauge/frontera, solver reutilizable y FFT. |
-| Observables | `Npar`, `Energ`, `Pi`, `Conserv`, `centpotetE`, `selfinterCondensateE`, `selfinterFieldE`, `kintE`, `energEng`, `Tf`, `Ff`, `EnFuncion` | Convenciones, estado sincronizado, volumen, pesos externos/propios y medidas radiales. |
+| Observables | `Npar`, `Energ`, `Pi`, `Li`, `Si`, `Ji`, `Conserv`, `centpotetE`, `selfinterCondensateE`, `selfinterFieldE`, `kintE`, `energEng`, `Tf`, `Ff`, `EnFuncion` | Convenciones, estado sincronizado, volumen, pesos externos/propios y medidas radiales. |
 | Análisis guardado | `io.analysis.discover_runs`, `select_run`, `iter_output`, `mass_history`; `postprocessing.radial_history`, `radial_profiles`, `core_history`, `signal_spectrum`, `probe_spectra`, `mode_sidebands`, `fit_growth`, `match_profiles`, `stability_report`, `remnant_candidates`, `identify_remnant`, `potential_offset`, `characterize_remnant`, `visualization.postprocessing.plot_remnant` | Cobertura real, memoria acotada, ausencia de historial, centros, muestreo/gauge. Entradas de módulo son intencionales. |
 | Absorción | `AbsorptionTolerances`, `AbsorptionValidationWarning`, `assess_absorption` | Avisos, calibración y distinción balance/absorción suficiente. |
 | Almacenamiento | `StoreSolution`, `data_Objgenerator`, `fdata_save`, `nameData`, `JoinFilesInOneZip`, `read_hdf5_diagnostics`, `JoinFilesInOneHDF5` directo | Esquemas, tiempos/contadores, fuentes y recuperación. |
@@ -108,7 +108,6 @@ El inventario es la clasificación de cada definición.
 | Diagnósticos NPZ y perfiles | Los datos numéricos se leen por defecto. Los objetos antiguos requieren `trusted=True`. Consulta [migración](migration.md#numeric-diagnostics). |
 | `Upotential(obj=None)` y par FFT | Conservar retorno de tres valores sin obj, dos con obj. Preferir solver preparado en extensiones. |
 | `pyfftwOpt` y overrides `pyfftw` | Simplificar solo con cobertura equivalente. Backend gravitatorio no controla todos los campos/FFT. |
-| `Ji` | True se rechaza; sin sustituto implementado. No anunciarlo ni convertirlo silenciosamente a false. |
 | Listas posicionales integradores/`num_steps` | Ya migradas a contenedores y `time_plan` en los módulos canónicos. |
 | `remNul`/`t0` no nulo | Ya reemplazado/rechazado: máscara `active` y comienzo cero. |
 | Notebooks archivados | Conservar procedencia; ejecutar copia migrada. Salida histórica no prueba ejecutabilidad actual. |

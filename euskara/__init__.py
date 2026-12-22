@@ -14,6 +14,8 @@ from .core.grids import RealGrid, KGrid, meshgrid
 from .evolution.potential import Upotential
 from .observables.simulation_conserv_quant import Conserv, Npar, Energ, centpotetE, selfinterCondensateE, selfinterFieldE, kintE, Pi
 
+from .observables.angular_momentum import Li, Si, Ji
+
 # Video visualization
 from .visualization.video_make import Visualization
 
@@ -52,7 +54,7 @@ __all__ = [
     'evolve', 'PKP',
     'RealGrid', 'KGrid', 'meshgrid',
     'Upotential',
-    'Conserv', 'Npar', 'Energ', 'centpotetE', 'selfinterCondensateE', 'selfinterFieldE', 'kintE', 'Pi',
+    'Conserv', 'Npar', 'Energ', 'centpotetE', 'selfinterCondensateE', 'selfinterFieldE', 'kintE', 'Pi', 'Li', 'Si', 'Ji',
     
     # Video visualization
     'Visualization',

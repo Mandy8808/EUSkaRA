@@ -2,7 +2,9 @@
 from .simulation_conserv_quant import Conserv, Energ, Npar, Pi, centpotetE, kintE, selfinterCondensateE, selfinterFieldE
 from .background_conserv_quant import energEng, massVal
 from .config import DiagnosticsConfig
-__all__ = ["Conserv", "Npar", "Energ", "Pi", "centpotetE", "selfinterCondensateE", "selfinterFieldE", "kintE", "energEng", "massVal", "DiagnosticsConfig"]
+from .angular_momentum import Li, Si, Ji
+
+__all__ = ["Li", "Si", "Ji", "Conserv", "Npar", "Energ", "Pi", "centpotetE", "selfinterCondensateE", "selfinterFieldE", "kintE", "energEng", "massVal", "DiagnosticsConfig"]
 
 from .radial import angular_average, temporal_average
 __all__ += ["angular_average", "temporal_average"]

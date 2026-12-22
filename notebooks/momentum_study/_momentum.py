@@ -159,6 +159,9 @@ def run(root, output, name, *, scenario='single', settings=None, reuse=True):
     manifest=dict(schema=2,engine='euskara.evolve',scenario=scenario,
         settings=s,evolution=evo.to_dict(),dt=plan.dt,steps=plan.num_steps,
         save_every=plan.save_every,profile_sha256=profile_hash)
+    # Ji is disabled here. Preserve existing Pi-only manifests across the
+    # introduction of the optional angular-momentum representation setting.
+    manifest['evolution'].pop('field_representation', None)
     if target.exists() and any(target.iterdir()):
         if reuse and (target/'momentum_complete.json').exists() and json.loads((target/'momentum_manifest.json').read_text())==manifest:
             return load(target)

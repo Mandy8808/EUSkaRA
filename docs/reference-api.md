@@ -10,7 +10,7 @@ Classes also include public methods and, for dataclasses, constructor fields.
 Use the [practical API guide](api.md) to learn how to call EUSkaRA, the
 [pipeline guides](code-guide/index.md) to understand the flow, and the
 [extension tutorials](code-guide/extensions.md) to add capabilities. The generated
-reference complements these explanations. A curated selection of 31 additional scientific functions and extension contracts
+reference complements these explanations. A curated selection of 34 additional scientific functions and extension contracts
 also has generated pages. Their Public/Advanced/Internal inventory levels are
 preserved; documentation does not make every importable function stable.
 
@@ -94,6 +94,14 @@ and stepping. `EvolutionState`, `EvolutionGrids`, `IntegratorParameters` and
 [absorber tutorial](code-guide/tutorials/new-absorber-profile.md).
 There is no general integrator selector; the returned `(rho, phi)` is not the
 high-level `evolve` result, and `EvolutionState` is not a final-state container.
+
+<a id="advanced-angular-momentum"></a>
+
+### Angular momentum
+
+<!-- api-reference:angular-momentum -->
+
+See [field detection and the spin convention](temporal-evolution/index.md#angular-momentum) before interpreting a triplet of amplitudes.
 
 <a id="advanced-functionals"></a>
 

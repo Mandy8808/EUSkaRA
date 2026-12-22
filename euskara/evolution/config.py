@@ -55,6 +55,10 @@ class EvolutionConfig:
         Energy diagnostic method, either 1 or 2.
     info : bool
         Print evolution information.
+    field_representation : str
+        Interpretation for Ji. Auto uses the model declaration, then the
+        component count. Use scalar for three independent scalar fields or
+        vector for three Cartesian amplitudes.
     absorber_enabled : bool
         Enable wave-field damping near the box edges.
     absorber_profile : str
@@ -101,8 +105,11 @@ class EvolutionConfig:
 
     absorber_min_width_cells: float | None = 8.0
     absorber_balance_tolerance: float | None = 1e-8
+    field_representation: str = "auto"
 
     def __post_init__(self) -> None:
+        if self.field_representation not in ("auto", "scalar", "vector"):
+            raise ValueError("field_representation must be auto, scalar or vector")
         from .gravity.factory import validate_selection
         validate_selection(self.potential_boundary, self.potential_solver, self.potential_backend)
         for name in ("absorber_min_width_cells", "absorber_balance_tolerance"):

@@ -34,7 +34,7 @@ defaults. `rules=[]` guarda solo malla/metadata y CSV obligatorio si hay absorci
 Variables de una regla comparten selección; usa reglas distintas para selecciones
 distintas. Solapamientos se unen y cada muestra se escribe una vez.
 Diagnósticos solicitados deben habilitarse también en `DiagnosticsConfig`.
-Partículas/energía lo están por defecto; `Pi`/`Frequency` no. `Ji` no existe aún.
+Partículas y energía lo están por defecto. Activa `Pi`, `Ji` y `Frequency` explícitamente.
 
 <a id="calendar-and-selections"></a>
 
@@ -87,7 +87,7 @@ Conservar partículas/energía completas requiere poco disco, aunque energía/mo
 pueden ser costosos; `every` reduce cálculos. `Frequency` guarda onda compleja
 para análisis, no es conservada. Para FFT elige calendario uniforme: si `every`
 no divide N, último intervalo puede ser menor.
-Cada diagnóstico tiene stream `save_energies_Numb_Part`, `_Energ`, `_Pi`, `_Frequency`;
+Cada diagnóstico tiene stream `save_energies_Numb_Part`, `_Energ`, `_Pi`, [`_Ji`](temporal-evolution/index.md#angular-momentum), `_Frequency`;
 pueden tener reglas/calendarios propios. `Conserv` se llama una vez por instante
 para unión de diagnósticos.
 

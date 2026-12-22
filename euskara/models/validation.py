@@ -41,3 +41,13 @@ def validate_model_evolution(models, settings):
         check = _get_definition(name).validate_evolution
         if check is not None:
             check(settings)
+
+
+def _resolve_representation(models, components, requested):
+    """Use a model's rotation law before falling back to the component count."""
+    from ..observables.angular_momentum import _representation
+
+    declared = {_get_definition(name).field_representation for name in models} - {None}
+    if len(declared) > 1 or (declared and requested != "auto" and requested not in declared):
+        raise ValueError("Conflicting field_representation for angular momentum in these models")
+    return _representation(components, next(iter(declared), requested))

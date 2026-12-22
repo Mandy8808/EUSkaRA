@@ -33,6 +33,7 @@ def update_simulation_parameters(simulation_parameters_update, simulation_parame
         raise ValueError("The simulation_parameters must be of type dict.")
 
     simulation_type = {
+        "field_representation": str,
         "potential_boundary": str,
         "potential_solver": str,
         "potential_backend": str,
@@ -82,10 +83,6 @@ def update_simulation_parameters(simulation_parameters_update, simulation_parame
 
         if not isinstance(element_update, expected_type):
             raise ValueError(f"The parameter '{name}' must be of type {expected_type}.")
-        if name == "Ji" and element_update:
-            raise ValueError(
-                "Ji diagnostics are not implemented; set Ji=False."
-            )
 
         simulation_parameters[name] = element_update
 

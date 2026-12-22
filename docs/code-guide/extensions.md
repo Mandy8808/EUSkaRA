@@ -146,8 +146,8 @@ For a quantity recorded during evolution, also connect these consumers:
 Verify the initial sample and evolved samples, classic and selective output,
 NPZ and HDF5, disabled behavior, and selective diagnostic cadence. Check an
 independent analytic case rather than repeating the formula in a test.
-`Ji` currently rejects `True` because it is unimplemented; the existence of
-that configuration field is not evidence of a working diagnostic.
+The [angular momentum tests](../../tests/test_angular_momentum.py) cover
+these paths, including a shared FFT for simultaneous `Pi` and `Ji`.
 
 ## Add an output or geometry
 

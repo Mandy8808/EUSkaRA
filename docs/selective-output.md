@@ -26,7 +26,7 @@ output = OutputConfig(
 `rules=None` preserves the existing `data_save` behavior. An explicit rule list replaces `data_save`, including its defaults; `rules=[]` saves only the grid and metadata, plus the mandatory mass-balance
 CSV when absorption is enabled. Variables in one rule share its selection. Use separate rules for different time selections. Overlapping rules for the same output are combined: each sample is written only once.
 
-Requested diagnostics must also be enabled in `DiagnosticsConfig`. Particle number and energy are enabled by default; `Pi` and `Frequency` are not. `Ji` is not implemented yet.
+Requested diagnostics must also be enabled in `DiagnosticsConfig`. Particle number and energy are enabled by default. Enable `Pi`, `Ji` and `Frequency` explicitly.
 
 ## Calendar and selections
 
@@ -65,7 +65,7 @@ The time step remains fixed. The existing `dtime` adjustment is preserved: `save
 
 Keeping particle number and energy throughout evolution is recommended. Their series require little storage, although energy and momentum can be expensive to compute. `every` reduces that cost. `Frequency` saves complex field samples for subsequent analysis; it is not a conserved quantity. For spectral analysis, choose a uniform calendar: if `every` does not divide N, the last interval can be shorter.
 
-Each diagnostic has its own output: `save_energies_Numb_Part`, `save_energies_Energ`, `save_energies_Pi`, and `save_energies_Frequency`. They can share a rule or use independent calendars. `Conserv` is called once per sampling instant for the union of requested diagnostics.
+Each diagnostic has its own output: `save_energies_Numb_Part`, `save_energies_Energ`, `save_energies_Pi`, [`save_energies_Ji`](temporal-evolution/index.md#angular-momentum), and `save_energies_Frequency`. They can share a rule or use independent calendars. `Conserv` is called once per sampling instant for the union of requested diagnostics.
 
 With absorption disabled, when no sample is needed, `PKP` combines the final potential half-step with the initial half-step of the next iteration. If any rule requests fields or diagnostics, it completes the pending half-step **once**, obtains all requested outputs, and starts the next iteration with a half-step. This uniform closure also applies when only `rho` or `phi` is requested. Any pending half-step is completed at termination, even when the selection excludes the endpoint. Numerical comparisons between selections allow for rounding differences.
 

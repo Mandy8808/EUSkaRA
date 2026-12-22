@@ -12,6 +12,7 @@ Notebooks are organized by workflow stage and model. Start with the small
 | [simulations/scalar](simulations/scalar/) | Gaussians, solitons, halos and combinations. |
 | [simulations/vector](simulations/vector/) | Proca, multifrequency and vector-field collisions. |
 | [simulations/multicomponent](simulations/multicomponent/) | ℓ-boson examples. |
+| [angular_momentum_study](angular_momentum_study/README.md) | Orbital angular momentum, Proca spin, off-axis collision and numerical controls. |
 | [momentum_study](momentum_study/README.md) | Production EUSkaRA momentum diagnostics, periodic conservative evolution, spatial/temporal convergence. |
 | [gravity_boundary_study](gravity_boundary_study/README.md) | Periodic/isolated gravity with/without absorption, comparison and numerical validation. |
 | [absorbing_boundary_study](absorbing_boundary_study/README.md) | Six-soliton periodic, tanh and polynomial absorber comparison. |

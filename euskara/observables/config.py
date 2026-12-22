@@ -19,7 +19,7 @@ class DiagnosticsConfig:
     Pi : bool
         Record the three momentum components.
     Ji : bool
-        Must remain False: angular-momentum diagnostics are not implemented.
+        Record orbital momentum, spin and total angular momentum about the box center.
     Frequency : bool
         Record complex field probes used for subsequent frequency analysis.
 
@@ -38,10 +38,6 @@ class DiagnosticsConfig:
         for name in ("Numb_Part", "Energ", "Pi", "Ji", "Frequency"):
             if not isinstance(getattr(self, name), bool):
                 raise TypeError(f"{name} must be a boolean")
-        if self.Ji:
-            raise ValueError(
-                "Ji diagnostics are not implemented; set Ji=False."
-            )
 
     def to_dict(self) -> dict[str, Any]:
         """Return a new dictionary of diagnostic switches."""

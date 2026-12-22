@@ -27,6 +27,69 @@ EUSkaRA acepta `step_factor`, no un argumento dt directo. El helper elige `step_
 
 Esto evita atribuir una mejora a N cuando también se está reduciendo automáticamente dt. Una meseta temporal puede reflejar error espacial dominante, y viceversa.
 
+## Colisión con velocidad común en EUSkaRA 2.0
+
+Para reproducir solo las dos evoluciones del [estudio espacial](04_spatial_convergence.ipynb),
+desactiva el modo reducido y ajusta estas variables en la celda de configuración
+antes de calcular `plans`. Conserva los demás valores predeterminados.
+
+```python
+SCENARIOS = ["boosted_collision"]
+RESOLUTIONS = [96, 128]
+COMMON_DT = 0.0625
+```
+
+Los centros iniciales están en $x=-10$ y $x=10$. Al sumar $0.15$ a las
+velocidades $+0.4$ y $-0.4$ se obtiene $v_x=+0.55$ a la izquierda y
+$v_x=-0.25$ a la derecha. El momento total inicial es distinto de cero,
+lo que evita la cancelación por simetría de la colisión sin velocidad común.
+La fase relativa es cero. Se usa una sola componente, sin autointeracción,
+masa central ni absorción, con gravedad periódica y $L=64$.
+
+Ambas mallas usan 640 pasos hasta $t=40$. Se mide el momento en $t=0$ y
+cada ocho pasos, por lo que el máximo se toma sobre 81 muestras separadas
+por $0.5$. El denominador de `drift_over_M0` es el número de partículas
+inicial medido en cada malla, llamado `mass` en la tabla.
+
+La referencia se calculó con `euskara.evolve` en la revisión `c92c99b`,
+con pyFFTW y un hilo. El perfil de estado base es
+[`profiles_const_lam_0_n_0_1.npz`](../../profiles/profiles_const_lam_0_n_0_1.npz)
+con SHA-256 `f6fbb955da0cb722210ff5028e6309ebe326bd51b245a009d3ec8f5ef82a12ae`.
+Para una repetición independiente, apunta `EUSKARA_MOMENTUM_STUDY` a una
+carpeta nueva antes de iniciar el notebook. Los resultados históricos de
+la versión 1.x usan otro perfil y se mantienen separados.
+
+El [CSV de referencia](boosted_collision.csv) contiene 81 filas por malla.
+`mass` corresponde a $N$, `energy` a $E$ y `P_x`, `P_y`, `P_z` a las
+componentes de $\mathbf P$. La última columna se puede reconstruir a
+partir de las anteriores con el siguiente ejemplo, ejecutado desde la raíz
+del repositorio.
+
+```python
+import numpy as np
+import pandas as pd
+
+data = pd.read_csv("notebooks/momentum_study/boosted_collision.csv")
+for n, group in data.groupby("resolution"):
+    group = group.sort_values("time")
+    p = group[["P_x", "P_y", "P_z"]].to_numpy()
+    drift = np.linalg.norm(p - p[0], axis=1) / group["mass"].iloc[0]
+    np.testing.assert_allclose(drift, group["drift_over_M0"], atol=1e-14, rtol=0)
+    print(n, drift.max(), group["time"].iloc[drift.argmax()], drift[-1])
+```
+
+| Malla | Máximo de $\epsilon_P$ | Tiempo del máximo | $\epsilon_P(40)$ | Máx. $\lvert\Delta N\rvert/N(0)$ | Máx. $\lvert\Delta E\rvert/\lvert E(0)\rvert$ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| $96^3$ | $5.174\times10^{-3}$ | $37.0$ | $5.068\times10^{-3}$ | $1.66\times10^{-13}$ | $3.05\times10^{-3}$ |
+| $128^3$ | $4.167\times10^{-4}$ | $18.5$ | $3.940\times10^{-4}$ | $2.74\times10^{-13}$ | $3.43\times10^{-3}$ |
+
+El máximo de $\epsilon_P$ disminuyó por un factor de 12.42 al refinar la
+malla. Los máximos de cada columna se calculan por separado. La columna
+`max_energy_change` de `study.summary` da el cambio absoluto de energía.
+Para obtener la última columna de esta tabla se divide por $\lvert E(0)\rvert$.
+La [guía de evolución](../../docs/es/temporal-evolution/index.md#linear-momentum-in-a-boosted-collision)
+explica el alcance de esta comparación.
+
 ## Datos y conservación
 
 La carpeta predeterminada es `runs/momentum_study/periodic_euskara_v2/`. Para un experimento distinto define `EUSKARA_MOMENTUM_STUDY` con una carpeta nueva y úsala en los seis notebooks.
