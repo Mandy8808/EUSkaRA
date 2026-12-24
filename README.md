@@ -101,6 +101,11 @@ the same two-component branch at several outer radii.
 The [tail matching example](notebooks/backgrounds/05_asymptotic_matching.ipynb) follows a signed profile
 through asymptotic extension, numeric export and initialization on a 3D grid.
 
+For a free scalar multiplet, start with the [ℓ-boson solver](docs/workflows/background-fitting.md#ell-boson-backgrounds).
+The [background example](notebooks/backgrounds/06_ell_boson_backgrounds.ipynb)
+compares three normalizations. The [3D example](notebooks/backgrounds/07_ell_boson_3d.ipynb)
+checks the tail at ℓ = 6 and evolves all five components at ℓ = 2.
+
 ## Documentation
 
 The complete documentation starts at the [documentation home](docs/index.md).

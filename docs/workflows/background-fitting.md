@@ -155,3 +155,71 @@ the latter file with occupied node counts $(0,1,2)$. The fixed-mass example
 in `profiles_multifrequency.npz` and retains its own numerical solution through
 $R=60$ without adding a tail. Its companion JSON records masses and residuals.
 Use the same background file for the spectral calculation and the evolution.
+
+<a id="ell-boson-backgrounds"></a>
+
+## Free ℓ-boson stars
+
+Choose a nonnegative integer $\ell$ and an interior node count $n$.
+One radial profile $\sigma=r^\ell f$ and a common stationary energy $E_B$
+describe the multiplet. The initializer multiplies $\sigma$ by
+$\sqrt{4\pi/(2\ell+1)}\,Y_{\ell m}$. Summing the densities gives $\rho_B=\sigma^2$.
+In [background units](../theory/conventions.md), $u=E_B-\Phi_B$ and
+
+$$ f''+\frac{2(\ell+1)}r f'=-u f,\qquad
+u''+\frac2r u'=-r^{2\ell}f^2,\qquad N_B=4\pi\int r^2\sigma^2\,dr. $$
+
+The numerical problem uses $f'(0)=u'(0)=0$, $u(0)=1$ and $f(R)=0$.
+Exclude the geometric zero at the origin for $\ell>0$ and the imposed outer
+zero from the node count. The vacuum gauge gives $E_B=u(R)+Ru'(R)<0$.
+
+| `normalization` | Constraint | Use |
+| --- | --- | --- |
+| `"natural"` | $u(0)=1$ | Default solver scale |
+| `"ags"` | $N_B=4\pi(2\ell+1)$ | Compare with [AGS](https://github.com/Mandy8808/Papers-numerical-implementation/tree/2a09310a0ece9e932e954798621b1e84468a7dec/AGS_ell_boson) |
+| `"particles"` | $N_B=$ `total_particles` | Compare branches at fixed total number |
+
+**Units of `total_particles`.** This argument sets the multiplet total in
+background units ($N_B$). To target $N_E$ in evolution units, use
+$N_B=4\pi\sqrt{2}\,N_E$. For example, $N_E=43.5$ requires
+`total_particles=4*np.pi*np.sqrt(2)*43.5` ($N_B\simeq773.061631$).
+In the example below, `total_particles=43.5` gives $N_E\simeq2.447735$.
+`to_profile(units="evolution")` already applies the conversion to the profile.
+
+```python
+from euskara.backgrounds import solvers
+
+b = solvers.ell_boson(2, nodes=1)
+ags = solvers.normalize_ell_boson(b, "ags")
+fixed = solvers.normalize_ell_boson(b, "particles", total_particles=43.5)
+print(b.nodes, b.energies[0], ags.ags_energy, fixed.total_particles)
+
+profile = b.to_profile(outer_radius=2*b.r[-1])
+model = profile.to_ell_boson(dr=0.002, cutoff=10.)
+field_components = 2*b.ell + 1
+```
+
+Select a scale during the solve or change it afterwards without repeating the
+integration. For $\sigma_s(r)=s^2\sigma(sr)$, $N_s=sN_B$ and $E_s=s^2E_B$.
+`energies[0]` reports $E_B$ in the selected scale. `ags_energy` always
+returns the article quantity `en`, equal to $2E_B$ in AGS units.
+
+`method="shooting"` bisects $f(0)$. `"fitting"` refines this estimate using
+sensitivities. The default `"collocation"` solves on a larger domain for tail
+matching. Use the same `r_max` in natural units for method comparisons.
+Rescaling changes the returned radius. Residuals and history refer to the
+original solve. At high $\ell$ or $n$, check nodes, energy and flux as you
+vary `r_max`, `points` and `tol`. Floating-point precision limits the usable range.
+
+**Transfer to 3D.** `profiles[0]` stores $f$. `to_profile` reconstructs
+$\sigma$ and its derivative before unit conversion. Matching uses radii of the
+rescaled background and checks the change in $N_B$. If the Tricomi evaluation
+loses numerical range, the solver integrates the logarithmic slope of the
+decaying solution inwards. `export_profile` and `load_profile` preserve $\ell$
+and one profile. Both `dr` and `cutoff` are in evolution units. Set `Plim=cutoff`
+and `lambda_value=0.`. Compare the grid norm with $N_E=N_B/(4\pi\sqrt2)$.
+Each harmonic carries $N_E/(2\ell+1)$ in the continuum.
+
+See the [normalization example](../../notebooks/backgrounds/06_ell_boson_backgrounds.ipynb)
+and the [tail and 3D evolution example](../../notebooks/backgrounds/07_ell_boson_3d.ipynb).
+The perturbation operator for arbitrary $\ell$ remains pending.

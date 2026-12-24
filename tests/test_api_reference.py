@@ -86,7 +86,9 @@ def test_bilingual_curated_pages_connect_to_guides_and_preserve_levels(reference
         index.write_text((ROOT / 'docs' / prefix / 'reference-api.md').read_text())
     reference.generate(ROOT, tmp_path, 'test-revision', 'https://github.com/Mandy8808/EUSkaRA')
     _, _, exports, _, _ = reference.inspect_sources()
-    assert len(reference.ADVANCED_REFERENCE) == 34
+    assert len(reference.ADVANCED_REFERENCE) == 36
+    for name in ("ell_boson", "normalize_ell_boson"):
+        assert reference.ADVANCED_REFERENCE[f"euskara.backgrounds.solvers.ell_boson.{name}"] == "backgrounds"
     for name in ("Li", "Si", "Ji"):
         assert reference.ADVANCED_REFERENCE[f"euskara.observables.angular_momentum.{name}"] == "angular-momentum"
     for name in ("analysis.match_eigenvalues", "modes.mode_report",

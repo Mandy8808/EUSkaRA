@@ -149,7 +149,7 @@ esquema; mapa anterior se deriva al importar. Consulta [extensión](code-guide/e
 | --- | --- |
 | `soliton` | Perfil radial |
 | `gaussian_function` | Contribuciones Gaussianas |
-| `ell_boson` | Estrellas de bosones elipsoidales |
+| `ell_boson` | Multipletes escalares de estrellas ℓ-bosón |
 | `proca` | Configuraciones/polarizaciones Proca |
 
 Se aplican en orden suministrado; permite fondo y perturbaciones.

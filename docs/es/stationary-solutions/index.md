@@ -75,8 +75,9 @@ $$M=\mathrm{fac}\int_{r_{min}}^{r_{max}}r^{2(\gamma+1)}\mathrm{sigtot}(r)\,dr.$$
 
 Por defecto `fac=4*pi`. Todos los imports públicos reciben densidad: usa
 `np.abs(s)**2`, o suma de módulos cuadrados de componentes independientes.
-`gamma=1` corresponde al perfil reducido radial con amplitud física `r*s(r)`;
-una densidad ya física usa `gamma=0`, también tras convertir un campo radial.
+Para un multiplete reducido usa `gamma=ell` con `abs(f)**2`.
+`gamma=1` corresponde a la polarización radial de amplitud física `r*s(r)`.
+Una densidad ya física usa `gamma=0`, también tras convertir un campo radial.
 Por defecto interpola e integra adaptativamente. `integrationMetho="simpson"`
 o `"trapezoid"` integran muestras; `"trapz"` es alias. Métodos desconocidos
 se rechazan. Consulta [migración](../migration.md#radial-mass-one-density-contract).
@@ -96,3 +97,5 @@ Continúa a [estabilidad](../spectral-stability/index.md) o usa un perfil apropi
 para [evolución](../temporal-evolution/index.md), aplicando las [convenciones](../theory/conventions.md).
 
 El [ejemplo de empalme](../../../notebooks/backgrounds/05_asymptotic_matching.ipynb) compara la cola numérica y la analítica, mide la variación de partículas e inicializa un campo 3D. Consulta la [derivación y los criterios](../workflows/background-fitting.md).
+
+Para un multiplete escalar sin autointeracción, consulta [fondos ℓ-bosón y sus tres normalizaciones](../workflows/background-fitting.md#ell-boson-backgrounds).

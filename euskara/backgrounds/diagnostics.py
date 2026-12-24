@@ -5,7 +5,7 @@ from scipy.integrate import simpson
 
 def particle_numbers(r, profiles, gamma=0):
     """Integrate each physical density separately, including the radial ansatz."""
-    return 4*np.pi*simpson(np.asarray(profiles)**2 * r**(2+2*gamma), x=r, axis=-1)
+    return 4*np.pi*simpson((np.asarray(profiles)*r**gamma)**2 * r**2, x=r, axis=-1)
 
 
 def node_radii(r, profiles, threshold=1e-7):

@@ -91,8 +91,9 @@ def extend(gamma, rD, sD, dsD, uD, duD, Ext, En=None, Mas=None,
     IMPORTANT: fac=4*np.pi give the "True" mass, but for the extention we need to used fac=1
     """
 
-    if gamma not in (0, 1) or met not in (1, 2):
-        raise ValueError("Expected gamma=0 or 1 and met=1 or 2")
+    gamma = em._exponent(gamma)
+    if met not in (1, 2):
+        raise ValueError("Expected met=1 or 2")
     if En is None or Mas is None:
         warnings.warn("En and Mas are not provided. We computed them from the field profile.\n IMPORTANT: for multifrequency, this procedure is not correct.")
 
@@ -247,6 +248,41 @@ def extend_Met2(En, Mas, rD, sD, dsD, uD, duD, Ext, Np=1000, info=False, *, gamm
     return _append_tail(En, Mas, rD, sD, dsD, uD, duD, Ext, Np, k, Mas/(2*k)-1-gamma)
 
 
+def _inward_tail(r, value, k, power, gamma):
+    """Evaluate the same recessive Coulomb branch when hyperu loses range.
+
+    With x=k*r and D=d log|f|/dx, the Riccati equation is stable inwards.
+    Start beyond the last significant sample so that errors in the outer
+    slope decay before the sampled interval. Never integrate past a pole.
+    """
+    from scipy.integrate import solve_ivp
+
+    x = k*r
+    eta = power+gamma+1
+    # Avoid integrating arbitrarily long grids once the physical field is
+    # below double precision. Check the actual attenuation before truncating.
+    stop = min(x[-1], x[0]+1000+6*(abs(eta)+gamma))
+    start = stop+50
+
+    def rhs(t, y):
+        slope = y[1]
+        return slope, 1-2*eta/t-2*(gamma+1)*slope/t-slope**2
+
+    sol = solve_ivp(rhs, (start, x[0]), [0., -1+power/start], method="DOP853",
+                    dense_output=True, rtol=2e-12, atol=1e-13)
+    if not sol.success:
+        raise ValueError("Choose a later match, beyond the last exterior node")
+    log_f, slope = sol.sol(np.minimum(x, stop))
+    if (not np.isfinite([log_f, slope]).all()
+            or np.any(slope+gamma/np.minimum(x, stop) >= 0)):
+        raise ValueError("Choose a decaying Coulomb tail beyond the final turning point")
+    if stop < x[-1] and log_f[-1]-log_f[0]+gamma*np.log(stop/x[0]) > -750:
+        raise ValueError("Unresolved asymptotic range")
+    field = value*np.exp(log_f-log_f[0])
+    field[x > stop] = 0.
+    return field, field*k*slope, k*slope[0]
+
+
 def _coulomb_tail(r, value, k, power, gamma):
     """Decaying vacuum solution, normalized at r[0] using Tricomi's U."""
     z = 2*k*r
@@ -255,7 +291,7 @@ def _coulomb_tail(r, value, k, power, gamma):
     # dU(a,b,z)/dz = -a U(a+1,b+1,z). Retain the exponential as a ratio.
     du = power*hyperu(1-power, b+1, z)
     if (not np.isfinite(u).all() or not np.isfinite(du).all() or np.any(u <= 0)):
-        raise ValueError("Invalid exterior Coulomb solution. Choose a later matching radius")
+        return _inward_tail(r, value, k, power, gamma)
     rate = k*(2*du/u-1)
     if not np.isfinite(rate).all() or np.any(rate + gamma/r >= 0):
         raise ValueError("Choose a decaying Coulomb tail beyond the final turning point")
@@ -323,7 +359,8 @@ def _extend_result(result, outer_radius, match_radius, tail_points, mass_rtol):
         if np.any(np.sign(f[i])*fields[n, i:] < 0):
             raise ValueError("The matched tail introduced a sign change")
 
-    audit_nodes(radius, fields, result.expected_nodes)
+    audit_nodes(radius, fields if result.ell is None else fields*radius**result.ell,
+                result.expected_nodes)
     before = result.particle_numbers
     after = particle_numbers(radius, fields, result.gamma)
     if not np.allclose(after, before, rtol=mass_rtol, atol=0):

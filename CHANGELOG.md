@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Solve [free scalar ℓ-boson backgrounds](docs/workflows/background-fitting.md#ell-boson-backgrounds)
+  by shooting, Newton fitting or collocation. Reuse each solution at natural
+  scale, at the AGS normalization or at a prescribed total particle number.
+  Add signed Coulomb tails, numeric profile exchange and two executable examples.
+  The general ℓ-boson perturbation operator remains outside this update.
+
 - Add [orbital, spin and total angular momentum](docs/temporal-evolution/index.md#angular-momentum).
   `DiagnosticsConfig(Ji=True)` records all three vectors in classic or selective
   NPZ and HDF5 output. The model and component count determine the default

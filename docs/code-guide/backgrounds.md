@@ -109,3 +109,5 @@ remain numerical functions without file effects.
 See the [API reference contracts](../reference-api.md#advanced-backgrounds) for signatures, shapes and limitations of these functions.
 
 The [matching example](../../notebooks/backgrounds/05_asymptotic_matching.ipynb) compares numerical and analytic tails, measures particle drift and initializes a 3D field. See the [derivation and checks](../workflows/background-fitting.md).
+
+For a free scalar multiplet, see [ℓ-boson backgrounds and their three normalizations](../workflows/background-fitting.md#ell-boson-backgrounds).

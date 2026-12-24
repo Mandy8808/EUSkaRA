@@ -35,6 +35,11 @@ lambda_E = 4*pi*LambT
 M_E      = M_B / (2*pi*sqrt(2)**3)
 ```
 
+Para el número total de partículas, $N_E=N_B/(4\pi\sqrt{2})$. El factor incluye
+el cambio de amplitud al cuadrado y el del volumen. Para fijar $N_E$ en un
+[multiplete ℓ-bosón](../workflows/background-fitting.md#ell-boson-backgrounds),
+pasa $N_B=4\pi\sqrt{2}\,N_E$ a `total_particles`.
+
 Reconstruye la estructura angular del modelo antes de usar un perfil reducido.
 Esta conversión no implementa toda la interacción vectorial en evolución.
 El manual deriva la escala general de longitud y distingue escala continua,

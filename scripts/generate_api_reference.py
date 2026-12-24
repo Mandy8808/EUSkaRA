@@ -18,6 +18,8 @@ REFERENCE_GROUPS = {
         "euskara.backgrounds.solvers.shooting.shooting",
         "euskara.backgrounds.solvers.fitting.fitting",
         "euskara.backgrounds.solvers.collocation.collocation",
+        "euskara.backgrounds.solvers.ell_boson.ell_boson",
+        "euskara.backgrounds.solvers.ell_boson.normalize_ell_boson",
         "euskara.backgrounds.solvers.result.BackgroundResult",
         "euskara.backgrounds.initial_data.RadialProfile",
         "euskara.backgrounds.initial_data.load_profile",

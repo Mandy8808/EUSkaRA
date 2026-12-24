@@ -3,6 +3,7 @@ from .collocation import collocation
 from .fitting import fitting
 from .result import BackgroundResult, _settings
 from .shooting import shooting, _bracket
+from .ell_boson import ell_boson, normalize_ell_boson
 
 
 def MultFreq_solveG2(Ini0, numFields, Uintrs, rmax, rmin=0, LambT=0, gamma=0, nodos=None,
@@ -80,4 +81,5 @@ def MultFreq_solveG2_vO(Ini0, Uintrs, rmax, rmin=0, LambT=1, nodos=None,
                             klim=klim, outval=outval, delta=delta)
 
 
-__all__ = ["BackgroundResult", "collocation", "fitting", "shooting", "MultFreq_solveG2", "MultFreq_solveG2_vO"]
+__all__ = ["BackgroundResult", "collocation", "fitting", "shooting", "ell_boson",
+           "normalize_ell_boson", "MultFreq_solveG2", "MultFreq_solveG2_vO"]

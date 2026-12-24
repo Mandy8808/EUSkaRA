@@ -193,7 +193,7 @@ The built-in model names are:
 | --- | --- |
 | `soliton` | Radial soliton profiles |
 | `gaussian_function` | One or more Gaussian field contributions |
-| `ell_boson` | Ellipsoidal boson-star configurations |
+| `ell_boson` | Scalar ℓ-boson multiplets |
 | `proca` | Proca-star configurations and polarisation data |
 
 Models are applied in the order in which they are supplied to `Models`. This

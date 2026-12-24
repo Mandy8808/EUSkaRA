@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Manual teórico y matemático\\[0.4em]\large Convenciones, métodos y correspondencia con el código}
 \author{Documentación del repositorio EUSkaRA}
-\date{EUSkaRA 2.0.0, 22 de diciembre de 2026}
+\date{EUSkaRA 2.0.0, 24 de diciembre de 2026}
 \hypersetup{pdftitle={EUSkaRA: manual teórico y matemático},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -181,8 +181,9 @@ En \code{systemMultifrequency}, sea $S(r)=\sum_a f_a(r)^2$. Para $r>0$,
  u_a''+\frac2r u_a'&=-r^{2\gamma}S.\label{eq:radial-u}
 \end{align}
 El estado alterna $(f_a,f_a')$ para todos los campos y después $(u_a,u_a')$.
-Con varios campos la implementación exige $\gamma=0$; para un campo permite
-$\gamma=1$, que representa el perfil reducido de polarización radial.
+Para varios perfiles independientes se exige $\gamma=0$. La polarización
+radial usa un perfil con $\gamma=1$. En un multiplete escalar completo
+sin autointeracción basta un perfil con $\gamma=\ell$ (sección~\ref{sec:ell-boson}).
 Al escribir $s_a=r^\gamma f_a$, el operador de amplitud incluye la barrera
 $\gamma(\gamma+1)/r^2$. Por tanto no se debe transferir un perfil reducido
 como si fuera ya una amplitud física.
@@ -192,7 +193,7 @@ Regularidad impone $f_a'(0)=u_a'(0)=0$. La rama del origen evalúa
  f_a''(0)&=\frac{\Lambda_B S(0)0^{2\gamma}f_a(0)-u_a(0)f_a(0)}{2\gamma+3},
  &u_a''(0)&=-\frac{0^{2\gamma}S(0)}3.
 \end{align}
-Para $\gamma=0$ se toma $0^0=1$; para $\gamma=1$ esos términos fuente se anulan.
+Para $\gamma=0$ se toma $0^0=1$; para $\gamma>0$ esos términos fuente se anulan.
 Estos límites evitan dividir directamente por $r$ en el origen.
 
 \subsection{Shooting, corrección y muestreo}
@@ -314,6 +315,71 @@ cuadrática no garantiza positividad entre nodos. La lista de masas de
 \code{profilesFromSolut} repite la masa total para cada componente, no masas
 individuales. Estas últimas requieren integrar cada $|f_a|^2$ por separado.
 
+\clearpage
+\subsection{Estrellas \texorpdfstring{$\ell$}{ell}-bosón sin autointeracción}\label{sec:ell-boson}
+Para cada entero $\ell\ge0$ tomamos los $2\ell+1$ escalares con igual
+ocupación, energía común y $\Lambda_B=0$. El teorema de adición de los
+armónicos esféricos normalizados da
+\begin{equation}
+ \Psi_m=\sqrt{\frac{4\pi}{2\ell+1}}\,\ee^{-\ii E_B t_B}\sigma(r)Y_{\ell m},
+ \qquad \rho_B=\sum_{m=-\ell}^{\ell}|\Psi_m|^2=\sigma^2,\qquad \sigma=r^\ell f .
+\end{equation}
+Así, basta resolver un sistema radial para $u=E_B-\phi_B$ y $f$. La
+regularidad en el origen y el empalme del potencial con el vacío dan
+\begin{align}
+ f''+\frac{2(\ell+1)}r f'&=-uf,& u''+\frac2r u'&=-r^{2\ell}f^2,\\
+ f'(0)=u'(0)&=0,& E_B&=u(R)+Ru'(R)<0,\\
+ N_B&=4\pi\int_0^R r^2\sigma^2\dd r,& N_B&=-4\pi R^2 u'(R).
+\end{align}
+El cálculo fija $u(0)=1$ e impone $f(R)=0$. El número $n$ cuenta solo
+los nodos en $0<r<R$. Para mantener la precisión cerca de la capa de
+máxima densidad, el integrador emplea $h=(r^2+c^2)^{\ell/2}f$ con
+$c^\ell=(2\ell+1)!!$ si $\ell>0$. El disparo ajusta $h(0)$ por bisección.
+El ajuste de Newton usa su derivada de sensibilidad. La colocación, opción
+predeterminada, parte del disparo y permite ampliar el dominio. Al comparar
+métodos fija el mismo \code{r_max} en unidades naturales y comprueba las
+dos expresiones de $N_B$.
+
+\textbf{Tres normalizaciones.} Con $s>0$ la simetría de escala es
+\begin{equation}
+ \sigma_s(r)=s^2\sigma(sr),\qquad u_s(r)=s^2u(sr),\qquad
+ E_{B,s}=s^2E_B,\qquad N_{B,s}=sN_B .
+\end{equation}
+La escala \code{natural} conserva $u(0)=1$. La escala \code{ags} fija
+$N_B=4\pi(2\ell+1)$. La opción \code{particles} fija el total del multiplete
+en \code{total_particles}. La propiedad \code{ags_energy} devuelve
+$\mathrm{en}=2E_B$ en la escala AGS, incluso si se pidió otra escala.
+\code{energies[0]} siempre usa la escala elegida.
+\begin{verbatim}
+from euskara.backgrounds import solvers
+b = solvers.ell_boson(6, nodes=0, normalization="ags")
+fixed = solvers.normalize_ell_boson(b, "particles", total_particles=43.5)
+\end{verbatim}
+\code{total_particles} se expresa en unidades del fondo. Para obtener un
+total $N_E$ en la evolución, usa $N_B=4\pi\sqrt{2}\,N_E$. Por ejemplo,
+$N_E=43.5$ requiere $N_B\simeq773.061631$. En cambio, el valor $N_B=43.5$
+del ejemplo da $N_E\simeq2.447735$.
+
+\textbf{Empalme y evolución.} En este ejemplo $\mathrm{en}\simeq-0.99789216$.
+Al prolongar el perfil AGS desde $a\simeq50.27$ hasta $r_B\simeq14277$,
+$N_B/(52\pi)$ permanece igual a uno con error inferior a $10^{-8}$.
+Si falla la evaluación de Tricomi, se integra la pendiente de la misma
+solución decreciente desde el exterior hacia $a$. Con $x=kr$ y
+$D=\dd\log|f|/\dd x$ se obtiene
+\begin{equation}
+ \frac{\dd D}{\dd x}=1-\frac{B}{kx}-\frac{2(\ell+1)}x D-D^2,\qquad
+ B=N_B/(4\pi),\qquad k=\sqrt{-E_B}.
+\end{equation}
+\code{to_profile} reconstruye $\sigma$ y su derivada. En unidades de
+evolución, \code{to_ell_boson} distribuye $N_E=N_B/(4\pi\sqrt2)$ entre
+los $2\ell+1$ armónicos. Usa \code{lambda_value=0.} en la evolución.
+
+Código y ejemplos\quad
+\source{euskara/backgrounds/solvers/ell_boson.py}{ell_boson.py}\quad
+\source{notebooks/backgrounds/06_ell_boson_backgrounds.ipynb}{06_ell_boson_backgrounds}\quad
+\source{notebooks/backgrounds/07_ell_boson_3d.ipynb}{07_ell_boson_3d}.
+
+\clearpage
 \section{Puente entre fondos y evolución}
 Para el sector dependiente de la densidad, con la misma estructura angular,
 las ecuaciones de fondo pueden escribirse como
@@ -341,7 +407,7 @@ Los notebooks actuales utilizan $a=1/\sqrt2$, de modo que
  \label{eq:bridge-notebook}
 \end{align}
 La última relación incluye el jacobiano del volumen, además del cambio de
-amplitud. Para $\gamma=1$, primero se reconstruye $s_B=r_Bf_B$.
+amplitud. Para $\gamma>0$, primero se reconstruye $s_B=r_B^\gamma f_B$.
 Estas relaciones se derivan de los coeficientes de las ecuaciones, no de
 identificar nombres parecidos. Un acoplamiento efectivo que ya incorpora
 polarización o una familia con interacción de espín exige revisar su reducción.
@@ -585,8 +651,9 @@ intercambiar momento con el campo. Con absorción se controla
 $N+N_{\mathrm{abs}}$ y pueden variar $E$ y $P_i$ del campo restante.
 
 El inicializador \code{ell_boson} combina perfiles suministrados con los
-$2\ell+1$ armónicos $Y_{\ell m}$. Esta inicialización tridimensional no
-implica disponer de fondos y operadores lineales para $\ell$ arbitrario.
+$2\ell+1$ armónicos $Y_{\ell m}$. La sección~\ref{sec:ell-boson} obtiene el
+fondo sin autointeracción. El operador de perturbaciones para $\ell$
+arbitrario sigue pendiente.
 El índice $J$ selecciona perturbaciones de una rama implementada.
 
 \paragraph{Comprobación reproducible.}
@@ -706,7 +773,7 @@ Espectros de sondas &
 \subsection{Funcionales radiales auxiliares}
 Para $s=r^\gamma f$, los helpers calculan
 \begin{equation}
- T_B=2\pi\int r^2[(s')^2+2\gamma s^2/r^2]\dd r,\qquad
+ T_B=2\pi\int r^2[(s')^2+\gamma(\gamma+1)s^2/r^2]\dd r,\qquad
  F_B=\pi\int r^2s^4\dd r,
 \end{equation}
 y \code{EnFuncion} devuelve $(-T_B-2\Lambda_BF_B,T_B,F_B)$.

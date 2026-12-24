@@ -69,7 +69,8 @@ $$M = \mathrm{fac}\int_{r_{min}}^{r_{max}}r^{2(\gamma+1)}\,\mathrm{sigtot}(r)\,d
 
 The default factor is $4\pi$. All public `massVal` imports use this density
 contract: pass `np.abs(s)**2` for one amplitude, or the sum of squared magnitudes
-for independent components. The reduced radial-polarization representation uses
+for independent components. For a reduced multiplet profile pass `gamma=ell` with `abs(f)**2`.
+The reduced radial-polarization representation uses
 $\gamma=1$ (physical amplitude $r s(r)$); already physical density uses
 $\gamma=0$, including density computed from an already converted radial field.
 The default integration interpolates the samples and uses adaptive quadrature;
@@ -94,3 +95,5 @@ profile to construct initial data for [temporal evolution](../temporal-evolution
 
 
 The [matching example](../../notebooks/backgrounds/05_asymptotic_matching.ipynb) compares numerical and analytic tails, measures particle drift and initializes a 3D field. See the [derivation and checks](../workflows/background-fitting.md).
+
+For a free scalar multiplet, see [ℓ-boson backgrounds and their three normalizations](../workflows/background-fitting.md#ell-boson-backgrounds).

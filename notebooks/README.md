@@ -8,7 +8,7 @@ Notebooks are organized by workflow stage and model. Start with the small
 | --- | --- |
 | [didactics](didactics/README.md) | Kepler motion, interference and Gaussian dispersion. |
 | [workflows](workflows/README.md) | Short examples that generate and analyse their own data. |
-| [backgrounds](backgrounds/) | Initial radial-profile construction. |
+| [backgrounds](backgrounds/) | Radial profiles, [ℓ-boson normalizations](backgrounds/06_ell_boson_backgrounds.ipynb) and [3D multiplet evolution](backgrounds/07_ell_boson_3d.ipynb). |
 | [simulations/scalar](simulations/scalar/) | Gaussians, solitons, halos and combinations. |
 | [simulations/vector](simulations/vector/) | Proca, multifrequency and vector-field collisions. |
 | [simulations/multicomponent](simulations/multicomponent/) | ℓ-boson examples. |

@@ -39,11 +39,16 @@ class RadialProfile:
     potential: np.ndarray | None = None
     potential_derivative: np.ndarray | None = None
     tail: dict = field(default_factory=dict)
+    ell: int | None = None
 
     def __post_init__(self):
         self.r = _grid(self.r)
         self.profiles = _real(self.profiles)
         self.betas = _real(self.betas)
+        if self.ell is not None and (
+                isinstance(self.ell, (bool, np.bool_)) or not isinstance(self.ell, (int, np.integer))
+                or self.ell < 0 or self.betas.shape != (1,) or self.coupling != 0):
+            raise ValueError("An ell-boson profile requires one free scalar multiplet")
         if (self.units not in ("evolution", "background") or self.betas.ndim != 1
                 or self.profiles.shape != (len(self.betas), len(self.r))
                 or not np.any(self.profiles) or not np.isfinite(self.coupling)):
@@ -84,10 +89,29 @@ class RadialProfile:
         radii = dr*np.arange(int(np.floor(cutoff/dr))+1)
         return np.array([np.interp(radii, self.r, row) for row in self.profiles])
 
+    def to_ell_boson(self, dr, cutoff):
+        """Return a centered 3D ell_boson model in evolution units.
+
+        Set field_components=2*ell+1, Plim=cutoff and lambda_value=0.
+        Both dr and cutoff are in evolution units even for a background archive.
+        Only the initializer applies the normalized spherical harmonics.
+        """
+        if self.ell is None:
+            raise ValueError("This profile does not identify an ell-boson multiplet")
+        profile = self.to_units("evolution")
+        table, = profile.sample(dr, cutoff)
+        count = 2*int(self.ell)+1
+        return {"ell_boson": [dict(ell=[int(self.ell)], profiles=[table]*count,
+                                   betas=[float(profile.betas[0])]*count,
+                                   positions=[0.]*3, velocities=[0.]*3,
+                                   phases=[0.], alphas=[1.], dr=[float(dr)])]}
+
     def save(self, path, *, overwrite=False, include_background=False):
         """Save a numeric NPZ, optionally including original arrays for fixed-N notebooks."""
         data = dict(r=self.r, profiles=self.profiles, betas=self.betas, units=self.units,
                     coupling=self.coupling, tail=json.dumps(self.tail, allow_nan=False))
+        if self.ell is not None:
+            data["ell"] = self.ell
         for key in ("derivatives", "potential", "potential_derivative"):
             if getattr(self, key) is not None:
                 data[key] = getattr(self, key)
@@ -106,6 +130,8 @@ def _from_result(result, *, units, components, outer_radius, match_radius, tail_
         components = n
     if not isinstance(components, (int, np.integer)) or components < n:
         raise ValueError("components must include every solver field")
+    if result.ell is not None and components != 1:
+        raise ValueError("Keep one radial profile and use to_ell_boson for the 3D multiplet")
     if outer_radius is None:
         if match_radius is not None:
             raise ValueError("Specify outer_radius to request a tail")
@@ -113,13 +139,14 @@ def _from_result(result, *, units, components, outer_radius, match_radius, tail_
         v, dv, tail = result.potential, result.potential_derivative, {}
     else:
         r, f, df, v, dv, tail = _extend_result(result, outer_radius, match_radius, tail_points, mass_rtol)
-    if result.gamma == 1:
-        f, df = r*f, f+r*df
+    if result.gamma:
+        power = r**result.gamma
+        f, df = power*f, result.gamma*r**(result.gamma-1)*f + power*df
     pad = components-n
     energies = np.where(np.any(f != 0, axis=1), result.energies, 0.)
     return RadialProfile(r, np.pad(f, ((0, pad), (0, 0))), np.pad(energies, (0, pad)),
                          "background", result.Lambda, np.pad(df, ((0, pad), (0, 0))),
-                         v, dv, tail).to_units(units)
+                         v, dv, tail, ell=result.ell).to_units(units)
 
 
 
@@ -188,6 +215,7 @@ def load_profile(path, *, index=0, units="evolution", trusted=False):
                                      str(data["units"]) if "units" in keys else "evolution",
                                      float(data["coupling"]) if "coupling" in keys else 0.,
                                      tail=json.loads(str(data["tail"])) if "tail" in keys else {},
+                                     ell=data["ell"].item() if "ell" in keys else None,
                                      **extras).to_units(units)
             elif {"metadata", "energies", "r", "profiles", "potential", "derivatives",
                   "potential_derivative"} <= keys:

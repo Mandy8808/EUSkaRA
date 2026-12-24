@@ -160,3 +160,72 @@ archivo con tres campos ocupados y nodos $(0,1,2)$. El caso de masa fija
 hasta $R=60$, sin añadir una cola. El JSON asociado recoge las masas y los residuos.
 Antes de recalcular los modos de perturbación, comprueba qué archivo de fondo
 corresponde a la evolución.
+
+<a id="ell-boson-backgrounds"></a>
+
+## Estrellas ℓ-bosón sin autointeracción
+
+Para elegir un fondo usa el entero $\ell\ge0$ y el número de nodos interiores $n$.
+Un único perfil radial $\sigma=r^\ell f$ y una sola energía estacionaria $E_B$
+describen el multiplete. El inicializador multiplica $\sigma$ por
+$\sqrt{4\pi/(2\ell+1)}\,Y_{\ell m}$. Al sumar las densidades resulta $\rho_B=\sigma^2$.
+En las [unidades de fondos](../theory/conventions.md), $u=E_B-\Phi_B$ y
+
+$$ f''+\frac{2(\ell+1)}r f'=-u f,\qquad
+u''+\frac2r u'=-r^{2\ell}f^2,\qquad N_B=4\pi\int r^2\sigma^2\,dr. $$
+
+Usamos $f'(0)=u'(0)=0$, $u(0)=1$ y $f(R)=0$ en el dominio numérico.
+El cero en el origen para $\ell>0$ y el exterior quedan fuera del conteo de nodos.
+La referencia de vacío da $E_B=u(R)+Ru'(R)<0$.
+
+| `normalization` | Condición | Uso |
+| --- | --- | --- |
+| `"natural"` | $u(0)=1$ | Escala predeterminada del cálculo |
+| `"ags"` | $N_B=4\pi(2\ell+1)$ | Comparar con [AGS](https://github.com/Mandy8808/Papers-numerical-implementation/tree/2a09310a0ece9e932e954798621b1e84468a7dec/AGS_ell_boson) |
+| `"particles"` | $N_B=$ `total_particles` | Comparar ramas a número total fijo |
+
+**Unidades de `total_particles`.** Este argumento fija el total del multiplete en
+unidades del fondo ($N_B$). Para obtener un valor objetivo $N_E$ en la evolución,
+usa $N_B=4\pi\sqrt{2}\,N_E$. Por ejemplo, $N_E=43.5$ requiere
+`total_particles=4*np.pi*np.sqrt(2)*43.5` ($N_B\simeq773.061631$).
+En el ejemplo siguiente, `total_particles=43.5` da $N_E\simeq2.447735$.
+`to_profile(units="evolution")` ya aplica la conversión al perfil.
+
+```python
+from euskara.backgrounds import solvers
+
+b = solvers.ell_boson(2, nodes=1)
+ags = solvers.normalize_ell_boson(b, "ags")
+fixed = solvers.normalize_ell_boson(b, "particles", total_particles=43.5)
+print(b.nodes, b.energies[0], ags.ags_energy, fixed.total_particles)
+
+profile = b.to_profile(outer_radius=2*b.r[-1])
+model = profile.to_ell_boson(dr=0.002, cutoff=10.)
+field_components = 2*b.ell + 1
+```
+
+Puedes elegir la escala al resolver o cambiarla después sin repetir la integración.
+Para $\sigma_s(r)=s^2\sigma(sr)$ se obtiene $N_s=sN_B$ y $E_s=s^2E_B$.
+`energies[0]` mide $E_B$ en la escala seleccionada. `ags_energy` siempre devuelve
+la cantidad `en` del artículo, igual a $2E_B$ en la escala AGS.
+
+`method="shooting"` ajusta $f(0)$ mediante bisección. `"fitting"` refina el
+disparo por sensibilidades. `"collocation"` es la opción predeterminada para
+resolver en un dominio más amplio y extender la cola. Compara los métodos con
+el mismo `r_max` en unidades naturales. El radio del resultado cambia al
+reescalar. Los residuos e historial corresponden a la integración original.
+Para valores grandes de $\ell$ o $n$ contrasta nodos, energía y flujo al variar
+`r_max`, `points` y `tol`. La precisión de los números de punto flotante limita el rango útil.
+
+**Transferencia a 3D.** `profiles[0]` contiene $f$. `to_profile` reconstruye
+$\sigma$ y su derivada antes de convertir unidades. El empalme usa radios del
+fondo reescalado y comprueba la variación de $N_B$. Si Tricomi pierde precisión
+numérica se integra hacia dentro la pendiente logarítmica de la rama decreciente.
+`export_profile` y `load_profile` conservan $\ell$ y un solo perfil.
+`dr` y `cutoff` se expresan en unidades de evolución. Usa `Plim=cutoff`,
+`lambda_value=0.` y $N_E=N_B/(4\pi\sqrt2)$ para contrastar la norma de la malla.
+Cada armónico contiene $N_E/(2\ell+1)$ en el continuo.
+
+Consulta los ejemplos de [normalización](../../../notebooks/backgrounds/06_ell_boson_backgrounds.ipynb)
+y [empalme y evolución 3D](../../../notebooks/backgrounds/07_ell_boson_3d.ipynb).
+El operador de perturbaciones para $\ell$ arbitrario queda pendiente.

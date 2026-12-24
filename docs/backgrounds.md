@@ -10,8 +10,8 @@ self-gravitating scalar field; the Gross–Pitaevskii–Poisson (GPP) extension
 adds nonlinear self-interaction. The evolution uses a split-step Fourier
 method and solves the potential spectrally.
 
-Initial configurations include solitons, Gaussian perturbations, ellipsoidal
-boson stars and Proca stars (including multi-frequency cases). The separate
+Initial configurations include solitons, Gaussian perturbations, scalar
+ℓ-boson multiplets and Proca stars (including multi-frequency cases). The separate
 `euskara.backgrounds` workflow provides radial shooting, spectral profiles
 and background diagnostics.
 
@@ -47,3 +47,5 @@ are listed in the [API guide](api.md); the data flow is described in
 Background solvers do not own plotting configuration. For diagnostic plots,
 use `euskara.visualization.background_plots`; this keeps solver modules
 independent of plotting implementation details.
+
+For a free scalar multiplet, see [ℓ-boson backgrounds and their three normalizations](workflows/background-fitting.md#ell-boson-backgrounds).

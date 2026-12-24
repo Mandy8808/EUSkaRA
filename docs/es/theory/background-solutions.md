@@ -50,3 +50,5 @@ Multifrecuencia usa perfiles acoplados y densidad total.
 - La estabilidad se describe en [método espectral](spectral-method.md).
 
 Consulta los [contratos de referencia API](../reference-api.md#advanced-functionals) para firmas, formas y limitaciones de estas funciones.
+
+Para un multiplete escalar sin autointeracción, consulta [fondos ℓ-bosón y sus tres normalizaciones](../workflows/background-fitting.md#ell-boson-backgrounds).

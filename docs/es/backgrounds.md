@@ -11,8 +11,8 @@ Schrödinger-Poisson (SP) describe un campo escalar no relativista; la extensió
 Gross-Pitaevskii-Poisson (GPP) añade auto-interacción no lineal. La evolución usa
 separación de operadores Fourier y potencial espectral.
 
-Las configuraciones iniciales incluyen solitones, Gaussianas, estrellas de
-bosones elipsoidales y Proca, también multifrecuencia. `euskara.backgrounds`
+Las configuraciones iniciales incluyen solitones, Gaussianas, estrellas
+ℓ-bosón y estrellas de Proca, también multifrecuencia. `euskara.backgrounds`
 proporciona shooting radial, perfiles y diagnósticos independientes.
 
 1. [Fondos](theory/background-solutions.md): construir perfiles con ecuaciones y fronteras.
@@ -34,3 +34,5 @@ antes de transferir perfiles. Consulta [API](api.md) y [arquitectura](architectu
 
 Para gráficos usa `euskara.visualization.background_plots`; los solvers de fondos
 no deben controlar la configuración gráfica.
+
+Para un multiplete escalar sin autointeracción, consulta [fondos ℓ-bosón y sus tres normalizaciones](workflows/background-fitting.md#ell-boson-backgrounds).

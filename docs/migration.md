@@ -389,8 +389,8 @@ mass = euskara.massVal(r, np.abs(s)**2)
 If it already passed density, do **not** square it again. For independent field
 components use `np.sum(np.abs(profiles)**2, axis=0)`, with profiles shaped
 `(components, radii)`. For coherent contributions to one component, sum their
-amplitudes before forming density. Use `gamma=1` only for reduced radial profiles
-whose physical amplitude is `r*s(r)`; an already physical density uses `gamma=0`.
+amplitudes before forming density. Use `gamma=ell` for the squared reduced multiplet profile
+with amplitude `r**ell*f(r)`, `gamma=1` for radial polarization and `gamma=0` for physical density.
 
 `quad` interpolates the density samples. This can differ at finite resolution
 from the removed implementation, which squared an interpolated amplitude.

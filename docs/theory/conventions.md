@@ -32,6 +32,11 @@ lambda_E = 4*pi*LambT
 M_E      = M_B / (2*pi*sqrt(2)**3)
 ```
 
+The total particle number scales as $N_E=N_B/(4\pi\sqrt{2})$. The factor
+accounts for both the squared amplitude and the volume element. To target
+$N_E$ for an [ℓ-boson multiplet](../workflows/background-fitting.md#ell-boson-backgrounds),
+pass $N_B=4\pi\sqrt{2}\,N_E$ to `total_particles`.
+
 Reconstruct the angular field as appropriate to the model before using a
 reduced radial profile. This bridge does not implement the full general vector
 interaction in the evolution integrator. The manual derives the more general

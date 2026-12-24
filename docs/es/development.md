@@ -152,7 +152,7 @@ metadata y perfiles en ambos formatos; no sustituye convergencia física.
 La ejecución por defecto incluye trece ejemplos automáticos y comprueba la
 frecuencia de Nyquist en `postprocessing.ipynb`. Tras la instalación, elige un
 comando. La opción `all` de la integración continua añade tres ejemplos didácticos,
-diez notebooks de fondos y cinco [ejemplos de momento angular](../../notebooks/angular_momentum_study/README.md).
+doce notebooks de fondos y cinco [ejemplos de momento angular](../../notebooks/angular_momentum_study/README.md).
 
 ```bash
 python -m pip install -e ".[test,notebooks,fftw]"

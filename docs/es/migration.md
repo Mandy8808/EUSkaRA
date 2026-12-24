@@ -371,8 +371,9 @@ mass = euskara.massVal(r, np.abs(s)**2)
 
 Si ya pasabas densidad, **no** la eleves otra vez. Para componentes independientes:
 `np.sum(np.abs(profiles)**2,axis=0)` con forma `(components,radii)`. Para aportes
-coherentes al mismo componente, suma amplitudes primero. `gamma=1` solo para
-perfiles reducidos de amplitud física `r*s(r)`; densidad ya física usa `gamma=0`.
+coherentes al mismo componente, suma amplitudes primero. Usa `gamma=ell` para el cuadrado
+del perfil reducido del multiplete de amplitud `r**ell*f(r)`, `gamma=1` para
+polarización radial y `gamma=0` para densidad física.
 
 `quad` interpola densidad; puede diferir a resolución finita de cuadrar una
 amplitud interpolada. Recalcula masas derivadas y revisa convergencia radial.

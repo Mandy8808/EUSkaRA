@@ -47,7 +47,7 @@ unresolved references/citations, duplicate labels and overfull boxes. The
 manual is standalone; the original text also needs its bibliography. No
 Python scientific dependencies are needed by the builder itself.
 
-The build fixes PDF metadata dates to 2026-12-22 for the manuals and
+The build fixes PDF metadata dates to 2026-12-24 for the manuals and
 2026-10-08 for the original SP derivation.
 Byte-identical output across machines additionally requires the same TeX
 distribution, fonts and packages. After changing the edition, update the

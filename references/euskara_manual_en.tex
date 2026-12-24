@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Theoretical and mathematical manual\\[0.4em]\large Conventions, methods and correspondence with the code}
 \author{EUSkaRA repository documentation}
-\date{EUSkaRA 2.0.0, 22 December 2026}
+\date{EUSkaRA 2.0.0, 24 December 2026}
 \hypersetup{pdftitle={EUSkaRA: theoretical and mathematical manual},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -179,8 +179,9 @@ In \code{systemMultifrequency}, let $S(r)=\sum_a f_a(r)^2$. For $r>0$,
  u_a''+\frac2r u_a'&=-r^{2\gamma}S.\label{eq:radial-u}
 \end{align}
 The state alternates $(f_a,f_a')$ for all fields, then $(u_a,u_a')$.
-Multiple fields require $\gamma=0$; one field also permits $\gamma=1$, the
-reduced radial-polarization profile. With $s_a=r^\gamma f_a$, the amplitude
+Multiple independent profiles require $\gamma=0$. Radial polarization uses
+one profile with $\gamma=1$. A complete free scalar multiplet requires just
+one profile with $\gamma=\ell$ (Section~\ref{sec:ell-boson}). With $s_a=r^\gamma f_a$, the amplitude
 operator contains barrier $\gamma(\gamma+1)/r^2$. A reduced profile must not
 be transferred as though it were already a physical amplitude.
 
@@ -189,7 +190,7 @@ Regularity imposes $f_a'(0)=u_a'(0)=0$. The origin branch evaluates
  f_a''(0)&=\frac{\Lambda_B S(0)0^{2\gamma}f_a(0)-u_a(0)f_a(0)}{2\gamma+3},
  &u_a''(0)&=-\frac{0^{2\gamma}S(0)}3.
 \end{align}
-For $\gamma=0$ take $0^0=1$; for $\gamma=1$ those source terms vanish.
+For $\gamma=0$ take $0^0=1$; for $\gamma>0$ those source terms vanish.
 These limits avoid division by $r$ at the origin.
 
 \subsection{Shooting, correction and sampling}
@@ -308,6 +309,69 @@ interpolation does not guarantee positivity between nodes. The mass list from
 \code{profilesFromSolut} repeats total mass for each component, not individual
 masses. Those require separate integration of each $|f_a|^2$.
 
+\clearpage
+\subsection{Free \texorpdfstring{$\ell$}{ell}-boson stars}\label{sec:ell-boson}
+For each integer $\ell\ge0$ take $2\ell+1$ equally populated scalar fields
+with a common energy and $\Lambda_B=0$. The addition theorem for
+normalized spherical harmonics gives
+\begin{equation}
+ \Psi_m=\sqrt{\frac{4\pi}{2\ell+1}}\,\ee^{-\ii E_B t_B}\sigma(r)Y_{\ell m},
+ \qquad \rho_B=\sum_{m=-\ell}^{\ell}|\Psi_m|^2=\sigma^2,\qquad \sigma=r^\ell f .
+\end{equation}
+A single radial system suffices for $u=E_B-\phi_B$ and $f$. Regularity at
+the origin and matching the potential to vacuum give
+\begin{align}
+ f''+\frac{2(\ell+1)}r f'&=-uf,& u''+\frac2r u'&=-r^{2\ell}f^2,\\
+ f'(0)=u'(0)&=0,& E_B&=u(R)+Ru'(R)<0,\\
+ N_B&=4\pi\int_0^R r^2\sigma^2\dd r,& N_B&=-4\pi R^2 u'(R).
+\end{align}
+The solve fixes $u(0)=1$ and imposes $f(R)=0$. The number $n$ counts
+only nodes in $0<r<R$. To retain precision around the density peak the
+integrator uses $h=(r^2+c^2)^{\ell/2}f$ with $c^\ell=(2\ell+1)!!$ for
+$\ell>0$. Shooting bisects $h(0)$. Newton fitting uses its sensitivity
+derivative. Collocation, the default, starts from the shooting estimate
+and can extend the domain. Compare methods at the same \code{r_max} in
+natural units and check both expressions for $N_B$.
+
+\textbf{Three normalizations.} For $s>0$ the scaling symmetry is
+\begin{equation}
+ \sigma_s(r)=s^2\sigma(sr),\qquad u_s(r)=s^2u(sr),\qquad
+ E_{B,s}=s^2E_B,\qquad N_{B,s}=sN_B .
+\end{equation}
+The \code{natural} scale keeps $u(0)=1$. The \code{ags} scale fixes
+$N_B=4\pi(2\ell+1)$. The \code{particles} scale sets the multiplet total to
+\code{total_particles}. The property \code{ags_energy} returns
+$\mathrm{en}=2E_B$ in AGS units even when another scale was requested.
+\code{energies[0]} always uses the selected scale.
+\begin{verbatim}
+from euskara.backgrounds import solvers
+b = solvers.ell_boson(6, nodes=0, normalization="ags")
+fixed = solvers.normalize_ell_boson(b, "particles", total_particles=43.5)
+\end{verbatim}
+\code{total_particles} uses background units. To target a total $N_E$ in
+evolution units, use $N_B=4\pi\sqrt{2}\,N_E$. For example, $N_E=43.5$
+requires $N_B\simeq773.061631$. The value $N_B=43.5$ in the example
+above gives $N_E\simeq2.447735$.
+
+\textbf{Matching and evolution.} This example gives $\mathrm{en}\simeq-0.99789216$.
+Extending the AGS profile from $a\simeq50.27$ to $r_B\simeq14277$ keeps
+$N_B/(52\pi)$ within $10^{-8}$ of unity. If Tricomi evaluation fails,
+the solver integrates the slope of the same decaying solution inwards
+to $a$. With $x=kr$ and $D=\dd\log|f|/\dd x$ this gives
+\begin{equation}
+ \frac{\dd D}{\dd x}=1-\frac{B}{kx}-\frac{2(\ell+1)}x D-D^2,\qquad
+ B=N_B/(4\pi),\qquad k=\sqrt{-E_B}.
+\end{equation}
+\code{to_profile} reconstructs $\sigma$ and its derivative. In evolution
+units, \code{to_ell_boson} distributes $N_E=N_B/(4\pi\sqrt2)$ over the
+$2\ell+1$ harmonics. Use \code{lambda_value=0.} in the evolution.
+
+Source and examples\quad
+\source{euskara/backgrounds/solvers/ell_boson.py}{ell_boson.py}\quad
+\source{notebooks/backgrounds/06_ell_boson_backgrounds.ipynb}{06_ell_boson_backgrounds}\quad
+\source{notebooks/backgrounds/07_ell_boson_3d.ipynb}{07_ell_boson_3d}.
+
+\clearpage
 \section{Bridge between backgrounds and evolution}
 For the density-dependent sector with the same angular structure, background
 equations can be written
@@ -335,7 +399,7 @@ Current notebooks use $a=1/\sqrt2$, hence
  \label{eq:bridge-notebook}
 \end{align}
 The mass relation includes the volume Jacobian as well as amplitude scaling.
-For $\gamma=1$, reconstruct $s_B=r_Bf_B$ first. These relations follow from
+For $\gamma>0$, reconstruct $s_B=r_B^\gamma f_B$ first. These relations follow from
 equation coefficients, not similar names. An effective coupling already including
 polarization, or a spin-interacting family, requires reviewing its reduction.
 
@@ -574,8 +638,9 @@ With absorption, monitor $N+N_{\mathrm{abs}}$. The energy and momentum
 of the remaining field can change.
 
 The \code{ell_boson} initializer combines supplied profiles with the
-$2\ell+1$ harmonics $Y_{\ell m}$. This 3D initialization does not imply
-support for backgrounds and linear operators at arbitrary $\ell$.
+$2\ell+1$ harmonics $Y_{\ell m}$. Section~\ref{sec:ell-boson} constructs
+the free background. The perturbation operator for arbitrary $\ell$
+remains pending.
 The index $J$ selects perturbations of an implemented branch.
 
 \paragraph{Reproducible check.}
@@ -693,7 +758,7 @@ Probe spectra &
 \subsection{Auxiliary radial functionals}
 For $s=r^\gamma f$, helpers calculate
 \begin{equation}
- T_B=2\pi\int r^2[(s')^2+2\gamma s^2/r^2]\dd r,\qquad
+ T_B=2\pi\int r^2[(s')^2+\gamma(\gamma+1)s^2/r^2]\dd r,\qquad
  F_B=\pi\int r^2s^4\dd r,
 \end{equation}
 and \code{EnFuncion} returns $(-T_B-2\Lambda_BF_B,T_B,F_B)$.

@@ -55,3 +55,5 @@ the corresponding total density.
 
 
 See the [API reference contracts](../reference-api.md#advanced-functionals) for signatures, shapes and limitations of these functions.
+
+For a free scalar multiplet, see [ℓ-boson backgrounds and their three normalizations](../workflows/background-fitting.md#ell-boson-backgrounds).

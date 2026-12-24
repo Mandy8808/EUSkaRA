@@ -116,3 +116,5 @@ sin efectos sobre archivos.
 Consulta los [contratos de referencia API](../reference-api.md#advanced-backgrounds) para firmas, formas y limitaciones de estas funciones.
 
 El [ejemplo de empalme](../../../notebooks/backgrounds/05_asymptotic_matching.ipynb) compara la cola numérica y la analítica, mide la variación de partículas e inicializa un campo 3D. Consulta la [derivación y los criterios](../workflows/background-fitting.md).
+
+Para un multiplete escalar sin autointeracción, consulta [fondos ℓ-bosón y sus tres normalizaciones](../workflows/background-fitting.md#ell-boson-backgrounds).

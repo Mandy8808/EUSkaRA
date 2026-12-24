@@ -7,6 +7,17 @@ import numpy as np
 from scipy.integrate import quad, simpson, trapezoid
 from scipy.interpolate import interp1d
 
+
+def _exponent(gamma):
+    # Older parameter arrays store integer exponents as floats.
+    if isinstance(gamma, (float, np.floating)) and gamma.is_integer():
+        gamma = int(gamma)
+    if (isinstance(gamma, (bool, np.bool_)) or not isinstance(gamma, (int, np.integer))
+            or gamma < 0):
+        raise ValueError("gamma must be a nonnegative integer")
+    return int(gamma)
+
+
 ## ENERGY'S EINGEVALUE
 def energEng(r, sigtot, V0, gamma=0, kind='quadratic', fill_value="extrapolate"):
     """
@@ -16,7 +27,7 @@ def energEng(r, sigtot, V0, gamma=0, kind='quadratic', fill_value="extrapolate")
     - r: array-like, radial positions where `sigtot` is evaluated.
     - sigtot: array-like, density profiles as a function of `r`.
     - V0: float, value of u(r=0).
-    - gamma: int parameter, 1 for radial polarization, 0 for the rest (default is 0).
+    - gamma: nonnegative integer, ell for a reduced scalar multiplet.
     - kind: string, interpolation method for `sigtot` (default is 'quadratic').
 
     Returns:
@@ -31,9 +42,7 @@ def energEng(r, sigtot, V0, gamma=0, kind='quadratic', fill_value="extrapolate")
     if not all(r[i] < r[i+1] for i in range(len(r)-1)):
         raise ValueError("Input array `r` must be strictly increasing.")
 
-    # Ensure that gamma=1 or gamma=0
-    if gamma not in [0, 1]:
-        raise ValueError("gamma value must be strictly 1 (for radial polarization) or 0 (for the rest).")
+    gamma = _exponent(gamma)
 
     # Interpolate sigtot
     sigF = interp1d(r, sigtot, kind=kind, fill_value=fill_value)
@@ -71,9 +80,9 @@ def massVal(r, sigtot, gamma=0, fac=4*np.pi,
         Finite, real, nonnegative density. For one amplitude s, pass abs(s)**2;
         for independent components pass sum(abs(s_j)**2). Coherent contributions
         to the same component must be summed BEFORE taking their modulus.
-    gamma : {0, 1}
-        Representation exponent. Use 0 for physical radial density. Use 1 only
-        for squared reduced profiles whose physical amplitude is r*s(r).
+    gamma : nonnegative int
+        Representation exponent. Use 0 for physical radial density. Use ell
+        for squared reduced profiles whose physical amplitude is r**ell*s(r).
     fac : positive float
         Angular/normalization factor, normally 4*pi. Mass units are those of
         sigtot times radius**(2*gamma+3), multiplied by fac.
@@ -103,8 +112,7 @@ def massVal(r, sigtot, gamma=0, fac=4*np.pi,
     if (sigtot.shape != r.shape or sigtot.dtype.kind not in "ifu"
             or not np.isfinite(sigtot).all() or np.any(sigtot < 0)):
         raise ValueError("sigtot must be finite, real, nonnegative density matching r")
-    if isinstance(gamma, (bool, np.bool_)) or gamma not in (0, 1):
-        raise ValueError("gamma must be 0 or 1")
+    gamma = _exponent(gamma)
     if (isinstance(fac, (bool, np.bool_)) or not isinstance(fac, (int, float, np.integer, np.floating))
             or not np.isfinite(fac) or fac <= 0):
         raise ValueError("fac must be a positive finite real scalar")
@@ -136,25 +144,26 @@ def Tf(datos, gamma, rlim=None):
         (r, sigma, unused), with real NumPy arrays r/sigma of shape (m,).
         r must increase and provide at least three samples for quadratic
         interpolation. The physical radial amplitude is s = r**gamma * sigma.
-    gamma : {0, 1}
-        Representation exponent: 1 for a reduced radial-polarization profile.
+    gamma : nonnegative int
+        Use ell for a reduced scalar multiplet, 1 for radial polarization.
     rlim : pair of float, optional
         Integration interval within the sampled radii; defaults to endpoints.
 
     Returns
     -------
     float
-        2*pi * integral(r**2 * (ds/dr)**2 + 2*gamma*s**2, dr).
+        2*pi * integral(r**2 * (ds/dr)**2 + gamma*(gamma+1)*s**2, dr).
         ds/dr is estimated by np.gradient before quadratic interpolation.
 
     Notes
     -----
-    No input finiteness/gamma/convergence validation or tail extrapolation is
+    No input finiteness/convergence validation or tail extrapolation is
     performed. Interpolation/quadrature failures propagate; quadrature error
     estimates are discarded. rlim is intended as a tuple/list, not a NumPy
     array. No files or physical-unit conversion; input arrays are not modified.
     """
     # scaled variables
+    gamma = _exponent(gamma)
     r, sigma, _ = datos
     r = r.astype('float64')
     sigma = sigma.astype('float64')
@@ -168,7 +177,7 @@ def Tf(datos, gamma, rlim=None):
         rmin, rfin = rlim
     else:
         rmin, rfin = r[0], r[-1]
-    intf = lambda r: r**2 * (dsigmaF(r)**2 + 2 * gamma * sigmaF(r)**2 / r**2)
+    intf = lambda r: r**2 * dsigmaF(r)**2 + gamma*(gamma+1) * sigmaF(r)**2
     Tval = 4 * np.pi * quad(intf, rmin, rfin)[0]
     Tval = Tval/2
     return Tval
@@ -182,8 +191,8 @@ def Ff(datos, gamma, rlim=None):  # Fs and Fn
     datos : tuple
         (r, sigma, unused), with increasing real NumPy radius/amplitude arrays
         of shape (m,), m >= 3. Physical amplitude is s = r**gamma * sigma.
-    gamma : {0, 1}
-        Representation exponent as in Tf; not validated here.
+    gamma : nonnegative int
+        Representation exponent as in Tf.
     rlim : pair of float, optional
         Subinterval of sampled radii, as a tuple/list; defaults to endpoints.
 
@@ -202,6 +211,7 @@ def Ff(datos, gamma, rlim=None):  # Fs and Fn
     Input arrays are not modified.
     """
     # scaled variables
+    gamma = _exponent(gamma)
     r, sigma, _ = datos
     r = r.astype('float64')
     sigma = sigma.astype('float64')

@@ -284,13 +284,12 @@ classic/selective NPZ and HDF5 output.
 
 ## Ell-boson scope
 
-`ell_boson` initializes a 3D multiplet for nonnegative integer $\ell$,
-with $2\ell+1$ components and $m=-\ell,\ldots,\ell$. Supply the radial
-profiles. The initializer evaluates $Y_{\ell m}$ on the grid. For example,
-$\ell=2$ requires five components. This specifies initial data only.
+`solvers.ell_boson` computes a [free scalar background](workflows/background-fitting.md#ell-boson-backgrounds)
+for integer $\ell\ge0$. Call `profile.to_ell_boson(dr, cutoff)` on the physical
+profile. The 3D initializer applies normalized harmonics ordered from
+$m=-\ell$ to $\ell$. Set `field_components=2*ell+1`, `Plim=cutoff` and
+`lambda_value=0.`. For $\ell=2$ all five components share one radial profile.
 
-The [background solvers](backgrounds.md) implement particular radial branches.
-The regularity exponent $\gamma$ does not automatically select an arbitrary
-$\ell$ background. In [linear stability](spectral-stability/index.md), $J$
-labels a perturbation sector of a supported background. Varying $J$ does
-not construct the linearized operator for a general $\ell$ multiplet.
+In [linear stability](spectral-stability/index.md), $J$ selects a perturbation
+sector for a supported background. The spectral operator for an arbitrary
+$\ell$-boson multiplet remains pending.

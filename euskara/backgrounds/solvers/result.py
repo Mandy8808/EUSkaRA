@@ -4,6 +4,7 @@ import json
 
 import numpy as np
 
+from euskara.observables.background_conserv_quant import _exponent
 from ..diagnostics import particle_numbers, node_radii, audit_nodes
 
 
@@ -30,6 +31,8 @@ class BackgroundResult:
     message: str
     residuals: dict
     history: list
+    ell: int | None = None
+    normalization: str | None = None
 
     @property
     def central_amplitudes(self):
@@ -48,13 +51,25 @@ class BackgroundResult:
         return float(self.particle_numbers.sum())
 
     @property
+    def ags_energy(self):
+        """Return the AGS article eigenvalue at N_B=4*pi*(2*ell+1), or None."""
+        if self.ell is None:
+            return None
+        scale = 4*np.pi*(2*self.ell+1)/self.total_particles
+        return float(2*self.energies[0]*scale**2)
+
+    @property
     def fractions(self):
         values = self.particle_numbers
         return values / values.sum()
 
     @property
     def node_radii(self):
-        return node_radii(self.r, self.profiles)
+        return node_radii(self.r, self._node_profiles())
+
+    def _node_profiles(self):
+        # A reduced high-ell field can be tiny at a well-resolved physical node.
+        return self.profiles if self.ell is None else self.profiles*self.r**self.ell
 
     @property
     def nodes(self):
@@ -71,6 +86,11 @@ class BackgroundResult:
         if not self.converged:
             raise RuntimeError(self.message)
         r, n = self.r, len(self.expected_nodes)
+        if self.ell is not None and (
+                isinstance(self.ell, (bool, np.bool_)) or not isinstance(self.ell, (int, np.integer))
+                or self.ell < 0 or self.gamma != self.ell or n != 1 or self.Lambda != 0
+                or self.normalization not in ("natural", "ags", "particles")):
+            raise ValueError("Invalid free ell-boson background")
         if (r.ndim != 1 or len(r) < 5 or r[0] != 0 or np.any(np.diff(r) <= 0)
                 or self.profiles.shape != (n, len(r)) or self.derivatives.shape != self.profiles.shape
                 or self.energies.shape != (n,) or self.potential.shape != r.shape
@@ -80,12 +100,13 @@ class BackgroundResult:
                    self.potential, self.potential_derivative, self.energies,
                    self.particle_numbers, *self.residuals.values())) or self.total_particles <= 0:
             raise ValueError("Nonfinite background or zero total particle number")
-        audit_nodes(r, self.profiles, self.expected_nodes)
+        audit_nodes(r, self._node_profiles(), self.expected_nodes)
         return True
 
     def summary(self):
         """Return a printable summary with component observables and status."""
         return dict(method=self.method, converged=self.converged, message=self.message,
+                    ell=self.ell, normalization=self.normalization,
                     iterations=self.iterations, radius=float(self.r[-1]), nodes=self.nodes,
                     amplitudes=self.central_amplitudes.tolist(), energies=self.energies.tolist(),
                     particle_numbers=self.particle_numbers.tolist(), total=self.total_particles,
@@ -111,7 +132,8 @@ class BackgroundResult:
         Radii supplied here are always in background units. By default keep
         the sampled domain. For an extension set outer_radius beyond the
         numerical boundary. Match at 72% of that boundary unless specified.
-        components can append inactive fields with zero energy and amplitude.
+        components can append inactive fields to ordinary profiles. A free
+        multiplet keeps one profile until RadialProfile.to_ell_boson().
         """
         from ..initial_data import _from_result
         return _from_result(self, units=units, components=components, outer_radius=outer_radius,
@@ -128,6 +150,7 @@ class BackgroundResult:
         """Write numeric arrays and JSON metadata, readable without pickle."""
         self.validate()
         metadata = dict(method=self.method, expected_nodes=self.expected_nodes,
+                        ell=self.ell, normalization=self.normalization,
                         Lambda=self.Lambda, gamma=self.gamma, converged=self.converged,
                         message=self.message, residuals=self.residuals, history=self.history)
         np.savez_compressed(path, r=self.r, profiles=self.profiles, derivatives=self.derivatives,
@@ -152,8 +175,11 @@ def _settings(nodes, n, r_max, points, tol, gamma, coupling):
     if (n < 1 or values.shape != (n,) or not np.issubdtype(values.dtype, np.integer)
             or np.any(values < 0)):
         raise ValueError("Provide one nonnegative integer node count per field")
-    if gamma not in (0, 1) or (n != 1 and gamma != 0):
-        raise ValueError("gamma=1 requires a single field")
+    gamma = _exponent(gamma)
+    if n != 1 and gamma != 0:
+        raise ValueError("A positive integer gamma requires a single field")
+    if gamma > 1 and coupling != 0:
+        raise ValueError("Higher multiplets require zero self-interaction")
     if (not np.isfinite([r_max, tol, coupling]).all() or r_max <= 0 or tol <= 0
             or not isinstance(points, (int, np.integer)) or points < 5):
         raise ValueError("Invalid radius, coupling, tolerance or point count")

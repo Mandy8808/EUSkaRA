@@ -248,13 +248,12 @@ existentes y lector común clásico/selectivo NPZ/HDF5.
 
 ## Alcance de los modelos con momento angular
 
-`ell_boson` inicializa en 3D un multiplete con $\ell$ entero no negativo,
-$2\ell+1$ componentes y $m=-\ell,\ldots,\ell$. El usuario aporta los perfiles
-radiales. El inicializador evalúa $Y_{\ell m}$ en la malla. Por ejemplo,
-$\ell=2$ requiere cinco componentes. Esto solo define el dato inicial.
+`solvers.ell_boson` construye el [fondo escalar sin autointeracción](workflows/background-fitting.md#ell-boson-backgrounds)
+para un entero $\ell\ge0$. Usa `profile.to_ell_boson(dr, cutoff)` con el
+perfil físico. El inicializador 3D aplica los armónicos normalizados en orden
+$m=-\ell,\ldots,\ell$. Elige `field_components=2*ell+1`, `Plim=cutoff` y
+`lambda_value=0.`. Para $\ell=2$ son cinco componentes con el mismo perfil radial.
 
-Los [fondos](backgrounds.md) implementan las ramas específicas del modelo
-radial. El exponente de regularidad $\gamma$ no selecciona automáticamente un
-fondo de $\ell$ arbitrario. En [estabilidad lineal](spectral-stability/index.md)
-$J$ etiqueta el sector de perturbación de un fondo soportado. Variar $J$
-no construye el operador linealizado de un multiplete de $\ell$ arbitrario.
+En [estabilidad lineal](spectral-stability/index.md), $J$ selecciona el sector de
+perturbación de un fondo compatible. El operador espectral de un multiplete
+$\ell$-bosón arbitrario queda pendiente.
