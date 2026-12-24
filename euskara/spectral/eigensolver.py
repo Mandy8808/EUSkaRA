@@ -160,33 +160,22 @@ def spectrum(datFunc, util, lamV, alp, polariz, info=False, fplot=False, diagnos
       for Sigma0i, Ueffi in zip(Sigma0, Ueff):
          plotImag(r_dis2, Sigma0i, Ueffi)  # + J * (J + 1) * Rmatriz
 
-   # Compute eigenvalues and eigenvectors using scipy.linalg.eig
-   # Mij@X = lambda X
-   eig_values, eig_vectors = eig(OM_chev)
+   return _solve_modes(OM_chev, r_dis2, diagnostics=diagnostics, info=info)
 
-   # Verify eigenvalues and eigenvectors, and quantify residuals if requested.
-   # Valify that the system Ax=Lx
-   residual_diagnostics = None
-   if diagnostics:
-      residual_diagnostics = _eigenvalue_residuals(OM_chev, eig_values, eig_vectors)
-      if info:
-         print("Verifying that Ax = λx holds ->\n", residual_diagnostics["allclose"])
 
-   # Compute the real Lambda values
-   Lambda = 1j * eig_values  # Lambda = -i LambdaReal -> LambdaReal = i Lambda
+def _solve_modes(operator, radii, *, diagnostics=True, info=False):
+    """Solve Mv = -i Lambda v with common column ordering and residuals."""
+    mu, vectors = eig(operator)
+    values = 1j * mu
+    order = np.argsort(np.abs(values))
+    output = values[order], values, vectors[:, order], radii
+    if not diagnostics:
+        return output
+    checks = _eigenvalue_residuals(operator, mu, vectors)
+    if info:
+        print("Checking all eigenpairs:", checks["allclose"])
+    return (*output, {key: value[order] for key, value in checks.items()})
 
-   # Sort eigenvalues from smallest to largest
-   sorted_indices = np.argsort(np.abs(Lambda))
-   LambdaSorted = Lambda[sorted_indices]
-   eig_vectors_sorted = eig_vectors[:, sorted_indices]
-
-   if diagnostics:
-      residual_diagnostics = {
-         key: value[sorted_indices] for key, value in residual_diagnostics.items()
-      }
-      return LambdaSorted, Lambda, eig_vectors_sorted, r_dis2, residual_diagnostics
-
-   return LambdaSorted, Lambda, eig_vectors_sorted, r_dis2
 
 def LamJval(datFunc, rMax, lamV, alp, polariz,
             Nptos=500, Jval=[0, 1, 2, 3], real=True,

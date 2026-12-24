@@ -269,3 +269,5 @@ classic/selective NPZ and HDF5 output.
 See the [generated API reference](reference-api.md) for signatures, defaults, docstrings and source links.
 
 For a free scalar multiplet, see [ℓ-boson backgrounds and their three normalizations](workflows/background-fitting.md#ell-boson-backgrounds).
+
+[Spectra by parity](spectral-stability/index.md#ell-boson-spectrum) with `spectral.ell_boson_channels`, `spectral.ell_boson_spectrum` and `spectral.EllBosonSpectrum`.

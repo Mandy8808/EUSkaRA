@@ -161,18 +161,19 @@ for resolution studies of a physical solution.
 The default run covers thirteen automated workflows, including the Nyquist
 check in `postprocessing.ipynb`. Choose a command after installation.
 The `all` collection used in CI adds three didactic examples, twelve background
-notebooks and five [angular momentum examples](../notebooks/angular_momentum_study/README.md).
+notebooks, two parity examples and five [angular momentum examples](../notebooks/angular_momentum_study/README.md).
 
 ```bash
 python -m pip install -e ".[test,notebooks,fftw]"
 python scripts/run_notebook_smoke.py
 python scripts/run_notebook_smoke.py --output-dir notebook-results
+python scripts/run_notebook_smoke.py --collection spectral --output-dir spectral-results
 python scripts/run_notebook_smoke.py --collection angular_momentum_study --output-dir angular-results
 python scripts/run_notebook_smoke.py --collection all --output-dir all-notebook-results
 ```
 
 Each notebook runs in a fresh kernel using the current Python interpreter.
-The timeout is 120 seconds per cell, or 900 seconds for angular momentum
+The timeout is 120 seconds per cell, 300 for `spectral` and 900 seconds for angular momentum
 notebooks 04 and 05. These two examples share a fresh output directory for
 the six full 3D runs, even when `EUSKARA_SMOKE_TEST=1` reduces other examples.
 Each notebook gets a separate temporary working/output directory. The runner

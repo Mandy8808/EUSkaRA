@@ -228,4 +228,4 @@ Cada armónico contiene $N_E/(2\ell+1)$ en el continuo.
 
 Consulta los ejemplos de [normalización](../../../notebooks/backgrounds/06_ell_boson_backgrounds.ipynb)
 y [empalme y evolución 3D](../../../notebooks/backgrounds/07_ell_boson_3d.ipynb).
-El operador de perturbaciones para $\ell$ arbitrario queda pendiente.
+Usa la solución radial para calcular el [espectro por paridad](../spectral-stability/index.md#ell-boson-spectrum).

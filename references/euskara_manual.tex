@@ -475,9 +475,9 @@ Los otros dos sectores son iguales entre sí, y los bloques cruzados de estos
 sectores se anulan en \code{linBlock}. Las variantes circular, radial y
 multifrecuencia están en \code{circBlock}, \code{radBlock} y \code{multBlock};
 sus acoplamientos y barreras se ensamblan según la polarización seleccionada.
-La implementación actual construye tres pares de sectores, dando una matriz
+Para estas polarizaciones, \code{spectrum} ensambla tres pares en una matriz
 $M$ compleja de tamaño $6(N-1)\times6(N-1)$.
-Añadir un número distinto de sectores exige modificar ese contrato.
+El caso escalar se trata en la sección~\ref{sec:ell-spectrum}.
 
 \subsection{Autovalores, residuos y convergencia}
 El solucionador resuelve $Mv=\mu v$ y devuelve $\Lambda=\ii\mu$.
@@ -568,6 +568,63 @@ Dentro de esa banda se usa el cambio absoluto. Si cambia el número de modos
 en la banda, se revisan los cruces del umbral antes de interpretar el resto.
 
 \clearpage
+\subsection{Paridad de las perturbaciones de estrellas \texorpdfstring{$\ell$}{ell}-bosón}
+\label{sec:ell-spectrum}
+Para el fondo libre de la sección~\ref{sec:ell-boson}, $\sigma=r^\ell f$ y
+$u=E_B-\Phi_B$. Cada perturbación de momento total $J$ tiene canales orbitales
+$|J-\ell|\le L\le J+\ell$ y el espectro es independiente de $M$. Siguiendo
+las ecs.~(74)--(81) de \href{https://arxiv.org/abs/2310.18405}{arXiv:2310.18405},
+usamos $(a_L,b_L)=r(A_L,B_L)$, nulos en $0,R$, y dependencia $\ee^{\lambda t}$.
+
+\begin{equation}
+ D_L=\partial_r^2+u-\frac{L(L+1)}{r^2},\qquad
+ G_J=\left(\partial_r^2-\frac{J(J+1)}{r^2}\right)^{-1},\qquad
+ c_L=\sqrt{\frac{2L+1}{2J+1}}\,\langle L0,\ell0\mid J0\rangle .
+\end{equation}
+\begin{equation}
+ \begin{aligned}
+ D_L b_L &= -\ii\lambda a_L,\\
+ D_L a_L-2\sigma c_L\,G_J\left[\sigma\sum_{L'}c_{L'}a_{L'}\right]
+    &= -\ii\lambda b_L .
+ \end{aligned}
+\end{equation}
+
+\textbf{Selección de canales.} Si $\ell+J+L$ es par, la matriz angular
+$c_Lc_{L'}$ acopla los canales con un único inverso de Poisson. En el sector
+impar $c_L=0$ y cada nivel $\epsilon$ de $-D_L$ produce $\lambda=\pm\ii\epsilon$.
+Para $J=0$ o $\ell=0$ solo hay sector par. Si $J\le 2\ell$, la solución
+estacionaria $a_L=0$, $b_L=\delta_{L\ell}r\sigma$ tiene la paridad de $J$.
+
+\textbf{Escala y autovectores.} Para $s=N_B/[4\pi(2\ell+1)]$ se tiene
+$r=r_{\rm AGS}/s$ y $\lambda=s^2\lambda_{\rm AGS}$. El factor dos de
+$\mathrm{en}=2E_B$ se aplica solo al fondo. El cálculo devuelve $\lambda=\ii\mu$.
+Por defecto usa grado $N=150$, radio $R=200(n+1)/s$ para $n$ nodos y empalma
+la cola si hace falta. Para $q$ canales, cada columna de $2q(N-1)$ valores
+agrupa primero los $a_L$ y luego los $b_L$ en orden creciente de $L$.
+\code{extract_mode} divide por los radios interiores.
+
+\begin{verbatim}
+from euskara.backgrounds import solvers
+from euskara import spectral as sp
+b = solvers.ell_boson(2, normalization="ags")
+even = sp.ell_boson_spectrum(b, J=2, parity="even")
+odd = sp.ell_boson_spectrum(b, J=2, parity="odd")
+tab = sp.mode_report(even)
+i = tab.index[tab["growing"]][0]
+A2, B2 = sp.extract_mode(even, mode=i)["components"][2]
+\end{verbatim}
+
+\textbf{Control numérico.} Para $\ell=J=2$ el modo creciente par tiene
+$\Gamma\simeq0.00644373$ y el $75.22\%$ de la norma en $L=2$.
+En las tablas 1 y 2, el error absoluto máximo de 53 entradas pares alejadas
+del cero es $1.58\times10^{-8}$. En las siete estacionarias se verifica
+$|\lambda|<2.30\times10^{-6}$ y el solapamiento con la solución anterior.
+El umbral del informe, $10^{-4}s^2$, también limita el crecimiento reportado.
+Varía $N$ y $R$ de forma independiente antes de interpretar tasas pequeñas.
+El ejemplo de \source{notebooks/spectral/02_ell_boson_validation.ipynb}{02_ell_boson_validation.ipynb}
+contrasta por diferencias finitas las frecuencias impares de $L=1,3$.
+
+\clearpage
 \section{Integración temporal, gravedad y absorción}
 \subsection{Kick--drift--kick}
 Sea $V=\phi+\lambda_E\rho/2$ y $h$ el paso fijo. La secuencia conservativa es
@@ -652,9 +709,7 @@ $N+N_{\mathrm{abs}}$ y pueden variar $E$ y $P_i$ del campo restante.
 
 El inicializador \code{ell_boson} combina perfiles suministrados con los
 $2\ell+1$ armónicos $Y_{\ell m}$. La sección~\ref{sec:ell-boson} obtiene el
-fondo sin autointeracción. El operador de perturbaciones para $\ell$
-arbitrario sigue pendiente.
-El índice $J$ selecciona perturbaciones de una rama implementada.
+fondo sin autointeracción. La sección~\ref{sec:ell-spectrum} resuelve las perturbaciones para cada $J$ y paridad.
 
 \paragraph{Comprobación reproducible.}
 Ejecuta \code{python -m euskara.quickstart runs/example}.
@@ -738,6 +793,8 @@ Funcionales radiales auxiliares &
 Colocación y operadores &
 \source{euskara/spectral/chebyshev.py}{cheb, chevQuant};
 \source{euskara/spectral/operators.py}{backgroundOper}\\
+Canales por paridad &
+\source{euskara/spectral/ell_boson.py}{ell_boson_spectrum}\\
 Bloques de polarización &
 \source{euskara/spectral/blocks.py}{linBlock, circBlock, radBlock, multBlock}\\
 Autovalores y clasificación &

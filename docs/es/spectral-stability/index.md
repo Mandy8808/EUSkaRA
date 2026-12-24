@@ -14,7 +14,8 @@ precisa dimensiones, alineación y conversión de autovalores a modos.
 
 ## Inicio rápido
 
-Usa los notebooks [Proca lineal](../../../notebooks/spectral/proca.ipynb),
+Para un multiplete escalar, consulta [ambas paridades y sus autovectores](#ell-boson-spectrum).
+Para campos vectoriales usa los notebooks [Proca lineal](../../../notebooks/spectral/proca.ipynb),
 [radial](../../../notebooks/spectral/proca_radial.ipynb) o
 [multifrecuencia](../../../notebooks/spectral/proca_multifrequency.ipynb).
 Sigue su preparación del fondo antes de ensamblar el espectro. Son ejemplos de
@@ -99,7 +100,7 @@ demuestra simetría ni artefacto. El umbral también fija crecimiento/decaimient
 mínimo reportado; tasas menores quedan sin resolver. Elige tolerancias y verifica
 convergencia.
 
-Los tres notebooks grafican una muestra de modos fiables por sector y banda.
+Los tres notebooks de Proca grafican una muestra de modos fiables por sector y banda.
 Cada modo se dibuja una vez, dando prioridad al crecimiento o decaimiento.
 
 <a id="mode-components-and-eigenvectors"></a>
@@ -271,3 +272,68 @@ Consulta las [pruebas de emparejamiento](../../../tests/test_spectral_numerics.p
 y las [pruebas de los notebooks](../../../tests/test_spectral_classification.py).
 
 Consulta el [alcance de los modelos con momento angular](../simulations.md#ell-boson-scope) para distinguir la inicialización tridimensional y los sectores de perturbación.
+
+<a id="ell-boson-spectrum"></a>
+
+## Espectro de estrellas ℓ-bosón por paridad
+
+Pasa la [solución radial](../workflows/background-fitting.md#ell-boson-backgrounds)
+directamente a `ell_boson_spectrum`. El fondo fija $\ell$ y el número de nodos
+radiales. Elige el momento angular total $J$ de la perturbación y una paridad
+por llamada. `ell_boson_channels(ell, J, parity)` devuelve los índices orbitales
+$L$ en orden creciente. Si $J=0$ o $\ell=0$ la tupla impar está vacía.
+Omítela al recorrer varios sectores. Resolver un sector vacío produce `ValueError`.
+
+```python
+from euskara.backgrounds import solvers
+from euskara import spectral as sp
+
+b = solvers.ell_boson(2, nodes=0, normalization="ags")
+even = sp.ell_boson_spectrum(b, J=2, parity="even", points=150, r_max=200.)
+odd = sp.ell_boson_spectrum(b, J=2, parity="odd")
+report = sp.mode_report(even)
+growing = report.loc[report["growing"]]
+print(growing[["eigenvalue", "residual", "w_L0", "w_L2", "w_L4"]])
+if not growing.empty:
+    mode = sp.extract_mode(even, mode=growing.index[0])
+    A2, B2 = mode["components"][2]
+    r = mode["radii"]
+print(sp.mode_report(odd).head(6))
+```
+
+Para $\ell=J=2$ se mezclan los canales pares $L=0,2,4$. El modo creciente tiene
+$\Gamma\simeq0.00644373$ en unidades AGS. Los tres pesos de norma integrada
+son aproximadamente 24,48 %, 75,22 % y 0,30 %. Las primeras frecuencias
+angulares positivas de los canales impares $L=1,3$ son 0,05971010 y 0,06401174.
+Cada uno tiene un único canal activo. Los pesos describen el autovector en esta
+base y carecen de interpretación como fracciones del número de partículas.
+
+`EllBosonSpectrum` guarda todos los autovalores ordenados por módulo con sus
+autovectores y residuos alineados. Usa el índice `mode` original del informe.
+La columna cruda agrupa primero todos los $rA_L$ y después todos los $rB_L$.
+Las claves enteras de `components` seleccionan los coeficientes físicos en
+radios interiores. La fase global es arbitraria. Se omite la repetición por $M$.
+
+Se admiten las tres normalizaciones del fondo sin conversión a unidades 3D.
+El valor `points=150` es el grado de Chebyshev. Para la escala
+$s=N_B/[4\pi(2\ell+1)]$, el radio por defecto es $200(n+1)/s$ con $n$
+nodos radiales. Un `r_max` explícito usa las unidades del fondo. Para radios
+mayores que el último del perfil se empalma la cola decreciente. Varía el radio
+y el grado por separado, sobre todo para estados extensos. Usa
+`compare_mode_reports` con iguales $\ell,n,J$, paridad y número de partículas.
+El umbral `near_zero_threshold` por defecto, $10^{-4}s^2$, también limita las
+tasas de crecimiento que se reportan. Antes de reducirlo comprueba residuos y
+convergencia. El umbral por defecto de Proca sigue siendo $10^{-2}$.
+
+Consulta las [ecuaciones y convenciones](../theory/spectral-method.md#ell-boson-equations),
+el [ejemplo de paridad y autovectores](../../../notebooks/spectral/01_ell_boson_parity.ipynb)
+y la [validación numérica](../../../notebooks/spectral/02_ell_boson_validation.ipynb).
+El [CSV de referencia](../../../notebooks/spectral/ell_boson_reference.csv)
+transcribe los modos pares de las [tablas 1 y 2](https://arxiv.org/html/2310.18405#S5.T1).
+Con $N=150$ y $R=200$ en AGS, el emparejamiento uno a uno da una diferencia
+absoluta máxima de $1.58\times10^{-8}$ para 53 entradas alejadas del origen.
+En las siete estacionarias, el máximo $|\lambda|$ calculado es inferior a
+$2.30\times10^{-6}$. Se comprueba también el solapamiento con el autovector
+estacionario. La validación impar compara las tres primeras frecuencias de
+cada canal $L=1,3$ en $\ell=J=2$ con una matriz tridiagonal independiente
+construida por diferencias finitas.

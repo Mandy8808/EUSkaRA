@@ -11,6 +11,17 @@ perfiles radiales suministrados. No determina si resuelven las ecuaciones
 estacionarias. Valida el fondo de forma independiente antes de interpretar
 físicamente el espectro.
 
+El [solucionador de multipletes escalares](../spectral-stability/index.md#ell-boson-spectrum)
+recibe el resultado de `solvers.ell_boson`. [ell_boson.py](../../../euskara/spectral/ell_boson.py)
+comparte la malla, los operadores radiales, la diagonalización y los residuos con
+`spectrum`. Con $q$ canales, `ell_boson_spectrum` devuelve columnas de
+$2q(N-1)$ elementos. El sector par resuelve un sistema acoplado. El impar
+resuelve $q$ sistemas de tamaño $2(N-1)$ y ordena sus columnas en la base
+completa, conservando el índice $L$ en degeneraciones. La memoria de las
+columnas crece cuadráticamente con $q(N-1)$.
+
+El recorrido siguiente usa las polarizaciones vectoriales.
+
 ```mermaid
 flowchart LR
     F[Funciones de amplitud y potencial efectivo] --> O[backgroundOper]

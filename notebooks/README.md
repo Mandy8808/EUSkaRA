@@ -76,11 +76,13 @@ notebooks and their preserved legacy versions. Reduced-grid runs reached the fin
   [characterization of a saved run](analysis/06_remnant_characterization.ipynb).
 - [Soliton frequency](analysis/03_frequency_analysis.ipynb).
 - [Simulation visualization](analysis/05_visualization_and_videos.ipynb).
+- [Free ℓ-boson parity and eigenvectors](spectral/01_ell_boson_parity.ipynb) — select `J` and extract `A_L` and `B_L` from each channel.
+- [Spectral validation](spectral/02_ell_boson_validation.ipynb) — compare the [published even modes](spectral/ell_boson_reference.csv) with Chebyshev results and check odd modes independently. Run both examples with `python scripts/run_notebook_smoke.py --collection spectral`.
 - [Proca stability](spectral/proca.ipynb).
 - [Radial Proca stability](spectral/proca_radial.ipynb).
 - [Multifrequency stability](spectral/proca_multifrequency.ipynb).
 
-In the three spectral notebooks, select `J_MODE`, `COMPONENT` and optionally
+In the three Proca notebooks, select `J_MODE`, `COMPONENT` and optionally
 `MODE_ID` in the [eigenvector example](../docs/spectral-stability/index.md#mode-components-and-eigenvectors).
 The plots show a longitudinal mode, a radial and poloidal mixture, and a
 two-field mode. The full complex column and each radial pair remain available.

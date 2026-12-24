@@ -108,7 +108,7 @@ jobs:
           python -m pytest -q
       - name: Execute bilingual pipeline and extension guides
         run: python scripts/run_code_guide.py
-      - name: Execute workflow, didactic, radial solver and angular momentum notebooks
+      - name: Execute workflow, didactic, radial solver, spectral and angular momentum notebooks
         run: python scripts/run_notebook_smoke.py --collection all --output-dir notebook-results
       - uses: actions/upload-artifact@v6
         if: always()
@@ -135,7 +135,7 @@ jobs:
           python -m venv /tmp/euskara-wheel
           /tmp/euskara-wheel/bin/python -m pip install dist/*.whl pytest
           mkdir /tmp/euskara-installed-tests
-          cp tests/test_scientific_regressions.py tests/test_gravity_solvers.py tests/test_radial_solvers.py tests/test_profile_io.py tests/test_safe_diagnostics.py tests/test_quickstart.py tests/test_postprocessing.py tests/test_radial_profiles.py tests/test_remnants.py tests/test_spectral_modes.py /tmp/euskara-installed-tests/
+          cp tests/test_scientific_regressions.py tests/test_gravity_solvers.py tests/test_radial_solvers.py tests/test_profile_io.py tests/test_safe_diagnostics.py tests/test_quickstart.py tests/test_postprocessing.py tests/test_radial_profiles.py tests/test_remnants.py tests/test_spectral_modes.py tests/test_ell_boson_spectrum.py /tmp/euskara-installed-tests/
           cd /tmp/euskara-installed-tests
           /tmp/euskara-wheel/bin/python -m pytest -q
       - name: Verify installation from source distribution

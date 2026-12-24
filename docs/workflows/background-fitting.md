@@ -222,4 +222,4 @@ Each harmonic carries $N_E/(2\ell+1)$ in the continuum.
 
 See the [normalization example](../../notebooks/backgrounds/06_ell_boson_backgrounds.ipynb)
 and the [tail and 3D evolution example](../../notebooks/backgrounds/07_ell_boson_3d.ipynb).
-The perturbation operator for arbitrary $\ell$ remains pending.
+Use the radial solution to compute [spectra by parity](../spectral-stability/index.md#ell-boson-spectrum).

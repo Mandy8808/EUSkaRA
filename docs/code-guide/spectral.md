@@ -9,6 +9,16 @@ supplied radial profiles. It does not determine whether those profiles solve
 the stationary equations. Validate that background independently before
 interpreting a spectrum physically.
 
+The [scalar multiplet solver](../spectral-stability/index.md#ell-boson-spectrum)
+takes the result of `solvers.ell_boson`. [ell_boson.py](../../euskara/spectral/ell_boson.py)
+shares the grid, radial operators, eigensolve and residual checks with `spectrum`.
+For $q$ channels, `ell_boson_spectrum` returns columns of length $2q(N-1)$.
+The even sector solves one coupled system. The odd sector solves $q$ systems
+of size $2(N-1)$ and sorts their columns in the full basis, preserving the
+index $L$ across degeneracies. Column storage grows quadratically with $q(N-1)$.
+
+The following walkthrough covers vector polarizations.
+
 ```mermaid
 flowchart LR
     F[Amplitude and effective potential callables] --> O[backgroundOper]

@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from .analysis import classify_modes, match_eigenvalues
+from .ell_boson import EllBosonSpectrum
 
 
 _CARTESIAN = ("x", "y", "z")
@@ -22,6 +23,10 @@ def _sector(records, J):
 
 
 def _mode_data(extra, J, polarization):
+    if isinstance(extra, EllBosonSpectrum):
+        if (J is not None and J != extra.J) or polarization not in (None, "ell_boson"):
+            raise ValueError("J and polarization must match the ell-boson result")
+        return extra.channels, extra.radii, extra.eigenvalues, extra.eigenvectors
     if polarization not in ("linear", "circular", "multifrequency", "radial"):
         raise ValueError("Unknown polarization")
     basis = _RADIAL if polarization == "radial" else _CARTESIAN
@@ -34,8 +39,20 @@ def _mode_data(extra, J, polarization):
     return basis, r, values, vectors
 
 
-def extract_mode(extra, *, J, mode, polarization):
-    """Extract one original LamJval column and its three radial coefficient pairs.
+def _pairs(vectors, n, channels, grouped):
+    # The tensor harmonics group all a_L before all b_L. Legacy vector
+    # polarizations interleave a,b for each component. Keep raw columns intact.
+    shape = (n, *vectors.shape[1:])
+    if grouped:
+        return vectors.reshape(2, channels, *shape).swapaxes(0, 1)
+    return vectors.reshape(channels, 2, *shape)
+
+
+def extract_mode(extra, *, J=None, mode, polarization=None):
+    """Extract an original eigenvector column and its radial coefficient pairs.
+
+    For an EllBosonSpectrum use extract_mode(result, mode=i). The integer
+    keys of components are the allowed L, with (A_L, B_L) in each entry.
 
     Use the zero-based mode index from mode_report for the same extra and J.
     The vector stores (r*A, r*B) per block, as in Eq. C11 of arXiv:2512.04376.
@@ -44,27 +61,31 @@ def extract_mode(extra, *, J, mode, polarization):
     of the solver buffers. For radial J=0 only the radial harmonic exists.
     """
     basis, r, values, vectors = _mode_data(extra, J, polarization)
+    if isinstance(extra, EllBosonSpectrum):
+        J = extra.J
     if (isinstance(mode, bool) or not isinstance(mode, Integral)
             or not 0 <= mode < values.size):
         raise ValueError(f"mode must index an eigenvector column for J={J}")
     vector = vectors[:, mode].copy()
-    pairs = vector.reshape(3, 2, r.size) / r
+    multiplet = isinstance(extra, EllBosonSpectrum)
+    pairs = _pairs(vector, r.size, len(basis), multiplet) / r
+    metadata = dict(ell=extra.ell, parity=extra.parity) if multiplet else {}
     return {
-        "J": J, "mode": mode, "eigenvalue": values[mode], "radii": r.copy(),
-        "vector": vector,
+        "J": J, "mode": mode, "eigenvalue": values[mode],
+        "radii": r.copy(), "vector": vector, **metadata,
         "components": {name: (a, b) for name, (a, b) in zip(basis, pairs)},
     }
 
 
-def _weights(vectors, n):
+def _weights(vectors, n, channels, grouped):
     # The Dirichlet endpoints vanish. On the mapped Chebyshev grid the
     # interior trapezoidal weights are proportional to sin(k*pi/N).
     # The stored coefficients already include the radial factor r.
     w = np.sin(np.pi * np.arange(1, n + 1) / (n + 1))
     scale = np.max(np.abs(vectors), axis=0)
     valid = np.isfinite(scale) & (scale > 0)
-    weights = np.full((scale.size, 3), np.nan)
-    v = (vectors[:, valid] / scale[valid]).reshape(3, 2, n, -1)
+    weights = np.full((scale.size, channels), np.nan)
+    v = _pairs(vectors[:, valid] / scale[valid], n, channels, grouped)
     norms = np.einsum("abkm,k->ma", np.abs(v)**2, w)
     weights[valid] = norms / norms.sum(axis=1, keepdims=True)
     return weights, valid
@@ -101,10 +122,16 @@ def _labels(weights, basis, sectors, component_tol):
     return sector, "+".join(basis[i] for i in selected)
 
 
-def mode_report(extra, diagnostics, *, J, polarization, occupied=None,
-                residual_tol=1e-8, near_zero_threshold=1e-2, oscillation_tol=1e-8,
+def mode_report(extra, diagnostics=None, *, J=None, polarization=None, occupied=None,
+                residual_tol=1e-8, near_zero_threshold=None, oscillation_tol=1e-8,
                 component_tol=1e-3):
-    """Report each LamJval eigenpair, its numerical flags and component weights.
+    """Report eigenpairs, numerical flags and component weights.
+
+    For a free multiplet call mode_report(result). The result already
+    carries J, parity and residuals. The default near-zero threshold is
+    1e-4 in AGS units, rescaled with the square of the background scale.
+    Override it explicitly to study small growth rates. For LamJval the
+    default remains 1e-2.
 
     Supply extra and diagnostics from the same LamJval call with diagnostics=True.
     The mode index is the original column number, including after filtering by
@@ -121,22 +148,44 @@ def mode_report(extra, diagnostics, *, J, polarization, occupied=None,
             or not 0 <= component_tol < .5):
         raise ValueError("component_tol must be in [0, 0.5)")
     basis, r, values, vectors = _mode_data(extra, J, polarization)
-    sectors = _sectors(polarization, J, occupied)
-    residuals = np.asarray(_sector(diagnostics, J)["absolute_residuals"], dtype=float)
+    multiplet = isinstance(extra, EllBosonSpectrum)
+    metadata = {}
+    auto_threshold = multiplet and near_zero_threshold is None
+    if multiplet:
+        if diagnostics is not None or occupied is not None:
+            raise ValueError("EllBosonSpectrum already contains diagnostics and channels")
+        J, polarization = extra.J, "ell_boson"
+        basis = tuple(f"L{L}" for L in basis)
+        sectors = (extra.parity,) * len(basis)
+        metadata = dict(ell=extra.ell, parity=extra.parity, nodes=extra.nodes)
+        residuals = extra.diagnostics["absolute_residuals"]
+        if near_zero_threshold is None:
+            scale = extra.total_particles / (4*np.pi*(2*extra.ell+1))
+            near_zero_threshold = 1e-4 * scale**2
+    else:
+        sectors = _sectors(polarization, J, occupied)
+        if diagnostics is None:
+            raise ValueError("LamJval reports require diagnostics")
+        residuals = np.asarray(_sector(diagnostics, J)["absolute_residuals"], dtype=float)
+        if near_zero_threshold is None:
+            near_zero_threshold = 1e-2
     flags = classify_modes(values, residuals, residual_tol, near_zero_threshold,
                            oscillation_tol=oscillation_tol)
-    weights, valid = _weights(vectors, r.size)
+    weights, valid = _weights(vectors, r.size, len(basis), multiplet)
     flags["unreliable"] |= ~valid
     for name in ("growing", "decaying", "near_zero", "oscillatory"):
         flags[name] &= valid
     labels = [_labels(row, basis, sectors, component_tol) for row in weights]
     report = pd.DataFrame({
-        "J": J, "polarization": polarization, "eigenvalue": values,
+        "J": J, "polarization": polarization, **metadata, "eigenvalue": values,
         "sector": [s for s, _ in labels], "component": [c for _, c in labels],
         **{f"w_{name}": column for name, column in zip(basis, weights.T)},
         "residual": residuals, **flags,
     }, index=pd.RangeIndex(values.size, name="mode"))
-    report.attrs["selection"] = (sectors, residual_tol, near_zero_threshold, component_tol)
+    threshold = "auto" if auto_threshold else near_zero_threshold
+    report.attrs["selection"] = (sectors, residual_tol, threshold, component_tol)
+    if multiplet:
+        report.attrs["multiplet"] = (extra.ell, extra.nodes, extra.parity, extra.total_particles)
     return report
 
 
@@ -156,6 +205,11 @@ def compare_mode_reports(previous, current, *, n_modes=8, rtol=1e-4):
     for key in ("J", "polarization"):
         if len(set(previous[key]) | set(current[key])) > 1:
             raise ValueError(f"Cannot compare different {key} values")
+    old, new = (frame.attrs.get("multiplet") for frame in (previous, current))
+    if old is not None or new is not None:
+        if (old is None or new is None or old[:3] != new[:3]
+                or not np.isclose(old[3], new[3], rtol=1e-6, atol=0)):
+            raise ValueError("Compare the same multiplet, parity and particle number")
     if previous.attrs.get("selection") != current.attrs.get("selection"):
         raise ValueError("Use the same occupation and selection tolerances in both reports")
 

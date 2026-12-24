@@ -254,6 +254,7 @@ perfil físico. El inicializador 3D aplica los armónicos normalizados en orden
 $m=-\ell,\ldots,\ell$. Elige `field_components=2*ell+1`, `Plim=cutoff` y
 `lambda_value=0.`. Para $\ell=2$ son cinco componentes con el mismo perfil radial.
 
-En [estabilidad lineal](spectral-stability/index.md), $J$ selecciona el sector de
-perturbación de un fondo compatible. El operador espectral de un multiplete
-$\ell$-bosón arbitrario queda pendiente.
+Para el [espectro por paridad](spectral-stability/index.md#ell-boson-spectrum)
+se usa el fondo radial con `spectral.ell_boson_spectrum`. El momento total
+$J$ y los canales orbitales $L$ describen la perturbación. El índice $m$
+identifica las componentes del fondo en la malla 3D.

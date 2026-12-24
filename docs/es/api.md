@@ -252,3 +252,5 @@ protección de resultados y lectura clásica/selectiva NPZ/HDF5.
 Consulta la [referencia API generada](reference-api.md) para ver firmas, valores predeterminados, docstrings y enlaces al código.
 
 Para un multiplete escalar sin autointeracción, consulta [fondos ℓ-bosón y sus tres normalizaciones](workflows/background-fitting.md#ell-boson-backgrounds).
+
+[Espectro por paridad](spectral-stability/index.md#ell-boson-spectrum) con `spectral.ell_boson_channels`, `spectral.ell_boson_spectrum` y `spectral.EllBosonSpectrum`.

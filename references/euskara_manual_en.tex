@@ -461,9 +461,8 @@ For linear polarization, the first sector is
 The other two sectors are equal; their crossed blocks vanish in \code{linBlock}.
 Circular, radial and multifrequency variants are in \code{circBlock},
 \code{radBlock}, \code{multBlock}. Couplings and barriers follow polarization.
-The current implementation assembles three sector pairs, yielding complex
-$M$ of size $6(N-1)\times6(N-1)$. A different sector count requires changing
-that assembly contract.
+For these polarizations, \code{spectrum} assembles three pairs into complex
+$M$ of size $6(N-1)\times6(N-1)$. Section~\ref{sec:ell-spectrum} covers scalar multiplets.
 
 \subsection{Eigenvalues, residuals and convergence}
 The solver computes $Mv=\mu v$ and returns $\Lambda=\ii\mu$.
@@ -558,6 +557,63 @@ modes in the band changes, inspect threshold crossings before interpreting
 the remaining spectrum.
 
 \clearpage
+\subsection{Parity of \texorpdfstring{$\ell$}{ell}-boson star perturbations}
+\label{sec:ell-spectrum}
+For the free background in Section~\ref{sec:ell-boson}, $\sigma=r^\ell f$ and
+$u=E_B-\Phi_B$. A perturbation of total angular momentum $J$ has orbital
+channels $|J-\ell|\le L\le J+\ell$ and a spectrum independent of $M$. Following
+Eqs.~(74)--(81) of \href{https://arxiv.org/abs/2310.18405}{arXiv:2310.18405},
+use $(a_L,b_L)=r(A_L,B_L)$, zero at $0,R$, and time dependence $\ee^{\lambda t}$.
+
+\begin{equation}
+ D_L=\partial_r^2+u-\frac{L(L+1)}{r^2},\qquad
+ G_J=\left(\partial_r^2-\frac{J(J+1)}{r^2}\right)^{-1},\qquad
+ c_L=\sqrt{\frac{2L+1}{2J+1}}\,\langle L0,\ell0\mid J0\rangle .
+\end{equation}
+\begin{equation}
+ \begin{aligned}
+ D_L b_L &= -\ii\lambda a_L,\\
+ D_L a_L-2\sigma c_L\,G_J\left[\sigma\sum_{L'}c_{L'}a_{L'}\right]
+    &= -\ii\lambda b_L .
+ \end{aligned}
+\end{equation}
+
+\textbf{Channel selection.} For even $\ell+J+L$, the angular matrix
+$c_Lc_{L'}$ couples all channels through a single Poisson inverse. In the odd
+sector $c_L=0$ and each level $\epsilon$ of $-D_L$ gives $\lambda=\pm\ii\epsilon$.
+Only the even sector exists for $J=0$ or $\ell=0$. For $J\le 2\ell$, the
+stationary solution $a_L=0$, $b_L=\delta_{L\ell}r\sigma$ has the parity of $J$.
+
+\textbf{Scaling and eigenvectors.} For $s=N_B/[4\pi(2\ell+1)]$, the scaling is
+$r=r_{\rm AGS}/s$ and $\lambda=s^2\lambda_{\rm AGS}$. The factor of two in
+$\mathrm{en}=2E_B$ applies only to the background. The solver returns
+$\lambda=\ii\mu$. The defaults are degree $N=150$ and radius $R=200(n+1)/s$
+for $n$ nodes, with a matched tail when needed. For $q$ channels each column
+of $2q(N-1)$ values stores all $a_L$ followed by all $b_L$, in increasing
+order of $L$. The function \code{extract_mode} divides by the interior radii.
+
+\begin{verbatim}
+from euskara.backgrounds import solvers
+from euskara import spectral as sp
+b = solvers.ell_boson(2, normalization="ags")
+even = sp.ell_boson_spectrum(b, J=2, parity="even")
+odd = sp.ell_boson_spectrum(b, J=2, parity="odd")
+tab = sp.mode_report(even)
+i = tab.index[tab["growing"]][0]
+A2, B2 = sp.extract_mode(even, mode=i)["components"][2]
+\end{verbatim}
+
+\textbf{Numerical check.} For $\ell=J=2$ the growing even mode has
+$\Gamma\simeq0.00644373$ with $75.22\%$ of its norm in $L=2$.
+Across Tables 1 and 2, the maximum absolute error of the 53 even entries away
+from zero is $1.58\times10^{-8}$. For the seven stationary entries, check
+$|\lambda|<2.30\times10^{-6}$ and the overlap with the solution above.
+The report threshold $10^{-4}s^2$ also limits reported growth rates.
+Vary $N$ and $R$ independently before interpreting small rates.
+The \source{notebooks/spectral/02_ell_boson_validation.ipynb}{02_ell_boson_validation.ipynb}
+example checks odd frequencies for $L=1,3$ using finite differences.
+
+\clearpage
 \section{Time integration, gravity and absorption}
 \subsection{Kick--drift--kick}
 Let $V=\phi+\lambda_E\rho/2$ and $h$ be the fixed step. The conservative sequence is
@@ -639,9 +695,7 @@ of the remaining field can change.
 
 The \code{ell_boson} initializer combines supplied profiles with the
 $2\ell+1$ harmonics $Y_{\ell m}$. Section~\ref{sec:ell-boson} constructs
-the free background. The perturbation operator for arbitrary $\ell$
-remains pending.
-The index $J$ selects perturbations of an implemented branch.
+the free background. Section~\ref{sec:ell-spectrum} solves for perturbations at fixed $J$ and parity.
 
 \paragraph{Reproducible check.}
 Run \code{python -m euskara.quickstart runs/example}.
@@ -723,6 +777,8 @@ Auxiliary radial functionals &
 Collocation and operators &
 \source{euskara/spectral/chebyshev.py}{cheb, chevQuant};
 \source{euskara/spectral/operators.py}{backgroundOper}\\
+Parity channels &
+\source{euskara/spectral/ell_boson.py}{ell_boson_spectrum}\\
 Polarization blocks &
 \source{euskara/spectral/blocks.py}{linBlock, circBlock, radBlock, multBlock}\\
 Eigenvalues and classification &

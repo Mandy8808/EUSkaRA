@@ -12,9 +12,15 @@ extension instructions; the PDFs provide a continuous mathematical explanation.
 | [Manual de EUSkaRA, español](EUSkaRA_manual.pdf) | [euskara_manual.tex](euskara_manual.tex) | Paired Spanish edition with the same numbered equations and implementation links. |
 | [SP evolution derivation, in English](SP_system.pdf) | [main.tex](main.tex), [bibliography](bibliografía.bib) | Complementary original derivation, with its authorship preserved and mathematical errata corrected in the repository edition. |
 
+## Free ℓ-boson perturbations
+
+Section 5.5 (page 12) gives the parity selection rule, radial equations and scaling.
+Use the [eigenvector example](../notebooks/spectral/01_ell_boson_parity.ipynb)
+and [numerical checks](../notebooks/spectral/02_ell_boson_validation.ipynb) to reproduce it.
+
 ## Analysing a saved simulation
 
-Section 8 of both manuals (pages 13–16) explains which outputs to save,
+Section 8 of both manuals (pages 17–21) explains which outputs to save,
 how to compare two core radii and how to interpret spectra and remnant
 fits. The [two-component example](../notebooks/workflows/remnant_characterization.ipynb)
 generates its own data. For an existing run, see the

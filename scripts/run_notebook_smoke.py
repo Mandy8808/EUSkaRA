@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-COLLECTIONS = ('workflows', 'didactics', 'backgrounds', 'angular_momentum_study')
+COLLECTIONS = ('workflows', 'didactics', 'backgrounds', 'spectral', 'angular_momentum_study')
 
 
 def main():
@@ -37,6 +37,7 @@ def main():
             angular_runs = tempfile.mkdtemp(prefix='angular-momentum-', dir=work)
         paths = [path for collection in collections
                  for path in sorted((root/'notebooks'/collection).glob('*.ipynb'))
+                 if collection != 'spectral' or path.match('0[12]_ell_boson_*.ipynb')
                  if collection != 'backgrounds' or path.name != 'profile.ipynb']
         for path in paths:
             notebook = nbformat.read(path, as_version=4)
@@ -51,6 +52,10 @@ def main():
                 IPYTHONDIR=str(Path(temporary)/'ipython'),
                 PYTHONPATH=str(root)+os.pathsep+os.environ.get('PYTHONPATH',''))
             timeout = 120
+            if path.parent.name == 'spectral':
+                timeout = 300
+                environment.update(OPENBLAS_NUM_THREADS='1', VECLIB_MAXIMUM_THREADS='1',
+                                   OMP_NUM_THREADS='1')
             if path.parent.name == 'angular_momentum_study':
                 environment['EUSKARA_ANGULAR_STUDY'] = angular_runs
                 if path.name.startswith(('04_', '05_')):

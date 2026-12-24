@@ -12,7 +12,8 @@ dimensions, return alignment and the conversion from matrix eigenvalues to modes
 
 ## Quick start
 
-Use the [linear Proca notebook](../../notebooks/spectral/proca.ipynb),
+For a free scalar multiplet, see [both parities and their eigenvectors](#ell-boson-spectrum).
+For vector fields use the [linear Proca notebook](../../notebooks/spectral/proca.ipynb),
 [radial Proca notebook](../../notebooks/spectral/proca_radial.ipynb), or
 [multifrequency notebook](../../notebooks/spectral/proca_multifrequency.ipynb).
 Follow the setup and background construction in the chosen notebook before
@@ -100,7 +101,7 @@ establish a symmetry or discretization artifact. The magnitude threshold also
 sets the minimum reported growth/decay rate; rates below it remain unresolved
 by that classification. Choose tolerances for the problem and verify convergence.
 
-The three spectral notebooks plot a sample of reliable modes per sector and
+The three Proca notebooks plot a sample of reliable modes per sector and
 band. They draw each mode once, prioritizing growth and decay.
 
 ## Mode components and eigenvectors
@@ -259,3 +260,68 @@ See the [matching tests](../../tests/test_spectral_numerics.py) and
 [notebook tests](../../tests/test_spectral_classification.py).
 
 See [ell-boson scope](../simulations.md#ell-boson-scope) for the distinction between 3D initialization and perturbation sectors.
+
+<a id="ell-boson-spectrum"></a>
+
+## Free ℓ-boson spectra by parity
+
+Pass the [radial solution](../workflows/background-fitting.md#ell-boson-backgrounds)
+directly to `ell_boson_spectrum`. The background fixes $\ell$ and the radial
+node count. Choose the perturbation's total angular momentum $J$ and one
+parity per call. `ell_boson_channels(ell, J, parity)` lists orbital indices
+$L$ by increasing value. When $J=0$ or $\ell=0$ the odd tuple is empty.
+Skip it in a scan. Solving an empty sector raises `ValueError`.
+
+```python
+from euskara.backgrounds import solvers
+from euskara import spectral as sp
+
+b = solvers.ell_boson(2, nodes=0, normalization="ags")
+even = sp.ell_boson_spectrum(b, J=2, parity="even", points=150, r_max=200.)
+odd = sp.ell_boson_spectrum(b, J=2, parity="odd")
+report = sp.mode_report(even)
+growing = report.loc[report["growing"]]
+print(growing[["eigenvalue", "residual", "w_L0", "w_L2", "w_L4"]])
+if not growing.empty:
+    mode = sp.extract_mode(even, mode=growing.index[0])
+    A2, B2 = mode["components"][2]
+    r = mode["radii"]
+print(sp.mode_report(odd).head(6))
+```
+
+For $\ell=J=2$ the even channels $L=0,2,4$ mix. The growing mode has
+$\Gamma\simeq0.00644373$ in AGS units. The three integrated norm weights
+are approximately 24.48%, 75.22% and 0.30%. The odd channels $L=1,3$ have
+first positive angular frequencies 0.05971010 and 0.06401174. Each has
+a single nonzero channel. The weights describe the eigenvector in the chosen
+basis and carry no particle-number interpretation.
+
+`EllBosonSpectrum` stores all eigenvalues, sorted by magnitude, and aligned
+eigenvectors and residuals. Use the original `mode` index from the report.
+The raw vector stacks all $rA_L$ followed by all $rB_L$. The integer keys
+in `components` select physical coefficients on the interior radii.
+The overall phase is arbitrary. No $M$ degeneracy is repeated.
+
+The three background normalizations work without conversion to 3D units.
+The default `points=150` is the Chebyshev degree. For scale
+$s=N_B/[4\pi(2\ell+1)]$, the default radius is $200(n+1)/s$ for $n$
+radial nodes. An explicit `r_max` uses the input units. Beyond the computed
+profile the solver matches the decaying tail. Vary radius and degree
+independently, especially for extended states. Use `compare_mode_reports`
+at the same $\ell,n,J$, parity and particle number. The default
+`near_zero_threshold` of $10^{-4}s^2$ also limits reported growth rates.
+Lower it only after checking residuals and convergence. The Proca default
+remains $10^{-2}$.
+
+See the [radial equations and conventions](../theory/spectral-method.md#ell-boson-equations),
+[parity and eigenvector example](../../notebooks/spectral/01_ell_boson_parity.ipynb)
+and [numerical validation](../../notebooks/spectral/02_ell_boson_validation.ipynb).
+The [reference CSV](../../notebooks/spectral/ell_boson_reference.csv) transcribes
+the even modes of [Tables 1 and 2](https://arxiv.org/html/2310.18405#S5.T1).
+At $N=150$, $R=200$ in AGS units, one-to-one matching gives a maximum
+absolute difference of $1.58\times10^{-8}$ for 53 entries away from zero.
+For the seven stationary entries the maximum computed $|\lambda|$ is
+$2.30\times10^{-6}$ or less. Check their eigenvector overlap with the
+stationary solution. The odd test uses an independent tridiagonal
+finite-difference calculation for the first three frequencies in each
+of $L=1,3$ at $\ell=J=2$.

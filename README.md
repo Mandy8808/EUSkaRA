@@ -105,6 +105,9 @@ For a free scalar multiplet, start with the [ℓ-boson solver](docs/workflows/ba
 The [background example](notebooks/backgrounds/06_ell_boson_backgrounds.ipynb)
 compares three normalizations. The [3D example](notebooks/backgrounds/07_ell_boson_3d.ipynb)
 checks the tail at ℓ = 6 and evolves all five components at ℓ = 2.
+For linear perturbations, [select parity and extract eigenvectors by orbital channel](notebooks/spectral/01_ell_boson_parity.ipynb).
+The [validation notebook](notebooks/spectral/02_ell_boson_validation.ipynb) reproduces the even spectra in
+[arXiv:2310.18405](https://arxiv.org/abs/2310.18405) and checks odd frequencies by finite differences.
 
 ## Documentation
 

@@ -50,7 +50,8 @@ def main():
                          "euskara/postprocessing/__init__.py", "euskara/postprocessing/profiles.py",
                          "euskara/postprocessing/core.py", "euskara/postprocessing/frequencies.py",
                          "euskara/postprocessing/modes.py", "euskara/postprocessing/matching.py",
-                         "euskara/spectral/modes.py", "euskara/evolution/gravity/vgf.py"):
+                         "euskara/spectral/ell_boson.py", "euskara/spectral/modes.py",
+                         "euskara/evolution/gravity/vgf.py"):
             if not any(name.endswith("/" + required) or name == required for name in names):
                 raise ValueError(f"Missing archive member: {required}")
         for removed in ("euskara/observables/analysis.py", "euskara/observables/postprocessing.py"):

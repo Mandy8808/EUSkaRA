@@ -290,6 +290,7 @@ profile. The 3D initializer applies normalized harmonics ordered from
 $m=-\ell$ to $\ell$. Set `field_components=2*ell+1`, `Plim=cutoff` and
 `lambda_value=0.`. For $\ell=2$ all five components share one radial profile.
 
-In [linear stability](spectral-stability/index.md), $J$ selects a perturbation
-sector for a supported background. The spectral operator for an arbitrary
-$\ell$-boson multiplet remains pending.
+For [spectra by parity](spectral-stability/index.md#ell-boson-spectrum),
+pass the radial background to `spectral.ell_boson_spectrum`. Total angular
+momentum $J$ and orbital channels $L$ describe the perturbation. The index
+$m$ labels the background components on the 3D grid.

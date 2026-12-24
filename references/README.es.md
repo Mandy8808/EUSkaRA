@@ -11,9 +11,15 @@ contratos y extensión; los PDF ofrecen la explicación matemática continua.
 | [English manual](EUSkaRA_manual_en.pdf) | [euskara_manual_en.tex](euskara_manual_en.tex) | Misma estructura matemática, ecuaciones numeradas y enlaces a implementación. |
 | [Derivación SP original, EN](SP_system.pdf) | [main.tex](main.tex), [bibliografía](bibliografía.bib) | Texto complementario con autoría conservada y erratas corregidas. |
 
+## Perturbaciones de estrellas ℓ-bosón sin autointeracción
+
+La sección 5.5 (pág. 12) presenta la selección por paridad, las ecuaciones y la escala.
+Consulta el [ejemplo de autovectores](../notebooks/spectral/01_ell_boson_parity.ipynb)
+y las [verificaciones numéricas](../notebooks/spectral/02_ell_boson_validation.ipynb).
+
 ## Analizar una simulación guardada
 
-La sección 8 de los manuales (págs. 13–16) explica qué salidas guardar,
+La sección 8 de los manuales (págs. 17–21) explica qué salidas guardar,
 cómo comparar dos radios del núcleo y cómo interpretar los espectros y
 el ajuste del remanente. El [ejemplo de dos componentes](../notebooks/workflows/remnant_characterization.ipynb)
 genera sus propios datos. Para trabajar con una simulación existente, consulta

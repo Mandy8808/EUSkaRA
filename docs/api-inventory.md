@@ -4,7 +4,7 @@
 
 Review date: 2026-12-24. This snapshot accompanies the [API policy](api-policy.md).
 
-Covers 108 Python modules and 225 distinct top-level function/class definitions with names not starting with an underscore: 23 Public, 150 Advanced, 52 Internal. Classes include their methods; constants and namespace objects are excluded.
+Covers 109 Python modules and 228 distinct top-level function/class definitions with names not starting with an underscore: 23 Public, 153 Advanced, 52 Internal. Classes include their methods; constants and namespace objects are excluded.
 
 A source name is counted once even if re-exported through multiple packages. An earlier definition shadowed by the same name is noted separately. Package-level exports are recognized from literal `__all__` assignments/updates and imports. Every package declares its exports explicitly. Private definitions and third-party imports are excluded.
 
@@ -32,7 +32,7 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | [euskara.models](../euskara/models/__init__.py) | 20 | 1 | 18 | 0 |
 | [euskara.observables](../euskara/observables/__init__.py) | 19 | 4 | 15 | 0 |
 | [euskara.postprocessing](../euskara/postprocessing/__init__.py) | 15 | 2 | 13 | 0 |
-| [euskara.spectral](../euskara/spectral/__init__.py) | 21 | 1 | 20 | 0 |
+| [euskara.spectral](../euskara/spectral/__init__.py) | 24 | 1 | 23 | 0 |
 | [euskara.tools](../euskara/tools/__init__.py) | 6 | 1 | 5 | 0 |
 | [euskara.visualization](../euskara/visualization/__init__.py) | 21 | 0 | 21 | 0 |
 | [euskara.visualization.videos](../euskara/visualization/videos/__init__.py) | 1 | 0 | 1 | 0 |
@@ -138,10 +138,10 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`ell_boson`](../euskara/backgrounds/solvers/ell_boson.py#L160) | **Advanced** — Solve a complete, non-self-interacting ell-boson multiplet. | `euskara.backgrounds.solvers.ell_boson` | 0 / 5 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/backgrounds/06_ell_boson_backgrounds.ipynb cell 3](../notebooks/backgrounds/06_ell_boson_backgrounds.ipynb) (+4); tests: [tests/test_ell_boson_backgrounds.py](../tests/test_ell_boson_backgrounds.py) | | | |
-| [`normalize_ell_boson`](../euskara/backgrounds/solvers/ell_boson.py#L29) | **Advanced** — Rescale a single free multiplet without repeating the radial solve. | `euskara.backgrounds.solvers.normalize_ell_boson` | 0 / 1 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/backgrounds/06_ell_boson_backgrounds.ipynb cell 5](../notebooks/backgrounds/06_ell_boson_backgrounds.ipynb); tests: [tests/test_ell_boson_backgrounds.py](../tests/test_ell_boson_backgrounds.py) | | | |
+| [`ell_boson`](../euskara/backgrounds/solvers/ell_boson.py#L160) | **Advanced** — Solve a complete, non-self-interacting ell-boson multiplet. | `euskara.backgrounds.solvers.ell_boson` | 0 / 7 / 2 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/backgrounds/06_ell_boson_backgrounds.ipynb cell 3](../notebooks/backgrounds/06_ell_boson_backgrounds.ipynb) (+6); tests: [tests/test_ell_boson_backgrounds.py](../tests/test_ell_boson_backgrounds.py) (+1) | | | |
+| [`normalize_ell_boson`](../euskara/backgrounds/solvers/ell_boson.py#L29) | **Advanced** — Rescale a single free multiplet without repeating the radial solve. | `euskara.backgrounds.solvers.normalize_ell_boson` | 0 / 1 / 2 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/backgrounds/06_ell_boson_backgrounds.ipynb cell 5](../notebooks/backgrounds/06_ell_boson_backgrounds.ipynb); tests: [tests/test_ell_boson_backgrounds.py](../tests/test_ell_boson_backgrounds.py) (+1) | | | |
 
 ## `euskara.backgrounds.solvers.fitting`
 
@@ -158,8 +158,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`BackgroundResult`](../euskara/backgrounds/solvers/result.py#L12) | **Advanced** — Radial profiles in background units, with field index first. | `euskara.backgrounds.solvers.BackgroundResult` | 3 / 1 / 2 / 0 | Retain for specialist use |
-| Consumer examples | package: [euskara/backgrounds/initial_data.py](../euskara/backgrounds/initial_data.py) (+2); notebooks: [notebooks/backgrounds/02_fitting_method.ipynb cell 6](../notebooks/backgrounds/02_fitting_method.ipynb); tests: [tests/test_ell_boson_backgrounds.py](../tests/test_ell_boson_backgrounds.py) (+1) | | | |
+| [`BackgroundResult`](../euskara/backgrounds/solvers/result.py#L12) | **Advanced** — Radial profiles in background units, with field index first. | `euskara.backgrounds.solvers.BackgroundResult` | 4 / 1 / 2 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/backgrounds/initial_data.py](../euskara/backgrounds/initial_data.py) (+3); notebooks: [notebooks/backgrounds/02_fitting_method.ipynb cell 6](../notebooks/backgrounds/02_fitting_method.ipynb); tests: [tests/test_ell_boson_backgrounds.py](../tests/test_ell_boson_backgrounds.py) (+1) | | | |
 
 ## `euskara.backgrounds.solvers.shooting`
 
@@ -863,8 +863,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 | Consumer examples | tests: [tests/test_spectral_numerics.py](../tests/test_spectral_numerics.py) | | | |
 | [`classify_modes`](../euskara/spectral/analysis.py#L131) | **Public** — Return boolean masks for modes with time dependence exp(lambda*t). | `euskara.spectral.classify_modes` | 1 / 3 / 1 / 0 | Retain public contract |
 | Consumer examples | package: [euskara/spectral/modes.py](../euskara/spectral/modes.py); notebooks: [notebooks/spectral/proca.ipynb cell 17](../notebooks/spectral/proca.ipynb) (+2); tests: [tests/test_spectral_classification.py](../tests/test_spectral_classification.py) | | | |
-| [`match_eigenvalues`](../euskara/spectral/analysis.py#L9) | **Advanced** — Match two finite 1D spectra one-to-one by minimum total complex distance. | `euskara.spectral.match_eigenvalues` | 1 / 3 / 2 / 0 | Retain for specialist use |
-| Consumer examples | package: [euskara/spectral/modes.py](../euskara/spectral/modes.py); notebooks: [notebooks/spectral/proca.ipynb cell 28](../notebooks/spectral/proca.ipynb) (+2); tests: [tests/test_spectral_classification.py](../tests/test_spectral_classification.py) (+1) | | | |
+| [`match_eigenvalues`](../euskara/spectral/analysis.py#L9) | **Advanced** — Match two finite 1D spectra one-to-one by minimum total complex distance. | `euskara.spectral.match_eigenvalues` | 1 / 4 / 3 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/spectral/modes.py](../euskara/spectral/modes.py); notebooks: [notebooks/spectral/02_ell_boson_validation.ipynb cell 3](../notebooks/spectral/02_ell_boson_validation.ipynb) (+3); tests: [tests/test_ell_boson_spectrum.py](../tests/test_ell_boson_spectrum.py) (+2) | | | |
 | [`sep`](../euskara/spectral/analysis.py#L108) | **Advanced** — Splits the eigenvalues and eigenvectors into real and imaginary parts | `euskara.spectral.sep` | 0 / 0 / 0 / 0 | Retain for specialist use |
 
 ## `euskara.spectral.blocks`
@@ -902,10 +902,23 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`LamJval`](../euskara/spectral/eigensolver.py#L191) | **Advanced** — Computing the spectro for a set of J-values. | `euskara.spectral.LamJval` | 0 / 6 / 2 / 0 | Retain for specialist use |
+| [`LamJval`](../euskara/spectral/eigensolver.py#L180) | **Advanced** — Computing the spectro for a set of J-values. | `euskara.spectral.LamJval` | 0 / 6 / 2 / 0 | Retain for specialist use |
 | Consumer examples | notebooks: [notebooks/spectral/proca.ipynb cell 13](../notebooks/spectral/proca.ipynb) (+5); tests: [tests/test_spectral_modes.py](../tests/test_spectral_modes.py) (+1) | | | |
-| [`spectrum`](../euskara/spectral/eigensolver.py#L50) | **Advanced** — Computes the spectrum of a system. | `euskara.spectral.spectrum` | 0 / 0 / 3 / 0 | Retain for specialist use |
-| Consumer examples | tests: [tests/test_scientific_regressions.py](../tests/test_scientific_regressions.py) (+2) | | | |
+| [`spectrum`](../euskara/spectral/eigensolver.py#L50) | **Advanced** — Computes the spectrum of a system. | `euskara.spectral.spectrum` | 0 / 0 / 4 / 0 | Retain for specialist use |
+| Consumer examples | tests: [tests/test_ell_boson_spectrum.py](../tests/test_ell_boson_spectrum.py) (+3) | | | |
+
+## `euskara.spectral.ell_boson`
+
+[Implementation](../euskara/spectral/ell_boson.py)
+
+| Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
+| --- | --- | --- | --- | --- |
+| [`EllBosonSpectrum`](../euskara/spectral/ell_boson.py#L19) | **Advanced** — One (ell, J, parity) spectrum in the input background units. | `euskara.spectral.EllBosonSpectrum` | 1 / 0 / 0 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/spectral/modes.py](../euskara/spectral/modes.py) | | | |
+| [`ell_boson_channels`](../euskara/spectral/ell_boson.py#L42) | **Advanced** — Return all allowed orbital L with even or odd J+ell+L. | `euskara.spectral.ell_boson_channels` | 0 / 2 / 1 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/spectral/01_ell_boson_parity.ipynb cell 3](../notebooks/spectral/01_ell_boson_parity.ipynb) (+1); tests: [tests/test_ell_boson_spectrum.py](../tests/test_ell_boson_spectrum.py) | | | |
+| [`ell_boson_spectrum`](../euskara/spectral/ell_boson.py#L114) | **Advanced** — Compute one parity sector of a free ell-boson background. | `euskara.spectral.ell_boson_spectrum` | 0 / 5 / 1 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/spectral/01_ell_boson_parity.ipynb cell 12](../notebooks/spectral/01_ell_boson_parity.ipynb) (+4); tests: [tests/test_ell_boson_spectrum.py](../tests/test_ell_boson_spectrum.py) | | | |
 
 ## `euskara.spectral.modes`
 
@@ -913,12 +926,12 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`compare_mode_reports`](../euskara/spectral/modes.py#L143) | **Advanced** — Compare reliable spectra by sector and magnitude band for one J. | `euskara.spectral.compare_mode_reports` | 0 / 3 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/spectral/proca.ipynb cell 22](../notebooks/spectral/proca.ipynb) (+2); tests: [tests/test_spectral_modes.py](../tests/test_spectral_modes.py) | | | |
-| [`extract_mode`](../euskara/spectral/modes.py#L37) | **Advanced** — Extract one original LamJval column and its three radial coefficient pairs. | `euskara.spectral.extract_mode` | 0 / 3 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/spectral/proca.ipynb cell 31](../notebooks/spectral/proca.ipynb) (+2); tests: [tests/test_spectral_modes.py](../tests/test_spectral_modes.py) | | | |
-| [`mode_report`](../euskara/spectral/modes.py#L104) | **Advanced** — Report each LamJval eigenpair, its numerical flags and component weights. | `euskara.spectral.mode_report` | 0 / 6 / 1 / 0 | Retain for specialist use |
-| Consumer examples | notebooks: [notebooks/spectral/proca.ipynb cell 19](../notebooks/spectral/proca.ipynb) (+5); tests: [tests/test_spectral_modes.py](../tests/test_spectral_modes.py) | | | |
+| [`compare_mode_reports`](../euskara/spectral/modes.py#L192) | **Advanced** — Compare reliable spectra by sector and magnitude band for one J. | `euskara.spectral.compare_mode_reports` | 0 / 4 / 2 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/spectral/01_ell_boson_parity.ipynb cell 12](../notebooks/spectral/01_ell_boson_parity.ipynb) (+3); tests: [tests/test_ell_boson_spectrum.py](../tests/test_ell_boson_spectrum.py) (+1) | | | |
+| [`extract_mode`](../euskara/spectral/modes.py#L51) | **Advanced** — Extract an original eigenvector column and its radial coefficient pairs. | `euskara.spectral.extract_mode` | 0 / 6 / 2 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/spectral/01_ell_boson_parity.ipynb cell 10](../notebooks/spectral/01_ell_boson_parity.ipynb) (+5); tests: [tests/test_ell_boson_spectrum.py](../tests/test_ell_boson_spectrum.py) (+1) | | | |
+| [`mode_report`](../euskara/spectral/modes.py#L125) | **Advanced** — Report eigenpairs, numerical flags and component weights. | `euskara.spectral.mode_report` | 0 / 9 / 2 / 0 | Retain for specialist use |
+| Consumer examples | notebooks: [notebooks/spectral/01_ell_boson_parity.ipynb cell 12](../notebooks/spectral/01_ell_boson_parity.ipynb) (+8); tests: [tests/test_ell_boson_spectrum.py](../tests/test_ell_boson_spectrum.py) (+1) | | | |
 
 ## `euskara.spectral.operators`
 
@@ -926,8 +939,8 @@ Declared names include functions/classes, namespace modules, metadata and consta
 
 | Definition | Level / responsibility | Existing package exports | Consumers: package / notebooks / tests / archive | Decision |
 | --- | --- | --- | --- | --- |
-| [`backgroundOper`](../euskara/spectral/operators.py#L8) | **Advanced** — Computes the background operators: | `euskara.spectral.backgroundOper` | 1 / 0 / 3 / 0 | Retain for specialist use |
-| Consumer examples | package: [euskara/spectral/eigensolver.py](../euskara/spectral/eigensolver.py); tests: [tests/test_scientific_regressions.py](../tests/test_scientific_regressions.py) (+2) | | | |
+| [`backgroundOper`](../euskara/spectral/operators.py#L8) | **Advanced** — Computes the background operators: | `euskara.spectral.backgroundOper` | 1 / 0 / 4 / 0 | Retain for specialist use |
+| Consumer examples | package: [euskara/spectral/eigensolver.py](../euskara/spectral/eigensolver.py); tests: [tests/test_ell_boson_spectrum.py](../tests/test_ell_boson_spectrum.py) (+3) | | | |
 
 ## `euskara.tools.tools`
 

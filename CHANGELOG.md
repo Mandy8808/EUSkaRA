@@ -6,7 +6,12 @@
   by shooting, Newton fitting or collocation. Reuse each solution at natural
   scale, at the AGS normalization or at a prescribed total particle number.
   Add signed Coulomb tails, numeric profile exchange and two executable examples.
-  The general ℓ-boson perturbation operator remains outside this update.
+
+- Compute [even and odd perturbations of free ℓ-boson stars](docs/spectral-stability/index.md#ell-boson-spectrum)
+  for any nonnegative ℓ and J. Reuse spectral operators, residuals, mode
+  reports and eigenvector extraction. Two executable examples cover channel
+  weights, the 60 entries in Tables 1 and 2 of arXiv:2310.18405 and an
+  independent finite-difference check of odd frequencies.
 
 - Add [orbital, spin and total angular momentum](docs/temporal-evolution/index.md#angular-momentum).
   `DiagnosticsConfig(Ji=True)` records all three vectors in classic or selective
