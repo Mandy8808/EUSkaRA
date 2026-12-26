@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Theoretical and mathematical manual\\[0.4em]\large Conventions, methods and correspondence with the code}
 \author{EUSkaRA repository documentation}
-\date{EUSkaRA 2.0.0, 24 December 2026}
+\date{EUSkaRA 2.0.0, 26 December 2026}
 \hypersetup{pdftitle={EUSkaRA: theoretical and mathematical manual},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -404,11 +404,26 @@ equation coefficients, not similar names. An effective coupling already includin
 polarization, or a spin-interacting family, requires reviewing its reduction.
 
 \subsection{Continuous profile versus initial table}
-The notebook interpolates profiles to radial spacing \code{dr}. The soliton
-kernel looks up integer table indices, clamps them to the endpoint and truncates
-at \code{Plim}; it does not perform continuous high-order radial interpolation.
-A converged profile can lose accuracy when resampled or truncated on the
-Cartesian grid. Study both errors.
+The scalar, Proca and $\ell$-boson builders interpolate signed amplitudes on
+a uniform radial grid of spacing $\Delta r=$\code{dr}. With the default
+\code{radial_interpolation="linear"}, an interior point uses
+\[
+ u=\frac{\sqrt\alpha\,|\mathbf x-\mathbf x_0|}{\Delta r},
+ \qquad j=\lfloor u\rfloor,\quad w=u-j,\quad
+ s(u\,\Delta r)\simeq(1-w)s_j+w s_{j+1}.
+\]
+At the final sample use its value. To reproduce the earlier lower-bin rule
+$s_j$, select \code{left} and the original profile. The angular factors and
+phases act on the sampled amplitudes. The field vanishes beyond \code{Plim}.
+
+With \code{radial_extrapolation="error"} each table of $M$ samples must
+satisfy $(M-1)\Delta r\geq$ \code{Plim} in the scaled coordinate.
+For example, 101 samples at $\Delta r=0.01$ reach 1. A cutoff of 4 requires
+401 samples. Extend the background by asymptotic matching before sampling
+if necessary. The explicit option \code{zero} truncates each component at its
+last sample and can introduce a jump. Check $N(0)$ and refine the radial
+and Cartesian grids separately. See
+\source{notebooks/backgrounds/08_radial_initialization.ipynb}{08_radial_initialization.ipynb}.
 
 For base profile $s$, the builder's \code{alpha} scale produces
 \begin{equation}
@@ -714,11 +729,11 @@ with $L=64$, $\lambda_E=0$ and $\Delta t=0.0625$, we measure
  \epsilon_P(t_j)=\frac{\lVert\mathbf P(t_j)-\mathbf P(0)\rVert_2}{N(0)},
  \qquad t_j=j/2,\quad j=0,\ldots,80 .
 \]
-This quantity has units of velocity. In EUSkaRA 2.0, the sampled maximum
-fell from $5.174\times10^{-3}$ on $96^3$ to $4.167\times10^{-4}$ on $128^3$,
-a factor of $12.42$. The maximum relative energy drift,
+This quantity has units of velocity. With linear radial interpolation, the sampled maximum
+fell from $5.171\times10^{-3}$ on $96^3$ to $3.877\times10^{-4}$ on $128^3$,
+a factor of $13.34$. The maximum relative energy drift,
 $\max_j |E(t_j)-E(0)|/|E(0)|$, increased from $3.05\times10^{-3}$ to
-$3.43\times10^{-3}$. Two grids at a fixed time step cannot establish a
+$3.42\times10^{-3}$. Two grids at a fixed time step cannot establish a
 convergence order.
 
 \paragraph{Angular momentum.}
@@ -747,7 +762,7 @@ A periodic cube lacks continuous rotational symmetry. In
 \source{notebooks/angular_momentum_study/05_convergence.ipynb}{05_convergence.ipynb}
 two solitons collide with nonzero impact parameter. The maximum of
 $\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ over 41 samples up to
-$t=20$ fell from $0.00964$ to $0.00308$ as the box side increased from
+$t=20$ fell from $0.00958$ to $0.00306$ as the box side increased from
 $48$ to $60$ at $\Delta x=0.75$ and $\Delta t=0.0625$.
 An absorber can remove angular momentum from the field.
 

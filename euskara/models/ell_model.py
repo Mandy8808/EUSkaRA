@@ -1,6 +1,7 @@
 """ELL-BOSON MODEL FOR EUSkaRA SIMULATIONS"""
 
 import numpy as np
+from ._radial import amplitude as _amplitude, kernel_options as _kernel_options
 import numexpr as ne
 
 from ._initialization import allocate_wavefunction as _allocate_wavefunction
@@ -42,7 +43,8 @@ class ell_Model():
         zeros = pyfftw.zeros_aligned if self.pyfftwOpt else np.zeros
         return _allocate_wavefunction(resol, field_components, zeros=zeros)
 
-    def add_ell_boson(self, psi, coord, field_components, parameters_simulation):
+    def add_ell_boson(self, psi, coord, field_components, parameters_simulation, *,
+                       radial_interpolation="linear", radial_extrapolation="error"):
         """Computes the initial ell-boson profiles and updates psi."""
         self.validate_parameters(field_components)
 
@@ -82,7 +84,12 @@ class ell_Model():
             # Loop over m components
             for i, m in enumerate(m_values):
                 param = (float(beta_values[i]), float(phase[0]), position, float(alpha[0]))
-                psi[i] = build_ell(funct, psi[i], comp_profiles[i], coord, velocity, param, ell[0], m, Plim=Plim, delta_x=dr[0])
+                psi[i] = build_ell(
+                    funct, psi[i], comp_profiles[i], coord, velocity, param, ell[0], m,
+                    Plim=Plim, delta_x=dr[0],
+                    radial_interpolation=radial_interpolation,
+                    radial_extrapolation=radial_extrapolation,
+                )
         return psi
     
     def apply(self, field_components, parameters_simulation, grid_data=None, psi=None):
@@ -109,7 +116,11 @@ class ell_Model():
                       parameters_simulation["resol"], parameters_simulation["lambda_value"], parameters_simulation["num_threads"]
                     ]
         
-        psi = self.add_ell_boson(psi, coord, field_components, sim_params)
+        psi = self.add_ell_boson(
+            psi, coord, field_components, sim_params,
+            radial_interpolation=parameters_simulation.get("radial_interpolation", "linear"),
+            radial_extrapolation=parameters_simulation.get("radial_extrapolation", "error"),
+        )
         
         # Set the number of threads for parallel execution
         ne.set_num_threads(parameters_simulation["num_threads"])
@@ -125,19 +136,22 @@ class ell_Model():
 # ========================
 def build_ell(funct, psi, radial_profile,
                   grid, velocity, param, l, m,
-                  Plim=5.6, delta_x=1e-5, t0=0):
+                  Plim=5.6, delta_x=1e-5, t0=0,
+                  radial_interpolation="linear", radial_extrapolation="error"):
     """
     Wavefunction builder
     
     Parameters:
     - psi: Configuration Wavefunction.
     - funct: wave function
+    - radial_interpolation: "linear" or "left" on signed amplitudes.
+    - radial_extrapolation: "error" or explicit "zero" beyond the table.
     - radial_profile: One-dimensional sampled amplitudes (sequence or NumPy array).
     - grid: Tuple containing (xarray, yarray, zarray).
     - velocity: Tuple (velx, vely, velz).
     - param: Tuple (beta, phase, positionCen, alpha); the center accepts a sequence or array.
     - l, m: angular y magnetic number
-    - Plim: Utilises soliton profile array out to dimensionless radius (default: 5.6).
+    - Plim: Cutoff in scaled radial coordinates (default: 5.6).
     
     Returns:
     - psi: Wavefunction.
@@ -154,7 +168,12 @@ def build_ell(funct, psi, radial_profile,
     Ylm = compute_sph_harm_grid(l, m, xarray, yarray, zarray, positionCen)
 
     # Radial + angular kernel
-    funct = initell_kernel( funct, xarray, yarray, zarray, positionCen, radial_profile, Ylm, Plim, alpha, delta_x)
+    funct = initell_kernel(
+        funct, xarray, yarray, zarray, positionCen, radial_profile, Ylm,
+        Plim=Plim, alpha=alpha, delta_x=delta_x,
+        radial_interpolation=radial_interpolation,
+        radial_extrapolation=radial_extrapolation,
+    )
     
     ####### Impart velocity to solitons in Galilean invariant way
     funct = ne.evaluate("exp(1j*(alpha*beta*t0 + velx*xarray + vely*yarray + velz*zarray - 0.5*(velx*velx + vely*vely + velz*velz)*t0 + phase)) * funct")
@@ -198,7 +217,8 @@ def compute_sph_harm_grid(l, m, xarray, yarray, zarray, position):
 @njit(parallel=True, fastmath=True)
 def initell_kernel(funct, xarray, yarray, zarray, position,
                    radial_profile, Ylm,
-                   Plim=5.6, alpha=1., delta_x=1e-5):
+                   Plim=5.6, alpha=1., delta_x=1e-5,
+                   radial_interpolation="linear", radial_extrapolation="error"):
     """
     Initializes a soliton profile in a 3D grid using Numba optimization.
 
@@ -206,6 +226,8 @@ def initell_kernel(funct, xarray, yarray, zarray, position,
     - funct: 3D NumPy array to store the soliton function values.
     - xarray, yarray, zarray: 3D NumPy arrays representing spatial coordinates.
     - position: NumPy array (x, y, z) indicating the soliton center.
+    - radial_interpolation: "linear" or "left" on signed amplitudes.
+    - radial_extrapolation: "error" or explicit "zero" beyond the table.
     - radial_profile: One-dimensional NumPy array of uniformly sampled amplitudes.
     - Plim: Cutoff in the scaled radial coordinate (default 5.6).
     - alpha: Amplitude/radius scaling factor (default 1.0); None disables scaling.
@@ -215,9 +237,10 @@ def initell_kernel(funct, xarray, yarray, zarray, position,
     - Updated `funct` array with soliton values.
     """
 
+    linear = _kernel_options(len(radial_profile), delta_x, Plim,
+                             radial_interpolation, radial_extrapolation)
     rmax_sq = Plim * Plim
     inv_delta = 1.0 / delta_x
-    max_index = len(radial_profile) - 1
 
     nx, ny, nz = funct.shape
 
@@ -233,16 +256,8 @@ def initell_kernel(funct, xarray, yarray, zarray, position,
 
                 if scaled_dist_sq <= rmax_sq:
                     r = np.sqrt(scaled_dist_sq)
-                    index2 = int(r * inv_delta)
-
-                    if index2 > max_index:
-                        index2 = max_index
-
-                    funct[i, j, k] = (
-                        alpha * radial_profile[index2] * Ylm[i, j, k]
-                        if alpha is not None
-                        else radial_profile[index2] * Ylm[i, j, k]
-                    )
+                    value = _amplitude(radial_profile, r * inv_delta, linear)
+                    funct[i, j, k] = (alpha * value if alpha is not None else value) * Ylm[i, j, k]
                 else:
                     funct[i, j, k] = 0.0
 

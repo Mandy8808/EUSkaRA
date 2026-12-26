@@ -34,6 +34,8 @@ def update_simulation_parameters(simulation_parameters_update, simulation_parame
 
     simulation_type = {
         "field_representation": str,
+        "radial_interpolation": str,
+        "radial_extrapolation": str,
         "potential_boundary": str,
         "potential_solver": str,
         "potential_backend": str,

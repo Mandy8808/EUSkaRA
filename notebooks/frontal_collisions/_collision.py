@@ -19,7 +19,8 @@ CASE_OPTIONS = {
 }
 
 # Exploratory defaults; convergence must be checked before physical interpretation.
-DEFAULTS = dict(length=80., resolution=160, duration=500.,
+DEFAULTS = dict(radial_interpolation='linear', radial_extrapolation='error',
+                length=80., resolution=160, duration=500.,
                 samples=400, volume_every=4, step_factor=0.5, threads=7,
                 solitons=2, separation=31., speed=0.3, relative_phase=0., star_type='boson', polarization='linear_x',
                 cutoff=15., profile_dr=0.005,
@@ -48,9 +49,12 @@ def initial_conditions(settings):
 
 def prepare(root, output, settings=None):
     """Freeze one shared setup; reject accidental mixing of different experiments."""
+    from euskara.backgrounds import RadialProfile
     from euskara.models.validation import validate_models
 
     settings = dict(DEFAULTS if settings is None else settings)
+    settings.setdefault('radial_interpolation', 'linear')
+    settings.setdefault('radial_extrapolation', 'error')
     if settings['solitons'] != 2:
         raise ValueError('This comparison is defined for exactly two n=0 solitons')
 
@@ -73,8 +77,8 @@ def prepare(root, output, settings=None):
     if np.any(significant > 0) and np.any(significant < 0):
         raise ValueError('Selected profile has a radial node; expected n=0')
 
-    rr = np.arange(0, settings['cutoff']+settings['profile_dr']/2, settings['profile_dr'])
-    profile = np.interp(rr, radius, field)
+    radial = RadialProfile(radius, [field], [float(energy)])
+    profile = radial.sample(settings['profile_dr'], settings['cutoff'])[0]
     p, v, phase = initial_conditions(settings)
     if np.max(abs(p))+settings['cutoff'] >= settings['length']/2-settings['wall_width']:
         raise ValueError('Initial support is too close to the boundary; enlarge the box (tanh also has interior tails)')
@@ -138,6 +142,8 @@ def configurations(case, output, settings):
     evolution = EvolutionConfig(gridlength=s['length'], resol=s['resolution'],
         tmax=s['duration'], step_factor=s['step_factor'], num_threads=s['threads'],
         Plim=s['cutoff'], rmax=s['cutoff']+1, Boverlap=False,
+        radial_interpolation=s.get('radial_interpolation', 'linear'),
+        radial_extrapolation=s.get('radial_extrapolation', 'error'),
         potential_boundary=boundary, potential_solver='auto',
         potential_backend=s['potential_backend'],
         absorber_enabled=absorbing, absorber_scheme='symmetric',

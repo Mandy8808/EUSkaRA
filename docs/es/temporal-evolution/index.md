@@ -125,6 +125,11 @@ colisión frontal simétrica, los errores de signo opuesto pueden cancelarse.
 Ambas simulaciones usan gravedad periódica, $L=64$, autointeracción nula,
 sin masa central ni absorción.
 
+Se usó [interpolación lineal de amplitudes](../simulations.md#muestreo-de-amplitudes-radiales)
+con `dr=0.005` y `Plim=8`. Para comparar, la [serie del método anterior](../../../notebooks/momentum_study/boosted_collision_left.csv)
+usa `radial_interpolation="left"`. Al cambiar de malla, la diferencia absoluta
+de $N(0)$ fue $2.17\times10^{-8}$ con `linear` y $7.21\times10^{-3}$ con `left`.
+
 EUSkaRA 2.0 realizó 640 pasos de $\Delta t=0.0625$. En cada uno de los
 81 instantes guardados $t_j=j/2$ calculamos
 $\epsilon_P(t_j)=\lVert\mathbf{P}(t_j)-\mathbf{P}(0)\rVert_2/N(0)$.
@@ -133,12 +138,12 @@ y el número de partículas iniciales medidos en esa misma simulación.
 
 | Malla | Máximo de $\epsilon_P$ | Instante del máximo | $\epsilon_P(40)$ |
 | --- | ---: | ---: | ---: |
-| $96^3$ | $5.174\times10^{-3}$ | $37.0$ | $5.068\times10^{-3}$ |
-| $128^3$ | $4.167\times10^{-4}$ | $18.5$ | $3.940\times10^{-4}$ |
+| $96^3$ | $5.171\times10^{-3}$ | $28.5$ | $4.996\times10^{-3}$ |
+| $128^3$ | $3.877\times10^{-4}$ | $18.5$ | $3.636\times10^{-4}$ |
 
-El máximo entre las muestras disminuyó por un factor de 12.42 a paso
+El máximo entre las muestras disminuyó por un factor de 13.34 a paso
 temporal fijo. La deriva relativa máxima de la energía aumentó ligeramente,
-de $3.05\times10^{-3}$ a $3.43\times10^{-3}$.
+de $3.05\times10^{-3}$ a $3.42\times10^{-3}$.
 La comparación muestra la sensibilidad a la resolución
 espacial en esta colisión. Dos mallas no permiten establecer un orden de
 convergencia ni aislar el origen de la deriva. En ambas simulaciones, una
@@ -199,8 +204,8 @@ la materia cerca de las caras, además de la malla y del paso temporal.
 La absorción puede retirar momento angular. En el [estudio de colisión
 descentrada](../../../notebooks/angular_momentum_study/README.md), al pasar
 de $L=48$ a $L=60$ con $\Delta x=0.75$ y $\Delta t=0.0625$ fijos, el máximo
-muestreado de $\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ bajó de 0.00964
-a 0.00308. La comparación corresponde al estado inicial y al intervalo estudiados.
+muestreado de $\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ bajó de 0.00958
+a 0.00306. La comparación corresponde al estado inicial y al intervalo estudiados.
 
 <a id="outputs-and-visualization"></a>
 

@@ -137,7 +137,7 @@ def test_profile_export_and_spherical_density(excited, tmp_path):
     grid, (psi, density) = Models(**model).call_model(5, params)
     radius = grid[3]
     table = model["ell_boson"][0]["profiles"][0]
-    target = np.where(radius <= 12, table[np.minimum((radius/.002).astype(int), len(table)-1)]**2, 0.)
+    target = np.where(radius <= 12, np.interp(radius, np.arange(len(table))*.002, table)**2, 0.)
     assert psi.shape == (5, 20, 20, 20) and target.max() > 0
     np.testing.assert_allclose(density.sum(axis=0), target, atol=1e-13)
     with pytest.raises(ValueError, match="one radial profile"):

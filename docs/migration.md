@@ -415,3 +415,13 @@ The local fit divides by the radial step and the Coulomb fit normalizes with the
 component energy. Use `result.export_profile` and `load_profile` for a single
 configuration. The distributed radial profile is `profiles_rad_lam_0_n_0_1.npz`.
 See the [matching guide](workflows/background-fitting.md).
+
+### Initializing 3D fields from earlier tables
+
+The new default `radial_interpolation="linear"` changes how profiles appear on
+the grid. To reproduce an earlier campaign, use `radial_interpolation="left"` and
+the original table. Both methods now reject short tables by default. Choose
+`radial_extrapolation="zero"` only for deliberate truncation. Review the initial
+conditions of older runs that repeated the endpoint beyond the table. Preserve
+the actual tables with `OutputConfig(copy_profiles=True)`. See the
+[sampling contract](simulations.md#sampling-radial-amplitudes).

@@ -134,6 +134,8 @@ tables = profile.sample(dr=.002, cutoff=30.)
 assert tables.shape == (3, 15001)
 ```
 
+Para encerrar el corte entre muestras, `sample` incluye el primer nodo en el corte o a su derecha. Si excede el dominio, ajusta `dr` o extiende el fondo antes del muestreo. Consulta la [inicialización 3D](../simulations.md#muestreo-de-amplitudes-radiales).
+
 `load_profile` devuelve un `RadialProfile` en unidades de evolución por defecto. Tanto `match_radius` como `outer_radius` y los diagnósticos de `profile.tail` siempre se expresan en unidades de fondo. El lector aplica una sola vez $r_E=r_B/\sqrt{2}$, $\psi_E=r_B^\gamma f_B/\sqrt{2\pi}$ y $\lambda_E=4\pi\Lambda$. Conserva las energías y el potencial. `sample` devuelve una tabla por componente al paso solicitado, sin extrapolar.
 
 - `result.save(path)` guarda un estado del solver para reanudar el análisis. `result.export_profile(path)` crea un NPZ numérico con `r`, `profiles`, `betas` y unidades explícitas. Para reemplazar un archivo existente se requiere `overwrite=True`. La exportación sin `outer_radius` conserva el dominio original.

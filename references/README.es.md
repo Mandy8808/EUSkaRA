@@ -11,6 +11,12 @@ contratos y extensión; los PDF ofrecen la explicación matemática continua.
 | [English manual](EUSkaRA_manual_en.pdf) | [euskara_manual_en.tex](euskara_manual_en.tex) | Misma estructura matemática, ecuaciones numeradas y enlaces a implementación. |
 | [Derivación SP original, EN](SP_system.pdf) | [main.tex](main.tex), [bibliografía](bibliografía.bib) | Texto complementario con autoría conservada y erratas corregidas. |
 
+## Inicialización radial
+
+La sección 4.1 (pág. 9) explica la interpolación de amplitudes con signo,
+la cobertura de la tabla y el corte. El [ejemplo ejecutable](../notebooks/backgrounds/08_radial_initialization.ipynb)
+compara el número inicial de partículas con ambos métodos.
+
 ## Perturbaciones de estrellas ℓ-bosón sin autointeracción
 
 La sección 5.5 (pág. 12) presenta la selección por paridad, las ecuaciones y la escala.
@@ -48,7 +54,7 @@ ignorado por Git. Copia PDF correctos a `references/`; rechaza referencias/citas
 pendientes, etiquetas duplicadas y cajas desbordadas. Manuales autónomos; original
 requiere bibliografía externa. Constructor sin dependencias científicas Python.
 
-Fija la fecha de los manuales en 2026-12-24 y conserva 2026-10-08 para la
+Fija la fecha de los manuales en 2026-12-26 y conserva 2026-10-08 para la
 derivación original de SP. Igualdad byte a byte entre máquinas exige
 misma distribución TeX, fuentes y paquetes. Actualiza fechas y `SOURCE_DATE_EPOCH`
 juntos al cambiar edición. Regenerar no sustituye revisión visual ni numérica.

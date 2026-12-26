@@ -38,6 +38,12 @@ class EvolutionConfig:
     Plim : float
         Positive cutoff in the scaled radial profile coordinate. With overlap
         checks enabled it must be smaller than rmax.
+    radial_interpolation : str
+        Interpolate signed amplitudes with "linear" (default) or select the
+        lower radial sample with "left" to reproduce earlier calculations.
+    radial_extrapolation : str
+        Reject tables ending before Plim ("error") or explicitly truncate
+        each component at its last sample ("zero").
     cmass : float
         Central point-mass parameter used in the external potential.
     potential_boundary : str
@@ -106,8 +112,12 @@ class EvolutionConfig:
     absorber_min_width_cells: float | None = 8.0
     absorber_balance_tolerance: float | None = 1e-8
     field_representation: str = "auto"
+    radial_interpolation: str = "linear"
+    radial_extrapolation: str = "error"
 
     def __post_init__(self) -> None:
+        from ..models._radial import validate_sampling
+        validate_sampling(self.radial_interpolation, self.radial_extrapolation)
         if self.field_representation not in ("auto", "scalar", "vector"):
             raise ValueError("field_representation must be auto, scalar or vector")
         from .gravity.factory import validate_selection

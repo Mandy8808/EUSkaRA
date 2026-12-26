@@ -169,6 +169,43 @@ Unknown output formats, saving flags and diagnostic options are rejected.
 Only energy methods 1 and 2 are accepted. A supplied dataclass that was mutated
 after construction is revalidated at run start.
 
+## Sampling radial amplitudes
+
+For `soliton`, `proca` and `ell_boson`, each object uses
+$s=\sqrt{\alpha}\,|\mathbf{x}-\mathbf{x}_0|$. Both `Plim` and `dr` refer
+to this coordinate in evolution units. The cutoff radius in the box is
+`Plim/sqrt(alpha)`. Each component uses a uniform table starting at zero.
+Choose the radial spacing independently of the Cartesian spacing.
+
+```python
+from euskara import EvolutionConfig
+
+cfg = EvolutionConfig(
+    Plim=4.0,
+    radial_interpolation="linear",
+    radial_extrapolation="error",
+)
+```
+
+- `linear` interpolates the signed amplitude before applying angular factors,
+  polarizations and phases. Between samples it uses $(1-w)f_j+w f_{j+1}$, with
+  $u=s/\mathrm{dr}$, $j=\lfloor u\rfloor$ and $w=u-j$. At the endpoint it uses the final sample.
+- `left` selects $f_j$ for historical lower-bin sampling. Reproducing a campaign
+  also requires the original table and spacing.
+- `error` requires $(M-1)\,\mathrm{dr}\geq\mathrm{Plim}$ for every table of
+  $M$ samples, allowing floating-point roundoff. Validation identifies the
+  object and component before grid allocation or output creation.
+- `zero` truncates each component beyond its last sample. This can introduce a
+  discontinuity. Both methods set the field to zero outside `Plim`.
+
+For example, `dr=0.01` and `Plim=4` require at least 401 values. A table with
+101 entries reaches 1. To retain a physical tail, [extend the background](workflows/background-fitting.md)
+before sampling. When the cutoff falls between nodes, `RadialProfile.sample`
+includes the next node or asks you to adjust `dr` if it lies beyond the source domain.
+The initializer preserves the supplied normalization. Check $N(0)$ at fixed
+Cartesian spacing with the [worked example](../notebooks/backgrounds/08_radial_initialization.ipynb).
+The run records both options in `run_metadata.json`.
+
 ## Run provenance and optional profile copies
 
 Every `evolve` run writes `run_metadata.json` alongside `parameters.txt`. It

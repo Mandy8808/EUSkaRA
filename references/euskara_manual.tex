@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Manual teórico y matemático\\[0.4em]\large Convenciones, métodos y correspondencia con el código}
 \author{Documentación del repositorio EUSkaRA}
-\date{EUSkaRA 2.0.0, 24 de diciembre de 2026}
+\date{EUSkaRA 2.0.0, 26 de diciembre de 2026}
 \hypersetup{pdftitle={EUSkaRA: manual teórico y matemático},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -413,11 +413,27 @@ identificar nombres parecidos. Un acoplamiento efectivo que ya incorpora
 polarización o una familia con interacción de espín exige revisar su reducción.
 
 \subsection{Perfil continuo frente a tabla inicial}
-El notebook interpola los perfiles a un paso radial \code{dr}. El kernel de
-solitón consulta índices enteros de esa tabla, limita índices al extremo y
-trunca el campo en \code{Plim}; no realiza interpolación radial continua de
-orden alto. Un perfil convergido puede perder precisión al remuestrearse o
-truncarse sobre la malla cartesiana. Deben estudiarse ambos errores.
+Los modelos escalar, de Proca y de bosones $\ell$ interpolan amplitudes con
+signo sobre una tabla uniforme de paso $\Delta r=$\code{dr}. Por defecto,
+\code{radial_interpolation="linear"} usa en el interior
+\[
+ u=\frac{\sqrt\alpha\,|\mathbf x-\mathbf x_0|}{\Delta r},
+ \qquad j=\lfloor u\rfloor,\quad w=u-j,\quad
+ s(u\,\Delta r)\simeq(1-w)s_j+w s_{j+1}.
+\]
+En el último punto se toma su valor. Para reproducir la regla anterior del
+extremo izquierdo $s_j$, usa \code{left} y el perfil original. Los factores
+angulares y las fases actúan sobre la amplitud muestreada. Fuera de
+\code{Plim} el campo se anula.
+
+Con \code{radial_extrapolation="error"} cada tabla de $M$ muestras debe
+cumplir $(M-1)\Delta r\geq$ \code{Plim} en la coordenada escalada.
+Por ejemplo, 101 muestras con $\Delta r=0.01$ llegan a 1. Un corte en 4
+requiere 401 muestras. Si hace falta, extiende el fondo por empalme
+asintótico antes del muestreo. La opción explícita \code{zero} trunca cada
+componente en su última muestra y puede introducir un salto. Comprueba
+$N(0)$ y refina por separado las mallas radial y cartesiana. Véase
+\source{notebooks/backgrounds/08_radial_initialization.ipynb}{08_radial_initialization.ipynb}.
 
 El parámetro de escala \code{alpha} del builder produce, para perfil base $s$,
 \begin{equation}
@@ -728,11 +744,11 @@ $\lambda_E=0$ y $\Delta t=0.0625$, medimos
  \epsilon_P(t_j)=\frac{\lVert\mathbf P(t_j)-\mathbf P(0)\rVert_2}{N(0)},
  \qquad t_j=j/2,\quad j=0,\ldots,80 .
 \]
-Esta magnitud tiene unidades de velocidad. En EUSkaRA 2.0, el máximo
-entre las muestras pasó de $5.174\times10^{-3}$ en $96^3$ a
-$4.167\times10^{-4}$ en $128^3$, una reducción por un factor de $12.42$.
+Esta magnitud tiene unidades de velocidad. Con interpolación radial lineal, el máximo
+entre las muestras pasó de $5.171\times10^{-3}$ en $96^3$ a
+$3.877\times10^{-4}$ en $128^3$, una reducción por un factor de $13.34$.
 La deriva relativa máxima de la energía, $\max_j |E(t_j)-E(0)|/|E(0)|$,
-aumentó de $3.05\times10^{-3}$ a $3.43\times10^{-3}$.
+aumentó de $3.05\times10^{-3}$ a $3.42\times10^{-3}$.
 Dos mallas a paso temporal fijo no permiten establecer un orden de
 convergencia.
 
@@ -762,7 +778,7 @@ Una caja periódica cúbica carece de simetría rotacional continua. En
 \source{notebooks/angular_momentum_study/05_convergence.ipynb}{05_convergence.ipynb}
 dos solitones chocan con parámetro de impacto no nulo. El máximo de
 $\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ sobre 41 muestras hasta
-$t=20$ bajó de $0.00964$ a $0.00308$ al pasar de $L=48$ a $60$ con
+$t=20$ bajó de $0.00958$ a $0.00306$ al pasar de $L=48$ a $60$ con
 $\Delta x=0.75$ y $\Delta t=0.0625$. Una capa absorbente puede retirar
 momento angular del campo.
 

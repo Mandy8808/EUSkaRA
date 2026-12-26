@@ -19,7 +19,8 @@ CASE_OPTIONS = {
 }
 
 # Exploratory defaults, not a converged production or halo-formation guarantee.
-DEFAULTS = dict(seed=20261003, length=80., resolution=160, duration=100.,
+DEFAULTS = dict(radial_interpolation='linear', radial_extrapolation='error',
+                seed=20261003, length=80., resolution=160, duration=100.,
                 samples=400, volume_every=4, step_factor=0.5, threads=1,
                 solitons=6, position_radius=14., min_separation=10.,
                 infall_time=40., phase_seed=173, cutoff=10., profile_dr=0.005,
@@ -55,8 +56,11 @@ def initial_conditions(settings):
 
 def prepare(root, output, settings=None):
     """Freeze one shared setup; reject accidental mixing of different experiments."""
+    from euskara.backgrounds import RadialProfile
     from euskara.models.validation import validate_models
     settings = dict(DEFAULTS if settings is None else settings)
+    settings.setdefault('radial_interpolation', 'linear')
+    settings.setdefault('radial_extrapolation', 'error')
     if settings['solitons'] != 6:
         raise ValueError('This comparison is defined for exactly six scalar n=0 solitons')
     root, output = Path(root), Path(output)
@@ -75,8 +79,8 @@ def prepare(root, output, settings=None):
     significant = field[np.abs(field) > np.max(np.abs(field))*1e-7]
     if np.any(significant > 0) and np.any(significant < 0):
         raise ValueError('Selected profile has a radial node; expected n=0')
-    rr = np.arange(0, settings['cutoff']+settings['profile_dr']/2, settings['profile_dr'])
-    profile = np.interp(rr, radius, field)
+    radial = RadialProfile(radius, [field], [float(energy)])
+    profile = radial.sample(settings['profile_dr'], settings['cutoff'])[0]
     p, v, phase = initial_conditions(settings)
     if np.max(abs(p))+settings['cutoff'] >= settings['length']/2-settings['polynomial_width']:
         raise ValueError('Initial profile support reaches the polynomial layer; enlarge the box')
@@ -109,6 +113,8 @@ def configurations(case, output, settings):
     evolution = EvolutionConfig(gridlength=s['length'], resol=s['resolution'],
         tmax=s['duration'], step_factor=s['step_factor'], num_threads=s['threads'],
         Plim=s['cutoff'], rmax=s['cutoff']+1, Boverlap=False,
+        radial_interpolation=s.get('radial_interpolation', 'linear'),
+        radial_extrapolation=s.get('radial_extrapolation', 'error'),
         potential_boundary=boundary, potential_solver='auto',
         potential_backend=s['potential_backend'],
         absorber_enabled=absorbing, absorber_scheme='symmetric',

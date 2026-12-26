@@ -10,6 +10,7 @@ import math
 import numpy as np
 import pandas as pd
 import euskara as eu
+from euskara.backgrounds import RadialProfile
 from euskara import EvolutionConfig
 from euskara.io import OutputConfig, SaveRule, Final, read_output, estimate_resources
 from euskara.evolution.preparation.time_plan import prepare_time_plan
@@ -20,6 +21,7 @@ from euskara.observables.simulation_conserv_quant import Pi
 
 DEFAULTS = dict(length=64., resolution=64, duration=40., dt=.0625, samples=80,
                 cutoff=8., profile_dr=.005, separation=20., speed=.4,
+                radial_interpolation="linear", radial_extrapolation="error",
                 relative_phase=0., bulk_velocity=[.15, 0., 0.],
                 max_memory_gib=8., max_output_gib=2.)
 
@@ -91,6 +93,7 @@ def configurations(settings, address):
     evo=EvolutionConfig(gridlength=s['length'],resol=s['resolution'],tmax=s['duration'],
         step_factor=factor,Plim=s['cutoff'],rmax=s['cutoff']+1,Boverlap=False,
         potential_boundary='periodic',potential_backend='numpy',absorber_enabled=False,
+        radial_interpolation=s['radial_interpolation'], radial_extrapolation=s['radial_extrapolation'],
         num_threads=1)
     saving=OutputConfig(address=str(address),format='hdf5',save_number=s['samples'],
         max_output_bytes=int(s['max_output_gib']*1024**3),
@@ -120,8 +123,8 @@ def initial_model(root, settings, scenario):
     radius=np.asarray(radius)/np.sqrt(2);field=np.asarray(field)/np.sqrt(2*np.pi)
     if s['cutoff']>radius[-1]:
         raise ValueError('cutoff exceeds available radial profile')
-    rr=np.arange(0,s['cutoff']+s['profile_dr']/2,s['profile_dr'])
-    profile=np.interp(rr,radius,field)
+    radial = RadialProfile(radius, [field], [float(energy)])
+    profile = radial.sample(s['profile_dr'], s['cutoff'])[0]
     if scenario=='single':
         positions=[[0.,0.,0.]];velocities=[[s['speed'],0.,0.]];phases=[0.]
     elif scenario in ('collision','boosted_collision'):

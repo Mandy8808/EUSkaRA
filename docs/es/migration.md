@@ -396,3 +396,13 @@ El método local divide por el paso radial y el método gravitatorio normaliza c
 la energía del campo. Para un perfil individual usa `result.export_profile` y
 `load_profile`. El perfil radial distribuido se llama `profiles_rad_lam_0_n_0_1.npz`.
 Consulta la [guía de empalme](workflows/background-fitting.md).
+
+### Inicialización 3D de tablas anteriores
+
+La opción predeterminada `radial_interpolation="linear"` cambia la representación
+de los perfiles en la malla. Para repetir una campaña usa `radial_interpolation="left"`
+y la tabla original. Las tablas cortas ahora generan un error con ambos métodos.
+Elige `radial_extrapolation="zero"` solo si quieres cortar el campo. Una ejecución
+antigua que repetía el último valor fuera del perfil requiere revisar la condición
+inicial. Guarda una copia de las tablas con `OutputConfig(copy_profiles=True)`.
+Consulta el [contrato de muestreo](simulations.md#muestreo-de-amplitudes-radiales).

@@ -31,12 +31,17 @@ python scripts/run_notebook_smoke.py --collection angular_momentum_study --outpu
 ```
 
 Al ejecutar los notebooks interactivamente, el directorio por defecto es
-`runs/angular_momentum_study/offset_v1`.
+`runs/angular_momentum_study/offset_linear_v2`.
 Define `EUSKARA_ANGULAR_STUDY` antes de abrir el kernel para utilizar otra carpeta.
 Los notebooks 04 y 05 comparten la ejecución de referencia. Para contrastar
 una revisión distinta del código usa una carpeta nueva. El ejemplo 03 trabaja
 en una carpeta temporal. Los ejemplos no necesitan reproducir las simulaciones
 del estudio de momento lineal.
+
+Las colisiones usan `radial_interpolation="linear"` y `dr=0.005`.
+Para reproducir el [CSV histórico](angular_comparison_left.csv), selecciona
+`left` en las llamadas a `collision` y `sweep` de los notebooks 04 y 05
+y elige otra carpeta. La verificación del manifiesto impide mezclar métodos.
 
 ## Interpretación
 
@@ -55,9 +60,9 @@ $t=20$ con separación $0.5$. Son cantidades en unidades de momento angular por 
 
 | Control | Valores comparados | Deriva máxima |
 | --- | --- | --- |
-| Resolución con $L=48$ y $\Delta t=0.0625$ | $48^3$, $64^3$, $96^3$ | 0.019193, 0.009637, 0.009604 |
-| Paso con $64^3$ y $L=48$ | 0.125, 0.0625, 0.03125 | 0.009634, 0.009637, 0.009637 |
-| Lado de caja con $\Delta x=0.75$ y $\Delta t=0.0625$ | 48, 60 | 0.009637, 0.003082 |
+| Resolución con $L=48$ y $\Delta t=0.0625$ | $48^3$, $64^3$, $96^3$ | 0.019001, 0.009578, 0.009567 |
+| Paso con $64^3$ y $L=48$ | 0.125, 0.0625, 0.03125 | 0.009576, 0.009578, 0.009579 |
+| Lado de caja con $\Delta x=0.75$ y $\Delta t=0.0625$ | 48, 60 | 0.009578, 0.003057 |
 
 El máximo apenas cambia al reducir el paso o pasar de $64^3$ a $96^3$ con
 $L=48$. Al ampliar la caja disminuye por un factor de 3.13. La sensibilidad

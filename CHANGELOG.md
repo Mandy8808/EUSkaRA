@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Interpolate signed radial amplitudes linearly in the soliton, Proca and
+  ℓ-boson initializers. Select `radial_interpolation="left"` with the original
+  input tables to reproduce earlier sampling. Short tables now fail before
+  allocation unless `radial_extrapolation="zero"` explicitly truncates them.
+  See the [migration guide](docs/migration.md#initializing-3d-fields-from-earlier-tables)
+  and [radial sampling notebook](notebooks/backgrounds/08_radial_initialization.ipynb).
+
 - Solve [free scalar ℓ-boson backgrounds](docs/workflows/background-fitting.md#ell-boson-backgrounds)
   by shooting, Newton fitting or collocation. Reuse each solution at natural
   scale, at the AGS normalization or at a prescribed total particle number.

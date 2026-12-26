@@ -16,7 +16,7 @@ from euskara.models.proca_model import build_proca
 @pytest.mark.parametrize('container', [list, np.asarray], ids=['lists', 'arrays'])
 def test_sampled_model_inputs_preserve_analytic_field_without_reflection(builder, container):
     position = container([.12, -.13, .21])
-    profile = container([.8, .8, .8])
+    profile = container([.8] * 12)
     position_before = np.array(position, copy=True)
     profile_before = np.array(profile, copy=True)
     axis = np.linspace(-1.5, 1.5, 4)

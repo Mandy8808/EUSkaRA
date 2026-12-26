@@ -22,6 +22,12 @@ Notebooks are organized by workflow stage and model. Start with the small
 See the [simulation migration guide](simulations/README.md) for the new typed
 notebooks and their preserved legacy versions. Reduced-grid runs reached the final times of all ten templates. Production runs remain manual.
 
+The tabulated studies use `radial_interpolation="linear"` and
+`radial_extrapolation="error"`. To repeat an older study, set
+`radial_interpolation="left"` in its settings and use the original radial
+spacing. Choose a separate output directory for each method. The study
+helpers sample the profile through the first node at or beyond the cutoff.
+
 ## Suggested starting sequence
 
 1. Run [Gaussian simulation](workflows/gaussian_simulation.ipynb).
@@ -48,6 +54,7 @@ notebooks and their preserved legacy versions. Reduced-grid runs reached the fin
 - [Index](backgrounds/profile.ipynb).
 - [Shooting](backgrounds/01_shooting_method.ipynb), [Newton fitting](backgrounds/02_fitting_method.ipynb) and [collocation](backgrounds/03_collocation_method.ipynb).
 - [Method comparison and radius sensitivity](backgrounds/04_solver_comparison.ipynb).
+- [Radial interpolation, cutoff checks and signed amplitudes](backgrounds/08_radial_initialization.ipynb).
 - [Asymptotic matching, numeric profile export and 3D initialization](backgrounds/05_asymptotic_matching.ipynb).
 - [Linear polarization](backgrounds/profile_linear.ipynb).
 - [Radial polarization](backgrounds/profile_radial.ipynb).

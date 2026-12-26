@@ -51,7 +51,7 @@ cada ocho pasos, por lo que el máximo se toma sobre 81 muestras separadas
 por $0.5$. El denominador de `drift_over_M0` es el número de partículas
 inicial medido en cada malla, llamado `mass` en la tabla.
 
-La referencia se calculó con `euskara.evolve` en la revisión `c92c99b`,
+La referencia se calculó con `euskara.evolve` e interpolación radial lineal,
 con pyFFTW y un hilo. El perfil de estado base es
 [`profiles_const_lam_0_n_0_1.npz`](../../profiles/profiles_const_lam_0_n_0_1.npz)
 con SHA-256 `f6fbb955da0cb722210ff5028e6309ebe326bd51b245a009d3ec8f5ef82a12ae`.
@@ -80,19 +80,37 @@ for n, group in data.groupby("resolution"):
 
 | Malla | Máximo de $\epsilon_P$ | Tiempo del máximo | $\epsilon_P(40)$ | Máx. $\lvert\Delta N\rvert/N(0)$ | Máx. $\lvert\Delta E\rvert/\lvert E(0)\rvert$ |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| $96^3$ | $5.174\times10^{-3}$ | $37.0$ | $5.068\times10^{-3}$ | $1.66\times10^{-13}$ | $3.05\times10^{-3}$ |
-| $128^3$ | $4.167\times10^{-4}$ | $18.5$ | $3.940\times10^{-4}$ | $2.74\times10^{-13}$ | $3.43\times10^{-3}$ |
+| $96^3$ | $5.171\times10^{-3}$ | $28.5$ | $4.996\times10^{-3}$ | $1.66\times10^{-13}$ | $3.05\times10^{-3}$ |
+| $128^3$ | $3.877\times10^{-4}$ | $18.5$ | $3.636\times10^{-4}$ | $2.73\times10^{-13}$ | $3.42\times10^{-3}$ |
 
-El máximo de $\epsilon_P$ disminuyó por un factor de 12.42 al refinar la
+El máximo de $\epsilon_P$ disminuyó por un factor de 13.34 al refinar la
 malla. Los máximos de cada columna se calculan por separado. La columna
 `max_energy_change` de `study.summary` da el cambio absoluto de energía.
 Para obtener la última columna de esta tabla se divide por $\lvert E(0)\rvert$.
 La [guía de evolución](../../docs/es/temporal-evolution/index.md#linear-momentum-in-a-boosted-collision)
 explica el alcance de esta comparación.
 
+### Reproducir el muestreo anterior
+
+Para reproducir el [CSV histórico](boosted_collision_left.csv) de la revisión
+`c92c99b`, elige `radial_interpolation="left"` en `SETTINGS` antes de definir
+`BASE`. Usa una carpeta nueva con `EUSKARA_MOMENTUM_STUDY` para cada opción.
+La referencia actual usa `linear`. Ambas usan `dr=0.005`, `Plim=8` y
+`radial_extrapolation="error"`. Las 162 muestras históricas se reprodujeron
+con diferencias absolutas inferiores a $10^{-12}$.
+
+| Malla | $N(0)$ lineal | $N(0)$ extremo izquierdo |
+| --- | ---: | ---: |
+| $96^3$ | 4.904860136 | 4.917852927 |
+| $128^3$ | 4.904860158 | 4.925061655 |
+
+La menor diferencia inicial entre mallas ayuda a separar el error de
+muestreo de la deriva durante la evolución. Comprueba también la estabilidad
+de los resultados al reducir el paso radial.
+
 ## Datos y conservación
 
-La carpeta predeterminada es `runs/momentum_study/periodic_euskara_v2/`. Para un experimento distinto define `EUSKARA_MOMENTUM_STUDY` con una carpeta nueva y úsala en los seis notebooks.
+La carpeta predeterminada es `runs/momentum_study/periodic_linear_v2/`. Para un experimento distinto define `EUSKARA_MOMENTUM_STUDY` con una carpeta nueva y úsala en los seis notebooks.
 
 Se guardan las salidas HDF5 estándar de EUSkaRA:
 

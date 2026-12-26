@@ -1,6 +1,7 @@
 """MODELS REGISTRY AND HANDLER FOR EUSkaRA SIMULATIONS"""
 
 from .registry import MODEL_DEFINITIONS, _get_definition
+from ._radial import check_coverage, validate_sampling
 
 # Compatibility constructor map. Built-in names and schemas are declared only
 # in registry.py. Existing constructor overrides for known models remain usable.
@@ -78,6 +79,15 @@ class Models():
             may update the wave in place. Density is recomputed from the
             combined wave. No files are written by this coordinator.
         """
+
+        # Direct users (including notebooks) can bypass evolve's preflight.
+        # Check all contributions before any model constructs the shared grid.
+        for name, grouped in self.parameters_mod.items():
+            if _get_definition(name).radial_profiles:
+                validate_sampling(parameters_simulation.get("radial_interpolation", "linear"),
+                                  parameters_simulation.get("radial_extrapolation", "error"))
+                for i, (tables, dr) in enumerate(zip(grouped["profiles"], grouped["dr"])):
+                    check_coverage(tables, dr[0], parameters_simulation, f"{name}[{i}]")
 
         grid_data = None
         psi = None

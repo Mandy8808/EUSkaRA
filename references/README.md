@@ -12,6 +12,12 @@ extension instructions; the PDFs provide a continuous mathematical explanation.
 | [Manual de EUSkaRA, español](EUSkaRA_manual.pdf) | [euskara_manual.tex](euskara_manual.tex) | Paired Spanish edition with the same numbered equations and implementation links. |
 | [SP evolution derivation, in English](SP_system.pdf) | [main.tex](main.tex), [bibliography](bibliografía.bib) | Complementary original derivation, with its authorship preserved and mathematical errata corrected in the repository edition. |
 
+## Radial initialization
+
+Section 4.1 (page 9) covers interpolation of signed amplitudes, table extent
+and the radial cutoff. The [worked example](../notebooks/backgrounds/08_radial_initialization.ipynb)
+compares initial particle numbers for both methods.
+
 ## Free ℓ-boson perturbations
 
 Section 5.5 (page 12) gives the parity selection rule, radial equations and scaling.
@@ -53,7 +59,7 @@ unresolved references/citations, duplicate labels and overfull boxes. The
 manual is standalone; the original text also needs its bibliography. No
 Python scientific dependencies are needed by the builder itself.
 
-The build fixes PDF metadata dates to 2026-12-24 for the manuals and
+The build fixes PDF metadata dates to 2026-12-26 for the manuals and
 2026-10-08 for the original SP derivation.
 Byte-identical output across machines additionally requires the same TeX
 distribution, fonts and packages. After changing the edition, update the

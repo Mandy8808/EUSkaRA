@@ -1,5 +1,6 @@
 """Validate initial-condition dictionaries before allocation or output."""
 from .registry import _get_definition
+from ._radial import check_coverage
 
 
 def validate_models(models, components):
@@ -37,10 +38,13 @@ def validate_models(models, components):
 
 def validate_model_evolution(models, settings):
     """Apply each selected model's constraints to resolved evolution settings."""
-    for name in models:
-        check = _get_definition(name).validate_evolution
-        if check is not None:
-            check(settings)
+    for name, contributions in models.items():
+        definition = _get_definition(name)
+        if definition.validate_evolution is not None:
+            definition.validate_evolution(settings)
+        if definition.radial_profiles:
+            for i, config in enumerate(contributions):
+                check_coverage(config["profiles"], config["dr"][0], settings, f"{name}[{i}]")
 
 
 def _resolve_representation(models, components, requested):

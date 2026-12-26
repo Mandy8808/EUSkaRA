@@ -146,6 +146,43 @@ radiales reales finitos 1D con al menos dos muestras. Componentes consistentes:
 Proca tres, ell `2*ell+1`. Se rechazan formatos/flags desconocidos y métodos
 energéticos distintos de 1/2. Dataclasses modificadas se revalidan al iniciar.
 
+## Muestreo de amplitudes radiales
+
+Para `soliton`, `proca` y `ell_boson`, el radio que consulta cada objeto es
+$s=\sqrt{\alpha}\,|\mathbf{x}-\mathbf{x}_0|$. Tanto `Plim` como `dr` se
+expresan en esta coordenada, en unidades de evolución. El radio de corte en la
+caja es `Plim/sqrt(alpha)`. Cada componente tiene una tabla uniforme que
+comienza en cero. El paso radial es independiente del paso cartesiano.
+
+```python
+from euskara import EvolutionConfig
+
+cfg = EvolutionConfig(
+    Plim=4.0,
+    radial_interpolation="linear",
+    radial_extrapolation="error",
+)
+```
+
+- `linear` interpola la amplitud con signo antes de aplicar factores angulares,
+  polarizaciones y fases. Entre dos muestras usa $(1-w)f_j+w f_{j+1}$, con
+  $u=s/\mathrm{dr}$, $j=\lfloor u\rfloor$ y $w=u-j$. En el extremo usa la última muestra.
+- `left` selecciona $f_j$ para reproducir el muestreo anterior. Para reproducir
+  una campaña usa también su tabla original y su mismo paso.
+- `error` exige $(M-1)\,\mathrm{dr}\geq\mathrm{Plim}$ para cada tabla de $M$
+  valores, salvo redondeo numérico. La validación señala objeto y componente
+  antes de reservar la malla o crear una salida.
+- `zero` trunca cada componente más allá de su última muestra. Puede introducir
+  una discontinuidad. Ambos métodos anulan el campo fuera de `Plim`.
+
+Por ejemplo, con `dr=0.01` y `Plim=4` se requieren al menos 401 valores.
+Una tabla de 101 llega a 1. Para conservar una cola física, [extiende el fondo](workflows/background-fitting.md)
+antes de muestrear. Si el corte cae entre nodos, `RadialProfile.sample` incluye
+el nodo siguiente o pide ajustar `dr` cuando ese nodo rebasa el dominio original.
+El inicializador conserva la normalización suministrada. Comprueba $N(0)$ a
+paso cartesiano fijo con el [ejemplo ejecutable](../../notebooks/backgrounds/08_radial_initialization.ipynb).
+El archivo `run_metadata.json` registra las dos opciones.
+
 <a id="run-provenance-and-optional-profile-copies"></a>
 
 ## Procedencia y copias de perfiles

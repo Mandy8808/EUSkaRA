@@ -138,6 +138,11 @@ gives the pair nonzero total momentum. In a symmetric head-on collision,
 opposite errors can cancel. Both runs use periodic gravity, $L=64$,
 zero self-interaction, no central mass and no absorber.
 
+We used [linear amplitude interpolation](../simulations.md#sampling-radial-amplitudes)
+with `dr=0.005` and `Plim=8`. The [historical series](../../notebooks/momentum_study/boosted_collision_left.csv)
+uses `radial_interpolation="left"`. The absolute difference in $N(0)$ between
+grids was $2.17\times10^{-8}$ with `linear` and $7.21\times10^{-3}$ with `left`.
+
 EUSkaRA 2.0 took 640 steps of $\Delta t=0.0625$. At each of the 81 saved
 times $t_j=j/2$, we computed
 $\epsilon_P(t_j)=\lVert\mathbf{P}(t_j)-\mathbf{P}(0)\rVert_2/N(0)$.
@@ -146,12 +151,12 @@ initial momentum and particle number.
 
 | Grid | Maximum $\epsilon_P$ | Time of maximum | $\epsilon_P(40)$ |
 | --- | ---: | ---: | ---: |
-| $96^3$ | $5.174\times10^{-3}$ | $37.0$ | $5.068\times10^{-3}$ |
-| $128^3$ | $4.167\times10^{-4}$ | $18.5$ | $3.940\times10^{-4}$ |
+| $96^3$ | $5.171\times10^{-3}$ | $28.5$ | $4.996\times10^{-3}$ |
+| $128^3$ | $3.877\times10^{-4}$ | $18.5$ | $3.636\times10^{-4}$ |
 
-The sampled maximum fell by a factor of 12.42 at fixed time step.
+The sampled maximum fell by a factor of 13.34 at fixed time step.
 The maximum relative energy drift increased slightly, from
-$3.05\times10^{-3}$ to $3.43\times10^{-3}$.
+$3.05\times10^{-3}$ to $3.42\times10^{-3}$.
 This comparison tests spatial sensitivity for this collision. Two grids
 cannot establish a convergence order or isolate the source of the drift.
 For both runs, an independent Fourier sum using Parseval's identity
@@ -206,7 +211,7 @@ as well as the mesh and time step. Absorption can remove angular momentum.
 In the [off-axis study](../../notebooks/angular_momentum_study/README.md),
 increasing the box side from 48 to 60 at fixed $\Delta x=0.75$ and
 $\Delta t=0.0625$ reduced the sampled maximum of
-$\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ from 0.00964 to 0.00308.
+$\lVert\mathbf J(t)-\mathbf J(0)\rVert_2/N(0)$ from 0.00958 to 0.00306.
 This comparison applies to the reported initial state and time interval.
 
 ## Outputs and visualization

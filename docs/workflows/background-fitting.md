@@ -130,6 +130,8 @@ tables = profile.sample(dr=.002, cutoff=30.)
 assert tables.shape == (3, 15001)
 ```
 
+To bracket the cutoff, `sample` includes the first node at or beyond it. If that node exceeds the domain, adjust `dr` or extend the background before sampling. See [3D initialization](../simulations.md#sampling-radial-amplitudes).
+
 `load_profile` returns a `RadialProfile` in evolution units by default. Both `match_radius` and `outer_radius` and diagnostics in `profile.tail` always use background units. The reader applies $r_E=r_B/\sqrt{2}$, $\psi_E=r_B^\gamma f_B/\sqrt{2\pi}$ and $\lambda_E=4\pi\Lambda$ once. It preserves energies and potential. `sample` returns one table per component at the requested spacing without extrapolation.
 
 - `result.save(path)` stores a solver checkpoint. `result.export_profile(path)` creates a numeric NPZ with `r`, `profiles`, `betas` and explicit units. Replacing an existing file requires `overwrite=True`. Omitting `outer_radius` keeps the original domain.

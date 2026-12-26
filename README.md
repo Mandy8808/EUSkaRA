@@ -101,6 +101,11 @@ the same two-component branch at several outer radii.
 The [tail matching example](notebooks/backgrounds/05_asymptotic_matching.ipynb) follows a signed profile
 through asymptotic extension, numeric export and initialization on a 3D grid.
 
+The [radial initialization example](notebooks/backgrounds/08_radial_initialization.ipynb)
+checks the initial particle number on a fixed grid. EUSkaRA uses linear interpolation
+by default. Choose `left` to reproduce earlier sampling with the original tables.
+See [profile coverage and truncation](docs/simulations.md#sampling-radial-amplitudes).
+
 For a free scalar multiplet, start with the [ℓ-boson solver](docs/workflows/background-fitting.md#ell-boson-backgrounds).
 The [background example](notebooks/backgrounds/06_ell_boson_backgrounds.ipynb)
 compares three normalizations. The [3D example](notebooks/backgrounds/07_ell_boson_3d.ipynb)

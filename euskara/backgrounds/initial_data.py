@@ -82,11 +82,22 @@ class RadialProfile:
                        else self.potential_derivative/length)
 
     def sample(self, dr, cutoff):
-        """Return uniform component tables through floor(cutoff/dr), with no extrapolation."""
-        if (not np.isfinite([dr, cutoff]).all() or not 0 < dr <= cutoff
-                or cutoff > self.r[-1]):
+        """Bracket cutoff on a uniform grid without extrapolating the source.
+
+        Include the first sample at or above cutoff. If an extra sample would
+        exceed the source domain, choose a spacing that divides cutoff.
+        """
+        if not np.isfinite([dr, cutoff]).all() or not 0 < dr <= cutoff:
             raise ValueError("Require 0 < dr <= cutoff within the profile support")
-        radii = dr*np.arange(int(np.floor(cutoff/dr))+1)
+        ratio = float(cutoff) / float(dr)
+        nearest = round(ratio)
+        rtol = 8 * np.finfo(float).eps
+        steps = nearest if abs(ratio - nearest) <= rtol * ratio else int(np.ceil(ratio))
+        if max(cutoff, steps * dr) > self.r[-1] * (1 + rtol):
+            raise ValueError("Need samples through cutoff within the profile support. "
+                             "Extend the profile or choose dr that divides cutoff.")
+        radii = dr * np.arange(steps + 1)
+        radii[-1] = min(radii[-1], self.r[-1])
         return np.array([np.interp(radii, self.r, row) for row in self.profiles])
 
     def to_ell_boson(self, dr, cutoff):

@@ -30,6 +30,7 @@ class ModelDefinition:
     evolution validators receive resolved run settings. Required parameters not
     present in parameter_types raise ValueError at definition construction.
     field_representation fixes the rotation law when the model defines one.
+    radial_profiles requests a preflight check of the tables against Plim.
     This class does not convert units, run an integrator or write output.
     """
 
@@ -40,6 +41,7 @@ class ModelDefinition:
     validate_evolution: Callable | None = None
     # A model may fix how its amplitudes transform under spatial rotations.
     field_representation: str | None = None
+    radial_profiles: bool = False
 
     def __post_init__(self):
         if self.field_representation not in (None, "scalar", "vector"):
@@ -109,14 +111,14 @@ _GAUSSIAN_TYPES = {'positions_gaussiana': (tuple, list), 'sigma': (tuple, list),
 # consumers must not infer model behavior from names such as "gaussian_function".
 MODEL_DEFINITIONS = {
     'soliton': ModelDefinition(Soli_Model, _RADIAL_TYPES, _validate_radial,
-                               validate_evolution=_validate_radial_evolution),
+                               validate_evolution=_validate_radial_evolution, radial_profiles=True),
     'gaussian_function': ModelDefinition(Gaussiana_Model, _GAUSSIAN_TYPES,
                                          _validate_gaussian, tuple(_GAUSSIAN_TYPES)),
     'ell_boson': ModelDefinition(ell_Model, {**_RADIAL_TYPES, 'ell': (tuple, list)},
-                                 _validate_ell, validate_evolution=_validate_radial_evolution,
+                                 _validate_ell, validate_evolution=_validate_radial_evolution, radial_profiles=True,
                                  field_representation="scalar"),
     'proca': ModelDefinition(proca_Model, {**_RADIAL_TYPES, 'polarization': (tuple, list)},
-                             _validate_proca, validate_evolution=_validate_radial_evolution,
+                             _validate_proca, validate_evolution=_validate_radial_evolution, radial_profiles=True,
                                  field_representation="vector"),
 }
 

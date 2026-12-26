@@ -9,12 +9,13 @@ import euskara as eu
 from notebooks.momentum_study import _momentum as base
 
 
-def collision(root, output, *, n=64, length=48., dt=.0625):
+def collision(root, output, *, n=64, length=48., dt=.0625, radial_interpolation="linear"):
     """Evolve two offset solitons, or reopen a matching completed run."""
     output = Path(output)
     path = output / f"L{length:g}_N{n}_dt{dt:g}"
     settings = dict(base.DEFAULTS, length=length, resolution=n, dt=dt,
-                    duration=20., samples=40, separation=18., speed=.6)
+                    duration=20., samples=40, separation=18., speed=.6,
+                    radial_interpolation=radial_interpolation)
     model, digest = base.initial_model(root, settings, "collision")
     for item, y in zip(model["soliton"], (1.5, -1.5)):
         item["positions"][1] = y
@@ -59,13 +60,13 @@ def collision(root, output, *, n=64, length=48., dt=.0625):
     return path, history, summary
 
 
-def sweep(root, output):
+def sweep(root, output, *, radial_interpolation="linear"):
     """Vary one numerical parameter at a time around the 64³ reference."""
     cases = [(48, 48., .0625), (64, 48., .0625), (96, 48., .0625),
              (64, 48., .125), (64, 48., .03125), (80, 60., .0625)]
     rows = []
     for n, length, dt in cases:
-        _, _, row = collision(root, output, n=n, length=length, dt=dt)
+        _, _, row = collision(root, output, n=n, length=length, dt=dt, radial_interpolation=radial_interpolation)
         rows.append(row)
     result = pd.DataFrame(rows)
     result.to_csv(Path(output)/"angular_comparison.csv", index=False)

@@ -37,6 +37,14 @@ third slot and cannot provide three distinct occupied modes. See the
 Reproducing the archived experiment would require its original external
 `sigma_0_Mult_19.npy` file.
 
+## Radial sampling
+
+The nine tabulated templates expose `RADIAL_INTERPOLATION` and `RADIAL_EXTRAPOLATION`.
+Keep `linear` and `error` for new experiments. Select `left` and use the same
+input table to reproduce historical sampling. Use `zero` only to truncate
+a component beyond its last sample. For a physical continuation, match the
+tail before sampling. Compare the methods in the [radial initialization example](../backgrounds/08_radial_initialization.ipynb).
+
 ## Workflow
 
 1. Load the environment and choose boundary/backend options.
