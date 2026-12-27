@@ -7,7 +7,12 @@ EUSkaRA and now analyses each active component with the
 [signed spectrum](../../../docs/analysis.md#frequency-probes).
 
 The migrated example uses `three_frequencies_012.npz` for new runs. The
-original external profile is unavailable. Preserved historical plots and
+three Cartesian channels are declared with `field_representation="vector"`
+even when angular momentum diagnostics are disabled. To measure polarization
+after a new evolution, enable `USE_SELECTIVE_OUTPUT`, set `VOLUME_VARIABLES = ["psi"]`
+and save at least two volumes. Check the storage estimate before running.
+
+The original external profile is unavailable. Preserved historical plots and
 videos came from the earlier experiment. The new profile is independent.
 Set `EUSKARA_ANALYSIS_OUTPUT` to read a saved run and skip evolution.
 

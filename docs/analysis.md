@@ -464,11 +464,35 @@ central amplitudes, derivatives, numbers and energies are model quantities.
 density agreement. The code checks component profiles by a minimum-error
 permutation in the saved basis. It flags excessive component error and
 conflicts exceeding two FFT bins with a single carrier or shifted energies.
-A basis rotation can mix the components. For three Cartesian fields,
+A basis rotation can mix the components.
+
+**What do three channels represent?** With `components=True`, `radial_profiles`
+and `characterize_remnant` read the saved `field_representation` and check
+the model declaration. A fit named `"radial"` describes a density template.
+The polarization test uses the complex vector field independently.
+
+| Field in `volume_psi` | `field_representation` in the report | Polarization test |
+| --- | --- | --- |
+| Proca or a declared Cartesian vector | `"vector"` | Linear and radial projections |
+| Scalar fields, including `ell_boson` with $\ell=1$ | `"scalar"` | Skipped |
+| Triplet without a known rotation law | `"unknown"` | Skipped with a note |
+| Total density only or `components=False` | `None` | Unavailable |
+
+In the [worked example](../notebooks/workflows/remnant_characterization.ipynb),
+a radial Proca field and an $\ell=1$ multiplet have the same initial density.
+Both retain component profiles and probes. The scalar result has
+`polarization=None` and `polarization_metrics={}`. For a Cartesian vector,
 `polarization_metrics` measures the radial projection share away from the
 origin and the largest eigenvalue of the normalized real field correlation
 matrix. A unique share of at least 0.95 gives the corresponding radial or
 linear label. The density alone leaves `polarization` undetermined.
+
+For an older archive with an undeclared triplet, specify the basis only if
+known. Use `field_representation="scalar"` for independent scalar fields or
+`field_representation="vector"` for Cartesian amplitudes. Conflicts with the
+saved model or rotation law raise an error. Recompute reductions that lack
+the representation from `volume_psi` to measure polarization. The exported
+`summary.csv` records the representation.
 
 The signed convention is $\psi_a\propto e^{-iE_at}$. The workflow tries the
 saved `Frequency` probes first, then fixed initial peak positions from

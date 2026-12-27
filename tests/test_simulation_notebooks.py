@@ -82,6 +82,8 @@ def test_evolution_configuration_expressions_preserve_originals(relative):
                 modern.append({kw.arg: ast.dump(kw.value) for kw in node.keywords})
     assert len(previous) == len(modern)
     for before, after in zip(previous, modern):
+        if relative == "vector/multifrequency.ipynb":
+            assert before["field_representation"] == ast.dump(ast.Constant("vector"))
         for key, value in before.items():
             # Gaussian legacy zeros were unused placeholders, rejected by dataclasses.
             if relative == "scalar/gaussian.ipynb" and key in ("Plim", "rmax"):

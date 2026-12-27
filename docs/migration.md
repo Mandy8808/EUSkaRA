@@ -15,6 +15,12 @@ distinguish supported adapters from future cleanup candidates. Candidate status
 does not introduce a deprecation warning or removal date. This page records
 actual interface changes and how to adapt existing code.
 
+## Spectral diagnostics
+
+Replace `table["residual"]` in older notebooks with `table["absolute_residual"]` to display the original error. Use `table["scaled_residual"]` for classification. The second argument of `classify_modes` is named `scaled_residuals` and takes `diagnostics["scaled_residuals"]`. If only absolute errors were saved, rerun the solver with `diagnostics=True`. Dividing by the eigenvalue cannot recover the operator norm.
+
+For [grid comparisons](spectral-stability/index.md#comparing-mode-reports), `n_modes` is a minimum target per sector. Use `pairs` for the actual count and `mode` to retrieve each eigenvector.
+
 ## Numeric diagnostics
 
 Since 2.0.0 classic and selective NPZ diagnostics store one numeric record per
@@ -370,6 +376,15 @@ budget explicitly for large experiments, or `None` to disable this limit.
 include consolidation scratch space. See [output planning](output-planning.md).
 `read_output` now accepts classic NPZ/HDF5 and legacy field-name aliases as well
 as selective output. Its existing selections and result fields remain supported.
+
+## Remnant polarization
+
+Older summaries may contain `direction_tensor` for three scalar fields.
+`identify_remnant` requires a reduction marked as a Cartesian vector.
+Rerun `radial_profiles(run, edges, components=True)` or `characterize_remnant(run)`.
+If the representation is `"unknown"`, check the original basis before passing
+`field_representation="scalar"` or `"vector"` to either function. See the
+[Proca and scalar multiplet example](../notebooks/workflows/remnant_characterization.ipynb).
 
 ## Radial mass: one density contract
 

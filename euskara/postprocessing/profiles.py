@@ -5,6 +5,9 @@ import numpy as np
 
 from ..io import available_outputs
 from ..io.analysis import iter_output, validate_times
+from ..io.reading import _run_settings
+from ..models.registry import MODEL_DEFINITIONS
+from ..models.validation import _resolve_representation
 from ..observables.radial import _shell_grid, _shell_mean, temporal_average
 
 
@@ -67,8 +70,22 @@ def _vector_moments(field, axes, center, shells, cell):
                 off_center_mass=integral(np.sum(abs(parts)**2, axis=0)*(distance > 0)))
 
 
+def _saved_representation(run, count, requested):
+    """Resolve a saved field once, including runs predating explicit metadata."""
+    settings, names = _run_settings(run)
+    if settings.get("field_components", count) != count:
+        raise ValueError("Saved field_components disagrees with volume_psi")
+    saved = settings.get("field_representation", "auto")
+    if requested != "auto" and saved not in ("auto", requested):
+        raise ValueError("Requested field_representation conflicts with the saved run")
+    known = [name for name in names if name in MODEL_DEFINITIONS]
+    choice = saved if requested == "auto" else requested
+    resolved = _resolve_representation(known, count, choice, infer_triplet=False)
+    return "unknown" if resolved == "auto" else resolved
+
+
 def _history(run, edges, center, stride, *, components=False, fractions=None,
-             t_start=None, t_end=None):
+             t_start=None, t_end=None, field_representation="auto"):
     if isinstance(stride, bool) or not isinstance(stride, Integral) or stride < 1:
         raise ValueError("stride must be a positive integer")
     streams = available_outputs(run)
@@ -124,9 +141,10 @@ def _history(run, edges, center, stride, *, components=False, fractions=None,
                        shell_radius=_shell_mean(shells.distances, shells))
             if components:
                 if not times:
+                    representation = _saved_representation(run, len(parts), field_representation)
                     probes = parts.reshape(len(parts), -1).argmax(axis=1)
                 row["field_probes"] = field.reshape(len(parts), -1)[np.arange(len(parts)), probes]
-                if len(parts) == 3:
+                if representation == "vector":
                     row.update(_vector_moments(field, axes, c, shells, cell))
                 channels = [_measure(part, shells, order, fractions, cell) for part in parts]
                 row.update({"component_"+key: [ch[key] for ch in channels] for key in channels[0]})
@@ -141,6 +159,7 @@ def _history(run, edges, center, stride, *, components=False, fractions=None,
         raise ValueError("Time bounds must lie within the saved physical times")
     data = {key: np.asarray([row[key] for row in rows]) for key in rows[0]}
     if components:
+        data["field_representation"] = representation
         data["probe_coordinates"] = np.array([
             a[idx] for a, idx in zip(grid, np.unravel_index(probes, density.shape))
         ]).T
@@ -158,7 +177,8 @@ def radial_history(run, edges, *, center=(0, 0, 0), follow_peak=False, stride=1)
 
 
 def radial_profiles(run, edges, *, center=(0., 0., 0.), components=False, stride=1,
-                    t_start=None, t_end=None, fractions=(.5, .9, .99)):
+                    t_start=None, t_end=None, fractions=(.5, .9, .99),
+                    field_representation="auto"):
     """Measure shell profiles, scatter and enclosed particle numbers in one pass.
 
     Supply edges from zero to the radius of a complete sphere. Use a fixed
@@ -167,7 +187,7 @@ def radial_profiles(run, edges, *, center=(0., 0., 0.), components=False, stride
     components=True only volume_psi is read and all channels share the centre.
     Time bounds select saved times inclusively after applying stride.
 
-    Results are numeric and can be saved with np.savez_compressed. Profiles,
+    Results can be saved with np.savez_compressed without pickle. Profiles,
     angular_std, shell_mass and enclosed_mass have axes (time, shell). The
     time-weighted mean_density and density_std have one entry per shell and
     are undefined for a single snapshot. RMS and fraction radii use actual
@@ -176,9 +196,13 @@ def radial_profiles(run, edges, *, center=(0., 0., 0.), components=False, stride
     insert the component axis immediately after time, or first for summaries.
     shell_radius is the mean cell distance in each shell. peak_radius refers
     to the box maximum. boundary_mass_fraction uses the outermost cell layer.
-    Component reductions sample each field at its initial peak (fixed point)
-    and retain shell polarization moments for three Cartesian components.
+    Component reductions sample each field at its initial peak (fixed point).
+    Only Cartesian vectors have shell polarization moments. Auto reads the
+    saved rotation law or model. An undeclared triplet returns 'unknown' in
+    field_representation. Supply 'scalar' or 'vector' for known legacy data.
     """
+    if field_representation not in ("auto", "scalar", "vector"):
+        raise ValueError("field_representation must be auto, scalar or vector")
     edges = np.asarray(edges, dtype=float)
     if edges.ndim != 1 or len(edges) < 2 or edges[0] != 0:
         raise ValueError("Shell edges must increase from zero")
@@ -187,7 +211,7 @@ def radial_profiles(run, edges, *, center=(0., 0., 0.), components=False, stride
             or not np.all((fractions > 0) & (fractions <= 1))):
         raise ValueError("Provide a vector of fractions in (0, 1]")
     result = _history(run, edges, center, stride, components=components, fractions=fractions,
-                      t_start=t_start, t_end=t_end)
+                      t_start=t_start, t_end=t_end, field_representation=field_representation)
     result.update(edges=edges.copy(), fractions=fractions.copy())
     time = result["time"]
     for prefix in (("", "component_") if components else ("",)):

@@ -1,5 +1,6 @@
 """Finite-volume budgets and controlled tests of remnant inference."""
 import csv
+import json
 
 import numpy as np
 from numpy.testing import assert_allclose
@@ -70,7 +71,7 @@ def test_hollow_profile_and_vector_projection(tmp_path, kind):
     y = np.exp(-r*r/2)
     psi = xyz*y if kind == "radial" else np.array([r*y, r*y, r*y])/np.sqrt(3.)
     _save(tmp_path, a, lambda t: psi*np.exp(-1j*t), [0., 1.])
-    p = radial_profiles(tmp_path, np.arange(17)*.25, components=True)
+    p = radial_profiles(tmp_path, np.arange(17)*.25, components=True, field_representation="vector")
     core = core_history(p, method="half_density")
     assert core["core_radius"] == pytest.approx(1.75, abs=.25)
     assert_allclose(core["peak_radius"], 1)
@@ -79,6 +80,73 @@ def test_hollow_profile_and_vector_projection(tmp_path, kind):
     assert eq["polarization"] == kind
     assert eq["polarization_metrics"][kind+"_share"] == pytest.approx(1.)
     assert eq["central_derivatives"] is None
+
+    # A cached tensor alone, from a reduction made before rotation metadata,
+    # is insufficient even when its numerical projection is perfect.
+    p.pop("field_representation")
+    old = identify_remnant(p, candidates={"test": model}, scale_bounds=(1., 1.))
+    assert old["polarization"] is None and old["polarization_metrics"] == {}
+
+
+@pytest.mark.parametrize("fmt", ["npz", "hdf5"])
+def test_triplet_rotation_law_leaves_scalar_measurements_intact(tmp_path, fmt):
+    a, _, r = _grid(8, .5)
+    amp = np.exp(-r**2/2)
+    psi = np.array([amp, amp*0, amp*0])
+    _save(tmp_path, a, lambda t: psi*np.exp(-1j*t), np.arange(16)*np.pi/4, fmt=fmt)
+    x = np.linspace(0, 5, 501)
+    model = RadialProfile(x, [np.exp(-x**2/2)], [-1.])
+    options = dict(candidates={"gaussian": model}, scale_bounds=(1., 1.),
+                   core_method="fixed", core_radius=1.)
+    unknown = characterize_remnant(tmp_path, **options)
+    assert unknown["field_representation"] == "unknown"
+    assert any("field_representation" in note for note in unknown["notes"])
+    vector = characterize_remnant(tmp_path, field_representation="vector", **options)
+    assert vector["equilibrium"]["polarization"] == "linear"
+    assert vector["equilibrium"]["polarization_metrics"]["linear_share"] == pytest.approx(1.)
+    (tmp_path/"run_metadata.json").write_text(json.dumps({
+        "evolution": {"field_representation": "scalar"}, "field_components": 3}))
+    scalar = characterize_remnant(tmp_path, output_dir=tmp_path/"report", **options)
+    assert scalar["field_representation"] == scalar["equilibrium"]["field_representation"] == "scalar"
+    with (tmp_path/"report"/"summary.csv").open() as stream:
+        summary = dict(csv.reader(stream))
+    assert summary["field_representation"] == "scalar" and not summary["polarization"]
+    assert "linear_share" not in summary and "radial_share" not in summary
+    for result in (unknown, scalar):
+        assert result["equilibrium"]["polarization"] is None
+        assert result["equilibrium"]["polarization_metrics"] == {}
+        assert {"direction_tensor", "radial_mass", "off_center_mass"}.isdisjoint(result["profiles"])
+        for key in ("profiles", "component_profiles", "component_shell_mass", "field_probes"):
+            assert_allclose(result["profiles"][key], vector["profiles"][key])
+        assert_allclose(result["core"]["core_mass"], vector["core"]["core_mass"])
+        assert result["frequencies"]["components"][0]["phase"]["peak_omega"] == pytest.approx(1.)
+    with pytest.raises(ValueError, match="field_representation"):
+        characterize_remnant(tmp_path, field_representation="vector", **options)
+
+
+def test_old_models_and_invalid_declarations(tmp_path):
+    a, xyz, _ = _grid(4, 1.)
+    _save(tmp_path, a, lambda t: xyz, [0., 1.])
+    meta = tmp_path/"run_metadata.json"
+    def read(rep="auto"):
+        return radial_profiles(tmp_path, np.arange(4.), components=True, field_representation=rep)
+    for name, expected in (("ell_boson", "scalar"), ("proca", "vector"), ("custom", "unknown")):
+        meta.write_text(json.dumps({"evolution": {"field_representation": "auto"}, "models": {name: []}}))
+        p = read()
+        assert p["field_representation"] == expected
+        assert ("direction_tensor" in p) == (expected == "vector")
+    assert read("scalar")["field_representation"] == "scalar"
+    with pytest.raises(ValueError, match="field_representation"):
+        read("other")
+    meta.write_text(json.dumps({"models": {"ell_boson": []}}))
+    with pytest.raises(ValueError, match="field_representation"):
+        read("vector")
+    meta.write_text(json.dumps({"field_components": 2}))
+    with pytest.raises(ValueError, match="field_components"):
+        read()
+    meta.unlink()
+    (tmp_path/"parameters.txt").write_text("field_representation >>> scalar\n")
+    assert read()["field_representation"] == "scalar"
 
 
 def test_decay_rate_and_angular_frequency():

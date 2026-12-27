@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Restrict remnant polarization to Cartesian vectors. Read the stored
+  rotation law or the model, including scalar ℓ = 1 multiplets. Undeclared
+  triplets retain their profiles and probes without a polarization label.
+  See the [worked example](notebooks/workflows/remnant_characterization.ipynb).
+
+- Classify modes using the scaled residual only. Reports retain both
+  `absolute_residual` and `scaled_residual`. The automatic oscillation threshold
+  follows the free multiplet normalization. Grid comparisons include whole
+  pairs, quartets and degenerate copies. See [migration](docs/migration.md#spectral-diagnostics).
+
 - Interpolate signed radial amplitudes linearly in the soliton, Proca and
   ℓ-boson initializers. Select `radial_interpolation="left"` with the original
   input tables to reproduce earlier sampling. Short tables now fail before

@@ -94,9 +94,10 @@ def evolve(model_parameters,
     comp_conserv = config.diagnostics
 
     # Validate model-dependent constraints and prepare the temporal plan.
-    if comp_conserv["Ji"]:
-        simulation_parameters["field_representation"] = _resolve_representation(
-            model_parameters, field_components, simulation_parameters["field_representation"])
+    # Keep the model's rotation law in the archive even without angular diagnostics.
+    simulation_parameters["field_representation"] = _resolve_representation(
+        model_parameters, field_components, simulation_parameters["field_representation"],
+        infer_triplet=comp_conserv["Ji"])
     validate_model_evolution(model_parameters, simulation_parameters)
     time_plan = prepare_time_plan(config.evolution, config.output)
 

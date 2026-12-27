@@ -103,7 +103,8 @@ def _export(result, directory):
                           zip(p["radius"], temporal_average(p["shell_radius"], p["time"]),
                               p["mean_density"], p["density_std"]))
     summary = dict(start=p["time"][0], end=p["time"][-1], outer_radius=p["edges"][-1],
-                   core_method=result["core_method"], notes=" ".join(result["notes"]))
+                   core_method=result["core_method"], field_representation=result["field_representation"],
+                   notes=" ".join(result["notes"]))
     tables["summary"] = (["quantity", "value"], summary.items())
     if result["equilibrium"] is not None:
         eq = result["equilibrium"]
@@ -181,7 +182,8 @@ def characterize_remnant(run, edges=None, *, t_start=None, t_end=None, center=(0
                           components=True, stride=1, core_method="profile_fit", core_radius=None,
                           mass_fraction=.5, windows=None, candidates=None, r_max=None,
                           tolerance=.1, scale_bounds=None, use_potential=True, trusted=False,
-                          output_dir=None, refine_fractions=None, fraction_tol=.001):
+                          output_dir=None, refine_fractions=None, fraction_tol=.001,
+                          field_representation="auto"):
     """Combine measured profiles, core/halo histories, spectra and equilibrium tests.
 
     Supply edges for complete spheres or use one grid spacing per shell. The
@@ -194,6 +196,9 @@ def characterize_remnant(run, edges=None, *, t_start=None, t_end=None, center=(0
     Pass an increasing grid in refine_fractions to optimize the multifrequency
     template among the default equilibria. The search uses the same radial
     reduction for all trials. fraction_tol sets its absolute numerical tolerance.
+    With component data, auto reads the saved field representation or model.
+    Specify 'scalar' or 'vector' for undeclared triplets. Only confirmed
+    Cartesian vectors are tested for polarization.
     """
     if refine_fractions is not None and candidates is not None:
         raise ValueError("Choose either refine_fractions or explicit candidates")
@@ -205,7 +210,11 @@ def characterize_remnant(run, edges=None, *, t_start=None, t_end=None, center=(0
     if edges is None:
         edges = _edges(run, center)
     p = radial_profiles(run, edges, center=center, components=components, stride=stride,
-                        t_start=t_start, t_end=t_end)
+                        t_start=t_start, t_end=t_end, field_representation=field_representation)
+    representation = p.get("field_representation")
+    if representation == "unknown":
+        notes.append("Undeclared triplet. Polarization skipped. Set field_representation "
+                     "to 'scalar' or 'vector' if the rotation law is known.")
     if len(p["time"]) < 2:
         raise ValueError("A remnant history needs at least two saved volumes")
     f = _spectra(run, streams, p, trusted, notes)
@@ -263,7 +272,7 @@ def characterize_remnant(run, edges=None, *, t_start=None, t_end=None, center=(0
                 or k in ("time", "core_radius", "boundary_mass_fraction", "box_mass")}
         halo["outer_radius"] = float(p["edges"][-1])
         stability = stability_report(core, windows)
-    result = dict(profiles=p, core=core, halo=halo, stability=stability,
+    result = dict(profiles=p, field_representation=representation, core=core, halo=halo, stability=stability,
                   frequencies=f, equilibrium=eq, comparison=[] if eq is None else eq["ranking"],
                   notes=notes, core_method=core_method)
     if output_dir is not None:

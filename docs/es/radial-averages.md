@@ -122,6 +122,11 @@ El cálculo mantiene en memoria una instantánea y sus arreglos de trabajo.
 Para los radios fraccionarios ordena las distancias una vez mientras se
 conserven la malla y el centro.
 
+Con `components=True`, el resultado incluye `field_representation`. Solo
+`"vector"` añade `direction_tensor`, `radial_mass` y `off_center_mass`. Un
+triplete sin representación conocida conserva los perfiles y las sondas.
+Para interpretar `"unknown"`, consulta el [análisis del remanente](analysis.md).
+
 Elige un punto cartesiano, `center="com"` para el centro de masa de toda la
 caja o `center="peak"` para el primer máximo de la densidad total en el orden
 del arreglo. Todas las componentes comparten centro. El cálculo usa coordenadas

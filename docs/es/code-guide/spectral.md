@@ -48,7 +48,7 @@ flowchart LR
 | `linBlock`, `circBlock`, `radBlock`, `multBlock` | [blocks.py](../../../euskara/spectral/blocks.py) | Construyen bloques según polarización a partir de operadores preparados; los llama `spectrum`. Su cantidad y posición dependen de polarización. |
 | `spectrum(...)` | [eigensolver.py](../../../euskara/spectral/eigensolver.py) | Ensambla matriz compleja cuadrada de tamaño `6*(N-1)` y resuelve el problema denso. Retorna cuatro objetos, cinco con `diagnostics=True`. |
 | `LamJval(...)` | [eigensolver.py](../../../euskara/spectral/eigensolver.py) | Llama a `spectrum` para cada `J`, retorna autovalores y datos extra por `J`; añade diagnósticos alineados cuando se solicitan. |
-| `classify_modes(...)` | [analysis.py](../../../euskara/spectral/analysis.py) | Recibe `Lambda` y residuos unidimensionales alineados y tolerancias explícitas; devuelve flags booleanos superpuestos: no fiable, crecimiento, decaimiento, oscilatorio y cercano a cero. |
+| `classify_modes(...)` | [analysis.py](../../../euskara/spectral/analysis.py) | Recibe `Lambda` y residuos escalados unidimensionales alineados y tolerancias explícitas; devuelve flags booleanos superpuestos: no fiable, crecimiento, decaimiento, oscilatorio y cercano a cero. |
 | `match_eigenvalues(previous, current, ...)` | [analysis.py](../../../euskara/spectral/analysis.py) | Devuelve dos vectores de parejas en orden de referencia. Con `return_indices=True` devuelve índices para alinear los residuos y las columnas de autovectores. |
 | `mode_report`, `compare_mode_reports` | [modes.py](../../../euskara/spectral/modes.py) | Identifican la composición de cada modo y comparan los espectros por sector y banda. |
 | `extract_mode` | [modes.py](../../../euskara/spectral/modes.py) | Recupera la columna original y los pares radiales $(A,B)$ de cada componente. Consulta el [ejemplo](../spectral-stability/index.md#mode-components-and-eigenvectors). |
@@ -115,11 +115,12 @@ values, unsorted_values, vectors, radii, residuals = spectrum(
 assert radii.shape == (N-1,)
 assert vectors.shape == (6*(N-1), 6*(N-1))
 assert np.isfinite(values).all()
-assert np.all(residuals["absolute_residuals"] < 1e-8)
+assert np.isfinite(residuals["absolute_residuals"]).all()
+assert np.all(residuals["scaled_residuals"] < 1e-8)
 np.testing.assert_allclose(np.sort(abs(unsorted_values)), abs(values))
 
 groups = classify_modes(
-    values, residuals["absolute_residuals"], residual_tol=1e-8,
+    values, residuals["scaled_residuals"], residual_tol=1e-8,
     near_zero_threshold=1e-2, oscillation_tol=1e-8,
 )
 assert not groups["unreliable"].any()
@@ -132,6 +133,8 @@ _, extra, checks = LamJval(
     real=False, diagnostics=True,
 )
 table = mode_report(extra, checks, J=0, polarization="linear")
+np.testing.assert_array_equal(table["absolute_residual"], checks[0][1]["absolute_residuals"])
+np.testing.assert_array_equal(table["scaled_residual"], checks[0][1]["scaled_residuals"])
 index = table.loc[table["sector"] == "longitudinal"].index[0]
 mode = extract_mode(extra, J=0, mode=index, polarization="linear")
 A_x, B_x = mode["components"]["x"]

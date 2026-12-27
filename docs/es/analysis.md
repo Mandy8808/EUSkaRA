@@ -505,11 +505,37 @@ global en densidad. El código compara las componentes mediante la permutación
 de menor error en la base guardada. Señala errores excesivos por componente
 y discrepancias superiores a dos bins de la FFT con una única frecuencia
 o con las energías desplazadas. Una rotación de base puede mezclar las
-componentes. Para tres campos cartesianos, `polarization_metrics` mide la
+componentes.
+
+**¿Qué representan los tres canales?** Con `components=True`, `radial_profiles`
+y `characterize_remnant` leen el valor de `field_representation` y comprueban
+la declaración del modelo. Un ajuste llamado `"radial"` describe una plantilla
+de densidad. La prueba de polarización usa el campo vectorial complejo de
+forma independiente.
+
+| Campo en `volume_psi` | `field_representation` en el informe | Prueba de polarización |
+| --- | --- | --- |
+| Proca o vector cartesiano declarado | `"vector"` | Proyecciones lineal y radial |
+| Escalares, incluido `ell_boson` con $\ell=1$ | `"scalar"` | Se omite |
+| Triplete sin ley de rotación conocida | `"unknown"` | Se omite con una nota |
+| Solo densidad total o `components=False` | `None` | No disponible |
+
+En el [ejemplo ejecutable](../../notebooks/workflows/remnant_characterization.ipynb),
+un Proca radial y un multiplete $\ell=1$ tienen la misma densidad inicial.
+Ambos conservan los perfiles y las sondas por canal. El resultado escalar
+devuelve `polarization=None` y `polarization_metrics={}`.
+Para un vector cartesiano, `polarization_metrics` mide la
 fracción en la proyección radial fuera del origen y el mayor autovalor de
 la matriz real normalizada de correlación del campo. Si una sola de esas
 fracciones alcanza 0.95 se asigna la etiqueta radial o lineal correspondiente.
 Con la densidad sola, `polarization` queda indeterminada.
+
+Para datos antiguos con tres canales sin declarar, indica la base únicamente
+si la conoces. Usa `field_representation="scalar"` para escalares independientes
+o `field_representation="vector"` para amplitudes cartesianas. Se rechazan
+las opciones que contradigan los metadatos o el modelo. Si guardaste un
+resumen sin la representación, vuelve a procesar `volume_psi` para medir la
+polarización. La columna de valores de `summary.csv` registra la representación.
 
 La convención es $\psi_a\propto e^{-iE_at}$. Primero se buscan las sondas
 `Frequency` y luego las posiciones fijas de los máximos iniciales de

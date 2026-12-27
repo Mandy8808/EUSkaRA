@@ -491,17 +491,17 @@ For each column $v_j$, residual diagnostics are
  r_{j,\mathrm{rel}}=r_j/\|v_j\|_2,\qquad
  r_{j,\mathrm{esc}}=r_j/(\|v_j\|_2\|M\|_2).
 \end{equation}
-Eigenvectors and residuals align with first return \code{LambdaSorted}; the
-second return retains original order. \code{classify_modes} uses aligned
-absolute residuals and explicit tolerances. A mode can oscillate and grow
-simultaneously. \code{LamJval(real=True)} filters an exactly nonzero real part;
-it neither applies a threshold nor simply extracts real parts. For complete
-classification use \code{real=False}.
+The rows in \code{mode_report} follow the order of \code{LambdaSorted}.
+The column \code{absolute_residual} gives $r_j$. The column
+\code{scaled_residual} gives $r_{j,\mathrm{esc}}$.
+A mode needs valid data and
+$r_{j,\mathrm{esc}}<\texttt{residual\_tol}$ (default $10^{-8}$).
+Pass the solver's \code{scaled_residuals} to \code{classify_modes}.
+Use \code{LamJval(real=False)} for the full spectrum. A mode can grow
+and oscillate simultaneously.
 
-A small residual validates the matrix problem, not the continuum limit.
-Physical interpretation needs varying $N$, $R$, background precision and matching
-modes across calculations. Eigenvectors are radial sectors, not ready-made
-three-dimensional initial fields.
+A small residual checks the discrete equation. Also test convergence in
+degree $N$, radius $R$ and background precision.
 
 \clearpage
 \subsection{Mode components and reconstruction}
@@ -559,17 +559,19 @@ poloidal weight. Constructing a three-dimensional perturbation also requires
 an angular harmonic and an amplitude.
 
 \textbf{Comparison across grids.} For the same background and $J$,
-\code{compare_mode_reports} separates the sectors and near-zero modes after
-filtering by residual. Within each group, \code{match_eigenvalues} finds a
-one-to-one assignment $p$ minimizing the sum of the distances $d_i$.
-Outside the near-zero band the comparison uses
+\code{compare_mode_reports} separates sectors and bands.
+Outside the near-zero band, \code{n_modes} is a minimum per sector.
+Complete pairs and quartets $\{\Lambda,-\Lambda,\Lambda^*,-\Lambda^*\}$
+retain all multiplicities. Group by $(|\Re\Lambda|,|\Im\Lambda|)$ with
+relative tolerance \code{family_rtol}. Match equal-size family centres,
+then their members one to one. For the assignment $p$ measure
 \begin{equation}
  d_i=|\Lambda^{\rm new}_{p(i)}-\Lambda^{\rm old}_i|,\qquad
  \epsilon=\max_i\frac{d_i}{|\Lambda^{\rm new}_{p(i)}|}.
 \end{equation}
-Inside that band the diagnostic uses the absolute shift. If the number of
-modes in the band changes, inspect threshold crossings before interpreting
-the remaining spectrum.
+Use absolute shifts near zero. Inspect band changes and incomplete families
+before interpreting results. For even parity at $\ell=J=3$, a request for
+eight modes includes ten when the second quartet is completed.
 
 \clearpage
 \subsection{Parity of \texorpdfstring{$\ell$}{ell}-boson star perturbations}
@@ -623,7 +625,7 @@ $\Gamma\simeq0.00644373$ with $75.22\%$ of its norm in $L=2$.
 Across Tables 1 and 2, the maximum absolute error of the 53 even entries away
 from zero is $1.58\times10^{-8}$. For the seven stationary entries, check
 $|\lambda|<2.30\times10^{-6}$ and the overlap with the solution above.
-The report threshold $10^{-4}s^2$ also limits reported growth rates.
+The default growth and oscillation thresholds are $10^{-4}s^2$ and $10^{-8}s^2$.
 Vary $N$ and $R$ independently before interpreting small rates.
 The \source{notebooks/spectral/02_ell_boson_validation.ipynb}{02_ell_boson_validation.ipynb}
 example checks odd frequencies for $L=1,3$ using finite differences.
@@ -752,9 +754,10 @@ Scalar fields have $\mathbf S=0$. In a right-handed basis,
 $(1,\ii,0)f/\sqrt{2}$ gives $S_z=N$. Spin is computed from the complex field.
 
 Automatic detection treats \code{proca} as a vector and \code{ell_boson}
-as a scalar multiplet even for $\ell=1$. For other inputs, including raw
-snapshots, three components default to a Cartesian vector. For three
-independent scalars use \code{field_representation="scalar"}.
+as a scalar multiplet even for $\ell=1$. Evolution records the model's
+rotation law even with \code{Ji=False}. For generic triplets, \code{Ji}
+assumes a vector. For three independent scalar fields, set
+\code{field_representation="scalar"} at initialization.
 The stored datasets are \code{orbital_momentum}, \code{spin} and
 \code{angular_momentum}.
 
@@ -1118,6 +1121,7 @@ report = characterize_remnant(
     fraction_tol=.001,
 )
 eq = report["equilibrium"]
+print(report["field_representation"], eq["polarization"])
 print(eq["identification"], eq["checks"])
 print(eq["component_indices"], eq["component_fractions"])
 \end{verbatim}
@@ -1161,6 +1165,47 @@ requires every matched component to meet the tolerance and distinct carriers
 to be separated by more than two FFT bins. These categories cannot establish
 uniqueness or stability. For your own simulations, see
 \source{notebooks/analysis/06_remnant_characterization.ipynb}{06_remnant_characterization.ipynb}.
+\clearpage
+\subsubsection*{When can we measure polarization?}
+The notebook compares a radial Proca field $f(r)\hat{\mathbf r}$
+with an $\ell=1$ scalar multiplet. Both have initial density $f^2$.
+With \code{components=True}, only the vector admits a radial projection.
+Scalar fields retain their per-channel profiles and probes, with
+\code{polarization=None} and empty \code{polarization_metrics}.
+Without a rotation law or model, a triplet returns \code{unknown}.
+If the basis is known, reduce \code{volume_psi} again with
+\code{field_representation="scalar"} or \code{"vector"}.
+
+The region $V$ includes the shells selected for the fit and $V_*$
+excludes the centre where the radial direction is undefined. Angle brackets
+denote averages weighted by physical time. For a Cartesian vector the
+following fractions are defined when their denominators are positive.
+\[
+ G_{ij}=\left\langle\int_V \operatorname{Re}(\psi_i^*\psi_j)\,d^3x\right\rangle_t,
+ \qquad
+ p_{\rm lin}=\frac{\lambda_{\max}(G)}{\operatorname{tr}G},
+ \qquad
+ p_{\rm rad}=
+ \frac{\left\langle\int_{V_*}|\hat{\mathbf r}\cdot\boldsymbol\psi|^2\,d^3x\right\rangle_t}
+      {\left\langle\int_{V_*}|\boldsymbol\psi|^2\,d^3x\right\rangle_t}.
+\]
+The values \code{linear_share} and \code{radial_share} correspond to
+$p_{\rm lin}$ and $p_{\rm rad}$. A label requires exactly one share to reach
+the threshold of $0.95$. In the Proca example spherical symmetry gives
+$G\propto I$, so $p_{\rm lin}=1/3$ and $p_{\rm rad}\simeq 1$.
+A density fit to a radial template alone cannot establish that alignment.
+
+For a simulation stored in \code{run} with at least two field volumes,
+inspect the fitted template and the polarization separately.
+\begin{verbatim}
+report = characterize_remnant(run, components=True)
+eq = report["equilibrium"]
+print(report["field_representation"])
+if eq is not None:
+    print(eq["configuration"], eq["polarization"])
+    print(eq["polarization_metrics"])
+\end{verbatim}
+
 \par Set \code{output_dir} to write the tables and figure to a fresh directory.
 Read \code{summary.csv} for the checks and \code{fraction_scan.csv} for the
 individual refinement trials.

@@ -128,7 +128,7 @@ def sep(Auto_Valores, Auto_Funciones, Imag=False):
       return dataR, dataRV
 
 
-def classify_modes(eigenvalues, absolute_residuals, residual_tol, near_zero_threshold,
+def classify_modes(eigenvalues, scaled_residuals, residual_tol, near_zero_threshold,
                    *, oscillation_tol=1e-8):
     """Return boolean masks for modes with time dependence exp(lambda*t).
 
@@ -137,6 +137,8 @@ def classify_modes(eigenvalues, absolute_residuals, residual_tol, near_zero_thre
     Near-zero means abs(lambda) < near_zero_threshold, not a symmetry claim.
     Oscillatory means abs(imag(lambda)) >= oscillation_tol and can overlap any
     reliable category. Nonfinite eigenvalues/residuals are always unreliable.
+    Supply the dimensionless scaled_residuals from the solver. residual_tol
+    applies to these alone. For automatic ell-boson thresholds use mode_report.
     Residuals must be nonnegative, one-dimensional and aligned with eigenvalues;
     all three tolerances must be positive and finite. Threshold equality belongs
     to unreliable, growing/decaying or oscillatory, respectively.
@@ -149,7 +151,7 @@ def classify_modes(eigenvalues, absolute_residuals, residual_tol, near_zero_thre
         if not np.isfinite(value) or value <= 0:
             raise ValueError(f"{name} must be positive and finite")
     values = np.asarray(eigenvalues, dtype=complex)
-    residuals = np.asarray(absolute_residuals, dtype=float)
+    residuals = np.asarray(scaled_residuals, dtype=float)
     if values.ndim != 1 or residuals.shape != values.shape:
         raise ValueError("Eigenvalues and residuals must be aligned one-dimensional arrays")
     if np.any(residuals < 0):

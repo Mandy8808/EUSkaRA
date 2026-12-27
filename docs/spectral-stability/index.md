@@ -90,10 +90,16 @@ assert groups["growing"][0] and groups["oscillatory"][0]
 | `oscillatory` | `abs(Im(lambda)) >= oscillation_tol` |
 | `near_zero` | `abs(lambda) < near_zero_threshold` |
 
-A mode is unreliable when its residual is at least `residual_tol` or either
-its eigenvalue or residual is nonfinite. All other flags are false for it.
-Inputs must be aligned one-dimensional arrays with nonnegative residuals and
-positive finite tolerances. Empty spectra are supported.
+For the discrete problem $Mv_i=\mu_i v_i$ with $\lambda_i=i\mu_i$, the report retains two errors for each column.
+
+$$
+r_i=\|Mv_i-\mu_i v_i\|_2,\qquad
+\epsilon_i=\frac{r_i}{\|M\|_2\,\|v_i\|_2}.
+$$
+
+`absolute_residual` gives $r_i$ in operator units. `scaled_residual` gives the dimensionless error $\epsilon_i$. Only $\epsilon_i$ is compared with `residual_tol` ($10^{-8}$ by default). At or above the threshold, the mode is `unreliable`. Invalid eigenvectors and nonfinite values also fail the check. All other flags are false for a rejected mode.
+
+When calling `classify_modes` directly, pass `diagnostics["scaled_residuals"]` in eigenvalue order. Empty arrays are allowed. Residuals must be nonnegative and tolerances positive and finite. Small errors establish algebraic accuracy on this grid. Check convergence in degree and radius separately.
 
 Flags overlap: oscillation can accompany growth, decay or near-zero magnitude.
 Oscillation alone does not establish stability, and near-zero magnitude does not
@@ -234,14 +240,13 @@ changes = compare_mode_reports(table, fine, n_modes=4, rtol=1e-4)
 print(changes[["sector", "near_zero", "pairs", "max_relative", "status"]])
 ```
 
-The Proca notebooks use `compare_mode_reports` for consecutive runs of
-the same background and angular sector. The comparison filters unreliable
-rows first and matches each sector separately. It measures absolute shifts
-for the near-zero band and relative shifts for the eight lowest remaining
-magnitudes per sector, using the current magnitude as denominator.
-The growth check also matches candidates
-within their sector. Inspect the shifts and residuals. Identifying a physical
-branch at a crossing may require comparing eigenvectors or subspaces.
+At fixed background and $J$, near-zero modes are compared by absolute shift within each sector. Outside this band, `n_modes` is a minimum target per sector. The final family is included in full, with multiplicities. Families tied in magnitude at the cutoff within `family_rtol` are retained and matched separately.
+
+- Real and imaginary-axis eigenvalues usually occur in pairs $\pm\lambda$. Complex eigenvalues can form a quartet $\{\lambda,-\lambda,\lambda^*,-\lambda^*\}$.
+- `mode_report` groups $(|\Re\lambda|,|\Im\lambda|)$ in the first quadrant. The distance from the representative must be at most `family_rtol` (default $10^{-7}$) times its magnitude. `family` is the smallest column index **in this report**. `family_size` counts the columns and `family_complete` flags rejected partners or unbalanced multiplicities. Near-zero rows have `family=-1`. Use `real=False` to retain both branches.
+- `compare_mode_reports` first pairs centres of equal-size families and then matches individual members in the complex plane. `max_relative` uses the current magnitude as denominator. `rtol` tests convergence between grids. Inspect eigenvectors as well near a crossing.
+
+For even $\ell=J=3$, a pair separates the first two quartets. With degrees 120 and 150, `n_modes=8` compares ten eigenvalues and recovers the result for `n_modes=10`. Read `previous`, `current` and `pairs` for the actual counts.
 
 | Status | Interpretation |
 | --- | --- |
@@ -281,7 +286,7 @@ even = sp.ell_boson_spectrum(b, J=2, parity="even", points=150, r_max=200.)
 odd = sp.ell_boson_spectrum(b, J=2, parity="odd")
 report = sp.mode_report(even)
 growing = report.loc[report["growing"]]
-print(growing[["eigenvalue", "residual", "w_L0", "w_L2", "w_L4"]])
+print(growing[["eigenvalue", "absolute_residual", "scaled_residual", "w_L0", "w_L2", "w_L4"]])
 if not growing.empty:
     mode = sp.extract_mode(even, mode=growing.index[0])
     A2, B2 = mode["components"][2]
@@ -308,10 +313,7 @@ $s=N_B/[4\pi(2\ell+1)]$, the default radius is $200(n+1)/s$ for $n$
 radial nodes. An explicit `r_max` uses the input units. Beyond the computed
 profile the solver matches the decaying tail. Vary radius and degree
 independently, especially for extended states. Use `compare_mode_reports`
-at the same $\ell,n,J$, parity and particle number. The default
-`near_zero_threshold` of $10^{-4}s^2$ also limits reported growth rates.
-Lower it only after checking residuals and convergence. The Proca default
-remains $10^{-2}$.
+at the same $\ell,n,J$, parity and particle number. The automatic thresholds are $10^{-4}s^2$ for `near_zero_threshold` (also the growth cutoff) and $10^{-8}s^2$ for `oscillation_tol`. Explicit values use the input units. To compare normalizations, hold $sR$ fixed and compare $\lambda/s^2$. The $\ell=J=2$ example recovers $\Gamma/s^2\simeq0.006443733$ even at $s=200$. Proca keeps thresholds of $10^{-2}$ and $10^{-8}$.
 
 See the [radial equations and conventions](../theory/spectral-method.md#ell-boson-equations),
 [parity and eigenvector example](../../notebooks/spectral/01_ell_boson_parity.ipynb)

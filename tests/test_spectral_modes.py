@@ -9,7 +9,8 @@ def _records(values, vectors, j=1, residuals=None):
     if residuals is None:
         residuals = np.zeros(len(values))
     r = np.arange(1, len(vectors) // 6 + 1, dtype=float)
-    return [[j, [r, np.asarray(values), vectors]]], [[j, {"absolute_residuals": residuals}]]
+    diagnostics = {"absolute_residuals": np.array(residuals), "scaled_residuals": np.array(residuals)}
+    return [[j, [r, np.asarray(values), vectors]]], [[j, diagnostics]]
 
 
 def _table(values, blocks, residuals=None, **options):
@@ -80,10 +81,11 @@ def test_extract_exact_solver_column_and_undo_radial_rescaling(polarization):
     _, extra, checks = LamJval(data, 4., (0., 0.), float(polarization == "circular"),
                                polarization, Nptos=8, Jval=[2, 0], real=False, diagnostics=True)
     table = mode_report(extra, checks, J=2, polarization=polarization)
-    idx = table.sort_values("residual").index[0]
+    idx = table.sort_values("scaled_residual").index[0]
     result = extract_mode(extra, J=2, mode=idx, polarization=polarization)
     assert result["eigenvalue"] == table.loc[idx, "eigenvalue"]
-    assert table.loc[idx, "residual"] == checks[0][1]["absolute_residuals"][idx]
+    assert table.loc[idx, "absolute_residual"] == checks[0][1]["absolute_residuals"][idx]
+    assert table.loc[idx, "scaled_residual"] == checks[0][1]["scaled_residuals"][idx]
     original = extra[0][1][2][:, idx]
     np.testing.assert_array_equal(result["vector"], original)
     assert not np.shares_memory(result["vector"], original)
@@ -93,8 +95,9 @@ def test_extract_exact_solver_column_and_undo_radial_rescaling(polarization):
 
 
 def test_select_after_filtering_and_compare_each_sector_separately():
-    old = _table([.001j, .02j, 1j, 1.1j], [0, 0, 0, 1], [0, 1e-6, 0, 0])
-    new = _table([.002j, 1.01j, 1.1j], [0, 1, 0])
+    old = _table([.001j, .02j, 1j, -1j, 1.1j, -1.1j], [0, 0, 0, 0, 1, 1],
+                 [0, 1e-6, 0, 0, 0, 0])
+    new = _table([.002j, 1.01j, -1.01j, 1.1j, -1.1j], [0, 1, 1, 0, 0])
     report = compare_mode_reports(old, new, n_modes=1).set_index(["sector", "near_zero"])
     assert report.loc[("longitudinal", True), "max_absolute"] == pytest.approx(.001)
     assert report.loc[("longitudinal", True), "status"] == "absolute only"
@@ -104,7 +107,7 @@ def test_select_after_filtering_and_compare_each_sector_separately():
 
 def test_short_and_empty_samples_cannot_pass():
     small = _table([.001j, .002j], [0, 0])
-    other = _table([.001j, 1j], [0, 0])
+    other = _table([.001j, 1j, -1j], [0, 0, 0])
     assert compare_mode_reports(small, small)["status"].tolist() == ["unavailable", "absolute only"]
     assert compare_mode_reports(other, other)["status"].tolist() == ["incomplete", "absolute only"]
     assert compare_mode_reports(other, other, n_modes=1)["status"][0] == "within tolerance"
@@ -159,3 +162,72 @@ def test_zero_potential_unoccupied_block_tracks_the_box_not_the_occupied_spectru
     band = result.loc[~result["near_zero"]].set_index("sector")
     assert band.loc["unoccupied", "status"] == "band changed"
     assert band.loc["occupied", "pairs"] == 8
+
+
+def test_report_uses_scaled_error_and_retains_absolute_values():
+    data, checks = _records([1j, -1j, 2j, -2j], np.eye(6)[:, :4])
+    diag = checks[0][1]
+    diag["absolute_residuals"] = [5.e-4, 1.e-15, 1.e-12, 0.]
+    diag["scaled_residuals"] = [1.e-15, 1.e-8, np.inf, np.nan]
+    tab = mode_report(data, checks, J=1, polarization="linear")
+    np.testing.assert_array_equal(tab.absolute_residual, diag["absolute_residuals"])
+    np.testing.assert_array_equal(tab.scaled_residual, diag["scaled_residuals"])
+    assert "residual" not in tab
+    assert tab.unreliable.tolist() == [False, True, True, True]
+    assert tab.oscillatory.tolist() == [True, False, False, False]
+    del diag["scaled_residuals"]
+    with pytest.raises(ValueError, match="scaled_residuals"):
+        mode_report(data, checks, J=1, polarization="linear")
+
+
+def test_complete_families_include_multiplicity_and_preserve_column_indices():
+    z = .15 + .7j
+    values = np.array([z, -z, z.conjugate(), -z.conjugate()] * 2 + [1j, -1j])
+    previous = _table(values, [0]*10)
+    current = _table(values[::-1] * (1+1e-6), [0]*10)
+    assert previous.family_size.tolist() == [8]*8 + [2]*2
+    assert previous.family_complete.all()
+    np.testing.assert_array_equal(current.eigenvalue, values[::-1] * (1+1e-6))
+    row = compare_mode_reports(previous, current, n_modes=3).iloc[0]
+    assert row.pairs == row.previous == row.current == 8
+    assert row.max_relative == pytest.approx(1e-6 / (1 + 1e-6))
+    assert row.status == "within tolerance"
+    assert compare_mode_reports(previous, current, n_modes=9).iloc[0].pairs == 10
+
+
+def test_equal_magnitudes_do_not_merge_distinct_orbits_or_sectors():
+    values = [1, -1, 1j, -1j, .6+.8j, -.6+.8j, .6-.8j, -.6-.8j, 1j, -1j]
+    report = _table(values, [0]*8 + [1]*2)
+    assert report.family_size.tolist() == [2]*4 + [4]*4 + [2]*2
+    assert report.family.nunique() == 4
+    flipped = _table(values[7::-1] + values[8:], [0]*8 + [1]*2)
+    result = compare_mode_reports(report, flipped, n_modes=1).set_index("sector")
+    assert result.loc["longitudinal", "pairs"] == 8
+    assert (result.status == "within tolerance").all()
+
+
+def test_rejected_missing_or_split_partners_cannot_certify_convergence():
+    values = [1+1j, 1-1j, -1+1j, -1-1j]
+    full = _table(values, [0]*4)
+    for partial in (_table(values[:3], [0]*3), full.iloc[:3],
+                    _table(values, [0]*4, [0, 0, 0, 2e-8])):
+        for left in (full, partial):
+            result = compare_mode_reports(left, partial, n_modes=2).iloc[0]
+            assert result.status == "incomplete" and result.max_relative is None
+    with pytest.raises(ValueError, match="selection"):
+        compare_mode_reports(full, _table(values, [0]*4, oscillation_tol=1e-5))
+    with pytest.raises(ValueError, match="selection"):
+        compare_mode_reports(full, _table(values, [0]*4, family_rtol=1e-5))
+
+
+@pytest.mark.parametrize("tol", [-1, True, .5, np.nan, np.inf])
+def test_bad_family_tolerance(tol):
+    with pytest.raises(ValueError, match="family_rtol"):
+        _table([1j, -1j], [0, 0], family_rtol=tol)
+
+
+@pytest.mark.parametrize("values", [[1j], [-.3], [1j, 1j, -1j]])
+def test_missing_axis_partner_never_passes(values):
+    report = _table(values, [0]*len(values))
+    assert not report.family_complete.any()
+    assert compare_mode_reports(report, report, n_modes=1).iloc[0].status == "incomplete"

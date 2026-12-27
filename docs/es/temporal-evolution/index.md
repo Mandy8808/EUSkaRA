@@ -189,9 +189,13 @@ Para calcularlo basta el campo complejo, sin indicar la polarización.
 | Modelo genérico o arreglo suelto | Tres componentes se interpretan como vector cartesiano. Para cualquier otra cantidad de componentes se asumen campos escalares. |
 
 Para tres escalares independientes en un modelo genérico, usa
-`EvolutionConfig(field_representation="scalar")`. Con `Ji` activo, las
-declaraciones incompatibles producen un error. La elección efectiva queda
-en los metadatos. Si una componente cartesiana se anula, conserva su arreglo
+`EvolutionConfig(field_representation="scalar")`. La convención de la tabla
+para tripletes genéricos se aplica a `Ji` y `Si`. Con `Ji=False`, un triplete sin
+declaración conserva `"auto"`. Usa `"vector"` para componentes cartesianas conocidas.
+La evolución registra la representación del modelo incluso con `Ji` desactivado
+y rechaza declaraciones incompatibles antes de escribir archivos.
+El [análisis del remanente](../analysis.md) utiliza esa representación.
+Si una componente cartesiana se anula, conserva su arreglo
 de ceros. Al analizar un volumen guardado, pasa la representación registrada a
 `eu.Ji(psi, gridlength, field_representation=..., origin=(0, 0, 0))`.
 Usa `eu.Li` o `eu.Si` para obtener una sola contribución. Un plano de densidad

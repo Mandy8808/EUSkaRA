@@ -168,3 +168,29 @@ def test_excited_multiplet():
     assert result.nodes == 1 and result.channels == (2,)
     assert result.r_max == pytest.approx(400)
     assert result.diagnostics["allclose"].all()
+
+
+@pytest.mark.parametrize("scale", [1.e-4, 200.])
+def test_mode_flags_are_invariant_under_multiplet_scaling(background, even, scale):
+    b = solvers.normalize_ell_boson(background, "particles",
+                                   total_particles=scale*background.total_particles)
+    result = sp.ell_boson_spectrum(b, 2, points=120)
+    original, table = sp.mode_report(even), sp.mode_report(result)
+    assert table.growing.sum() == 1
+    gamma = table.loc[table.growing, "eigenvalue"].iloc[0].real
+    assert gamma/scale**2 == pytest.approx(.006443733, abs=1.e-7)
+    for key in ("near_zero", "growing", "decaying", "oscillatory", "unreliable"):
+        assert table[key].sum() == original[key].sum()
+    assert sp.mode_report(result, oscillation_tol=abs(result.eigenvalues).max()*2).oscillatory.sum() == 0
+
+
+def test_ell_three_convergence_keeps_second_quartet_intact():
+    b = solvers.ell_boson(3, normalization="ags")
+    a, c = [sp.mode_report(sp.ell_boson_spectrum(b, 3, points=n)) for n in (120, 150)]
+    one = sp.compare_mode_reports(a, c, n_modes=1).iloc[0]
+    eight = sp.compare_mode_reports(a, c, n_modes=8).iloc[0]
+    ten = sp.compare_mode_reports(a, c, n_modes=10).iloc[0]
+    assert one.pairs == 4
+    assert eight.pairs == ten.pairs == 10
+    assert eight.status == "within tolerance"
+    assert eight.max_relative == ten.max_relative < 1e-6

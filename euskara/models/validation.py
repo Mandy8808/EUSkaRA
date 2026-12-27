@@ -47,11 +47,13 @@ def validate_model_evolution(models, settings):
                 check_coverage(config["profiles"], config["dr"][0], settings, f"{name}[{i}]")
 
 
-def _resolve_representation(models, components, requested):
-    """Use a model's rotation law before falling back to the component count."""
+def _resolve_representation(models, components, requested, *, infer_triplet=True):
+    """Resolve the rotation law, allowing Ji's triplet convention only on request."""
     from ..observables.angular_momentum import _representation
 
     declared = {_get_definition(name).field_representation for name in models} - {None}
     if len(declared) > 1 or (declared and requested != "auto" and requested not in declared):
-        raise ValueError("Conflicting field_representation for angular momentum in these models")
+        raise ValueError("Conflicting field_representation for these models")
+    if not infer_triplet and not declared and components == 3 and requested == "auto":
+        return "auto"
     return _representation(components, next(iter(declared), requested))

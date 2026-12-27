@@ -57,7 +57,9 @@ la convergencia respecto a resolución y radio.
 Usa `mode_report` para identificar una componente y `extract_mode` para obtener su
 [autovector complejo y sus coeficientes radiales](spectral-stability/index.md#mode-components-and-eigenvectors).
 Para la [comparación por sectores y bandas](spectral-stability/index.md#comparing-mode-reports),
-`compare_mode_reports` llama a `match_eigenvalues` dentro de cada grupo.
+`compare_mode_reports` completa la última familia y llama a `match_eigenvalues`
+para asignar sus miembros. `mode_report` devuelve `absolute_residual` y
+`scaled_residual`. El umbral `residual_tol` solo se aplica al segundo.
 
 <a id="advanced-models"></a>
 

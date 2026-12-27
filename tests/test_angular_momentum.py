@@ -141,8 +141,31 @@ def test_scalar_triplets_remain_scalar_in_evolution(tmp_path, name, rep):
     np.testing.assert_array_equal(eu.read_output(tmp_path,"save_energies_Ji")["data"]["spin"], 0.)
 
 
-def test_incompatible_representation_rejected_before_output(tmp_path):
+@pytest.mark.parametrize("name, expected", [("ell_boson", "scalar"), ("proca", "vector"),
+                                             ("soliton", "auto")])
+@pytest.mark.parametrize("ji", [False, True])
+def test_archived_rotation_law_and_component_profiles(tmp_path, name, expected, ji):
+    from euskara.postprocessing import radial_profiles
+
+    if ji and name == "soliton":
+        expected = "vector"
+    rules = [eu.SaveRule("volume", ["psi"], save_initial=True)]
+    if ji:
+        rules.append(eu.SaveRule("diagnostics", ["Ji"]))
+    eu.evolve(_models(name), field_components=3,
+              evolution_config=dict(gridlength=12, resol=10, Plim=4, tmax=.02),
+              diagnostics_config={"Ji": ji},
+              output_config=dict(address=str(tmp_path), save_number=1, rules=rules))
+    assert eu.read_run_parameters(tmp_path)["field_representation"] == expected
+    p = radial_profiles(tmp_path, np.arange(5.), components=True)
+    assert p["field_representation"] == ("unknown" if expected == "auto" else expected)
+    assert ("direction_tensor" in p) == (expected == "vector")
+    assert p["component_profiles"].shape == (2, 3, 4)
+
+
+@pytest.mark.parametrize("ji", [False, True])
+def test_incompatible_representation_rejected_before_output(tmp_path, ji):
     with pytest.raises(ValueError, match="field_representation"):
         eu.evolve(_models("proca"), field_components=3, evolution_config={"field_representation":"scalar"},
-                  diagnostics_config={"Ji":True}, output_config={"address":str(tmp_path)})
+                  diagnostics_config={"Ji":ji}, output_config={"address":str(tmp_path)})
     assert not list(tmp_path.iterdir())

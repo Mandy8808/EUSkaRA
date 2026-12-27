@@ -62,9 +62,10 @@ class EvolutionConfig:
     info : bool
         Print evolution information.
     field_representation : str
-        Interpretation for Ji. Auto uses the model declaration, then the
-        component count. Use scalar for three independent scalar fields or
-        vector for three Cartesian amplitudes.
+        Rotation law for Ji and remnant analysis. Auto uses the model
+        declaration. For undeclared triplets Ji assumes a vector when enabled,
+        otherwise the archive retains auto. Specify scalar for three scalar
+        fields or vector for three Cartesian amplitudes.
     absorber_enabled : bool
         Enable wave-field damping near the box edges.
     absorber_profile : str

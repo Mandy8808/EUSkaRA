@@ -18,6 +18,14 @@ La [política API](api-policy.md#compatibility-matrix) distingue adaptadores adm
 y candidatos de limpieza. Un candidato no implica advertencia activa ni fecha
 de retirada. Aquí se registran cambios reales y cómo adaptar consumidores.
 
+<a id="spectral-diagnostics"></a>
+
+## Diagnósticos espectrales
+
+En los notebooks anteriores sustituye `table["residual"]` por `table["absolute_residual"]` para consultar el error original. Usa `table["scaled_residual"]` para clasificar. El segundo argumento de `classify_modes` se llama `scaled_residuals` y recibe `diagnostics["scaled_residuals"]`. Si solo guardaste el residuo absoluto, vuelve a ejecutar el solver con `diagnostics=True`. Dividir por el autovalor no reconstruye la norma del operador.
+
+En [la comparación entre mallas](spectral-stability/index.md#comparing-mode-reports), `n_modes` es un mínimo por sector. Usa `pairs` para el número efectivo y `mode` para recuperar cada autovector.
+
 <a id="numeric-diagnostics"></a>
 
 ## Diagnósticos numéricos y archivos antiguos
@@ -355,6 +363,15 @@ espacio de consolidación. Consulta [recursos](output-planning.md).
 `read_output` admite NPZ/HDF5 clásicos y aliases, además de selectivos.
 
 <a id="radial-mass-one-density-contract"></a>
+
+## Polarización del remanente
+
+Los resúmenes antiguos pueden incluir `direction_tensor` para tres escalares.
+`identify_remnant` requiere una reducción marcada como vector cartesiano.
+Vuelve a ejecutar `radial_profiles(run, edges, components=True)` o
+`characterize_remnant(run)`. Si aparece `"unknown"`, consulta la base original
+antes de elegir `field_representation="scalar"` o `"vector"` en la llamada.
+Consulta el [ejemplo de Proca y del multiplete escalar](../../notebooks/workflows/remnant_characterization.ipynb).
 
 ## Masa radial: un contrato de densidad
 

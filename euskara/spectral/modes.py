@@ -122,16 +122,64 @@ def _labels(weights, basis, sectors, component_tol):
     return sector, "+".join(basis[i] for i in selected)
 
 
+def _families(values, sectors, flags, tol):
+    """Group each sector by the orbit {z, -z, conj(z), -conj(z)}.
+
+    Fold into the first quadrant, then check distances to a fixed representative
+    rather than chaining nearby levels. Keep all original column indices. An
+    unreliable partner makes an otherwise selected family incomplete.
+    """
+    ids = np.full(values.size, -1, dtype=int)
+    sizes = np.zeros(values.size, dtype=int)
+    complete = np.zeros(values.size, dtype=bool)
+    folded = np.abs(values.real) + 1j*np.abs(values.imag)
+    sectors = np.asarray(sectors)
+    for sector in set(sectors):
+        mask = (sectors == sector) & np.isfinite(values) & ~flags["near_zero"]
+        idx = np.flatnonzero(mask)
+        idx = idx[np.argsort(abs(values[idx]), kind="stable")]
+        radii = abs(values[idx])
+        for k, i in enumerate(idx):
+            if ids[i] >= 0:
+                continue
+            eps = radii[k] * tol
+            end = np.searchsorted(radii, radii[k] + eps, side="right")
+            candidates = idx[k:end]
+            group = candidates[(ids[candidates] < 0) &
+                               (abs(folded[candidates] - folded[i]) <= eps)]
+            z = values[group]
+            if folded[i].real <= eps:
+                balanced = np.sign(z.imag).sum() == 0
+            elif folded[i].imag <= eps:
+                balanced = np.sign(z.real).sum() == 0
+            else:
+                quadrants = (z.real > 0).astype(int) + 2*(z.imag > 0)
+                balanced = np.ptp(np.bincount(quadrants, minlength=4)) == 0
+            ids[group] = group.min()
+            sizes[group] = len(group)
+            complete[group] = balanced and not flags["unreliable"][group].any()
+    return ids, sizes, complete
+
+
 def mode_report(extra, diagnostics=None, *, J=None, polarization=None, occupied=None,
-                residual_tol=1e-8, near_zero_threshold=None, oscillation_tol=1e-8,
-                component_tol=1e-3):
+                residual_tol=1e-8, near_zero_threshold=None, oscillation_tol=None,
+                component_tol=1e-3, family_rtol=1e-7):
     """Report eigenpairs, numerical flags and component weights.
 
-    For a free multiplet call mode_report(result). The result already
-    carries J, parity and residuals. The default near-zero threshold is
-    1e-4 in AGS units, rescaled with the square of the background scale.
-    Override it explicitly to study small growth rates. For LamJval the
-    default remains 1e-2.
+    Report absolute_residual and scaled_residual on the same row. Only
+    scaled_residual is tested against residual_tol. Both diagnostics must
+    be supplied by the solver, including for previously saved runs.
+
+    For a free multiplet call mode_report(result). The default near-zero and
+    oscillation thresholds are 1e-4 and 1e-8 in AGS units, multiplied by the
+    squared background scale. Explicit thresholds use the input units. For
+    LamJval the defaults are 1e-2 and 1e-8.
+
+    Outside the near-zero band, family is the smallest original mode index
+    in the sector sharing (abs(real), abs(imag)) within family_rtol times
+    the representative magnitude. family_size counts all copies. A missing
+    quadrant or a rejected partner makes family_complete false. Near-zero
+    entries have family=-1 and are compared separately.
 
     Supply extra and diagnostics from the same LamJval call with diagnostics=True.
     The mode index is the original column number, including after filtering by
@@ -147,10 +195,13 @@ def mode_report(extra, diagnostics=None, *, J=None, polarization=None, occupied=
     if (isinstance(component_tol, bool) or not isinstance(component_tol, Real)
             or not 0 <= component_tol < .5):
         raise ValueError("component_tol must be in [0, 0.5)")
+    if (isinstance(family_rtol, bool) or not isinstance(family_rtol, Real)
+            or not 0 <= family_rtol < .5):
+        raise ValueError("family_rtol must be in [0, 0.5)")
     basis, r, values, vectors = _mode_data(extra, J, polarization)
     multiplet = isinstance(extra, EllBosonSpectrum)
     metadata = {}
-    auto_threshold = multiplet and near_zero_threshold is None
+    scale_sq = 1.
     if multiplet:
         if diagnostics is not None or occupied is not None:
             raise ValueError("EllBosonSpectrum already contains diagnostics and channels")
@@ -158,44 +209,95 @@ def mode_report(extra, diagnostics=None, *, J=None, polarization=None, occupied=
         basis = tuple(f"L{L}" for L in basis)
         sectors = (extra.parity,) * len(basis)
         metadata = dict(ell=extra.ell, parity=extra.parity, nodes=extra.nodes)
-        residuals = extra.diagnostics["absolute_residuals"]
-        if near_zero_threshold is None:
-            scale = extra.total_particles / (4*np.pi*(2*extra.ell+1))
-            near_zero_threshold = 1e-4 * scale**2
+        checks = extra.diagnostics
+        scale_sq = (extra.total_particles / (4*np.pi*(2*extra.ell+1)))**2
     else:
         sectors = _sectors(polarization, J, occupied)
         if diagnostics is None:
             raise ValueError("LamJval reports require diagnostics")
-        residuals = np.asarray(_sector(diagnostics, J)["absolute_residuals"], dtype=float)
-        if near_zero_threshold is None:
-            near_zero_threshold = 1e-2
-    flags = classify_modes(values, residuals, residual_tol, near_zero_threshold,
-                           oscillation_tol=oscillation_tol)
+        checks = _sector(diagnostics, J)
+    if not {"absolute_residuals", "scaled_residuals"}.issubset(checks):
+        raise ValueError("Recompute diagnostics with both absolute_residuals and scaled_residuals")
+    absolute = np.asarray(checks["absolute_residuals"], dtype=float)
+    scaled = np.asarray(checks["scaled_residuals"], dtype=float)
+    if absolute.shape != values.shape or np.any(absolute < 0):
+        raise ValueError("Absolute residuals must be nonnegative and aligned with eigenvalues")
+    default_near = 1e-4 * scale_sq if multiplet else 1e-2
+    near = default_near if near_zero_threshold is None else near_zero_threshold
+    oscillation = 1e-8 * scale_sq if oscillation_tol is None else oscillation_tol
+    flags = classify_modes(values, scaled, residual_tol, near, oscillation_tol=oscillation)
     weights, valid = _weights(vectors, r.size, len(basis), multiplet)
-    flags["unreliable"] |= ~valid
+    flags["unreliable"] |= ~valid | ~np.isfinite(absolute)
     for name in ("growing", "decaying", "near_zero", "oscillatory"):
-        flags[name] &= valid
+        flags[name] &= ~flags["unreliable"]
     labels = [_labels(row, basis, sectors, component_tol) for row in weights]
+    sector_names = [s for s, _ in labels]
+    family, size, complete = _families(values, sector_names, flags, family_rtol)
     report = pd.DataFrame({
         "J": J, "polarization": polarization, **metadata, "eigenvalue": values,
-        "sector": [s for s, _ in labels], "component": [c for _, c in labels],
+        "sector": sector_names, "component": [c for _, c in labels],
         **{f"w_{name}": column for name, column in zip(basis, weights.T)},
-        "residual": residuals, **flags,
+        "absolute_residual": absolute, "scaled_residual": scaled,
+        "family": family, "family_size": size, "family_complete": complete, **flags,
     }, index=pd.RangeIndex(values.size, name="mode"))
-    threshold = "auto" if auto_threshold else near_zero_threshold
-    report.attrs["selection"] = (sectors, residual_tol, threshold, component_tol)
+    report.attrs["family_rtol"] = family_rtol
+    report.attrs["selection"] = (
+        sectors, residual_tol, component_tol,
+        "auto" if multiplet and near_zero_threshold is None else near,
+        "auto" if multiplet and oscillation_tol is None else oscillation,
+    )
     if multiplet:
         report.attrs["multiplet"] = (extra.ell, extra.nodes, extra.parity, extra.total_particles)
     return report
+
+
+def _family_band(frame, n_modes, family_rtol):
+    """Select whole observed families in order of increasing magnitude."""
+    ordered = frame.iloc[np.argsort(abs(frame["eigenvalue"].to_numpy()), kind="stable")]
+    band = []
+    count = 0
+    complete = True
+    cutoff = None
+    for _, group in ordered.groupby("family", sort=False):
+        z = group["eigenvalue"].to_numpy()
+        if cutoff is not None and abs(z[0]) > cutoff:
+            break
+        complete &= bool(group["family_complete"].all() and (group["family_size"] == len(z)).all())
+        band.append(z)
+        count += len(z)
+        # Do not let an arbitrary column order decide between tied radii.
+        # Distinct families on this circle are still matched separately.
+        if count >= n_modes and cutoff is None:
+            cutoff = abs(z[0]) * (1 + family_rtol)
+    return band, complete
+
+
+def _match_families(left, right):
+    """Match folded centres at equal multiplicity, then match the original columns."""
+    def centres(groups):
+        return [np.mean(abs(z.real)) + 1j*np.mean(abs(z.imag)) for z in groups]
+
+    x, y = [], []
+    for size in sorted(set(map(len, left)) & set(map(len, right))):
+        a = [z for z in left if len(z) == size]
+        b = [z for z in right if len(z) == size]
+        i, j = match_eigenvalues(centres(a), centres(b), return_indices=True)
+        for k, l in zip(i, j):
+            old, new = match_eigenvalues(a[k], b[l])
+            x.extend(old)
+            y.extend(new)
+    return np.asarray(x, complex), np.asarray(y, complex)
 
 
 def compare_mode_reports(previous, current, *, n_modes=8, rtol=1e-4):
     """Compare reliable spectra by sector and magnitude band for one J.
 
     Match all near-zero modes using absolute differences. In each remaining
-    sector select up to n_modes by magnitude after filtering. Report relative
-    changes with the current magnitude as denominator. Missing pairs or a
-    short sample cannot pass the requested relative-change check. A change
+    sector n_modes is a minimum target. Finish the last pair, quartet or
+    degenerate family including any ties at the cutoff. Match equal-size
+    families by folded centre, then the original eigenvalues one to one.
+    Changes use the current magnitude as denominator. Incomplete families
+    or a short sample cannot pass the relative-change check. A change
     in the near-zero count can shift the entire band, so flag it separately.
     """
     if isinstance(n_modes, bool) or not isinstance(n_modes, Integral) or n_modes < 1:
@@ -210,43 +312,51 @@ def compare_mode_reports(previous, current, *, n_modes=8, rtol=1e-4):
         if (old is None or new is None or old[:3] != new[:3]
                 or not np.isclose(old[3], new[3], rtol=1e-6, atol=0)):
             raise ValueError("Compare the same multiplet, parity and particle number")
-    if previous.attrs.get("selection") != current.attrs.get("selection"):
+    family_rtol = previous.attrs["family_rtol"]
+    if (family_rtol != current.attrs["family_rtol"]
+            or previous.attrs.get("selection") != current.attrs.get("selection")):
         raise ValueError("Use the same occupation and selection tolerances in both reports")
 
     def groups(report):
-        result = {}
         reliable = report[~report["unreliable"]]
-        for (sector, near), frame in reliable.groupby(["sector", "near_zero"]):
-            values = frame["eigenvalue"].to_numpy()
-            if not near:
-                values = values[np.argsort(abs(values), kind="stable")[:n_modes]]
-            result[sector, near] = values
-        return result
+        return {(sector, near): frame for (sector, near), frame in
+                reliable.groupby(["sector", "near_zero"])}
 
     left, right = groups(previous), groups(current)
     rows = []
+    empty = previous.iloc[:0]
     for sector in sorted(set(previous["sector"]) | set(current["sector"])):
         band_changed = len(left.get((sector, True), [])) != len(right.get((sector, True), []))
         for near in (False, True):
-            a, b = left.get((sector, near), []), right.get((sector, near), [])
-            if near and not (len(a) or len(b)):
-                continue
-            x, y = match_eigenvalues(a, b)
+            a = left.get((sector, near), empty)
+            b = right.get((sector, near), empty)
+            if near:
+                if not (len(a) or len(b)):
+                    continue
+                x, y = match_eigenvalues(a["eigenvalue"], b["eigenvalue"])
+                na, nb = len(a), len(b)
+                complete = na == nb
+            else:
+                old_band, old_ok = _family_band(a, n_modes, family_rtol)
+                new_band, new_ok = _family_band(b, n_modes, family_rtol)
+                na, nb = sum(map(len, old_band)), sum(map(len, new_band))
+                x, y = _match_families(old_band, new_band)
+                complete = old_ok and new_ok and na == nb == len(x) and na >= n_modes
             delta = abs(x - y)
             absolute = float(delta.max()) if len(x) else None
             relative = None
-            if not len(x):
+            if not na or not nb:
                 status = "unavailable"
             elif not near and band_changed:
                 status = "band changed"
                 absolute = None
-            elif len(a) != len(b) or (not near and len(x) < n_modes):
+            elif not complete:
                 status = "incomplete"
             elif near:
                 status = "absolute only"
             else:
                 relative = float((delta / abs(y)).max())
                 status = "within tolerance" if relative <= rtol else "above tolerance"
-            rows.append((sector, near, len(a), len(b), len(x), absolute, relative, status))
+            rows.append((sector, near, na, nb, len(x), absolute, relative, status))
     return pd.DataFrame(rows, columns=["sector", "near_zero", "previous", "current",
                                        "pairs", "max_absolute", "max_relative", "status"])

@@ -36,6 +36,11 @@ def read_run_parameters(address):
     Text values are parsed as literals, never executed. An absent metadata file
     returns an empty mapping; file names, not saving flags, determine availability.
     """
+    return _run_settings(address)[0]
+
+
+def _run_settings(address):
+    """Read settings and model names together without exposing model payloads."""
     path = Path(address)
     provenance = path / "run_metadata.json"
     if provenance.is_file():
@@ -44,7 +49,7 @@ def read_run_parameters(address):
         result.update(result.pop("data_save", {}))
         if "field_components" in data:
             result["field_components"] = data["field_components"]
-        return result
+        return result, tuple(data.get("models", {}))
     result = {}
     parameters = path / "parameters.txt"
     if parameters.is_file():
@@ -56,7 +61,7 @@ def read_run_parameters(address):
                 result[key] = ast.literal_eval(value)
             except (ValueError, SyntaxError):
                 result[key] = value
-    return result
+    return result, ()
 
 
 def _format(path, stem):

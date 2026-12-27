@@ -82,7 +82,8 @@ def test_notebook_tracks_distinct_candidates_with_their_own_residuals(name):
     runs = {
         n: pd.DataFrame({
             "eigenvalue": [np.nan, .051, .07 if n == 40 else np.nan, .055],
-            "residual": [np.inf, 1e-12, 2e-12, 3e-12],
+            "absolute_residual": [np.inf, 1e-6, 2e-6, 3e-6],
+            "scaled_residual": [np.inf, 1e-12, 2e-12, 3e-12],
             "sector": ["polar", "polar", "polar", "toroidal"],
         })
         for n in (40, 50)

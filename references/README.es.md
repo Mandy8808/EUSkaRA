@@ -20,15 +20,16 @@ compara el número inicial de partículas con ambos métodos.
 ## Perturbaciones de estrellas ℓ-bosón sin autointeracción
 
 La sección 5.5 (pág. 12) presenta la selección por paridad, las ecuaciones y la escala.
+El capítulo 5 distingue los residuos absoluto y escalado y explica la comparación de cuartetos completos.
 Consulta el [ejemplo de autovectores](../notebooks/spectral/01_ell_boson_parity.ipynb)
 y las [verificaciones numéricas](../notebooks/spectral/02_ell_boson_validation.ipynb).
 
 ## Analizar una simulación guardada
 
-La sección 8 de los manuales (págs. 17–21) explica qué salidas guardar,
+La sección 8 de los manuales (págs. 17–22) explica qué salidas guardar,
 cómo comparar dos radios del núcleo y cómo interpretar los espectros y
-el ajuste del remanente. El [ejemplo de dos componentes](../notebooks/workflows/remnant_characterization.ipynb)
-genera sus propios datos. Para trabajar con una simulación existente, consulta
+el ajuste del remanente. El [notebook de ejemplo](../notebooks/workflows/remnant_characterization.ipynb)
+genera sus propios datos. La página 21 compara un Proca radial y un multiplete escalar $\ell=1$ con la misma densidad inicial. Para trabajar con una simulación existente, consulta
 la [guía de análisis](../docs/es/analysis.md) y el
 [notebook de identificación](../notebooks/analysis/06_remnant_characterization.ipynb).
 

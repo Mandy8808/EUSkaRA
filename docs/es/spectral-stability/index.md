@@ -90,9 +90,16 @@ assert groups["growing"][0] and groups["oscillatory"][0]
 | `oscillatory` | `abs(Im(lambda)) >= oscillation_tol` |
 | `near_zero` | `abs(lambda) < near_zero_threshold` |
 
-Es no fiable si residuo alcanza `residual_tol` o autovalor/residuo no es finito;
-los demás flags quedan falsos. Entradas unidimensionales alineadas, residuos
-no negativos y tolerancias positivas finitas; admite espectros vacíos.
+Para el problema discreto $Mv_i=\mu_i v_i$, con $\lambda_i=i\mu_i$, el informe conserva dos medidas de error por columna.
+
+$$
+r_i=\|Mv_i-\mu_i v_i\|_2,\qquad
+\epsilon_i=\frac{r_i}{\|M\|_2\,\|v_i\|_2}.
+$$
+
+`absolute_residual` muestra $r_i$ en las unidades del operador. `scaled_residual` muestra el error adimensional $\epsilon_i$. Solo se compara $\epsilon_i$ con `residual_tol` (por defecto $10^{-8}$). Si alcanza el umbral, el modo se marca como `unreliable`. También se descartan autovectores inválidos y valores no finitos. Las demás marcas de un modo descartado quedan desactivadas.
+
+Para llamar a `classify_modes` directamente, pasa `diagnostics["scaled_residuals"]` en el mismo orden que los autovalores. Se admiten vectores vacíos. Los residuos deben ser no negativos y las tolerancias positivas y finitas. Un error pequeño mide la precisión algebraica en esa malla. Comprueba por separado la convergencia con el grado y el radio.
 
 Los flags se superponen: oscilación puede coexistir con crecimiento, decaimiento
 o módulo cercano a cero. Oscilar no demuestra estabilidad; cercanía a cero no
@@ -245,14 +252,13 @@ changes = compare_mode_reports(table, fine, n_modes=4, rtol=1e-4)
 print(changes[["sector", "near_zero", "pairs", "max_relative", "status"]])
 ```
 
-Los notebooks de Proca usan `compare_mode_reports` entre cálculos consecutivos
-del mismo fondo y sector angular. Primero separan los modos con residuos
-demasiado grandes y luego emparejan por sector. Para los modos cercanos a cero
-miden cambios absolutos. Para los ocho menores módulos restantes de cada
-sector miden cambios relativos usando el módulo actual como denominador.
-El seguimiento de candidatos crecientes también respeta el sector. Revisa
-los desplazamientos y los residuos. En un cruce puede ser necesario comparar
-los autovectores o sus subespacios para identificar la rama física.
+Para el mismo fondo y $J$, los modos cercanos a cero se comparan por cambio absoluto dentro de cada sector. Fuera de esa banda, `n_modes` fija el mínimo de autovalores solicitados por sector. El cálculo incluye la última familia completa, con sus multiplicidades. Las familias cuyo módulo coincide en el corte dentro de `family_rtol` se conservan y se emparejan por separado.
+
+- Un autovalor real o imaginario puro suele tener la pareja $\pm\lambda$. Un modo complejo puede formar el cuarteto $\{\lambda,-\lambda,\lambda^*,-\lambda^*\}$.
+- `mode_report` agrupa en el primer cuadrante mediante $(|\Re\lambda|,|\Im\lambda|)$. La distancia al representante debe ser como máximo `family_rtol` (por defecto $10^{-7}$) por su módulo. `family` es el menor índice de la familia **en ese informe**. `family_size` cuenta sus columnas y `family_complete` detecta miembros rechazados o multiplicidades incompatibles. Los modos cercanos a cero tienen `family=-1`. Conserva `real=False` para disponer de ambas ramas.
+- `compare_mode_reports` empareja primero los centros de familias de igual tamaño y después sus miembros individuales en el plano complejo. `max_relative` divide cada cambio por el módulo actual. `rtol` evalúa la convergencia entre mallas. En un cruce de ramas conviene inspeccionar también los autovectores.
+
+Para $\ell=J=3$ y paridad par, los dos primeros cuartetos están separados por un par. Con grados 120 y 150, `n_modes=8` compara diez autovalores y reproduce el resultado de `n_modes=10`. Consulta `previous`, `current` y `pairs` para conocer los recuentos efectivos.
 
 | Estado | Cómo leerlo |
 | --- | --- |
@@ -293,7 +299,7 @@ even = sp.ell_boson_spectrum(b, J=2, parity="even", points=150, r_max=200.)
 odd = sp.ell_boson_spectrum(b, J=2, parity="odd")
 report = sp.mode_report(even)
 growing = report.loc[report["growing"]]
-print(growing[["eigenvalue", "residual", "w_L0", "w_L2", "w_L4"]])
+print(growing[["eigenvalue", "absolute_residual", "scaled_residual", "w_L0", "w_L2", "w_L4"]])
 if not growing.empty:
     mode = sp.extract_mode(even, mode=growing.index[0])
     A2, B2 = mode["components"][2]
@@ -321,9 +327,7 @@ nodos radiales. Un `r_max` explícito usa las unidades del fondo. Para radios
 mayores que el último del perfil se empalma la cola decreciente. Varía el radio
 y el grado por separado, sobre todo para estados extensos. Usa
 `compare_mode_reports` con iguales $\ell,n,J$, paridad y número de partículas.
-El umbral `near_zero_threshold` por defecto, $10^{-4}s^2$, también limita las
-tasas de crecimiento que se reportan. Antes de reducirlo comprueba residuos y
-convergencia. El umbral por defecto de Proca sigue siendo $10^{-2}$.
+Los umbrales automáticos son $10^{-4}s^2$ para `near_zero_threshold` (también limita el crecimiento reportado) y $10^{-8}s^2$ para `oscillation_tol`. Los valores explícitos se interpretan en las unidades del fondo. Para comparar normalizaciones, mantén fijo $sR$ y compara $\lambda/s^2$. El ejemplo de $\ell=J=2$ recupera $\Gamma/s^2\simeq0.006443733$ incluso con $s=200$. Para Proca se mantienen $10^{-2}$ y $10^{-8}$.
 
 Consulta las [ecuaciones y convenciones](../theory/spectral-method.md#ell-boson-equations),
 el [ejemplo de paridad y autovectores](../../../notebooks/spectral/01_ell_boson_parity.ipynb)

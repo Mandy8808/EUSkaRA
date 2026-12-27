@@ -131,7 +131,7 @@ def _refine_fraction(grid, tol, fit):
 
 
 def _polarization(h, keep, t, inside):
-    if "direction_tensor" not in h:
+    if h.get("field_representation") != "vector" or "direction_tensor" not in h:
         return None, {}
 
     def integral(key):
@@ -298,7 +298,8 @@ def identify_remnant(profiles, *, candidates=None, frequencies=None, mean_potent
     probe_spectra result or signed angular frequencies in measured channel order.
     frequency_error is measured minus shifted, in matched channel order for
     distinct amplitudes. Model nodes, central data and numbers belong to the
-    equilibrium. A fit alone cannot identify a polarization or prove stability.
+    equilibrium. Polarization requires a reduction marked as a Cartesian
+    vector. Recompute older reductions from volume_psi to supply this evidence.
     """
     if not 0 < tolerance < 1:
         raise ValueError("tolerance must lie strictly between zero and one")
@@ -376,5 +377,6 @@ def identify_remnant(profiles, *, candidates=None, frequencies=None, mean_potent
     accepted = best["density_compatible"] and not best["conflicts"]
     return dict(**best, configuration=best["name"] if accepted else None,
                 ranking=rows, fraction_search=search,
+                field_representation=h.get("field_representation"),
                 polarization=polarization, polarization_metrics=shares, interval=interval,
                 radius=r, measured_density=rho, tolerance=tolerance, measured_components=channels)

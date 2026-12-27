@@ -31,6 +31,12 @@ two pairs of paths. The selected profiles must cover the physical cutoff in evol
 The reader converts units exactly once. See the [matching notebook](../backgrounds/05_asymptotic_matching.ipynb).
 
 The three-frequency template loads `profiles/three_frequencies_012.npz` directly.
+Both the current and migrated notebooks use the generic `soliton` initializer
+with `field_representation="vector"` for the Cartesian amplitudes. This records
+the basis for remnant analysis even with `Ji=False`. Keep the third channel
+when its amplitude vanishes. For independent scalar fields, set
+`field_representation="scalar"`.
+
 This equilibrium has nodes (0, 1, 2). The two-frequency collection has an empty
 third slot and cannot provide three distinct occupied modes. See the
 [reference table and regeneration instructions](../../profiles/README.md).

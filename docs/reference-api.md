@@ -55,7 +55,9 @@ Use `mode_report` to identify a component and `extract_mode` to retrieve its
 [complex eigenvector and radial coefficients](spectral-stability/index.md#mode-components-and-eigenvectors).
 Use `compare_mode_reports` for the
 [sector and near-zero checks](spectral-stability/index.md#comparing-mode-reports).
-It calls `match_eigenvalues` for each group.
+`compare_mode_reports` completes the last family and calls `match_eigenvalues`
+to pair its members. `mode_report` returns `absolute_residual` and
+`scaled_residual`. Only the latter is tested against `residual_tol`.
 
 <a id="advanced-models"></a>
 

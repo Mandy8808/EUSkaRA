@@ -128,6 +128,11 @@ See the [two-field example](../notebooks/workflows/postprocessing.ipynb).
 The reduction keeps one snapshot and its working arrays in memory. It sorts
 cell distances once per unchanged grid and centre for the fraction radii.
 
+With `components=True`, the result includes `field_representation`. Only
+`"vector"` adds `direction_tensor`, `radial_mass` and `off_center_mass`.
+An undeclared triplet retains its profiles and probes. For guidance on
+`"unknown"` see the [remnant analysis](analysis.md).
+
 Choose a Cartesian point, `center="com"` for the whole-box centre of mass or
 `center="peak"` for the first maximum of total density in array order. All
 components use this same centre. There is no periodic unwrapping. Check

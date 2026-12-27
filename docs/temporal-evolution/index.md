@@ -197,8 +197,12 @@ Polarization labels are unnecessary for this calculation.
 | Generic model or raw array | Three components give a Cartesian vector. Other counts give scalar fields. |
 
 For three independent scalar fields in a generic model, set
-`EvolutionConfig(field_representation="scalar")`. Conflicting model declarations
-raise an error when `Ji` is enabled. The resolved choice is saved in run metadata.
+`EvolutionConfig(field_representation="scalar")`. The generic triplet convention
+in this table applies to `Ji` and `Si`. With `Ji=False`, an undeclared triplet
+keeps `"auto"`. Set `"vector"` for known Cartesian components.
+Evolution records the model's rotation law even with `Ji` disabled and
+rejects incompatible declarations before writing any output. The
+[remnant analysis](../analysis.md) uses the recorded choice.
 Represent a Cartesian vector with a vanishing component by retaining its zero array.
 For a saved volume, pass the recorded choice to
 `eu.Ji(psi, gridlength, field_representation=..., origin=(0, 0, 0))`.
