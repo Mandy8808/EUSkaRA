@@ -1405,6 +1405,66 @@ quedar entre los objetos.
 \source{notebooks/workflows/03_video_cinematic_transition.ipynb}{03_video_cinematic_transition.ipynb}.
 
 \clearpage
+\subsection{Identificación de una campaña de simulación}
+
+El número de excitación radial $n$ cuenta los nodos del estado inicial. Es
+independiente del índice usado para leer el archivo. Si un archivo contiene
+solo la primera excitación, el índice es cero y $n=1$. Los notebooks de
+simulación usan una etiqueta para el estado inicial y una variante opcional
+para los cambios en la configuración numérica.
+
+\textbf{Ejemplo.} Para una estrella de Proca radial con $n=1$, comparemos dos
+resoluciones espaciales con longitud de caja fija $L=80$. Con 180 puntos por
+eje, $\Delta x=80/180$. Las siguientes etiquetas identifican esta ejecución.
+Los parámetros físicos se fijan por separado en \code{EvolutionConfig}.
+
+\begin{verbatim}
+from pathlib import Path
+from euskara.io import OutputConfig
+
+base = Path("runs/simulations/vector")
+labels = dict(experiment="proca_radial", case="n1",
+              nodes=[1], variant="L80_R180")
+target = base / labels["experiment"] / labels["case"] / labels["variant"]
+output = OutputConfig(address=str(target), save_number=20,
+                      campaign=labels)
+\end{verbatim}
+
+El argumento \code{address} determina la carpeta de salida. Para una malla
+con 256 puntos por eje, cambia \code{variant} a \code{L80_R256} y vuelve a
+calcular el destino antes de evolucionar. Usar otra carpeta protege la
+ejecución anterior. Si cambias la condición de frontera a igual resolución,
+asigna otra etiqueta a la variante.
+
+\textbf{Selección de datos.} El código guarda \code{output.campaign} en
+\code{run_metadata.json}. El inventario también lee los archivos de
+parámetros clásicos. Desde la raíz del repositorio, conserva los índices
+originales al filtrar.
+
+\begin{verbatim}
+from euskara.io.analysis import discover_runs
+
+inventory = discover_runs("runs")
+for i, row in enumerate(inventory):
+    if row.get("experiment") == "proca_radial" and row.get("nodes") == [1]:
+        print(i, row["gridlength"], row["resolution"], row["path"])
+\end{verbatim}
+
+Comprueba la ruta elegida, la resolución guardada y el intervalo de tiempo
+físico antes de comparar dos ejecuciones. Los índices pueden cambiar al
+actualizar el inventario. Usa la ruta completa en \code{RUN_PATH} para
+repetir el análisis.
+
+El catálogo \source{runs/catalog.csv}{catalog.csv} describe las diez campañas históricas.
+En el experimento multifrecuencia archivado solo dos energías son distintas
+de cero. Faltan los perfiles originales, por lo que se desconocen sus nodos.
+La plantilla actual de tres frecuencias registra \code{[0, 1, 2]} en orden
+$x,y,z$. En la colisión, \mbox{\code{[0, 0]}} corresponde a las entradas radial
+y lineal, en ese orden. Omite \code{nodes} si el dato se desconoce o no
+procede. Para verificar las descargas consulta
+\source{runs/README.md}{runs/README.md}.
+
+\clearpage
 \section{Validación y límites prácticos}
 \begin{enumerate}
  \item Comprobar dimensiones y unidades antes de conectar pipelines: reconstruir

@@ -25,6 +25,39 @@ mediante lectores comunes. No inicia evolución.
 6. [Caracterización del remanente](../../notebooks/analysis/06_remnant_characterization.ipynb)
    mide el core y el halo, compara ventanas y contrasta candidatos de equilibrio.
 
+<a id="campaign-inventory"></a>
+
+## Buscar una campaña
+
+Desde la raíz del repositorio, este ejemplo muestra el primer estado excitado
+radial en todas las resoluciones disponibles. Los índices originales sirven
+para `select_run` mientras se use el mismo inventario.
+
+```python
+from euskara.io.analysis import discover_runs
+
+inventory = discover_runs("runs")
+for i, row in enumerate(inventory):
+    if row.get("experiment") == "proca_radial" and row.get("nodes") == [1]:
+        print(i, row["gridlength"], row["resolution"], row["duration"], row["path"])
+```
+
+Cada fila incluye ruta, experimento, caso, variante, modelo, polarización,
+$\ell$, nodos, longitud de caja, puntos por eje y duración configurada. El
+modelo indica qué inicializador se usó. El ejemplo cartesiano multifrecuencia
+utiliza `soliton` con una ley de transformación vectorial. El experimento
+permite distinguirlo de un solitón escalar. Un guion indica información
+desconocida o no aplicable. Comprueba `status` antes de elegir una fila.
+
+Las [etiquetas de campaña](simulations.md#campaign-labels) proceden de
+`run_metadata.json` o, en su ausencia, del archivo de texto. En las
+[diez campañas históricas](../../runs/README.md), `historical=True` exige que
+coincidan la carpeta del catálogo y la suma del archivo de parámetros en
+`runs/SHA256SUMS`. En el caso histórico `two_frequencies` se desconocen los
+nodos. El caso nuevo `nx0_ny1_nz2` tiene tres perfiles ocupados.
+El inventario lee metadatos sin cargar los campos. Usa las
+[sumas de comprobación](../../runs/README.md#checksums) para verificar las descargas.
+
 <a id="selection-time-and-memory"></a>
 
 ## Selección, tiempo y memoria

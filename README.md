@@ -143,7 +143,9 @@ Additional guides include:
 
 ## Simulation data
 
-Reference datasets are stored in [`runs/`](runs/README.md).
+The [campaign catalogue](runs/README.md) records ten historical datasets.
+[New simulation cases](docs/simulations.md#campaign-labels) can record node counts
+and grid variants for [selection by physical parameters](docs/analysis.md#campaign-inventory).
 
 ## Validation
 

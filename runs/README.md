@@ -1,40 +1,50 @@
 # Simulation results
 
-The reference datasets previously stored in `simulation_data/` now live directly
-under `runs/`, with their original names and contents. The old directory is no
-longer used. These reference files remain eligible for version control through
-explicit exceptions in `.gitignore`; large NPZ files still use Git LFS.
+## Historical campaigns
 
-New research simulations write to `runs/local/<experiment>/`. The small
-workflow notebooks write to `runs/workflows/<notebook>/`. Both locations are
-ignored by Git. Choose a distinct experiment name for each new run.
+The [catalogue](catalog.csv) lists the ten original directories, physical
+labels, box lengths, resolutions, configured durations and couplings.
+Keep these directories and [SHA256SUMS](SHA256SUMS) together. No directory
+renames are required. Large arrays are stored with Git LFS.
 
-## Reference datasets
+| Original directory | Experiment | Case | Box $L$ | Grid | Duration |
+| --- | --- | --- | ---: | ---: | ---: |
+| `gaussiana_central_pot` | `gaussian` | `central_mass` | 20 | 160³ | 5 |
+| `halo_0` | `soliton_halo` | `n0` | 60 | 190³ | 200 |
+| `profile_collition_radial_linear_n_0` | `collision_proca_radial_linear` | `n0_n0` | 80 | 180³ | 500 |
+| `profile_ell_n_1` | `ell_boson` | `ell1_n1` | 80 | 160³ | 200 |
+| `profile_multifrequency_0` | `multifrequency` | `two_frequencies` | 120 | 180³ | 1000 |
+| `profile_proca_circular_0` | `proca_circular` | `n0` | 80 | 160³ | 200 |
+| `profile_proca_linear_0` | `proca_linear` | `n0` | 80 | 160³ | 200 |
+| `profile_proca_radial_n_1` | `proca_radial` | `n1` | 80 | 180³ | 300 |
+| `profile_soliton_gaussiana_0` | `soliton_gaussian` | `n0` | 40 | 160³ | 200 |
+| `profile_soliton_n_1` | `soliton_lambda_0` | `n1` | 80 | 160³ | 200 |
 
-- `gaussiana_central_pot/`
-- `halo_0/`
-- `profile_collition_radial_linear_n_0/`
-- `profile_ell_n_1/`
-- `profile_multifrequency_0/`
-- `profile_proca_circular_0/`
-- `profile_proca_linear_0/`
-- `profile_proca_radial_n_1/`
-- `profile_soliton_gaussiana_0/`
-- `profile_soliton_n_1/`
+The catalogue describes the initial states recorded in the parameter files
+and [archived notebooks](../notebooks/simulations/legacy/). A blank node field
+means unknown or inapplicable. The historical multifrequency data have two
+nonzero energies and a zero third entry. The original external profiles are
+unavailable, so the node counts remain unknown. The [current template](../notebooks/simulations/vector/multifrequency.ipynb)
+uses a different equilibrium with three occupied fields and nodes `[0, 1, 2]`.
 
-The old `profile_soliton_n_0/` reference directory contained no files. The recent
-local n=0 and n=0 selective runs were deliberately removed to reclaim space.
-To use the n=0 frequency analysis, generate a new run with
-`notebooks/simulations/scalar/soliton_lambda_0.ipynb`. Its default n=0 output is
-`runs/local/profile_soliton_n_0_selective/`. Classic output is also supported:
-select `runs/local/profile_soliton_n_0/` with `EUSKARA_ANALYSIS_OUTPUT`.
-The visualization notebook starts from the preserved n=1 scalar reference, then
-shows the radial Proca reference. Its initial run can be selected with the same
-environment variable; the physical configuration must match the intended analysis.
+`discover_runs` matches a historical directory by name and the digest of
+`parameters.txt` in the adjacent manifest. This checks catalogue identity.
+Verify downloaded arrays separately using the [checksums](#checksums).
 
-The radial-average section additionally needs full density volumes. Reference
-runs contain lines and planes, which do not suffice for a 3D angular average.
-Use the small self-contained visualization workflow to try that analysis.
+## New simulations
+
+[Simulation notebooks](../notebooks/simulations/README.md) write to
+`runs/simulations/<family>/<experiment>/<case>/`. A variant adds an optional
+subdirectory such as `L80_R180`. The override `EUSKARA_SIMULATION_OUTPUT`
+replaces the family directory. Custom code chooses `OutputConfig.address`
+freely. Small workflows use `runs/workflows/<notebook>/`.
+
+For the scalar ground state, run [the soliton example](../notebooks/simulations/scalar/soliton_lambda_0.ipynb)
+and set `RUN_PATH = "runs/simulations/scalar/soliton_lambda_0/n0"` in the
+[frequency notebook](../notebooks/analysis/03_frequency_analysis.ipynb).
+Existing runs under `runs/local/` or `default/` remain selectable by path.
+A 3D angular average needs saved volumes. Lines and planes alone cannot
+supply the radial average.
 
 ## Data care
 

@@ -1,25 +1,95 @@
 """Read-only discovery and bounded-memory input for analysis notebooks."""
+import csv
+from hashlib import sha256
 import os
 from pathlib import Path
 import numpy as np
-from .reading import available_outputs, read_run_parameters
+from .reading import _run_metadata, available_outputs, read_run_parameters
 from .selected_output import read_output
 
 
+def _catalog_entry(path):
+    """Match only a named legacy entry whose parameter file has the archived digest."""
+    catalog = path.parent / "catalog.csv"
+    manifest = path.parent / "SHA256SUMS"
+    params = path / "parameters.txt"
+    if not (catalog.is_file() and manifest.is_file() and params.is_file()):
+        return {}
+    with catalog.open(encoding="utf-8", newline="") as stream:
+        row = next((r for r in csv.DictReader(stream) if r.get("directory") == path.name), None)
+    if row is None:
+        return {}
+    digest = sha256(params.read_bytes()).hexdigest()
+    if f"{digest}  runs/{path.name}/parameters.txt" not in manifest.read_text().splitlines():
+        return {}
+    row["nodes"] = [int(n) for n in row["nodes"].split()] or None
+    row["ell"] = int(row["ell"]) if row["ell"] else None
+    return row
+
+
+def _model_values(models, key):
+    """Unwrap single-element constructor arguments in contribution order."""
+    values = []
+    for configs in models.values():
+        if not isinstance(configs, list) or not all(isinstance(item, dict) for item in configs):
+            raise ValueError("Invalid model configuration in run metadata")
+        for config in configs:
+            if key in config:
+                value = config[key]
+                values.extend(value if isinstance(value, (tuple, list)) else [value])
+    return list(dict.fromkeys(values))
+
+
+def _identity(path, settings, metadata):
+    catalog = {}
+    if "models" in metadata:
+        models = metadata["models"]
+        campaign = metadata["campaign"] if metadata["campaign"] is not None else {}
+    else:
+        from euskara.models import MODEL_DEFINITIONS
+
+        models = {k: v for k, v in settings.items() if k in MODEL_DEFINITIONS}
+        if "campaign" not in metadata:
+            catalog = _catalog_entry(path)
+        campaign = metadata.get("campaign", catalog)
+    if not isinstance(models, dict) or not isinstance(campaign, dict):
+        raise ValueError("Invalid models or campaign metadata")
+    polarizations = _model_values(models, "polarization")
+    ell = _model_values(models, "ell")
+    return dict(
+        experiment=campaign.get("experiment"), case=campaign.get("case"),
+        variant=campaign.get("variant"), nodes=campaign.get("nodes"),
+        model=" + ".join(models) or catalog.get("model"),
+        polarization=" + ".join(polarizations) or catalog.get("polarization") or None,
+        ell=(ell[0] if len(ell) == 1 else ell or catalog.get("ell")),
+        field_components=settings.get("field_components"),
+        field_representation=settings.get("field_representation"),
+        run_id=metadata.get("run_id"), historical=bool(catalog),
+    )
+
+
 def discover_runs(root):
-    """Find metadata-bearing runs; discovery does not load field payloads."""
+    """Find saved runs without loading field arrays or unpickling diagnostics.
+
+    Each row retains the absolute path and selection order. Experiment, case,
+    variant and ordered node counts come from explicit campaign labels or a
+    matched historical catalogue entry. Model parameters supply polarization
+    and ell. Missing physical labels remain None even for a suggestive path.
+    """
     root = Path(root).resolve()
-    paths = sorted({p.parent for name in ('run_metadata.json', 'parameters.txt', 'output_manifest.json')
-                    for p in root.rglob(name)})
+    markers = {"run_metadata.json", "parameters.txt", "output_manifest.json"}
+    paths = sorted(Path(folder) for folder, _, names in os.walk(root)
+                   if not markers.isdisjoint(names))
     records = []
     for path in paths:
         try:
-            settings = read_run_parameters(path)
+            settings, metadata = _run_metadata(path)
             streams = available_outputs(path)
-            records.append(dict(path=str(path), resolution=settings.get('resol'),
-                duration=settings.get('tmax'), absorption=settings.get('absorber_enabled', False),
+            records.append(dict(path=str(path), **_identity(path, settings, metadata),
+                resolution=settings.get('resol'), gridlength=settings.get('gridlength'),
+                duration=settings.get('tmax'), absorption=settings.get('absorber_enabled'),
                 streams=', '.join(streams), status='readable metadata'))
-        except (OSError, ValueError, KeyError) as exc:
+        except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
             records.append(dict(path=str(path), status=str(exc)))
     return records
 

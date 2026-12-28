@@ -67,6 +67,7 @@ def update_simulation_parameters(simulation_parameters_update, simulation_parame
         "format": str,
         "address": str,
         "copy_profiles": bool,
+        "campaign": (dict, type(None)),
         "data_save": dict,
         "rules": (list, tuple, type(None)),
         "Numb_Part": bool,
@@ -301,7 +302,11 @@ def save_parameters(model_parameters, simulation_parameters, salva_data, comp_co
     # Write parameters to file
     with open(file_path, 'w', encoding="utf-8") as f:
         for param_name, value in dictGlobal.items():
-            if param_name not in not_save:
+            if param_name == "campaign":
+                # Keep labels together for text-only readers without changing older outputs.
+                if value is not None:
+                    f.write(f"campaign >>> {value!r}\n\n")
+            elif param_name not in not_save:
                 if isinstance(value, dict):  # Handle nested dictionary
                     for sub_key, sub_value in value.items():
                         f.write(f"{sub_key} >>> {sub_value}\n\n")

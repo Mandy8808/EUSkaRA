@@ -4,6 +4,32 @@ The ten current notebooks use `EvolutionConfig`, `OutputConfig` and
 `DiagnosticsConfig`, explicit output rules, saved physical times and a common
 analysis helper. Their evolution calls have been tested through the configured final times on reduced grids. See [validation status](#validation-status).
 
+## Campaign names
+
+The default path is `runs/simulations/<family>/<experiment>/<case>/`.
+Use `VARIANT = f"L{evolution.gridlength:g}_R{evolution.resol}"` to add a grid
+directory for convergence studies. For instance, `vector/proca_radial/n1/L80_R180/`
+describes the first radial excitation on a box of length 80 with 180 points per
+axis. Choose another variant when changing the boundary conditions at fixed grid.
+
+| Family | Experiment | Case with the supplied inputs |
+| --- | --- | --- |
+| `scalar` | `gaussian` | `central_mass` |
+| `scalar` | `soliton_lambda_0` | `n0` and `n1` |
+| `scalar` | `soliton_gaussian`, `soliton_halo` | `n0` |
+| `vector` | `proca_linear`, `proca_circular` | `n0` |
+| `vector` | `proca_radial` | `n1` |
+| `vector` | `collision_proca_radial_linear` | `n0_n0` in radial, linear order |
+| `vector` | `multifrequency` | `nx0_ny1_nz2` |
+| `multicomponent` | `ell_boson` | `ell1_n1` |
+
+The shipped single-field collections use index 0 for the ground state and
+index 1 for the first excitation. A separate export can contain any branch
+at index 0. For a custom file, review `CASE` and `NODES` before evolving.
+Use `None` for unknown counts. The labels go into `output.campaign` in
+`run_metadata.json`. They do not change the equations or the chosen address.
+The [historical catalogue](../../runs/README.md) remains available in place.
+
 ## Catalogue
 
 | Model | Notebook | Required reference |
@@ -65,7 +91,6 @@ to isolated VGF changes gravity, while the kinetic FFTs remain periodic. Enablin
 absorption requires a valid width and a positive chosen strength. Those changes
 create a different experiment and require a fresh output directory.
 
-Default directories are `runs/simulations/<family>/<experiment>/<case>`.
 `EUSKARA_SIMULATION_OUTPUT` overrides the family-level parent; experiment and case
 subdirectories remain distinct. `EUSKARA_NUM_THREADS` overrides the thread count;
 its default retains the original CPU count. `EUSKARA_PROJECT_ROOT` locates the

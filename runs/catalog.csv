@@ -1,0 +1,11 @@
+directory,experiment,case,model,polarization,nodes,ell,gridlength,resolution,duration,lambda_value,notes
+gaussiana_central_pot,gaussian,central_mass,gaussian_function,,,,20,160,5,0,Two Gaussians with a central mass of 5
+halo_0,soliton_halo,n0,soliton,,0,,60,190,200,0,Ground-state inputs in the archived halo template
+profile_collition_radial_linear_n_0,collision_proca_radial_linear,n0_n0,proca,radial + linear_x,0 0,,80,180,500,0,Radial then linear along x with zero initial velocities
+profile_ell_n_1,ell_boson,ell1_n1,ell_boson,,1,1,80,160,200,0,Scalar multiplet with ell=1
+profile_multifrequency_0,multifrequency,two_frequencies,soliton,,,,120,180,1000,0,Two nonzero energies and a zero third entry. Original external profiles unavailable
+profile_proca_circular_0,proca_circular,n0,proca,circular,0,,80,160,200,0,Constant polarization
+profile_proca_linear_0,proca_linear,n0,proca,linear_x,0,,80,160,200,0,Linear along x
+profile_proca_radial_n_1,proca_radial,n1,proca,radial,1,,80,180,300,0,First excited radial profile
+profile_soliton_gaussiana_0,soliton_gaussian,n0,soliton + gaussian_function,,0,,40,160,200,0,Eight ground-state inputs plus a Gaussian
+profile_soliton_n_1,soliton_lambda_0,n1,soliton,,1,,80,160,200,0,First excited scalar profile in the archive

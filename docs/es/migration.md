@@ -353,11 +353,13 @@ consulta [procedencia](simulations.md#run-provenance-and-optional-profile-copies
 
 ## Directorios de datos
 
-Referencias pasaron de `simulation_data/<name>/` a `runs/<name>/` sin cambiar
-contenido. Nuevos notebooks de investigación usan `runs/local/<name>/`; workflows
-pequeños, `runs/workflows/<notebook>/`. Consulta [inventario](../../runs/README.md).
-Runs locales n=0 retirados durante limpieza deben regenerarse para sus análisis
-legacy. Ese traslado no cambió algoritmos.
+Las [diez campañas históricas](../../runs/README.md) mantienen sus nombres.
+Las plantillas actuales escriben en `runs/simulations/<familia>/<experimento>/<caso>/`,
+con una variante opcional. Para el primer estado excitado radial suministrado,
+`vector/proca_radial/n1` sustituye a `vector/proca_radial/default`.
+Usa `RUN_PATH` para leer las carpetas anteriores `default` o `runs/local` sin moverlas.
+Las [etiquetas de campaña](simulations.md#campaign-labels) son opcionales. Si faltan
+los nodos, quedan sin especificar. Los ejemplos de flujo completo conservan `runs/workflows/<notebook>/`.
 
 <a id="resource-budgets-and-existing-output-directories"></a>
 

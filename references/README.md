@@ -32,6 +32,11 @@ Chapter 5 distinguishes absolute and scaled residuals and explains how to compar
 Use the [eigenvector example](../notebooks/spectral/01_ell_boson_parity.ipynb)
 and [numerical checks](../notebooks/spectral/02_ell_boson_validation.ipynb) to reproduce it.
 
+## Identifying campaigns
+
+Section 8.6 (page 25) shows how to distinguish a physical state from a grid
+variant and find it in the [campaign inventory](../docs/analysis.md#campaign-inventory).
+
 ## Analysing a saved simulation
 
 Section 8 of both manuals (pages 19–25) explains which outputs to save,

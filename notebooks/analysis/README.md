@@ -7,6 +7,13 @@ For a self-contained run and controlled validation, see the [postprocessing work
 These six manual notebooks read existing results and never launch evolution.
 Inspect the inventory, then choose the input in the selection cell.
 
+The inventory shows the experiment, case, variant, model, polarization,
+angular number, physical node counts, box length, grid points per axis and
+configured duration. A dash marks an unknown or inapplicable value. The
+`historical` flag means a match in the [reference catalogue](../../runs/README.md).
+Keep the original row indices when filtering. Select a saved path to repeat
+the analysis after refreshing the table.
+
 | Selection | `RUN_INDEX` | `RUN_PATH` |
 | --- | --- | --- |
 | Fourth displayed row | `3` | `""` |

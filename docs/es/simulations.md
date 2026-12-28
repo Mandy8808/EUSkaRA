@@ -25,6 +25,44 @@ Se admiten diccionarios históricos `simulation_parameters_update`, `salva_data_
 con `h5py`. Mantén salida fuera de fuentes versionadas y conserva parámetros,
 notebook y versión juntos. Consulta [workflows](workflows.md) y [gráficos](visualization.md).
 
+<a id="campaign-labels"></a>
+
+## Nombres de las simulaciones
+
+Los [notebooks de simulación](../../notebooks/simulations/README.md) usan
+`runs/simulations/<familia>/<experimento>/<caso>/`. Por ejemplo, `proca_radial/n1`
+identifica el primer estado excitado radial. Añade una variante para comparar
+resoluciones o condiciones de frontera. Aquí `L80_R180` indica una caja de
+longitud 80 y 180 puntos por eje. La configuración de evolución fija esos valores.
+
+```python
+from pathlib import Path
+from euskara.io import OutputConfig
+
+base = Path("runs/simulations/vector")
+labels = dict(experiment="proca_radial", case="n1", nodes=[1], variant="L80_R180")
+target = base / labels["experiment"] / labels["case"] / labels["variant"]
+output = OutputConfig(address=str(target), save_number=20, campaign=labels)
+```
+
+El diccionario `campaign` es opcional. Si lo usas, indica `experiment` y `case`.
+Se admiten letras A–Z o a–z y dígitos, además de puntos, guiones y guiones bajos
+a partir del segundo carácter. La variante opcional `variant` sigue la misma regla.
+Solo `address` determina el destino. En las plantillas, `EUSKARA_SIMULATION_OUTPUT`
+permite reemplazar la carpeta de la familia. Elige un directorio vacío para cada ejecución.
+
+`nodes` es una secuencia opcional de enteros no negativos. Usa `[1]` para un
+perfil radial excitado, `[0, 0]` para las entradas radial y lineal de la colisión
+y `[0, 1, 2]` para los perfiles ocupados $x,y,z$ del ejemplo de tres frecuencias.
+El número de nodos describe el estado radial y es independiente del índice de
+almacenamiento. Un archivo propio puede contener un estado excitado en el índice 0.
+Omite `nodes` o pasa `None` si desconoces el valor. Las etiquetas las declara
+quien configura la ejecución. Revisa el caso y los nodos al cambiar de perfil.
+
+El código guarda `output.campaign` en `run_metadata.json` y `campaign` en
+`parameters.txt`. Consulta el [inventario de análisis](analysis.md#campaign-inventory)
+y el [catálogo histórico](../../runs/catalog.csv).
+
 <a id="gravitational-boundary-and-fft-backend"></a>
 
 ## Frontera gravitatoria y backend FFT

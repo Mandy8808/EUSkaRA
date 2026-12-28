@@ -1,7 +1,9 @@
 """Typed configuration for simulation output."""
 
+import re
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any, Mapping
+
 from .schedule import SaveRule
 from .consolidation import validate_cleanup
 
@@ -12,6 +14,26 @@ _DEFAULT_DATA_SAVE = {"grid": True, "save_rho": False, "save_psi": False, "save_
                       "save_plane_rho": False, "save_plane_psi": False, "save_plane_phi": False,
                       "save_line_rho": True, "save_line_psi": True, "save_line_phi": True,
                       "save_energies": True,}
+
+
+def _validate_campaign(value):
+    """Keep campaign labels portable and node counts explicit."""
+    if not isinstance(value, Mapping) or set(value) - {"experiment", "case", "variant", "nodes"}:
+        raise ValueError("campaign accepts experiment, case, variant and nodes")
+    campaign = dict(value)
+    for key in ("experiment", "case", "variant"):
+        label = campaign.get(key)
+        if key == "variant" and label is None:
+            continue
+        if not isinstance(label, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", label):
+            raise ValueError(f"campaign.{key} must be a nonempty portable label")
+    nodes = campaign.get("nodes")
+    if nodes is not None:
+        if (not isinstance(nodes, (tuple, list)) or not nodes or
+                any(isinstance(n, bool) or not isinstance(n, int) or n < 0 for n in nodes)):
+            raise ValueError("campaign.nodes must be a sequence of nonnegative integers or None")
+        campaign["nodes"] = list(nodes)
+    return campaign
 
 
 @dataclass
@@ -41,6 +63,9 @@ class OutputConfig:
         Positive estimated output budget in bytes; None disables this budget.
     max_memory_bytes : int or None
         Positive estimated working-memory budget in bytes; None disables it.
+    campaign : dict or None
+        Optional experiment and case labels, with optional variant and ordered
+        radial node counts. These describe the input and never change address.
 
     Notes
     -----
@@ -57,9 +82,12 @@ class OutputConfig:
     consolidation_batch_size: int = 16
     max_output_bytes: int | None = 2 * 1024**3
     max_memory_bytes: int | None = None
+    campaign: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
         validate_cleanup(self.cleanup_policy, self.consolidation_batch_size)
+        if self.campaign is not None:
+            self.campaign = _validate_campaign(self.campaign)
 
         for name in ("max_output_bytes", "max_memory_bytes"):
             value = getattr(self, name)

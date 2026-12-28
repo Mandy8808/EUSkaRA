@@ -24,6 +24,38 @@ selective NPZ/HDF5 through common readers. It does not launch evolution.
 6. [Remnant characterization](../notebooks/analysis/06_remnant_characterization.ipynb)
    measures the core and halo, compares windows and tests equilibrium candidates.
 
+<a id="campaign-inventory"></a>
+
+## Finding a campaign
+
+From the repository root, this example lists the first radial excitation
+at all available resolutions. The original row numbers remain valid for
+`select_run` within the same inventory.
+
+```python
+from euskara.io.analysis import discover_runs
+
+inventory = discover_runs("runs")
+for i, row in enumerate(inventory):
+    if row.get("experiment") == "proca_radial" and row.get("nodes") == [1]:
+        print(i, row["gridlength"], row["resolution"], row["duration"], row["path"])
+```
+
+Each record includes the path, experiment, case, variant, model, polarization,
+$\ell$, nodes, box length, grid points per axis and configured duration.
+The model is the initializer. The Cartesian multifrequency example uses
+`soliton` with a vector rotation law. Its experiment label distinguishes
+it from a scalar soliton. A dash in the notebook represents unavailable or
+inapplicable information. Read `status` before selecting a row.
+
+[Campaign labels](simulations.md#campaign-labels) come from `run_metadata.json`
+or the legacy text fallback. For the [ten historical runs](../runs/README.md),
+`historical=True` requires a matching catalogue directory and parameter-file
+digest in `runs/SHA256SUMS`. The historical `two_frequencies` case has unknown
+node counts. The new `nx0_ny1_nz2` case has three occupied profiles.
+Discovery reads metadata without loading field arrays. Use the
+[checksum procedure](../runs/README.md#checksums) to verify downloaded data.
+
 ## Selection, time and memory
 
 All six notebooks use `euskara.io.analysis.select_run`. Inspect the inventory,

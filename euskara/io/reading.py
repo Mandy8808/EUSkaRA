@@ -41,15 +41,26 @@ def read_run_parameters(address):
 
 def _run_settings(address):
     """Read settings and model names together without exposing model payloads."""
+    settings, metadata = _run_metadata(address)
+    return settings, tuple(metadata.get("models", {}))
+
+
+def _run_metadata(address):
+    """Read settings and provenance together, preserving the legacy text fallback."""
     path = Path(address)
     provenance = path / "run_metadata.json"
     if provenance.is_file():
         data = json.loads(provenance.read_text())
+        if not isinstance(data, dict):
+            raise ValueError("Expected an object in run_metadata.json")
         result = {**data.get("evolution", {}), **data.get("output", {}), **data.get("diagnostics", {})}
         result.update(result.pop("data_save", {}))
         if "field_components" in data:
             result["field_components"] = data["field_components"]
-        return result, tuple(data.get("models", {}))
+        # Campaign labels belong to the inventory. Keep the physics settings flat.
+        campaign = result.pop("campaign", None)
+        return result, dict(models=data.get("models", {}), campaign=campaign,
+                            run_id=data.get("run_id"))
     result = {}
     parameters = path / "parameters.txt"
     if parameters.is_file():
@@ -61,7 +72,8 @@ def _run_settings(address):
                 result[key] = ast.literal_eval(value)
             except (ValueError, SyntaxError):
                 result[key] = value
-    return result, ()
+    campaign = result.pop("campaign", None)
+    return result, {"campaign": campaign} if isinstance(campaign, dict) else {}
 
 
 def _format(path, stem):

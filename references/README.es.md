@@ -31,6 +31,11 @@ El capítulo 5 distingue los residuos absoluto y escalado y explica la comparaci
 Consulta el [ejemplo de autovectores](../notebooks/spectral/01_ell_boson_parity.ipynb)
 y las [verificaciones numéricas](../notebooks/spectral/02_ell_boson_validation.ipynb).
 
+## Identificación de campañas
+
+La sección 8.6 (pág. 25) explica cómo distinguir el estado físico de la variante
+de malla y localizarlo en el [inventario de campañas](../docs/es/analysis.md#campaign-inventory).
+
 ## Analizar una simulación guardada
 
 La sección 8 de los manuales (págs. 19–25) explica qué salidas guardar,

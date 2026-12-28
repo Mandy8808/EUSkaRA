@@ -31,6 +31,45 @@ directories and record the parameter file with results.
 For reproducibility, keep the notebook, configuration and package version
 together. See [workflows](workflows.md) and [visualisation](visualization.md).
 
+<a id="campaign-labels"></a>
+
+## Naming a simulation
+
+The [simulation notebooks](../notebooks/simulations/README.md) use
+`runs/simulations/<family>/<experiment>/<case>/`. For example, `proca_radial/n1`
+identifies the first radial excitation. Add an optional variant to compare
+resolutions or boundary conditions. Here `L80_R180` denotes a box of length
+80 and 180 points per axis. The evolution configuration sets those values.
+
+```python
+from pathlib import Path
+from euskara.io import OutputConfig
+
+base = Path("runs/simulations/vector")
+labels = dict(experiment="proca_radial", case="n1", nodes=[1], variant="L80_R180")
+target = base / labels["experiment"] / labels["case"] / labels["variant"]
+output = OutputConfig(address=str(target), save_number=20, campaign=labels)
+```
+
+The `campaign` dictionary is optional. When supplied it requires `experiment`
+and `case`. Use letters A–Z or a–z and digits, with dots, underscores or
+hyphens after the first character. The optional `variant` follows the same
+rule. Only `address` determines the destination. The templates use
+`EUSKARA_SIMULATION_OUTPUT` to override the family directory. Choose an
+empty directory for every run.
+
+`nodes` is an optional sequence of nonnegative integers. Use `[1]` for a
+single excited radial profile, `[0, 0]` for the radial and linear inputs of
+the collision, and `[0, 1, 2]` for the occupied $x,y,z$ profiles in the
+three-frequency example. The node count describes a radial state, independent
+of its storage index. A custom file at index 0 can contain an excited state.
+Omit `nodes` or pass `None` when unknown. Labels are declarations by the caller.
+For custom input review the case and counts before evolving.
+
+The writer records `output.campaign` in `run_metadata.json` and `campaign`
+in `parameters.txt`. See the [analysis inventory](analysis.md#campaign-inventory)
+and the [historical catalogue](../runs/catalog.csv).
+
 ## Gravitational boundary and FFT backend
 
 Gravity is periodic by default. To select isolated VGF gravity, use:

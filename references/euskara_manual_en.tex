@@ -1380,6 +1380,63 @@ can lie between them.
 \source{notebooks/workflows/03_video_cinematic_transition.ipynb}{03_video_cinematic_transition.ipynb}.
 
 \clearpage
+\subsection{Identifying a simulation campaign}
+
+A radial excitation number $n$ counts nodes of the initial state. Its meaning
+is independent of the array index used to load a file. A file containing only
+the first excitation has index zero and $n=1$. The simulation notebooks use
+a case label for the initial state and an optional variant for changes to the
+numerical setup.
+
+\textbf{Example.} For a radial Proca star with $n=1$, compare two spatial
+resolutions at fixed box length $L=80$. A grid with 180 points per axis has
+$\Delta x=80/180$. The following labels identify this run. Set the physical
+parameters separately in \code{EvolutionConfig}.
+
+\begin{verbatim}
+from pathlib import Path
+from euskara.io import OutputConfig
+
+base = Path("runs/simulations/vector")
+labels = dict(experiment="proca_radial", case="n1",
+              nodes=[1], variant="L80_R180")
+target = base / labels["experiment"] / labels["case"] / labels["variant"]
+output = OutputConfig(address=str(target), save_number=20,
+                      campaign=labels)
+\end{verbatim}
+
+The \code{address} argument determines the output directory. Set
+\code{variant} to \code{L80_R256} for a grid with 256 points per axis and
+recompute the target before evolving. Choosing a new directory protects
+the earlier run. For a different boundary condition at the same resolution,
+give the variant a distinct label.
+
+\textbf{Selecting the data.} The writer saves \code{output.campaign} in
+\code{run_metadata.json}. The inventory also reads classic parameter files.
+From the repository root, keep the original row numbers when filtering.
+
+\begin{verbatim}
+from euskara.io.analysis import discover_runs
+
+inventory = discover_runs("runs")
+for i, row in enumerate(inventory):
+    if row.get("experiment") == "proca_radial" and row.get("nodes") == [1]:
+        print(i, row["gridlength"], row["resolution"], row["path"])
+\end{verbatim}
+
+Check the selected path, stored resolution and physical time coverage
+before comparing two runs. Row numbers can change after a refresh.
+Use the full path in \code{RUN_PATH} to repeat the analysis.
+
+The \source{runs/catalog.csv}{catalog.csv} file describes the ten historical campaigns.
+For the archived multifrequency experiment only two energies are nonzero.
+The original profiles are unavailable, so its node counts remain unknown.
+The current three-frequency template records \code{[0, 1, 2]} in $x,y,z$
+order. In the collision example, \mbox{\code{[0, 0]}} refers to the radial and linear
+inputs in that order. Omit \code{nodes} for unknown or inapplicable counts.
+For download checks see \source{runs/README.md}{runs/README.md}.
+
+\clearpage
 \section{Validation and practical limits}
 \begin{enumerate}
 \item Check dimensions and units between pipelines: reconstruct reduced

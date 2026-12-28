@@ -13,6 +13,15 @@ from euskara.backgrounds import load_profile
 from euskara.io import available_outputs, read_output, read_run_parameters
 
 
+def campaign_output(root, experiment, case, *, nodes=None, variant=None):
+    """Build the template destination and the labels saved with this run."""
+    campaign = dict(experiment=experiment, case=case, nodes=nodes, variant=variant)
+    directory = Path(root) / experiment / case
+    if variant is not None:
+        directory = directory / variant
+    return directory, campaign
+
+
 def find_j0_mode(profile_path, spectral_root):
     """Match the most recent validated J=0 mode to the exact input profile."""
     digest = hashlib.sha256(Path(profile_path).read_bytes()).hexdigest()

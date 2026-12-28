@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Catalogue the ten [historical campaigns](runs/README.md) in place. Name new
+  [simulation cases](docs/simulations.md#campaign-labels) by initial state and
+  support optional variants. Show physical labels and grid sizes in the six
+  [analysis inventories](docs/analysis.md#campaign-inventory).
+
 - Connect single-frequency Proca equilibria to [linear, circular and radial spectra](docs/spectral-stability/index.md#proca-background)
   through `ProcaBackground`. Keep the individual operators and `LamJval` available.
   Compare both workflows and [vary the spin coupling at fixed circular background](notebooks/spectral/proca_circular.ipynb).

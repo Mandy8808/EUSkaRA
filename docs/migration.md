@@ -365,12 +365,13 @@ Every new simulation also writes `run_metadata.json`; see
 
 ## Simulation data directories
 
-Reference datasets have moved from `simulation_data/<name>/` to `runs/<name>/`
-without changing their contents. New research notebook output uses
-`runs/local/<name>/` to protect the reference files, while small workflows use
-`runs/workflows/<notebook>/`. See the [dataset inventory](../runs/README.md).
-The local n=0 runs were removed during cleanup and must be regenerated before
-running their legacy analyses. No numerical algorithms changed in this move.
+The [ten historical campaigns](../runs/README.md) keep their original names.
+Current templates write to `runs/simulations/<family>/<experiment>/<case>/`,
+with an optional variant. For example, `vector/proca_radial/n1` replaces
+`vector/proca_radial/default` for the supplied first excited state.
+Use `RUN_PATH` to read previous `default` or `runs/local` directories in place.
+[Campaign labels](simulations.md#campaign-labels) are optional. Missing node
+counts remain unknown. Workflows keep `runs/workflows/<notebook>/`.
 
 ## Resource budgets and existing output directories
 

@@ -113,16 +113,16 @@ Reference profiles remain in [profiles](../profiles/README.md). Profile-building
 notebooks retain that output location to remain compatible with consumers.
 Reference simulations are listed in [runs](../runs/README.md).
 
-New simulations use `runs/local/`; workflows use `runs/workflows/<notebook>/`
+[Simulation templates](simulations/README.md) use `runs/simulations/<family>/<experiment>/<case>/`
+with an optional variant. Workflows use `runs/workflows/<notebook>/`
 or `EUSKARA_EXAMPLE_OUTPUT`. Didactic runs use separate directories under
 `runs/didactics/<notebook>/` and also accept `EUSKARA_EXAMPLE_OUTPUT`.
 Study-specific paths and overrides are documented in each study's README.
 Generated data are ignored by Git; curated reference data have explicit exceptions.
 
-The n=0 frequency analysis expects `runs/local/profile_soliton_n_0_selective/`;
-generate that run first or select compatible data with `EUSKARA_ANALYSIS_OUTPUT`.
-The visualization sequence starts with the n=1 reference soliton and then radial
-Proca. Volumetric averages are skipped when 3D density data are unavailable.
+For the scalar ground state, select `runs/simulations/scalar/soliton_lambda_0/n0`
+after running the soliton notebook. The [analysis inventory](analysis/README.md)
+also lists the historical references. Volumetric averages require 3D data.
 
 Review disk and memory estimates before running. The default output budget is
 2 GiB and nonempty simulation directories are rejected. In selective examples,
