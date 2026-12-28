@@ -11,7 +11,7 @@ dataclasses, los campos del constructor.
 Usa la [guía práctica API](api.md) para aprender a llamar a EUSkaRA, las
 [guías de los pipelines](code-guide/index.md) para comprender el flujo y los
 [tutoriales de extensión](code-guide/extensions.md) para añadir capacidades. La
-referencia generada complementa estas explicaciones. Una selección de 39 funciones científicas y contratos de extensión adicionales
+referencia generada complementa estas explicaciones. Una selección de 41 funciones científicas y contratos de extensión adicionales
 también dispone de fichas generadas. Conservan su nivel Public/Advanced/Internal
 del inventario; documentarlos no convierte toda función importable en API estable.
 

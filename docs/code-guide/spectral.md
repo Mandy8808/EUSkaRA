@@ -60,6 +60,13 @@ the spectral equations. Do not substitute a raw dynamical `phi` array.
 Use the selected polarization's background and normalization; passing validation
 does not establish that the inputs describe a consistent physical solution.
 
+[ProcaBackground](../../euskara/spectral/proca.py) exposes one signed amplitude
+and one $u=E-\Phi$ in `bg.functions`. Call `bg.spectrum(J, points=96)` or inspect
+`backgroundOper`, then `linBlock`, `circBlock` or `radBlock`. Both paths use
+the same `bg.couplings` and `bg.alpha`. See the [side-by-side example](../spectral-stability/index.md#proca-background).
+
+[MultifrequencyBackground](../../euskara/spectral/multifrequency.py) prepares `functions=(sigma, u)` with three callables per group. It uses cubic Hermite interpolation with derivatives and cubic splines otherwise. `reference_energy` applies only to empty rows. See the [complete example](../spectral-stability/index.md#multifrequency-background).
+
 ## Return ordering and time convention
 
 `spectrum` returns `(LambdaSorted, Lambda, eigenvectorsSorted, rInner)` and,

@@ -65,6 +65,13 @@ No sustituyas directamente un arreglo dinámico `phi`. `lamStar` es
 correspondientes a la polarización; pasar la validación de entradas no demuestra
 consistencia física.
 
+[ProcaBackground](../../../euskara/spectral/proca.py) ofrece una amplitud con signo
+y una función $u=E-\Phi$ en `bg.functions`. Llama a `bg.spectrum(J, points=96)`
+o inspecciona `backgroundOper` y después `linBlock`, `circBlock` o `radBlock`.
+Ambas rutas usan los mismos `bg.couplings` y `bg.alpha`. Consulta la [comparación paso a paso](../spectral-stability/index.md#proca-background).
+
+[MultifrequencyBackground](../../../euskara/spectral/multifrequency.py) prepara `functions=(sigma, u)` con tres funciones por grupo. Usa interpolación cúbica de Hermite si hay derivadas y splines cúbicos en caso contrario. `reference_energy` solo se aplica a las filas vacías. Consulta [un ejemplo completo](../spectral-stability/index.md#multifrequency-background).
+
 <a id="return-ordering-and-time-convention"></a>
 
 ## Orden de retornos y convención temporal

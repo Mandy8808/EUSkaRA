@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Manual teórico y matemático\\[0.4em]\large Convenciones, métodos y correspondencia con el código}
 \author{Documentación del repositorio EUSkaRA}
-\date{EUSkaRA 2.0.0, 26 de diciembre de 2026}
+\date{EUSkaRA 2.0.0, 28 de diciembre de 2026}
 \hypersetup{pdftitle={EUSkaRA: manual teórico y matemático},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -520,6 +520,73 @@ Un residuo pequeño comprueba la ecuación discreta. Verifica también la
 convergencia con el grado $N$, el radio $R$ y la precisión del fondo.
 
 \clearpage
+\subsection{Del fondo al espectro de Proca}
+
+\source{euskara/spectral/proca.py}{ProcaBackground} recibe una solución de
+disparo, ajuste o colocación de un campo, o un perfil físico con potencial.
+Escoge la polarización explícitamente. En unidades de fondo se emplean
+
+\begin{equation}
+ \sigma(r)=r^\gamma f(r),\qquad u(r)=E-\Phi(r),\qquad
+ g=\lambda_n+\alpha^2\lambda_s,\qquad
+ \Lambda_{\rm bg}=\frac{g}{\lambda_*},\quad
+ \lambda_*=\begin{cases}|g|&g\ne0,\\1&g=0.\end{cases}
+\end{equation}
+
+\begin{center}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Polarización & $\gamma$ & $\alpha$ & $\sigma$ & Dirección del fondo \\\midrule
+Lineal & 0 & 0 & $f$ & $\mathbf e_x$ \\
+Circular & 0 & 1 & $f$ & $(\mathbf e_x+\ii\mathbf e_y)/\sqrt{2}$ \\
+Radial & 1 & 0 & $rf$ & $\mathbf e_r$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El adaptador convierte el resultado del solver una sola vez. Un perfil
+físico ya contiene el factor $r^\gamma$. La amplitud circular corresponde
+al vector completo. El bloque circular incorpora su normalización.
+El coeficiente normalizado $\Lambda_{\rm bg}$ debe coincidir con el
+acoplamiento del fondo. Por defecto se supone $\lambda_s=0$.
+Usa \code{couplings=(lambda_n,lambda_s)} para especificar la interacción
+de espín. Las ecuaciones (11) y (C2)--(C4) de
+\href{https://arxiv.org/abs/2512.04376}{Chávez Nambo et al.} distinguen
+el acoplamiento del equilibrio de los dos coeficientes de las perturbaciones.
+
+\paragraph{Dos formas de hacer el mismo cálculo.}
+Con un fondo lineal convergido \code{result}, la llamada directa y la
+llamada explícita a \code{LamJval} conservan los mismos modos y residuos.
+
+\begin{verbatim}
+from euskara.spectral import ProcaBackground, LamJval, mode_report
+
+bg = ProcaBackground(result, "linear")
+values, extra, checks = bg.spectrum([0, 1], points=96)
+table = mode_report(extra, checks, J=0, polarization=bg.polarization)
+
+manual, vectors, errors = LamJval(
+    bg.functions, bg.r_max, bg.couplings, bg.alpha, bg.polarization,
+    Nptos=96, Jval=[0, 1], real=False, diagnostics=True)
+\end{verbatim}
+
+Para inspeccionar cada paso, usa \code{backgroundOper} y luego
+\code{linBlock}, \code{circBlock} o \code{radBlock}.
+\code{extract_mode} recupera el autovector. El radio por defecto es el
+extremo del perfil. Para aumentar el dominio, aplica antes el empalme
+asintótico con \code{result.to_profile(outer_radius=...)}.
+
+\paragraph{Comprobación de la polarización circular.}
+Para $\lambda_s=0$ los espectros lineal y circular coinciden al contar
+multiplicidades. El
+\source{notebooks/spectral/proca_circular.ipynb}{proca_circular.ipynb}
+también compara el fondo repulsivo $n=0$, $\sigma(0)=1$, para $J=0$,
+$R=60$ y grado 96. Con $\Lambda_{\rm bg}=1$, la primera frecuencia positiva
+en el plano fuera de la banda $|\Lambda|<10^{-2}$ es $0.558543$ para
+$(1,0)$ y $0.257040$ para $(0,1)$. La energía de fondo es la misma.
+
+\clearpage
+
 \subsection{Componentes y reconstrucción de un modo}
 La base depende de la polarización del fondo. Para campos cartesianos, $J$
 etiqueta el armónico orbital de cada componente. En un fondo radial, $J$
@@ -540,10 +607,47 @@ Multifrecuencia & $x,y,z$ en la base de las frecuencias del fondo \\
 \end{center}
 
 Para $J=0$ radial solo existe el armónico radial. Los otros dos bloques
-numéricos se marcan como auxiliares. En multifrecuencia, una componente
-desocupada puede admitir perturbaciones. En el ejemplo con $\sigma_z=u_z=0$
-y acoplamientos nulos, el bloque $z$ para $J=0$ da $|\Lambda_n|=(n\pi/R)^2$.
-El resultado depende del dominio y del potencial efectivo utilizado.
+numéricos se marcan como auxiliares.
+
+\paragraph{Componente desocupada en multifrecuencia.}
+Para $\lambda_s=0$ y $\sigma_z=0$, la perturbación de $z$ no contribuye
+a la densidad a primer orden. Desaparecen los bloques cruzados con $x,y$,
+pero el potencial gravitatorio $\Phi$ de ambas componentes permanece en
+$H_J^{(0)}$. Si $\varepsilon_{kJ}$ es un autovalor de este hamiltoniano,
+las ecuaciones (34), (35) y (C5) de
+\href{https://arxiv.org/abs/2512.04376}{Chávez Nambo et al.} dan
+
+\begin{equation}
+ M^{zz}_J=\begin{pmatrix}0&H_J^{(0)}-E_z\\H_J^{(0)}-E_z&0\end{pmatrix},
+ \qquad u_z=E_z-\Phi,\qquad
+ \Lambda_{z,k}=\pm i(\varepsilon_{kJ}-E_z).
+\end{equation}
+
+La ecuación de fondo para $z$ es $0=0$.
+\source{euskara/spectral/multifrequency.py}{MultifrequencyBackground}
+elige $E_z=0$ por defecto. El parámetro \texttt{reference\_energy} fija
+la referencia de fase de las componentes vacías. Con $\Phi(\infty)=0$
+se tiene $u_z=-\Phi$ y $u_z'=-\Phi'$ para esa elección. El operador
+autoadjunto da modos oscilatorios o nulos. La elección de referencia
+deja intactas las tasas de crecimiento de $x,y$.
+
+Para $J=0$, los propios perfiles ocupados satisfacen
+$H_0^{(0)}\sigma_i=E_i\sigma_i$. El
+ejemplo de masa fija \source{notebooks/backgrounds/profile_multifrequency_N43p5_fraction0p6.ipynb}{N43p5_fraction0p6}
+con $N=43.5$, $N_y/N=0.6$ y acoplamientos nulos permite identificar
+dos niveles ligados de $z$ sin ordenar los modos por su módulo.
+
+\begin{equation}
+ |\omega_z|=|E_i-E_z|,\quad i=x,y,\qquad
+ |\omega_z|\simeq 0.45730273,\ 0.26405784\quad (E_z=0).
+\end{equation}
+
+En este ejemplo, con umbral de crecimiento $10^{-4}$, el sector ocupado
+da $\Gamma\simeq0.00706679$ para $R=60$ con grados 64 y 96.
+Al extender el fondo mediante el empalme asintótico, los radios
+$120,160,200$ con grados $160,192,224$ dan
+$\Lambda\simeq0.00564622\pm0.20771301\,i$ para la pareja creciente.
+Conviene variar tanto el grado como el radio.
 
 Cada columna del problema discreto concatena tres pares $v_c$. Para
 $j=1,\ldots,N-1$, la contribución relativa de la componente $c$ es

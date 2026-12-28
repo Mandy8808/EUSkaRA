@@ -160,8 +160,8 @@ for resolution studies of a physical solution.
 
 The default run covers thirteen automated workflows, including the Nyquist
 check in `postprocessing.ipynb`. Choose a command after installation.
-The `all` collection used in CI adds three didactic examples, twelve background
-notebooks, two parity examples and five [angular momentum examples](../notebooks/angular_momentum_study/README.md).
+The `all` collection used in CI adds three didactic examples, thirteen background
+notebooks, two parity examples, four [Proca spectra](spectral-stability/index.md#quick-start) and five [angular momentum examples](../notebooks/angular_momentum_study/README.md).
 
 ```bash
 python -m pip install -e ".[test,notebooks,fftw]"

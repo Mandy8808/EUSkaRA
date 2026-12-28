@@ -36,7 +36,12 @@ def test_single_field_collections(filename, coupling, central, index):
 def test_two_frequency_collection(index, central):
     path = PROFILES / "profiles_multifrequency.npz"
     with np.load(path, allow_pickle=True) as src:
-        assert src["arr_0"].shape == (2, 3, 6)
+        records = src["arr_0"]
+        assert records.shape == (2, 3, 6)
+        x, y, z = records[index]
+        for field in (x, y):
+            np.testing.assert_allclose(z[4], field[4]-field[0], atol=1e-14)
+            np.testing.assert_allclose(z[5], field[5], atol=1e-14)
     p = load_profile(path, index=index, trusted=True, units="background")
     np.testing.assert_allclose(p.profiles[:, 0], central)
     assert p.r[-1] == pytest.approx(150.)

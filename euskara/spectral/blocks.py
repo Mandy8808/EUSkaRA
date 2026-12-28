@@ -9,13 +9,13 @@ import numpy as np
 def linBlock(Nptos, Sigma0, Ueff, TrianJInv, D2i_chev, lamV, lamStar, extras=None):
    """
    Constructs the matrix blocks M11, M12, M21, M22, and M33 using the given background operators.
-   These matrices appear in the linearized equations (Eq. A2).
+   These matrices appear in the linearized equations (Eq. C2).
 
    Parameters:
-   - Nptos: Number of discretization points.
+   - Nptos: Chebyshev degree, with Nptos-1 interior points.
    - Sigma0: Background sigma matrix.
    - Ueff: Effective potential matrix.
-   - TrianJInv: Inverted triangular operator.
+   - TrianJInv: Interior inverse of the radial Poisson operator.
    - D2i_chev: Second derivative operator matrix.
    - lamV: Tuple (ln, ls) representing the lambda values.
 
@@ -56,16 +56,16 @@ def linBlock(Nptos, Sigma0, Ueff, TrianJInv, D2i_chev, lamV, lamStar, extras=Non
 def circBlock(Nptos, Sigma0, Ueff, TrianJInv, D2i_chev, lamV, lamStar, extras):
    """
    Constructs the matrix blocks M11, M12, M21, M22, and M33 using the given background operators.
-   These matrices appear in the linearized equations (Eq. A3).
+   These matrices appear in the linearized equations (Eq. C3).
 
    Parameters:
-   - Nptos: Number of discretization points.
+   - Nptos: Chebyshev degree, with Nptos-1 interior points.
    - Sigma0: Background sigma matrix.
    - Ueff: Effective potential matrix.
-   - TrianJInv: Inverted triangular operator.
+   - TrianJInv: Interior inverse of the radial Poisson operator.
    - D2i_chev: Second derivative operator matrix.
    - lamV: Tuple (ln, ls) representing the lambda values.
-   - alph: Scaling factor.
+   - extras: Circular polarization parameter alpha=1.
    - lamStar: Scaling parameter for lambda values.
 
    Returns:
@@ -117,16 +117,16 @@ def circBlock(Nptos, Sigma0, Ueff, TrianJInv, D2i_chev, lamV, lamStar, extras):
 def radBlock(Nptos, Sigma0, Ueff, TrianJInv, D2i_chev, lamV, lamStar, extras):
    """
    Constructs the matrix blocks M11, M12, M21, M22, and M33 using the given background operators.
-   These matrices appear in the linearized equations (Eq. A4).
+   These matrices appear in the linearized equations (Eq. C4).
 
    Parameters:
-   - Nptos: Number of discretization points.
+   - Nptos: Chebyshev degree, with Nptos-1 interior points.
    - Sigma0: Background sigma matrix.
    - Ueff: Effective potential matrix.
-   - TrianJInv: Inverted triangular operator.
+   - TrianJInv: Interior inverse of the radial Poisson operator.
    - D2i_chev: Second derivative operator matrix.
    - lamV: Tuple (ln, ls) representing the lambda values.
-   - alph: Scaling factor.
+   - extras: Pair (diagonal 1/r**2 matrix, J).
    - lamStar: Scaling parameter for lambda values.
 
    Returns:

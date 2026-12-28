@@ -16,10 +16,12 @@ precisa dimensiones, alineación y conversión de autovalores a modos.
 
 Para un multiplete escalar, consulta [ambas paridades y sus autovectores](#ell-boson-spectrum).
 Para campos vectoriales usa los notebooks [Proca lineal](../../../notebooks/spectral/proca.ipynb),
+[circular](../../../notebooks/spectral/proca_circular.ipynb),
 [radial](../../../notebooks/spectral/proca_radial.ipynb) o
 [multifrecuencia](../../../notebooks/spectral/proca_multifrequency.ipynb).
-Sigue su preparación del fondo antes de ensamblar el espectro. Son ejemplos de
-investigación, separados de las [pruebas pequeñas](../development.md#executable-notebook-examples).
+Parte de un fondo [de frecuencia única](#proca-background) o [multifrecuencia](#multifrequency-background).
+Los cuatro notebooks se ejecutan en las
+[pruebas espectrales](../development.md#executable-notebook-examples).
 
 <a id="theory-and-numerical-methods"></a>
 
@@ -44,8 +46,9 @@ flowchart LR
 | Rutina | Papel | Fuente |
 | --- | --- | --- |
 | `cheb` | Malla y diferenciación Chebyshev | [chebyshev.py](../../../euskara/spectral/chebyshev.py) |
+| `ProcaBackground`, `MultifrequencyBackground` | Preparar las funciones de fondo para las perturbaciones | [Una frecuencia](../../../euskara/spectral/proca.py) y [varias frecuencias](../../../euskara/spectral/multifrequency.py) |
 | `backgroundOper` | Operadores de fondo | [operators.py](../../../euskara/spectral/operators.py) |
-| `linBlock`, `radBlock`, `multBlock` | Bloques de polarización | [blocks.py](../../../euskara/spectral/blocks.py) |
+| `linBlock`, `circBlock`, `radBlock`, `multBlock` | Bloques de polarización | [blocks.py](../../../euskara/spectral/blocks.py) |
 | `spectrum` | Ensamblar y resolver | [eigensolver.py](../../../euskara/spectral/eigensolver.py) |
 | `match_eigenvalues` | Emparejar autovalores entre dos cálculos | [analysis.py](../../../euskara/spectral/analysis.py#L9) |
 | `mode_report` | Identificar componentes y pesos | [modes.py](../../../euskara/spectral/modes.py) |
@@ -107,7 +110,7 @@ demuestra simetría ni artefacto. El umbral también fija crecimiento/decaimient
 mínimo reportado; tasas menores quedan sin resolver. Elige tolerancias y verifica
 convergencia.
 
-Los tres notebooks de Proca grafican una muestra de modos fiables por sector y banda.
+Los cuatro notebooks de Proca grafican una muestra de modos fiables por sector y banda.
 Cada modo se dibuja una vez, dando prioridad al crecimiento o decaimiento.
 
 <a id="mode-components-and-eigenvectors"></a>
@@ -125,7 +128,7 @@ los resultados, puede cambiar también el índice.
 | Lineal | `x`, `y`, `z` | Longitudinal respecto al eje $x$ del fondo y transversal en $y,z$ |
 | Circular | `x`, `y`, `z` | En el plano $x,y$ y normal al plano en $z$ |
 | Radial | `radial`, `poloidal`, `toroidal` | Las componentes radial y poloidal se acoplan en el sector polar. La toroidal se desacopla. |
-| Multifrecuencia | `x`, `y`, `z` | Indica `occupied=("x", "y")` para el ejemplo de dos campos. Por defecto se consideran ocupados los tres. |
+| Multifrecuencia | `x`, `y`, `z` | Usa `occupied=bg.occupied`. En el ejemplo de dos campos devuelve `("x", "y")`. Si omites el argumento, el informe considera ocupadas las tres componentes. |
 
 Para un fondo radial, $J$ representa el momento angular total. En $J=0$ solo
 existe el armónico radial. La matriz completa conserva los demás bloques y la
@@ -173,7 +176,7 @@ print(table.loc[i, ["eigenvalue", "component", "w_radial", "w_poloidal"]])
 
 `mode["vector"]` contiene la columna compleja completa. En `mode["components"]`
 se guardan los pares $(A_c,B_c)$ en los radios interiores positivos. Se
-conservan la fase y la normalización del solver. En los notebooks ajusta
+conservan la fase y la normalización del solver. En los notebooks lineal, radial y multifrecuencia ajusta
 `J_MODE`, `COMPONENT` y, si lo deseas, `MODE_ID` para ver las partes real e
 imaginaria y la reconstrucción del coeficiente radial mediante la ecuación
 (20). La perturbación espacial también requiere la base angular y elegir $M$.
@@ -267,12 +270,106 @@ Para $\ell=J=3$ y paridad par, los dos primeros cuartetos están separados por u
 | `band changed` | Cambió el número de modos bajo el umbral. Revisa los valores que lo cruzaron antes de comparar el resto. |
 | `incomplete` / `unavailable` | Faltan emparejamientos o no hay ninguna pareja. Un cambio ausente no equivale a cero. |
 
-En el ejemplo multifrecuencia, el archivo almacena a cero tanto la amplitud
-como el potencial efectivo de $z$. Con interacciones nulas, el bloque $J=0$
-da $|\lambda_n|=(n\pi/R)^2$ en el intervalo finito. Estos valores dependen
-del radio exterior. Para interpretar físicamente las perturbaciones de la
-componente desocupada hay que fijar su frecuencia de referencia y el potencial
-gravitatorio común.
+<a id="proca-background"></a>
+
+## Del equilibrio de un campo al espectro de Proca
+
+Tras comprobar la rama, los residuos y la cola del resultado de disparo, ajuste o
+colocación, usa `bg = ProcaBackground(result, "linear")` y `bg.spectrum(0, points=96)`.
+También puedes pasar un perfil guardado con su potencial gravitatorio. Elige la
+polarización explícitamente. Un mismo perfil de polarización constante puede
+corresponder a polarización lineal o circular.
+
+| Polarización | Entrada del solver | Bloque para inspeccionar | Amplitud del fondo |
+| --- | --- | --- | --- |
+| `"linear"` | $\gamma=0$ | `linBlock` | $f$ a lo largo de $x$ |
+| `"circular"` | $\gamma=0$ | `circBlock` | $f$ para el vector rotante completo |
+| `"radial"` | $\gamma=1$ | `radBlock` | $\sigma=rf$ |
+
+Por defecto se supone interacción de espín nula, con `couplings=(acoplamiento del fondo, 0)`.
+Si hay interacción de espín, indica `couplings=(lambda_n, lambda_s)` siguiendo la
+[normalización de ambos coeficientes](../theory/spectral-method.md#proca-equilibrium).
+
+Ejecuta este ejemplo desde la raíz del repositorio con la colección de referencia
+descargada mediante Git LFS. Reserva `trusted=True` para archivos históricos de confianza.
+Para un perfil individual exportado en formato numérico usa `load_profile(path)`.
+
+```python
+from euskara.backgrounds import load_profile
+from euskara.spectral import (
+    ProcaBackground, LamJval, match_eigenvalues, mode_report, extract_mode,
+)
+
+profile = load_profile("profiles/profiles_const_lam_0_n_0_1.npz", index=0, trusted=True)
+bg = ProcaBackground(profile, "circular")
+values, extra, checks = bg.spectrum([0, 1], points=96, r_max=60.)
+
+manual, _, _ = LamJval(
+    bg.functions, 60., bg.couplings, bg.alpha, bg.polarization,
+    Nptos=96, Jval=[0], real=False, diagnostics=True,
+)
+a, b = match_eigenvalues(dict(values)[0], dict(manual)[0])
+print(len(a), max(abs(a - b)))
+
+table = mode_report(extra, checks, J=0, polarization=bg.polarization)
+selected = table.loc[~table.unreliable & ~table.near_zero & (table.sector == "in-plane")
+                     & (table.eigenvalue.to_numpy().imag > 0)]
+k = abs(selected.eigenvalue).idxmin()
+mode = extract_mode(extra, J=0, mode=k, polarization=bg.polarization)
+A_x, B_x = mode["components"]["x"]
+print(k, mode["eigenvalue"])
+```
+
+La llamada directa calcula $J=0,1$. La llamada explícita a `LamJval` repite $J=0$,
+con 570 autovalores emparejados para grado 96. Las últimas líneas seleccionan la
+frecuencia positiva más baja en el plano fuera de la banda cercana a cero y recuperan
+los coeficientes $x$ de su autovector. El [notebook circular](../../../notebooks/spectral/proca_circular.ipynb)
+también construye los interpolantes, llama a `backgroundOper` y ensambla `circBlock`.
+
+El radio exterior por defecto es el extremo del perfil en unidades de fondo.
+Para ampliar el intervalo, prepara `result.to_profile(outer_radius=...)` mediante
+[empalme asintótico](../../../notebooks/backgrounds/05_asymptotic_matching.ipynb)
+antes de construir `bg`. Repite el cálculo con mayor grado y otro radio
+para comprobar la convergencia.
+
+<a id="multifrequency-background"></a>
+
+## Del fondo al espectro multifrecuencia
+
+`MultifrequencyBackground(result)` acepta el resultado validado de `shooting`, `fitting` o `collocation` sin exportarlo. Usa un fondo cartesiano con $\gamma=0$, $\lambda_s=0$ y acoplamiento de densidad normalizado a $0,\pm1$. Verifica la rama, los residuos y la cola antes de interpretar el espectro. Un disparo convergente según el recuento de nodos puede necesitar refinamiento.
+
+Desde la raíz del proyecto también puedes leer el perfil numérico de masa fija. El adaptador convierte sus unidades a las del fondo. Para $N=43.5$ y $N_y/N=0.6$, el umbral $10^{-4}$ permite detectar una tasa de crecimiento inferior a $10^{-2}$.
+
+```python
+from euskara.backgrounds import load_profile
+from euskara.spectral import MultifrequencyBackground, mode_report, extract_mode
+
+profile = load_profile("profiles/multifrequency_N43p5_fraction0p6.npz")
+bg = MultifrequencyBackground(profile, reference_energy=0.)
+values, extra, checks = bg.spectrum([0, 1], points=96)
+modes = mode_report(extra, checks, J=0, polarization="multifrequency",
+                    occupied=bg.occupied, near_zero_threshold=1e-4)
+z = modes.loc[(modes.sector == "unoccupied") & ~modes.unreliable]
+for energy in bg.energies[:2]:
+    target = 1j * abs(energy - bg.energies[2])
+    k = abs(z.eigenvalue - target).idxmin()
+    mode = extract_mode(extra, J=0, mode=k, polarization="multifrequency")
+    A_z, B_z = mode["components"]["z"]
+    print(k, mode["eigenvalue"], abs(mode["eigenvalue"] - target))
+```
+
+Las filas se asignan a $x,y,z$ en ese orden. Las filas nulas conservan su posición y las que faltan al final se completan con amplitud cero. `bg.occupied` identifica las componentes pobladas. `bg.functions` contiene los dos grupos de funciones para `LamJval`. El método `spectrum` devuelve las tres colecciones de `LamJval` con `real=False` y `diagnostics=True`. `points` es el grado de Chebyshev y `r_max` toma por defecto el extremo del perfil en unidades de fondo.
+
+En $J=0$ las dos frecuencias ligadas de $z$ asociadas a los perfiles ocupados son $0.45730273$ y $0.26405784$ para la referencia por defecto. Hay más niveles. Busca los valores predichos por la [ecuación de la componente desocupada](../theory/spectral-method.md#empty-component) y comprueba los autovectores.
+
+Para aumentar el radio, usa `MultifrequencyBackground(result.to_profile(outer_radius=200.))` con un resultado convergido. El adaptador rechaza muestras fuera de la malla. El [ejemplo de masa fija](../../../notebooks/backgrounds/profile_multifrequency_N43p5_fraction0p6.ipynb) compara el dominio original con el [empalme asintótico](../../../notebooks/backgrounds/05_asymptotic_matching.ipynb). Para la pareja creciente de $x,y$ obtenemos
+
+| Radio | Grado | $\Gamma$ | $\lvert\omega\rvert$ |
+| --- | --- | --- | --- |
+| 60 | 64, 96 | 0.00706679 | 0.20827013 |
+| 120, 160, 200 | 160, 192, 224 respectivamente | 0.00564622 | 0.20771301 |
+
+El acuerdo entre grados a radio fijo puede ocultar un error de dominio. El [notebook espectral](../../../notebooks/spectral/proca_multifrequency.ipynb) muestra cómo separar los sectores incluso con la colección antigua.
 
 Consulta las [pruebas de emparejamiento](../../../tests/test_spectral_numerics.py)
 y las [pruebas de los notebooks](../../../tests/test_spectral_classification.py).

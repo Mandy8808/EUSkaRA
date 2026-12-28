@@ -14,11 +14,12 @@ dimensions, return alignment and the conversion from matrix eigenvalues to modes
 
 For a free scalar multiplet, see [both parities and their eigenvectors](#ell-boson-spectrum).
 For vector fields use the [linear Proca notebook](../../notebooks/spectral/proca.ipynb),
+[circular Proca notebook](../../notebooks/spectral/proca_circular.ipynb),
 [radial Proca notebook](../../notebooks/spectral/proca_radial.ipynb), or
 [multifrequency notebook](../../notebooks/spectral/proca_multifrequency.ipynb).
-Follow the setup and background construction in the chosen notebook before
-assembling the spectrum; these are research examples, separate from the small
-[workflow smoke tests](../development.md#executable-notebook-examples).
+Start with a [single-frequency](#proca-background) or a [multifrequency](#multifrequency-background)
+solution. All four notebooks run in the
+[spectral smoke tests](../development.md#executable-notebook-examples).
 
 ## Theory and numerical methods
 
@@ -40,8 +41,10 @@ flowchart LR
 | Routine | Role | Implementation |
 | --- | --- | --- |
 | `cheb` | Chebyshev grid and differentiation | [Source](../../euskara/spectral/chebyshev.py#L7) |
+| `ProcaBackground`, `MultifrequencyBackground` | Prepare equilibrium functions for perturbations | [One frequency](../../euskara/spectral/proca.py) and [multiple frequencies](../../euskara/spectral/multifrequency.py) |
 | `backgroundOper` | Discretized background operators | [Source](../../euskara/spectral/operators.py#L8) |
 | `linBlock` | Linear-polarization blocks | [Source](../../euskara/spectral/blocks.py#L9) |
+| `circBlock` | Circular-polarization blocks | [Source](../../euskara/spectral/blocks.py#L56) |
 | `radBlock` | Radial-polarization blocks | [Source](../../euskara/spectral/blocks.py#L117) |
 | `multBlock` | Multifrequency blocks | [Source](../../euskara/spectral/blocks.py#L202) |
 | `spectrum` | Assemble and solve the eigenproblem | [Source](../../euskara/spectral/eigensolver.py#L50) |
@@ -107,7 +110,7 @@ establish a symmetry or discretization artifact. The magnitude threshold also
 sets the minimum reported growth/decay rate; rates below it remain unresolved
 by that classification. Choose tolerances for the problem and verify convergence.
 
-The three Proca notebooks plot a sample of reliable modes per sector and
+The four Proca notebooks plot a sample of reliable modes per sector and
 band. They draw each mode once, prioritizing growth and decay.
 
 ## Mode components and eigenvectors
@@ -123,7 +126,7 @@ ordering changes.
 | Linear | `x`, `y`, `z` | Longitudinal along the background $x$ axis, transverse in $y,z$ |
 | Circular | `x`, `y`, `z` | In-plane $x,y$ and normal $z$ |
 | Radial | `radial`, `poloidal`, `toroidal` | Coupled radial and poloidal coefficients form the polar sector. The toroidal sector decouples. |
-| Multifrequency | `x`, `y`, `z` | Pass `occupied=("x", "y")` for the supplied two-field example. The default assumes all three fields are occupied. |
+| Multifrequency | `x`, `y`, `z` | Use `occupied=bg.occupied`. In the two-field example this gives `("x", "y")`. Omitting the argument treats all three fields as occupied. |
 
 For a radial background, $J$ labels total angular momentum. Only the radial
 harmonic exists at $J=0$. The full matrix still contains the other blocks,
@@ -168,7 +171,7 @@ print(table.loc[i, ["eigenvalue", "component", "w_radial", "w_poloidal"]])
 
 `mode["vector"]` is the complete complex column. `mode["components"]` contains
 $(A_c,B_c)$ on the positive interior radii. The code preserves the solver phase
-and normalization. In the notebooks, set `J_MODE`, `COMPONENT` and optionally
+and normalization. In the linear, radial and multifrequency notebooks, set `J_MODE`, `COMPONENT` and optionally
 `MODE_ID` to inspect the real and imaginary parts and the reconstructed radial
 coefficient from Eq. (20). The spatial perturbation also requires an angular
 basis and a choice of $M$.
@@ -255,11 +258,106 @@ For even $\ell=J=3$, a pair separates the first two quartets. With degrees 120 a
 | `band changed` | The number of near-zero modes changed. Inspect the threshold crossings before comparing the remaining modes. |
 | `incomplete` / `unavailable` | The sample is partial or contains no pairs. A missing change is different from zero. |
 
-In the supplied multifrequency example, the archive sets both the amplitude
-and the effective potential of $z$ to zero. With zero interactions the $J=0$
-block gives $|\lambda_n|=(n\pi/R)^2$ for the finite interval. These values
-depend on the outer radius. Interpreting unoccupied perturbations physically
-requires specifying the reference frequency and common potential for $z$.
+<a id="proca-background"></a>
+
+## From a single-field equilibrium to a Proca spectrum
+
+After checking the branch, residuals and tail of a shooting, fitting or collocation
+result, use `bg = ProcaBackground(result, "linear")` and `bg.spectrum(0, points=96)`.
+You can also pass a saved profile with its gravitational potential. Choose the
+polarization explicitly. A constant profile alone cannot distinguish linear from
+circular polarization.
+
+| Polarization | Solver input | Block to inspect | Background amplitude |
+| --- | --- | --- | --- |
+| `"linear"` | $\gamma=0$ | `linBlock` | $f$ along $x$ |
+| `"circular"` | $\gamma=0$ | `circBlock` | $f$ for the full rotating vector |
+| `"radial"` | $\gamma=1$ | `radBlock` | $\sigma=rf$ |
+
+By default `couplings=(background coupling, 0)` assumes zero spin interaction.
+If spin is present, pass `couplings=(lambda_n, lambda_s)`, following the
+[normalization of both coefficients](../theory/spectral-method.md#proca-equilibrium).
+
+Run this example from the repository root with the reference collection available
+through Git LFS. Reserve `trusted=True` for trusted historical archives.
+For a numeric single-profile export use `load_profile(path)`.
+
+```python
+from euskara.backgrounds import load_profile
+from euskara.spectral import (
+    ProcaBackground, LamJval, match_eigenvalues, mode_report, extract_mode,
+)
+
+profile = load_profile("profiles/profiles_const_lam_0_n_0_1.npz", index=0, trusted=True)
+bg = ProcaBackground(profile, "circular")
+values, extra, checks = bg.spectrum([0, 1], points=96, r_max=60.)
+
+manual, _, _ = LamJval(
+    bg.functions, 60., bg.couplings, bg.alpha, bg.polarization,
+    Nptos=96, Jval=[0], real=False, diagnostics=True,
+)
+a, b = match_eigenvalues(dict(values)[0], dict(manual)[0])
+print(len(a), max(abs(a - b)))
+
+table = mode_report(extra, checks, J=0, polarization=bg.polarization)
+selected = table.loc[~table.unreliable & ~table.near_zero & (table.sector == "in-plane")
+                     & (table.eigenvalue.to_numpy().imag > 0)]
+k = abs(selected.eigenvalue).idxmin()
+mode = extract_mode(extra, J=0, mode=k, polarization=bg.polarization)
+A_x, B_x = mode["components"]["x"]
+print(k, mode["eigenvalue"])
+```
+
+The direct call computes $J=0,1$. The explicit `LamJval` call repeats $J=0$,
+giving 570 matched eigenvalues for degree 96. The last lines select the
+lowest positive in-plane frequency outside the near-zero band and recover
+the $x$ coefficients of its eigenvector. The [circular notebook](../../notebooks/spectral/proca_circular.ipynb)
+also builds the interpolants, calls `backgroundOper` and assembles `circBlock`.
+
+The default outer radius is the profile endpoint in background units.
+For a larger interval, prepare `result.to_profile(outer_radius=...)` with
+[asymptotic matching](../../notebooks/backgrounds/05_asymptotic_matching.ipynb)
+before constructing `bg`. Repeat at higher degree and a different radius
+to check convergence.
+
+<a id="multifrequency-background"></a>
+
+## From a radial solution to a multifrequency spectrum
+
+`MultifrequencyBackground(result)` accepts a validated `shooting`, `fitting` or `collocation` result directly. Use a Cartesian background with $\gamma=0$, $\lambda_s=0$ and density coupling normalized to $0,\pm1$. Check the branch, residuals and tail before interpreting a spectrum. A shooting seed that passes the node test may need further refinement.
+
+From the repository root you can also load the numeric fixed-mass profile. The adapter converts it to background units. For $N=43.5$ and $N_y/N=0.6$, a threshold of $10^{-4}$ resolves a growth rate below $10^{-2}$.
+
+```python
+from euskara.backgrounds import load_profile
+from euskara.spectral import MultifrequencyBackground, mode_report, extract_mode
+
+profile = load_profile("profiles/multifrequency_N43p5_fraction0p6.npz")
+bg = MultifrequencyBackground(profile, reference_energy=0.)
+values, extra, checks = bg.spectrum([0, 1], points=96)
+modes = mode_report(extra, checks, J=0, polarization="multifrequency",
+                    occupied=bg.occupied, near_zero_threshold=1e-4)
+z = modes.loc[(modes.sector == "unoccupied") & ~modes.unreliable]
+for energy in bg.energies[:2]:
+    target = 1j * abs(energy - bg.energies[2])
+    k = abs(z.eigenvalue - target).idxmin()
+    mode = extract_mode(extra, J=0, mode=k, polarization="multifrequency")
+    A_z, B_z = mode["components"]["z"]
+    print(k, mode["eigenvalue"], abs(mode["eigenvalue"] - target))
+```
+
+Rows are ordered $x,y,z$. Zero rows keep their position and missing trailing rows receive zero amplitudes. `bg.occupied` identifies the populated fields. `bg.functions` contains the two groups of callables for `LamJval`. The `spectrum` method returns the three collections from `LamJval` with `real=False` and `diagnostics=True`. `points` is the Chebyshev degree and `r_max` defaults to the profile endpoint in background units.
+
+At $J=0$, the two bound frequencies of $z$ associated with the occupied profiles are $0.45730273$ and $0.26405784$ at the default reference. Other levels exist. Target the values predicted by the [empty-component equation](../theory/spectral-method.md#empty-component) and check the eigenvectors.
+
+To increase the radius, use `MultifrequencyBackground(result.to_profile(outer_radius=200.))` on a converged result. The adapter rejects samples outside the mesh. The [fixed-mass example](../../notebooks/backgrounds/profile_multifrequency_N43p5_fraction0p6.ipynb) compares the original domain with [asymptotic matching](../../notebooks/backgrounds/05_asymptotic_matching.ipynb). The growing pair of $x,y$ gives
+
+| Radius | Degree | $\Gamma$ | $\lvert\omega\rvert$ |
+| --- | --- | --- | --- |
+| 60 | 64, 96 | 0.00706679 | 0.20827013 |
+| 120, 160, 200 | 160, 192, 224 respectively | 0.00564622 | 0.20771301 |
+
+Agreement between degrees at fixed radius can hide a domain error. The [spectral notebook](../../notebooks/spectral/proca_multifrequency.ipynb) shows how to separate the sectors even with the historical collection.
 
 See the [matching tests](../../tests/test_spectral_numerics.py) and
 [notebook tests](../../tests/test_spectral_classification.py).

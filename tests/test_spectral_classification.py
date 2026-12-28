@@ -50,7 +50,19 @@ def test_notebook_consumers_keep_growing_oscillations_visible():
     for path in (root/'notebooks/spectral').glob('proca*.ipynb'):
         notebook = json.loads(path.read_text())
         sources = [''.join(c['source']) for c in notebook['cells'] if c['cell_type']=='code']
-        assert any('from euskara.spectral import LamJval, classify_modes' in s for s in sources)
+        imports = {item.name for source in sources for node in ast.walk(ast.parse(source))
+                   if isinstance(node, ast.ImportFrom) and node.module == "euskara.spectral"
+                   for item in node.names}
+        assert "classify_modes" in imports
+        if path.stem == "proca_multifrequency":
+            assert "MultifrequencyBackground" in imports
+            assert any("background.spectrum(" in s for s in sources)
+            assert any("background.occupied" in s for s in sources)
+        else:
+            assert {"LamJval", "backgroundOper", "ProcaBackground"} <= imports
+            assert any("background.spectrum(" in s for s in sources)
+            assert any("LamJval(" in s for s in sources)
+            assert any("backgroundOper(" in s for s in sources)
         assert not any('def classify_modes' in s for s in sources)
         plotting = next(s for s in sources if 'category_colors =' in s)
         namespace = {'np': np}

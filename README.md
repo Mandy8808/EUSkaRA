@@ -110,6 +110,16 @@ For a free scalar multiplet, start with the [ℓ-boson solver](docs/workflows/ba
 The [background example](notebooks/backgrounds/06_ell_boson_backgrounds.ipynb)
 compares three normalizations. The [3D example](notebooks/backgrounds/07_ell_boson_3d.ipynb)
 checks the tail at ℓ = 6 and evolves all five components at ℓ = 2.
+
+For [linear, circular and radial Proca stars](docs/spectral-stability/index.md#proca-background),
+pass a converged solution or a saved profile to `ProcaBackground`.
+The [circular notebook](notebooks/spectral/proca_circular.ipynb) compares a direct call
+with the individual operators and shows how spin changes the spectrum at fixed equilibrium.
+
+For multifrequency Proca stars, [pass a radial solution directly to the spectral solver](docs/spectral-stability/index.md#multifrequency-background).
+The [fixed-mass notebook](notebooks/backgrounds/profile_multifrequency_N43p5_fraction0p6.ipynb)
+checks the bound modes of the unoccupied component and growth in the occupied sector.
+
 For linear perturbations, [select parity and extract eigenvectors by orbital channel](notebooks/spectral/01_ell_boson_parity.ipynb).
 The [validation notebook](notebooks/spectral/02_ell_boson_validation.ipynb) reproduces the even spectra in
 [arXiv:2310.18405](https://arxiv.org/abs/2310.18405) and checks odd frequencies by finite differences.

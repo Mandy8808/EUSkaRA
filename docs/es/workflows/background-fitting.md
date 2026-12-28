@@ -12,6 +12,13 @@ Elige el método según los datos que conoces. Las tres funciones de `euskara.ba
 | Semilla, amplitudes y radio exterior | `fitting` | Residuo de los campos en la frontera después de Newton |
 | Perfil aproximado y una restricción por componente | `collocation` | Ecuaciones, frontera, números de partículas y rama |
 
+Para un solo campo, pasa el resultado validado a [ProcaBackground](../spectral-stability/index.md#proca-background).
+Elige `"linear"` o `"circular"` para $\gamma=0$, o `"radial"` para $\gamma=1$.
+Si necesitas un dominio espectral mayor, extiende primero la solución con `result.to_profile(outer_radius=...)`.
+En el caso radial la conversión de $f$ a $\sigma=rf$ se hace una sola vez. Si hay interacción de espín, indica ambos acoplamientos.
+
+Para un fondo Proca multifrecuencia puedes pasar el resultado validado directamente a [MultifrequencyBackground](../spectral-stability/index.md#multifrequency-background). El adaptador conserva el potencial común incluso si alguna amplitud es nula.
+
 ## Del disparo al ajuste
 
 Este ejemplo resuelve dos campos con un potencial gravitatorio común. Los intervalos acotan los valores centrales de $u_i=E_i-V$. El solver calcula las energías en la referencia de vacío exterior.

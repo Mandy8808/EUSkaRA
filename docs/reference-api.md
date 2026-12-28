@@ -10,7 +10,7 @@ Classes also include public methods and, for dataclasses, constructor fields.
 Use the [practical API guide](api.md) to learn how to call EUSkaRA, the
 [pipeline guides](code-guide/index.md) to understand the flow, and the
 [extension tutorials](code-guide/extensions.md) to add capabilities. The generated
-reference complements these explanations. A curated selection of 39 additional scientific functions and extension contracts
+reference complements these explanations. A curated selection of 41 additional scientific functions and extension contracts
 also has generated pages. Their Public/Advanced/Internal inventory levels are
 preserved; documentation does not make every importable function stable.
 

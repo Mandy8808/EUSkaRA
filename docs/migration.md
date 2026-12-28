@@ -21,6 +21,15 @@ Replace `table["residual"]` in older notebooks with `table["absolute_residual"]`
 
 For [grid comparisons](spectral-stability/index.md#comparing-mode-reports), `n_modes` is a minimum target per sector. Use `pairs` for the actual count and `mode` to retrieve each eigenvector.
 
+Existing calls to `backgroundOper`, the polarization blocks, `spectrum` and `LamJval` remain valid.
+[ProcaBackground](spectral-stability/index.md#proca-background) uses the profile derivatives
+for cubic Hermite interpolation when available and cubic splines otherwise. If an earlier
+notebook used linear interpolation or zero padding, compare modes on the same grid
+within the profile or use a matched tail. Pass `couplings=(lambda_n, lambda_s)` to retain
+a nonzero spin coupling. The default assumes $\lambda_s=0$.
+
+Earlier versions of `profiles_multifrequency.npz` stored zeros for $u_z$. Recover the common potential with `load_profile(path, index=0, trusted=True)` only for trusted historical collections and pass the result to [MultifrequencyBackground](spectral-stability/index.md#multifrequency-background). Occupied amplitudes and energies are preserved. Recompute spectra that included the empty block and identify modes by sector and eigenvector again. Column indices can change. At zero couplings and $J=0$, the earlier values $(n\pi/R)^2$ were free box levels.
+
 ## Numeric diagnostics
 
 Since 2.0.0 classic and selective NPZ diagnostics store one numeric record per

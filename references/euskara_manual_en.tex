@@ -20,7 +20,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Theoretical and mathematical manual\\[0.4em]\large Conventions, methods and correspondence with the code}
 \author{EUSkaRA repository documentation}
-\date{EUSkaRA 2.0.0, 26 December 2026}
+\date{EUSkaRA 2.0.0, 28 December 2026}
 \hypersetup{pdftitle={EUSkaRA: theoretical and mathematical manual},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -504,6 +504,74 @@ A small residual checks the discrete equation. Also test convergence in
 degree $N$, radius $R$ and background precision.
 
 \clearpage
+\subsection{From equilibrium to the Proca spectrum}
+
+\source{euskara/spectral/proca.py}{ProcaBackground} accepts a single-field
+shooting, fitting or collocation result, or a physical profile with a potential.
+Choose the polarization explicitly. The background units give
+
+\begin{equation}
+ \sigma(r)=r^\gamma f(r),\qquad u(r)=E-\Phi(r),\qquad
+ g=\lambda_n+\alpha^2\lambda_s,\qquad
+ \Lambda_{\rm bg}=\frac{g}{\lambda_*},\quad
+ \lambda_*=\begin{cases}|g|&g\ne0,\\1&g=0.\end{cases}
+\end{equation}
+
+\begin{center}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Polarization & $\gamma$ & $\alpha$ & $\sigma$ & Background direction \\\midrule
+Linear & 0 & 0 & $f$ & $\mathbf e_x$ \\
+Circular & 0 & 1 & $f$ & $(\mathbf e_x+\ii\mathbf e_y)/\sqrt{2}$ \\
+Radial & 1 & 0 & $rf$ & $\mathbf e_r$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The adapter converts a solver result once. A physical profile already
+includes the factor $r^\gamma$. The circular amplitude describes the entire
+vector. The circular block incorporates its normalization.
+The normalized coefficient $\Lambda_{\rm bg}$ must match the background
+coupling. The default assumes $\lambda_s=0$.
+Use \code{couplings=(lambda_n,lambda_s)} to specify spin interactions.
+Equations (11) and (C2)--(C4) of
+\href{https://arxiv.org/abs/2512.04376}{Chávez Nambo et al.} distinguish the
+equilibrium coupling from the two perturbation coefficients.
+
+\paragraph{Two ways to run the same calculation.}
+Given a converged linear background \code{result}, the direct call and
+an explicit \code{LamJval} call retain the same modes and residuals.
+
+\begin{verbatim}
+from euskara.spectral import ProcaBackground, LamJval, mode_report
+
+bg = ProcaBackground(result, "linear")
+values, extra, checks = bg.spectrum([0, 1], points=96)
+table = mode_report(extra, checks, J=0, polarization=bg.polarization)
+
+manual, vectors, errors = LamJval(
+    bg.functions, bg.r_max, bg.couplings, bg.alpha, bg.polarization,
+    Nptos=96, Jval=[0, 1], real=False, diagnostics=True)
+\end{verbatim}
+
+To inspect each step, use \code{backgroundOper} followed by
+\code{linBlock}, \code{circBlock} or \code{radBlock}.
+Use \code{extract_mode} to recover the eigenvector. The default radius is
+the profile endpoint. To enlarge the domain, first apply asymptotic
+matching with \code{result.to_profile(outer_radius=...)}.
+
+\paragraph{Circular polarization check.}
+At $\lambda_s=0$ the linear and circular spectra agree including
+multiplicities. The
+\source{notebooks/spectral/proca_circular.ipynb}{proca_circular.ipynb}
+example also compares interactions on the repulsive $n=0$, $\sigma(0)=1$
+background for $J=0$, $R=60$ and degree 96. At $\Lambda_{\rm bg}=1$
+the first positive in-plane frequency outside the band $|\Lambda|<10^{-2}$
+is $0.558543$ for $(1,0)$ and $0.257040$ for $(0,1)$. Both cases have the
+same background energy.
+
+\clearpage
+
 \subsection{Mode components and reconstruction}
 The background polarization determines the basis. In a Cartesian expansion
 $J$ labels the orbital harmonic of each component. For a radial background
@@ -524,11 +592,47 @@ Multifrequency & $x,y,z$ in the basis of the background frequencies \\
 \end{center}
 
 For a radial background only the radial harmonic exists at $J=0$. The other
-two numerical blocks are marked as auxiliary. In a multifrequency system an
-unoccupied component can support perturbations. In the example with
-$\sigma_z=u_z=0$ and zero couplings, the $z$ block at $J=0$ gives
-$|\Lambda_n|=(n\pi/R)^2$. These values depend on the domain and on the
-chosen effective potential.
+two numerical blocks are marked as auxiliary.
+
+\paragraph{Unoccupied multifrequency component.}
+For $\lambda_s=0$ and $\sigma_z=0$, a perturbation of $z$ makes no
+first-order contribution to the density. The cross blocks with $x,y$
+vanish, but their gravitational potential $\Phi$ remains in $H_J^{(0)}$.
+If $\varepsilon_{kJ}$ is an eigenvalue of this Hamiltonian, Eqs.~(34),
+(35) and (C5) of
+\href{https://arxiv.org/abs/2512.04376}{Chávez Nambo et al.} give
+
+\begin{equation}
+ M^{zz}_J=\begin{pmatrix}0&H_J^{(0)}-E_z\\H_J^{(0)}-E_z&0\end{pmatrix},
+ \qquad u_z=E_z-\Phi,\qquad
+ \Lambda_{z,k}=\pm i(\varepsilon_{kJ}-E_z).
+\end{equation}
+
+The background equation for $z$ is $0=0$.
+\source{euskara/spectral/multifrequency.py}{MultifrequencyBackground}
+uses $E_z=0$ by default. The \texttt{reference\_energy} parameter sets the
+phase reference for empty components. With $\Phi(\infty)=0$ the default
+gives $u_z=-\Phi$ and $u_z'=-\Phi'$. The self-adjoint operator yields
+oscillatory or zero modes. This choice of reference leaves the growth
+rates of $x,y$ unchanged.
+
+At $J=0$ the occupied profiles themselves satisfy
+$H_0^{(0)}\sigma_i=E_i\sigma_i$. The
+fixed-mass example \source{notebooks/backgrounds/profile_multifrequency_N43p5_fraction0p6.ipynb}{N43p5_fraction0p6}
+with $N=43.5$, $N_y/N=0.6$ and zero couplings identifies two bound
+levels of $z$ independently of the ordering by magnitude.
+
+\begin{equation}
+ |\omega_z|=|E_i-E_z|,\quad i=x,y,\qquad
+ |\omega_z|\simeq 0.45730273,\ 0.26405784\quad (E_z=0).
+\end{equation}
+
+In this example, with growth threshold $10^{-4}$, the occupied sector
+gives $\Gamma\simeq0.00706679$ at $R=60$ for degrees 64 and 96.
+After extending the background by asymptotic matching, radii
+$120,160,200$ at degrees $160,192,224$ give
+$\Lambda\simeq0.00564622\pm0.20771301\,i$ for the growing pair.
+Check both degree and radius for convergence.
 
 Each column of the discrete problem concatenates three pairs $v_c$.
 For $j=1,\ldots,N-1$, the relative contribution of component $c$ is

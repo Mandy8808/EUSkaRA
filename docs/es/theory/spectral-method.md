@@ -69,6 +69,57 @@ y la [comparación de resoluciones](../spectral-stability/index.md#comparing-mod
 El [manual](../../../references/EUSkaRA_manual.pdf) detalla la normalización
 de los pares radiales y la reconstrucción temporal.
 
+<a id="proca-equilibrium"></a>
+
+## Polarización de Proca y normalización de los acoplamientos
+
+En las [ecuaciones (11) y (C2)–(C4) de Chávez Nambo et al.](https://arxiv.org/abs/2512.04376)
+el equilibrio depende del acoplamiento efectivo y las perturbaciones dependen
+por separado de los coeficientes de densidad y espín. En unidades de fondo,
+
+$$
+\sigma=r^\gamma f,\qquad u=E-\Phi,\qquad
+g=\lambda_n+\alpha^2\lambda_s,\qquad
+\lambda_*=\begin{cases}|g|&g\ne0,\\1&g=0,\end{cases}
+\qquad \Lambda_{\rm bg}=g/\lambda_* .
+$$
+
+Usa $(\gamma,\alpha)=(0,0)$ para polarización lineal, $(0,1)$ para circular
+y $(1,0)$ para radial. El vector de la base circular es
+$(\mathbf e_x+i\mathbf e_y)/\sqrt{2}$. Pasa la amplitud completa $f$ a
+`circBlock`, que ya incorpora esta normalización.
+Para un resultado del solver radial, la conversión al perfil físico usa
+$\sigma=rf$ y $\sigma'=f+rf'$. Un perfil físico guardado ya contiene $\sigma$.
+
+[ProcaBackground](../spectral-stability/index.md#proca-background) comprueba que
+$\Lambda_{\rm bg}$ coincida con el acoplamiento normalizado de la solución.
+Los bloques usan $\lambda_n/\lambda_*$ y $\lambda_s/\lambda_*$.
+Si no hay interacción de espín, los espectros lineal y circular coinciden,
+incluidas las multiplicidades. Para polarización radial con $J=0$ solo la
+componente radial es física.
+
+El [ejemplo circular](../../../notebooks/spectral/proca_circular.ipynb) usa
+$n=0$, $\sigma(0)=1$, $\Lambda_{\rm bg}=1$, $J=0$, $R=60$ y grado 96.
+Con la misma energía $E\simeq-1.477038$, la frecuencia positiva más baja en el plano
+fuera de $|\lambda|<10^{-2}$ es $0.558543$ para $(\lambda_n,\lambda_s)=(1,0)$
+y $0.257040$ para $(0,1)$. El fondo por sí solo no permite determinar ambos coeficientes.
+
+<a id="empty-component"></a>
+
+## Componente desocupada en multifrecuencia
+
+En las [ecuaciones (34), (35) y (C5) de Chávez Nambo et al.](https://arxiv.org/abs/2512.04376), con $\lambda_s=0$, los bloques cruzados con $z$ se anulan cuando $\sigma_z=0$. En efecto, $\delta\rho_z=2\operatorname{Re}(\psi_{z,0}^*\delta\psi_z)=0$. El hamiltoniano $H_J^{(0)}$ conserva el potencial de $x,y$ y el término de densidad si $\lambda_n\ne0$. Para cada autovalor $\varepsilon_{kJ}$ de ese operador autoadjunto se obtiene
+
+$$
+ M_J^{zz}=\begin{pmatrix}0&H_J^{(0)}-E_z\\H_J^{(0)}-E_z&0\end{pmatrix},
+ \qquad
+ \lambda_{z,k}=\pm i(\varepsilon_{kJ}-E_z).
+$$
+
+La ecuación estacionaria de la fila vacía es $0=0$. La referencia $E_z$ queda libre. EUSkaRA elige $E_z=0$ por defecto y utiliza $u_z=E_z-\Phi$, $u_z'=-\Phi'$ con $\Phi(\infty)=0$. Una referencia real desplaza las frecuencias relativas de la componente vacía sin producir crecimiento ni cambiar el bloque ocupado. La nota 9 del artículo trata el límite de una sola componente ocupada, donde elegir referencias iguales permite recuperar la polarización lineal.
+
+Para $J=0$, $H_0^{(0)}\sigma_i=E_i\sigma_i$ con $i=x,y$. Los autovectores de $z$ asociados tienen perfiles radiales proporcionales a $\sigma_i$ y frecuencias de módulo $|E_i-E_z|$. Consulta el [ejemplo con extracción de modos](../spectral-stability/index.md#multifrequency-background).
+
 <a id="ell-boson-equations"></a>
 
 ## Multipletes escalares sin autointeracción

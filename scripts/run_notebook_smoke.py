@@ -38,6 +38,7 @@ def main():
         paths = [path for collection in collections
                  for path in sorted((root/'notebooks'/collection).glob('*.ipynb'))
                  if collection != 'spectral' or path.match('0[12]_ell_boson_*.ipynb')
+                 or path.match('proca*.ipynb')
                  if collection != 'backgrounds' or path.name != 'profile.ipynb']
         for path in paths:
             notebook = nbformat.read(path, as_version=4)

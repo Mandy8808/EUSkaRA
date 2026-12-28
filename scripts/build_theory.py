@@ -23,7 +23,7 @@ def main() -> int:
     env['FORCE_SOURCE_DATE'] = '1'
     env['BIBINPUTS'] = str(REFERENCES) + os.pathsep + env.get('BIBINPUTS', '')
     for source, name in DOCUMENTS:
-        edition = (2026, 10, 8) if source == 'main.tex' else (2026, 12, 26)
+        edition = (2026, 10, 8) if source == 'main.tex' else (2026, 12, 28)
         env['SOURCE_DATE_EPOCH'] = str(int(datetime(*edition, tzinfo=timezone.utc).timestamp()))
         directory = ROOT / 'build' / 'theory' / name
         directory.mkdir(parents=True, exist_ok=True)

@@ -30,6 +30,8 @@ REFERENCE_GROUPS = {
         "euskara.spectral.ell_boson.ell_boson_channels",
         "euskara.spectral.ell_boson.ell_boson_spectrum",
         "euskara.spectral.ell_boson.EllBosonSpectrum",
+        "euskara.spectral.proca.ProcaBackground",
+        "euskara.spectral.multifrequency.MultifrequencyBackground",
         "euskara.spectral.eigensolver.spectrum", "euskara.spectral.eigensolver.LamJval",
         "euskara.spectral.analysis.match_eigenvalues", "euskara.spectral.modes.mode_report",
         "euskara.spectral.modes.extract_mode", "euskara.spectral.modes.compare_mode_reports")),

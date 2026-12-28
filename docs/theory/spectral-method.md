@@ -67,6 +67,56 @@ and [resolution comparison](../spectral-stability/index.md#comparing-mode-report
 The [manual](../../references/EUSkaRA_manual_en.pdf) explains the radial
 normalization and time reconstruction.
 
+<a id="proca-equilibrium"></a>
+
+## Proca polarization and coupling normalization
+
+In [Eqs. (11) and (C2)–(C4) of Chávez Nambo et al.](https://arxiv.org/abs/2512.04376)
+the equilibrium depends on the effective coupling, while the perturbations depend
+on the density and spin coefficients separately. In background units,
+
+$$
+\sigma=r^\gamma f,\qquad u=E-\Phi,\qquad
+g=\lambda_n+\alpha^2\lambda_s,\qquad
+\lambda_*=\begin{cases}|g|&g\ne0,\\1&g=0,\end{cases}
+\qquad \Lambda_{\rm bg}=g/\lambda_* .
+$$
+
+Use $(\gamma,\alpha)=(0,0)$ for linear polarization, $(0,1)$ for circular
+and $(1,0)$ for radial. The circular basis vector is
+$(\mathbf e_x+i\mathbf e_y)/\sqrt{2}$. Pass the full amplitude $f$ to
+`circBlock`, which already includes this normalization.
+For a radial solver result, the conversion to a physical profile uses
+$\sigma=rf$ and $\sigma'=f+rf'$. A saved physical profile already contains $\sigma$.
+
+[ProcaBackground](../spectral-stability/index.md#proca-background) checks that
+$\Lambda_{\rm bg}$ agrees with the normalized coupling of the solution.
+The blocks use $\lambda_n/\lambda_*$ and $\lambda_s/\lambda_*$. If spin is
+absent the linear and circular spectra agree, including multiplicities.
+For radial polarization at $J=0$ only the radial component is physical.
+
+The [circular example](../../notebooks/spectral/proca_circular.ipynb) uses
+$n=0$, $\sigma(0)=1$, $\Lambda_{\rm bg}=1$, $J=0$, $R=60$ and degree 96.
+For the same energy $E\simeq-1.477038$, the lowest positive in-plane frequency
+outside $|\lambda|<10^{-2}$ is $0.558543$ for $(\lambda_n,\lambda_s)=(1,0)$
+and $0.257040$ for $(0,1)$. The equilibrium alone cannot determine this split.
+
+<a id="empty-component"></a>
+
+## Unoccupied multifrequency component
+
+In [Eqs. (34), (35) and (C5) of Chávez Nambo et al.](https://arxiv.org/abs/2512.04376), with $\lambda_s=0$, the cross blocks involving $z$ vanish when $\sigma_z=0$. Indeed, $\delta\rho_z=2\operatorname{Re}(\psi_{z,0}^*\delta\psi_z)=0$. The Hamiltonian $H_J^{(0)}$ retains the potential of $x,y$ and the density term when $\lambda_n\ne0$. For each eigenvalue $\varepsilon_{kJ}$ of this self-adjoint operator we obtain
+
+$$
+ M_J^{zz}=\begin{pmatrix}0&H_J^{(0)}-E_z\\H_J^{(0)}-E_z&0\end{pmatrix},
+ \qquad
+ \lambda_{z,k}=\pm i(\varepsilon_{kJ}-E_z).
+$$
+
+The stationary equation of the empty row is $0=0$, leaving the reference $E_z$ undetermined. EUSkaRA defaults to $E_z=0$ and uses $u_z=E_z-\Phi$, $u_z'=-\Phi'$ with $\Phi(\infty)=0$. A real reference shifts the relative frequencies of the empty component without generating growth or changing the occupied block. Footnote 9 of the article concerns the limit with a single occupied field, where equal references recover linear polarization.
+
+At $J=0$, $H_0^{(0)}\sigma_i=E_i\sigma_i$ for $i=x,y$. The corresponding $z$ eigenvectors have radial profiles proportional to $\sigma_i$ and frequencies of magnitude $|E_i-E_z|$. See [the mode extraction example](../spectral-stability/index.md#multifrequency-background).
+
 <a id="ell-boson-equations"></a>
 
 ## Free scalar multiplets

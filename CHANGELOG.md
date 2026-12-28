@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Connect single-frequency Proca equilibria to [linear, circular and radial spectra](docs/spectral-stability/index.md#proca-background)
+  through `ProcaBackground`. Keep the individual operators and `LamJval` available.
+  Compare both workflows and [vary the spin coupling at fixed circular background](notebooks/spectral/proca_circular.ipynb).
+
+- Connect multifrequency Proca [backgrounds and spectra](docs/spectral-stability/index.md#multifrequency-background)
+  with `MultifrequencyBackground`. Empty components retain the common
+  gravitational potential and default to zero reference energy. Update the
+  two-field collection and the [migration notes](docs/migration.md#spectral-diagnostics).
+  Check bound frequencies, radial eigenvectors and the occupied growth rate.
+
 - Restrict remnant polarization to Cartesian vectors. Read the stored
   rotation law or the model, including scalar ℓ = 1 multiplets. Undeclared
   triplets retain their profiles and probes without a polarization label.

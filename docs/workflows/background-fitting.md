@@ -10,6 +10,13 @@ Choose the method according to the data you have. All three functions in `euskar
 | Seed, amplitudes and outer radius | `fitting` | Outer field residuals after Newton correction |
 | Approximate profiles and one constraint per component | `collocation` | Equations, boundary values, particle numbers and branch |
 
+For a single field, pass the validated result to [ProcaBackground](../spectral-stability/index.md#proca-background).
+Choose `"linear"` or `"circular"` for $\gamma=0$, or `"radial"` for $\gamma=1$.
+For a larger spectral domain, first extend the solution with `result.to_profile(outer_radius=...)`.
+The radial case converts $f$ to $\sigma=rf$ once. Supply both couplings if the spin interaction is present.
+
+For a multifrequency Proca background, pass a validated result directly to [MultifrequencyBackground](../spectral-stability/index.md#multifrequency-background). The adapter retains the common potential even for rows with zero amplitude.
+
 ## From shooting to fitting
 
 This example solves for two fields in a common gravitational potential. The brackets bound the central values of $u_i=E_i-V$. The solver reports energies in the exterior vacuum gauge.

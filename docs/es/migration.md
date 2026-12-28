@@ -26,6 +26,15 @@ En los notebooks anteriores sustituye `table["residual"]` por `table["absolute_r
 
 En [la comparación entre mallas](spectral-stability/index.md#comparing-mode-reports), `n_modes` es un mínimo por sector. Usa `pairs` para el número efectivo y `mode` para recuperar cada autovector.
 
+Las llamadas a `backgroundOper`, los bloques de polarización, `spectrum` y `LamJval` siguen siendo válidas.
+[ProcaBackground](spectral-stability/index.md#proca-background) usa interpolación cúbica de Hermite
+si el perfil tiene derivadas y splines cúbicos en caso contrario. Si un notebook anterior
+usaba interpolación lineal o rellenaba la cola con ceros, compara modos en la misma malla
+dentro del perfil o usa un empalme asintótico. Indica `couplings=(lambda_n, lambda_s)`
+para conservar un acoplamiento de espín no nulo. Por defecto se supone $\lambda_s=0$.
+
+Las versiones antiguas de `profiles_multifrequency.npz` rellenaban $u_z$ con ceros. Para recuperar el potencial común usa `load_profile(path, index=0, trusted=True)` solo con colecciones históricas de confianza y pasa el resultado a [MultifrequencyBackground](spectral-stability/index.md#multifrequency-background). Las amplitudes y las energías ocupadas se conservan. Recalcula los espectros que incluían el bloque vacío y vuelve a identificar los modos por sector y autovector. Los índices pueden cambiar. Para acoplamientos nulos y $J=0$, los valores anteriores $(n\pi/R)^2$ correspondían a una caja libre.
+
 <a id="numeric-diagnostics"></a>
 
 ## Diagnósticos numéricos y archivos antiguos

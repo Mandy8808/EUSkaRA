@@ -26,6 +26,28 @@ For details on the underlying equations and background configurations, see [Back
 
 For details on the boundary-fitting procedure used in the multifrequency case, see [Background fitting workflow](../docs/workflows/background-fitting.md).
 
+## Single-frequency Proca spectra
+
+Use `load_profile(path, index=0, trusted=True)` for the trusted historical
+collections above. Choose `index=1` for the first excited state. For new
+numeric single-profile exports use `load_profile(path)`. Pass the profile and
+the polarization to [ProcaBackground](../docs/spectral-stability/index.md#proca-background).
+The `profiles_const_*` collections support linear and circular polarization
+at the same normalized background coupling. For `profiles_rad_*` choose
+`"radial"`. The loaded physical amplitude already includes the factor $r$.
+Specify `couplings=(lambda_n, lambda_s)` for spin interactions.
+
+## Using a multifrequency profile for stability
+
+In `profiles_multifrequency.npz`, both records retain their original
+`[energy, radius, sigma, dsigma, u, du]` layout. The empty row has
+$E_z=0$, $\sigma_z=\sigma_z'=0$, $u_z=-\Phi$ and $u_z'=-\Phi'$.
+The numeric fixed-mass archive already stores the common potential separately.
+[MultifrequencyBackground](../docs/spectral-stability/index.md#multifrequency-background)
+reconstructs every effective potential from that common field. For a trusted
+older collection, `load_profile` recovers it from the first occupied row.
+No new shooting run is needed. The 3D amplitudes and frequencies are unchanged.
+
 ## Using a profile in a simulation
 
 The [worked example](../notebooks/backgrounds/05_asymptotic_matching.ipynb) explains how

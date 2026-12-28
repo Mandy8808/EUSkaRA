@@ -17,19 +17,26 @@ La sección 4.1 (pág. 9) explica la interpolación de amplitudes con signo,
 la cobertura de la tabla y el corte. El [ejemplo ejecutable](../notebooks/backgrounds/08_radial_initialization.ipynb)
 compara el número inicial de partículas con ambos métodos.
 
+## Perturbaciones de Proca
+
+La sección 5.4 (pág. 11) conecta el fondo con el espectro para las polarizaciones
+lineal, circular y radial. El [ejemplo circular](../notebooks/spectral/proca_circular.ipynb)
+separa las interacciones de densidad y espín. La sección 5.5 (pág. 12) explica
+las componentes de los modos, los autovectores y la componente desocupada en multifrecuencia.
+
 ## Perturbaciones de estrellas ℓ-bosón sin autointeracción
 
-La sección 5.5 (pág. 12) presenta la selección por paridad, las ecuaciones y la escala.
+La sección 5.6 (pág. 14) presenta la selección por paridad, las ecuaciones y la escala.
 El capítulo 5 distingue los residuos absoluto y escalado y explica la comparación de cuartetos completos.
 Consulta el [ejemplo de autovectores](../notebooks/spectral/01_ell_boson_parity.ipynb)
 y las [verificaciones numéricas](../notebooks/spectral/02_ell_boson_validation.ipynb).
 
 ## Analizar una simulación guardada
 
-La sección 8 de los manuales (págs. 17–22) explica qué salidas guardar,
+La sección 8 de los manuales (págs. 19–25) explica qué salidas guardar,
 cómo comparar dos radios del núcleo y cómo interpretar los espectros y
 el ajuste del remanente. El [notebook de ejemplo](../notebooks/workflows/remnant_characterization.ipynb)
-genera sus propios datos. La página 21 compara un Proca radial y un multiplete escalar $\ell=1$ con la misma densidad inicial. Para trabajar con una simulación existente, consulta
+genera sus propios datos. La página 23 compara un Proca radial y un multiplete escalar $\ell=1$ con la misma densidad inicial. Para trabajar con una simulación existente, consulta
 la [guía de análisis](../docs/es/analysis.md) y el
 [notebook de identificación](../notebooks/analysis/06_remnant_characterization.ipynb).
 
@@ -55,7 +62,7 @@ ignorado por Git. Copia PDF correctos a `references/`; rechaza referencias/citas
 pendientes, etiquetas duplicadas y cajas desbordadas. Manuales autónomos; original
 requiere bibliografía externa. Constructor sin dependencias científicas Python.
 
-Fija la fecha de los manuales en 2026-12-26 y conserva 2026-10-08 para la
+Fija la fecha de los manuales en 2026-12-28 y conserva 2026-10-08 para la
 derivación original de SP. Igualdad byte a byte entre máquinas exige
 misma distribución TeX, fuentes y paquetes. Actualiza fechas y `SOURCE_DATE_EPOCH`
 juntos al cambiar edición. Regenerar no sustituye revisión visual ni numérica.
