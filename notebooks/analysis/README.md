@@ -7,6 +7,12 @@ For a self-contained run and controlled validation, see the [postprocessing work
 These six manual notebooks read existing results and never launch evolution.
 Inspect the inventory, then choose the input in the selection cell.
 
+From the checkout, `python scripts/fetch_data.py analysis` fetches the six
+notebooks. If the inventory shows a Git LFS pointer, follow the command in
+`status` for the [selected campaign](../../runs/README.md#checksums) and
+refresh the inventory. Partially fetched runs list only streams whose data
+and required grid are free of LFS pointers. Enabling pickle cannot fetch files.
+
 The inventory shows the experiment, case, variant, model, polarization,
 angular number, physical node counts, box length, grid points per axis and
 configured duration. A dash marks an unknown or inapplicable value. The
@@ -36,12 +42,22 @@ directory and settings are recorded in `source.json` beside each analysis.
 | [05_visualization_and_videos](05_visualization_and_videos.ipynb) | Density/component slices, volume projections and optional single/comparison HTML videos. |
 | [06_remnant_characterization](06_remnant_characterization.ipynb) | Core and halo budgets, time windows, optional fraction refinement, potential correction and identification checks. |
 
-Every notebook contains explanations before the calculation and comments on the
-important code lines. Plots are displayed and saved. Video creation and expensive
-multi-run radial reduction are opt-in. Analysis products go to
-`runs/analysis/<run-name>-<path-digest>/`, preventing same-named inputs from
-sharing an output folder. The remnant notebook uses a fresh subdirectory each time. Repeating other analyses overwrites its derived products,
-not original simulation files; preserve a copy for different analysis variants.
+The inventory uses dashes for display only. Filter the numeric columns of
+`table` and keep their original row indices. All six notebooks write under
+`runs/analysis/<run-name>-<path-digest>/`. The digest is the first eight hex
+characters of the SHA-256 hash of the resolved run path. Notebook 06 creates
+a new `remnant-.../` subdirectory with its own `source.json` for each analysis.
+Earlier directories stay in place. Other notebooks may overwrite their own
+derived files on a rerun. Save a copy to compare analysis variants.
+
+In [notebook 04](04_compare_runs.ipynb), add paths to `RUNS`. The mass, energy,
+momentum and corrected balance plots share one closed physical interval.
+Each curve uses its own samples and retains its original reference.
+`COMPUTE_RADIAL = False` skips volume reads. Enable it explicitly to average
+over the last 40% of common **volume** coverage and check `start` and `end`
+in `compared_radial_profiles.csv`. The trapezoidal time average interpolates
+the radial profile linearly at any endpoint between samples. See the [two-run example](../../docs/analysis.md#comparing-runs-at-shared-times).
+Video creation in notebook 05 is also opt-in.
 
 ## Required outputs
 

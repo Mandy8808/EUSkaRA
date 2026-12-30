@@ -6,6 +6,11 @@ from pathlib import Path
 import sys
 import tempfile
 
+if __package__:
+    from .fetch_data import pointer_size
+else:
+    from fetch_data import pointer_size
+
 COLLECTIONS = ('workflows', 'didactics', 'backgrounds', 'spectral', 'angular_momentum_study')
 
 
@@ -40,6 +45,10 @@ def main():
                  if collection != 'spectral' or path.match('0[12]_ell_boson_*.ipynb')
                  or path.match('proca*.ipynb')
                  if collection != 'backgrounds' or path.name != 'profile.ipynb']
+        for path in paths:
+            if pointer_size(path) is not None:
+                parser.error(f"{path.relative_to(root)} is a Git LFS pointer. "
+                             "Run python scripts/fetch_data.py notebooks first.")
         for path in paths:
             notebook = nbformat.read(path, as_version=4)
             if notebook.metadata.get('euskara', {}).get('execution') == 'manual' and not args.include_manual:

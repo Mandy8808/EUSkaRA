@@ -40,6 +40,10 @@ helpers sample the profile through the first node at or beyond the cutoff.
 
 ### Complete workflows
 
+Start with [one Proca star from equilibrium to its density spectrum](workflows/00_complete_scientific_workflow.ipynb).
+Run `python scripts/fetch_data.py workflow` to fetch only this notebook.
+It constructs its own profiles, evolves the field and analyses the saved run.
+
 - [Background profile](workflows/background_profile.ipynb).
 - [Gaussian simulation](workflows/gaussian_simulation.ipynb).
 - [Generated-data visualization](workflows/visualize_generated_data.ipynb).
@@ -106,7 +110,10 @@ historical examples. Use the current analysis sequence for new work.
 
 Install from the repository root with `python -m pip install -e ".[notebooks]"`.
 Fetch notebook/profile contents with Git LFS as described in
-[installation](../docs/installation.md). Bootstrap cells search parent folders
+[installation](../docs/installation.md). Choose `python scripts/fetch_data.py soliton`
+for the first soliton example, `python scripts/fetch_data.py analysis` for the
+six analysis notebooks or `python scripts/fetch_data.py notebooks` for the automated
+collections. Bootstrap cells search parent folders
 for the repository; set `EUSKARA_PROJECT_ROOT` when running elsewhere.
 
 Reference profiles remain in [profiles](../profiles/README.md). Profile-building
@@ -132,6 +139,7 @@ Review disk and memory estimates before running. The default output budget is
 Check the automatic workflows and didactic notebooks in fresh kernels with:
 
 ```bash
+python scripts/fetch_data.py notebooks
 python scripts/run_notebook_smoke.py --collection all
 ```
 

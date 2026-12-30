@@ -60,10 +60,12 @@ on the remote.
 [SHA256SUMS](SHA256SUMS) records the bytes of the ten historical campaigns
 (including their parameter files) and the nine archived videos. The entries
 refer to the original files, not Git LFS pointers. Keep the manifest from
-the same revision. From the repository root, fetch and verify one campaign:
+the same revision. From the repository root, choose the directory name in
+[catalog.csv](catalog.csv). To inspect the download size first, append
+`--check` to the first command. Then fetch and verify one campaign.
 
 ```bash
-git lfs pull --include="runs/profile_multifrequency_0/*" --exclude=""
+python scripts/fetch_data.py --campaign profile_multifrequency_0
 grep '  runs/profile_multifrequency_0/' runs/SHA256SUMS | shasum -a 256 -c -
 ```
 

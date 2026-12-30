@@ -12,10 +12,13 @@ from euskara.spectral import (
 )
 
 
-def _profile(kind, coupling=0, index=0):
-    base = "rad" if kind == "radial" else "const"
-    path = Path(__file__).parents[1] / "profiles" / f"profiles_{base}_lam_{coupling}_n_0_1.npz"
-    return load_profile(path, index=index, trusted=True, units="background")
+@pytest.fixture
+def reference_profile(lfs_input):
+    def load(kind, coupling=0, index=0):
+        base = "rad" if kind == "radial" else "const"
+        path = Path(__file__).parents[1] / "profiles" / f"profiles_{base}_lam_{coupling}_n_0_1.npz"
+        return load_profile(lfs_input(path), index=index, trusted=True, units="background")
+    return load
 
 
 @pytest.mark.parametrize("kind,gamma", [("linear", 0), ("circular", 0), ("radial", 1)])
@@ -44,8 +47,8 @@ def test_shooting_to_spectrum_and_numeric_roundtrip(tmp_path, kind, gamma):
     ("linear", 0., (0., .3)), ("radial", 0., (0., -.2)),
     ("circular", 1., (1., -1.)), ("circular", 1., (.75, .25)),
 ])
-def test_direct_result_matches_independent_manual_sampling(kind, alpha, couplings):
-    p = _profile(kind, int(kind == "circular" and sum(couplings) != 0))
+def test_direct_result_matches_independent_manual_sampling(kind, alpha, couplings, reference_profile):
+    p = reference_profile(kind, int(kind == "circular" and sum(couplings) != 0))
     bg = ProcaBackground(p, kind, couplings=couplings)
     sigma = CubicHermiteSpline(p.r, p.profiles[0], p.derivatives[0])
     phi = CubicHermiteSpline(p.r, p.potential, p.potential_derivative)
@@ -63,8 +66,8 @@ def test_direct_result_matches_independent_manual_sampling(kind, alpha, coupling
 
 
 @pytest.mark.parametrize("coupling", [0, 1])
-def test_constant_polarizations_isospectral_without_spin(coupling):
-    p = _profile("linear", coupling)
+def test_constant_polarizations_isospectral_without_spin(coupling, reference_profile):
+    p = reference_profile("linear", coupling)
     spectra = [ProcaBackground(p, kind).spectrum([0, 1], points=40, r_max=35.)[0]
                for kind in ("linear", "circular")]
     for j in (0, 1):
@@ -73,8 +76,8 @@ def test_constant_polarizations_isospectral_without_spin(coupling):
         np.testing.assert_allclose(a, b, rtol=1e-9, atol=1e-6)
 
 
-def test_same_circular_background_different_density_and_spin_blocks():
-    p = _profile("circular", coupling=1)
+def test_same_circular_background_different_density_and_spin_blocks(reference_profile):
+    p = reference_profile("circular", coupling=1)
     density = ProcaBackground(p, "circular")
     spin = ProcaBackground(p, "circular", couplings=(0., 1.))
     assert density.couplings == (1., 0.) and spin.couplings == (0., 1.)
@@ -87,8 +90,8 @@ def test_same_circular_background_different_density_and_spin_blocks():
     np.testing.assert_allclose(targets, [.558543, .257040], atol=2e-6)
 
 
-def test_radial_reference_eigenvalue_and_component_weights():
-    bg = ProcaBackground(_profile("radial", index=1), "radial")
+def test_radial_reference_eigenvalue_and_component_weights(reference_profile):
+    bg = ProcaBackground(reference_profile("radial", index=1), "radial")
     _, extra, checks = bg.spectrum(1, points=96, r_max=100.)
     table = mode_report(extra, checks, J=1, polarization="radial")
     target = .015281 - .275689j
@@ -101,14 +104,14 @@ def test_radial_reference_eigenvalue_and_component_weights():
     np.testing.assert_allclose(mode["components"]["toroidal"], 0., atol=1e-8)
 
 
-def test_polarization_units_and_domain_guards():
-    p = _profile("linear")
+def test_polarization_units_and_domain_guards(reference_profile):
+    p = reference_profile("linear")
     with pytest.raises(ValueError, match="polarization"):
         ProcaBackground(p, "elliptic")
     with pytest.raises(ValueError, match="origin"):
         ProcaBackground(p, "radial")
     with pytest.raises(ValueError, match="origin"):
-        ProcaBackground(_profile("radial"), "linear")
+        ProcaBackground(reference_profile("radial"), "linear")
     with pytest.raises(ValueError, match="one radial"):
         ProcaBackground(replace(p, profiles=p.profiles.repeat(2, axis=0),
                                 derivatives=None, betas=p.betas.repeat(2)), "linear")
@@ -121,7 +124,7 @@ def test_polarization_units_and_domain_guards():
     for bad in ((1.,), (0., np.inf), (False, 1.), (0., 1j)):
         with pytest.raises(ValueError, match="finite real pair"):
             ProcaBackground(p, "linear", couplings=bad)
-    bg = ProcaBackground(_profile("linear", 1).to_units("evolution"), "circular",
+    bg = ProcaBackground(reference_profile("linear", 1).to_units("evolution"), "circular",
                          couplings=(1., 3.))
     ops = backgroundOper(bg.functions, [1, 8, 24.], bg.couplings, bg.alpha)
     assert ops[-1] == 4.

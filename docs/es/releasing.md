@@ -23,7 +23,8 @@ Para validar la distribución localmente, ejecuta estos comandos.
 ```bash
 python -m pip install ".[test,notebooks,fftw]" build twine
 python scripts/check_release.py
-python -m pytest
+python scripts/fetch_data.py tests archive
+EUSKARA_REQUIRE_LFS=1 python -m pytest
 python scripts/check_markdown_links.py
 python scripts/generate_package_map.py --check
 python -m build

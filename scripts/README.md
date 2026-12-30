@@ -1,9 +1,25 @@
 # Scripts
 
+## Selective Git LFS downloads
+
+Use `python scripts/fetch_data.py --help` in a Git checkout. Groups can be
+combined, for example `python scripts/fetch_data.py tests archive notebooks`.
+Use `python scripts/fetch_data.py workflow` for the
+[complete Proca example](../notebooks/workflows/00_complete_scientific_workflow.ipynb) alone.
+Add `--campaign DIRECTORY` only for a named [historical run](../runs/README.md).
+The script uses Python's standard library and Git. Downloading requires Git LFS.
+It only requests tracked paths that still contain pointers.
+
+With `--check`, the command prints a count and the original size of pending
+objects without downloading them. Exit code 0 means no pending pointer,
+1 means pending data in check mode, and 2 means an error. The size estimate
+includes any objects already cached locally. Verify campaign integrity with
+the [checksums](../runs/README.md#checksums).
+
 ## Theory PDF build
 
 Run `conda run -n ciencia python scripts/build_theory.py` to regenerate all three
-versioned PDFs in `references/`. The builder requires `latexmk`, pdfLaTeX and
+versioned PDFs in `references/`. The builder requires `latexmk`, pdfLaTeX, PGFPlots 1.18 or later and
 BibTeX; no scientific Python packages. It keeps auxiliary files in ignored
 `build/theory/` and rejects unresolved references, duplicate labels and overfull
 boxes. See [edition, reproducibility and visual checks](../references/README.md).

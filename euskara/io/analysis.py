@@ -4,7 +4,8 @@ from hashlib import sha256
 import os
 from pathlib import Path
 import numpy as np
-from .reading import _run_metadata, available_outputs, read_run_parameters
+from euskara._lfs import _pointer_message
+from .reading import _run_metadata, _output_inventory, read_run_parameters
 from .selected_output import read_output
 
 
@@ -84,11 +85,14 @@ def discover_runs(root):
     for path in paths:
         try:
             settings, metadata = _run_metadata(path)
-            streams = available_outputs(path)
+            streams, pending = _output_inventory(path)
+            status = "readable metadata"
+            if pending:
+                status = ("Partial download. " if streams else "") + _pointer_message(next(iter(pending.values())))
             records.append(dict(path=str(path), **_identity(path, settings, metadata),
                 resolution=settings.get('resol'), gridlength=settings.get('gridlength'),
                 duration=settings.get('tmax'), absorption=settings.get('absorber_enabled'),
-                streams=', '.join(streams), status='readable metadata'))
+                streams=', '.join(streams), status=status))
         except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
             records.append(dict(path=str(path), status=str(exc)))
     return records
@@ -117,7 +121,9 @@ def select_run(root, inventory, *, index=None, path=None):
     if not path or not str(path).strip():
         raise ValueError("Set RUN_INDEX, RUN_PATH or EUSKARA_ANALYSIS_OUTPUT to select a run")
     run = (Path(root) / Path(path).expanduser()).resolve()
-    streams = available_outputs(run)
+    streams, pending = _output_inventory(run)
+    if pending and not streams:
+        raise ValueError(_pointer_message(next(iter(pending.values()))))
     if not streams:
         raise ValueError(f"No saved outputs found in {run}. Check the selected run")
     return run, read_run_parameters(run), streams

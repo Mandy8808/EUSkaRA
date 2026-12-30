@@ -1,6 +1,5 @@
 """Production-only momentum workflows and independent convergence controls."""
 import importlib.util
-import json
 from pathlib import Path
 
 import numpy as np
@@ -44,6 +43,7 @@ def test_temporal_refinement_fixes_mesh_and_changes_actual_dt(tmp_path):
 
 
 @pytest.mark.parametrize('scenario',['single','collision','boosted_collision'])
+@pytest.mark.usefixtures("ground_profile")
 def test_run_calls_euskara_and_reads_standard_pi(tmp_path,monkeypatch,scenario):
     calls=[]
     actual=study.eu.evolve
@@ -73,6 +73,7 @@ def test_run_calls_euskara_and_reads_standard_pi(tmp_path,monkeypatch,scenario):
         study.run(ROOT,tmp_path,scenario,scenario=scenario,settings=dict(s,relative_phase=.8))
 
 
+@pytest.mark.usefixtures("ground_profile")
 def test_time_sweep_has_identical_initial_fields(tmp_path):
     results=[study.run(ROOT,tmp_path,f'dt{dt}',scenario='boosted_collision',
         settings=dict(study.DEFAULTS,resolution=16,duration=.04,samples=4,dt=dt)) for dt in [.01,.005]]
@@ -80,6 +81,7 @@ def test_time_sweep_has_identical_initial_fields(tmp_path):
     np.testing.assert_allclose(results[0]['history'].time,results[1]['history'].time)
 
 
+@pytest.mark.usefixtures("ground_profile")
 def test_old_or_partial_runs_cannot_be_reused(tmp_path):
     path=tmp_path/'old';path.mkdir()
     (path/'complete.json').write_text('{}')
@@ -88,14 +90,14 @@ def test_old_or_partial_runs_cannot_be_reused(tmp_path):
         study.run(ROOT,tmp_path,'old',settings=s)
 
 
-def test_notebooks_compile_without_saved_errors_or_old_integrator():
+def test_notebooks_compile_without_saved_errors_or_old_integrator(read_notebook):
     paths=sorted(FOLDER.glob('*.ipynb'))
     assert [p.name for p in paths]==[
         '01_diagnostic_validation.ipynb','02_single_moving_soliton.ipynb',
         '03_collision_no_absorber.ipynb','04_spatial_convergence.ipynb',
         '05_temporal_convergence.ipynb','06_compare.ipynb']
     for path in paths:
-        for cell in json.loads(path.read_text())['cells']:
+        for cell in read_notebook(path)['cells']:
             if cell['cell_type']=='code':
                 # Execution counts and successful outputs preserve research provenance.
                 assert all(output.get('output_type') != 'error'

@@ -7,10 +7,10 @@
 Lee la [guía de código](code-guide/index.md) antes de cambiar pipelines. Sus tres ejemplos de pipelines y cuatro tutoriales de extensión se ejecutan directamente desde Markdown:
 
 ```bash
-conda run -n ciencia python scripts/run_code_guide.py
+python scripts/run_code_guide.py
 ```
 
-`.venv/bin/python scripts/run_code_guide.py` comprueba fallback NumPy local.
+Para probar la alternativa de NumPy, usa un entorno sin pyFFTW.
 Casos pequeños prueban contratos, no convergencia. Regenera mapa después de cambios:
 
 ```bash
@@ -34,7 +34,10 @@ recoge validación de distribución. Instala extra de pruebas:
 python -m pip install -e ".[test]"
 ```
 
-Pruebas generales/científicas y compilación:
+En una copia mínima, ejecuta las pruebas desde la raíz. Cuando un archivo
+necesario es un puntero válido de Git LFS, se omite la prueba correspondiente
+con una indicación para descargarlo. Los archivos ausentes o dañados pueden
+causar errores. Las pruebas nunca inician descargas.
 
 ```bash
 python -m pytest
@@ -53,24 +56,24 @@ Enlaces Mermaid deben ser HTTPS absolutos. No verifica otras URLs externas.
 Conserva modelos por diccionario, notebooks en sus rutas y evita salidas generadas.
 CI en [.github/workflows/ci.yml](../../.github/workflows/ci.yml).
 
-Las matrices de Python y de dependencias mínimas descargan los seis perfiles
-de referencia, las diez plantillas de simulación actuales y las demás entradas
-pequeñas de `TEST_LFS`. Ejecutan `pytest -m "not lfs_archive"`. El trabajo
-`notebooks` descarga los archivos grandes una vez y ejecuta **toda la batería**
-con pyFFTW instalado. Las pruebas `lfs_archive` verifican las sumas de
-comprobación de los originales, la equivalencia de configuraciones, los signos
-de las frecuencias y los errores guardados en los estudios de colisiones.
-La comprobación lee los notebooks sin repetir las campañas.
-
-La integración continua usa `EUSKARA_REQUIRE_LFS=1` para que falle la prueba
-si un notebook necesario sigue siendo un puntero de Git LFS. Para verificar
-los archivos históricos en una copia con descarga selectiva, instala las
-dependencias de pruebas y ejecuta estos comandos desde la raíz del proyecto.
+Las matrices de Python y dependencias mínimas usan el grupo `tests` de la
+[descarga selectiva](installation.md#notebook-and-reference-data). El modo
+estricto de integración continua (`EUSKARA_REQUIRE_LFS=1`) falla si una prueba
+necesita datos que siguen siendo punteros. Para repetir estas pruebas con
+Git LFS instalado, ejecuta los dos primeros comandos. Para incluir las
+comprobaciones históricas, ejecuta también los dos últimos.
 
 ```bash
-git lfs pull --include="notebooks/simulations/*/*.ipynb,notebooks/simulations/legacy/*/*.ipynb,notebooks/frontal_collisions/*.ipynb" --exclude=""
-EUSKARA_REQUIRE_LFS=1 python -m pytest -q -m lfs_archive
+python scripts/fetch_data.py tests
+EUSKARA_REQUIRE_LFS=1 python -m pytest -q -m "not lfs_archive"
+python scripts/fetch_data.py archive
+EUSKARA_REQUIRE_LFS=1 python -m pytest -q
 ```
+
+Las pruebas `lfs_archive` comprueban sumas, configuraciones, signos de las
+frecuencias y errores guardados. Leen los notebooks sin repetir las campañas.
+El trabajo `notebooks` ejecuta la batería completa con pyFFTW y los ejemplos
+automáticos.
 
 <a id="expected-warnings"></a>
 
@@ -114,25 +117,25 @@ FFT prueba NumPy/pyFFTW instalado; faltar FFTW se reporta skip; CI notebooks lo 
 
 ### Backends gravitatorios
 
-Suite en `ciencia` con pyFFTW:
+Activa un entorno con pyFFTW para ejecutar la batería completa.
 
 ```bash
-conda run -n ciencia python -m pytest -q
+python -m pytest -q
 ```
 
 Pruebas periódicas/VGF:
 
 ```bash
-conda run -n ciencia python -m pytest tests/test_gravity_solvers.py -q -ra
+python -m pytest tests/test_gravity_solvers.py -q -ra
 ```
 
 Sin pyFFTW, NumPy y fallback:
 
 ```bash
-.venv/bin/python -m pytest tests/test_gravity_solvers.py -q -ra
+python -m pytest tests/test_gravity_solvers.py -q -ra
 ```
 
-Seis casos específicos FFTW solo se omiten donde no existe, sí corren en ciencia.
+Los seis casos que requieren pyFFTW se omiten cuando falta esa dependencia.
 Los conteos históricos 337 completos y 19 correctos/6 omitidos tienen distinto
 alcance: [registro (EN, estudio especializado)](../temporal-evolution/gravity-solvers.md#validation).
 VGF verifica kernel/actualizaciones, liberación temporal 4N, planes persistentes
@@ -156,6 +159,7 @@ trece notebooks de fondos, dos de espectros por paridad, cuatro [espectros de Pr
 
 ```bash
 python -m pip install -e ".[test,notebooks,fftw]"
+python scripts/fetch_data.py notebooks
 python scripts/run_notebook_smoke.py
 python scripts/run_notebook_smoke.py --output-dir notebook-results
 python scripts/run_notebook_smoke.py --collection spectral --output-dir spectral-results
@@ -193,23 +197,23 @@ independientemente de la descarga de los notebooks históricos.
 
 Convergencia, avisos e incidencia 3D llevan `metadata.euskara.execution="manual"`.
 Runner omite por defecto; `--include-manual` solo para estudio completo o ejecuta
-celdas con kernel ciencia. Preparación comprobó esquema/sintaxis, no estudios.
+celdas con el kernel de tu entorno de EUSkaRA. Preparación comprobó esquema/sintaxis, no estudios.
 Consulta [guía (EN, estudio especializado)](../temporal-evolution/absorbing-boundaries.md#manual-convergence-study).
 
 <a id="evolution-backend-verification"></a>
 
 ### Verificación de backends de evolución
 
-En ciencia con pyFFTW:
+En un entorno con pyFFTW, ejecuta la batería completa.
 
 ```bash
-MPLCONFIGDIR=/private/tmp/euskara-mpl python -m pytest -q --disable-warnings
+python -m pytest -q --disable-warnings
 ```
 
 Para simular ausencia sin desinstalar:
 
 ```bash
-MPLCONFIGDIR=/private/tmp/euskara-mpl python - <<'PY'
+python - <<'PY'
 import sys
 sys.modules['pyfftw'] = None
 import pytest
@@ -245,14 +249,14 @@ Recetas/contratos en Markdown; explicación en [fuentes versionadas](../../refer
 Con TeX Live/MacTeX:
 
 ```bash
-conda run -n ciencia python scripts/build_theory.py
+python scripts/build_theory.py
 ```
 
 Revisa todas las páginas renderizadas. Constructor detecta cajas/referencias,
 no corrección matemática ni composición. Pruebas de conversión:
 
 ```bash
-conda run -n ciencia python -m pytest tests/test_theory_conventions.py -q
+python -m pytest tests/test_theory_conventions.py -q
 ```
 
 Comprueban transformaciones y masa radial, no convergencia ni toda la teoría.

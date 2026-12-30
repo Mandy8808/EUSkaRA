@@ -47,13 +47,36 @@ GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 python -m pip install .
 python -m euskara.quickstart runs/example
-# development and tests
-python -m pip install -e ".[test]"
 ```
 
 The [quickstart](docs/quickstart.md) saves `runs/example/density.png` using an
 analytic initial field. See [selective downloads](docs/installation.md#notebook-and-reference-data)
-for individual profiles and notebooks.
+for individual profiles and notebooks. For example, `python scripts/fetch_data.py soliton`
+fetches one notebook and its radial profile. No simulation campaigns or videos
+are required for the quickstart or tests.
+
+To follow one star through all three solvers, open the
+[complete scientific workflow](notebooks/workflows/00_complete_scientific_workflow.ipynb).
+It computes its own profile, compares a linear mode with the density FFT and
+measures the core and halo. Section 9 of the [manuals](references/README.md)
+walks through the results.
+
+```bash
+python scripts/fetch_data.py workflow
+python -m pip install -e ".[notebooks]"
+```
+
+To reproduce the regular [development checks](docs/development.md) with Git LFS
+installed, run these commands from the checkout.
+
+```bash
+python -m pip install -e ".[test]"
+python scripts/fetch_data.py tests
+EUSKARA_REQUIRE_LFS=1 python -m pytest -m "not lfs_archive"
+```
+
+In an offline checkout, `python -m pytest` reports tests that need pending Git
+LFS inputs as skipped. Add `archive` to the download groups for the full suite.
 
 [`pyFFTW`](https://github.com/pyfftw/pyfftw) is optional (`python -m pip install pyfftw`); NumPy FFTs are the
 fallback. See [installation](docs/installation.md) for details.

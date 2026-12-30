@@ -37,7 +37,8 @@ Para repetir la comprobación, utiliza un entorno limpio de Python 3.10:
 ```bash
 python -m pip install ".[test]" -c requirements/minimum-numerical.txt
 python -m pip check
-python -m pytest -q
+python scripts/fetch_data.py tests
+EUSKARA_REQUIRE_LFS=1 python -m pytest -q -m "not lfs_archive"
 ```
 
 Para repetir con pyFFTW, instala `".[test,fftw]"` con las mismas restricciones.
@@ -92,14 +93,40 @@ Para el ejemplo del solitón basta con descargar un perfil y un notebook.
 Consulta [las sumas de comprobación](../../runs/README.md#checksums) para las campañas históricas.
 
 ```bash
-git lfs install
-git lfs pull --include="profiles/profiles_const_lam_0_n_0_1.npz,notebooks/simulations/scalar/soliton_lambda_0.ipynb" --exclude=""
+git lfs install --local
+python scripts/fetch_data.py soliton
 python -m pip install -e ".[notebooks]"
 ```
 
-Los notebooks ejecutados pueden contener videos grandes. Descarga rutas más
-específicas si solo necesitas un estudio. Los videos históricos de `galleries/`
-y los datos de `runs/` están separados del paquete instalable.
+El extra `notebooks` instala el kernel y las herramientas de ejecución.
+Selecciona ese entorno en VS Code o instala JupyterLab con
+`python -m pip install jupyterlab` y ejecuta `jupyter lab`.
 
-Continúa con [inicio rápido](quickstart.md), o instala el extra de pruebas y
-consulta [desarrollo](development.md).
+Usa [fetch_data.py](../../scripts/fetch_data.py) desde la raíz de la copia
+Git con Git LFS instalado. Puedes combinar grupos en una sola descarga.
+
+| Grupo | Contenido |
+| --- | --- |
+| `workflow` | [Un ejemplo de Proca](../../notebooks/workflows/00_complete_scientific_workflow.ipynb) desde el equilibrio hasta el remanente. Genera sus propios datos. |
+| `soliton` | Un notebook y su perfil de referencia. |
+| `profiles` | Los seis perfiles de referencia. |
+| `analysis` | Los seis notebooks de análisis de simulaciones guardadas. |
+| `tests` | Entradas de las pruebas ordinarias, unos 18 MiB en esta revisión. |
+| `archive` | Notebooks históricos y plantillas para las pruebas de archivo. |
+| `notebooks` | Colecciones de ejemplos automatizados y sus perfiles. |
+
+Con `--check` se muestra el tamaño de los datos pendientes sin descargar nada.
+El código de salida es 0 si no quedan punteros, 1 si quedan pendientes y 2
+si ocurre un error. El último comando descarga también una campaña concreta
+del [catálogo](../../runs/catalog.csv). Es independiente de las pruebas.
+
+```bash
+python scripts/fetch_data.py tests --check
+python scripts/fetch_data.py tests
+python scripts/fetch_data.py analysis --campaign profile_multifrequency_0
+```
+
+Ningún grupo incluye vídeos ni campañas. Las campañas requieren
+`--campaign` y el nombre exacto de la carpeta. La comprobación de punteros
+no valida las sumas SHA-256. Verifica los datos antes de analizar archivos
+históricos. Consulta las [pruebas locales y completas](development.md).

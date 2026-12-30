@@ -225,10 +225,29 @@ El archivo `run_metadata.json` registra las dos opciones.
 
 ## Procedencia y copias de perfiles
 
-`run_metadata.json` acompaña `parameters.txt`: ID único, fecha, Python/paquete,
-backend, modelos/configuración efectivos, paso y cantidad. Escalas reflejan
-`alpha=1` con auto-interacción. Revisión y estado dirty si disponibles; null no
-prueba checkout limpio. Dirty no archiva cambios de fuentes.
+`run_metadata.json` acompaña a `parameters.txt` y registra el identificador de
+la simulación, la fecha, las versiones de Python y de las dependencias, el
+motor FFT, la configuración efectiva, el paso temporal y el número de pasos.
+Las escalas reflejan la regla `alpha=1` cuando hay autointeracción.
+
+`versions.euskara` registra la versión del módulo importado. La interpretación
+de los campos Git depende de dónde cargó Python el código de EUSkaRA.
+
+- **Código fuente o instalación editable.** El commit actual debe incluir
+  `pyproject.toml` y `euskara/io/provenance.py` en la raíz del proyecto.
+  `git.revision` identifica ese commit. `git.dirty` indica si hay cambios
+  pendientes en la copia de trabajo, incluidos archivos sin seguimiento
+  visibles para Git.
+- **Instalación desde un wheel o una distribución fuente.** Una instalación
+  normal en `site-packages` registra `null` en ambos campos, incluso si el
+  entorno virtual está dentro del repositorio Git de tu análisis.
+
+Un valor desconocido se guarda como `null`. Solo `git.dirty: false` confirma
+que la copia estaba limpia. Guarda los cambios locales por separado y conserva
+la distribución exacta o la revisión del código con los resultados. Los
+metadatos antiguos pueden contener el commit del repositorio que albergaba
+el entorno virtual. Comprueba esa revisión antes de reutilizarla.
+
 Descriptores radiales guardan SHA-256 de dtype, forma y bytes contiguos; identifican,
 no reconstruyen. Para guardar arreglos numéricos en `input_profiles.npz`:
 

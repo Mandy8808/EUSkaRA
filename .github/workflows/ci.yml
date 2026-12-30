@@ -13,8 +13,6 @@ permissions:
 env:
   MPLBACKEND: Agg
   EUSKARA_REQUIRE_LFS: "1"
-  # Keep the large historical notebooks out of the seven matrix runs.
-  TEST_LFS: "profiles/*.npz,notebooks/spectral/*.ipynb,notebooks/gravity_boundary_study/0[1-4]*.ipynb,notebooks/simulations/*/*.ipynb,notebooks/analysis/0*.ipynb,notebooks/analysis/legacy/soliton_frequency.ipynb,notebooks/momentum_study/*.ipynb"
 
 jobs:
   validate:
@@ -27,13 +25,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v5
 
-      - name: Fetch reference profiles and notebooks used by tests
-        run: git lfs pull --include="$TEST_LFS" --exclude=""
-
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Fetch reference profiles and notebooks used by tests
+        run: python scripts/fetch_data.py tests
 
       - name: Install package and test dependencies
         run: python -m pip install --upgrade pip && python -m pip install ".[test]"
@@ -79,7 +77,7 @@ jobs:
         with:
           python-version: "3.10"
       - name: Fetch test reference data
-        run: git lfs pull --include="$TEST_LFS" --exclude=""
+        run: python scripts/fetch_data.py tests
       - name: Install the declared NumPy and SciPy lower bounds
         run: python -m pip install ".[test]" -c requirements/minimum-numerical.txt
       - name: Install optional FFT backend
@@ -99,9 +97,7 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install ".[test,notebooks,fftw]"
       - name: Fetch all test inputs and executable notebooks
-        env:
-          NOTEBOOK_LFS: "notebooks/simulations/legacy/*/*.ipynb,notebooks/frontal_collisions/*.ipynb,notebooks/workflows/*.ipynb,notebooks/didactics/*.ipynb,notebooks/backgrounds/*.ipynb,notebooks/angular_momentum_study/*.ipynb"
-        run: git lfs pull --include="$TEST_LFS,$NOTEBOOK_LFS" --exclude=""
+        run: python scripts/fetch_data.py tests archive notebooks
       - name: Run the complete suite including archived notebooks and both FFT backends
         run: |
           python -c "import pyfftw"

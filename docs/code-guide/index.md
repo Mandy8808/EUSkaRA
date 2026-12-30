@@ -8,6 +8,10 @@ Read this guide to trace data from an input configuration to numerical results.
 The [API inventory](../api-inventory.md) is the lookup reference for individual
 functions; these pages explain how the important functions work together.
 
+The [complete experiment](../../notebooks/workflows/00_complete_scientific_workflow.ipynb) follows one nodeless Proca star
+through all three calculations. See the [worked example](../workflows.md#complete-experiment)
+to reproduce the density spectrum and core budget.
+
 | Task | Walkthrough | Result |
 | --- | --- | --- |
 | Construct a radial background | [Background pipeline](backgrounds.md) | Radial amplitudes and background potentials |
@@ -62,7 +66,7 @@ From the repository root, execute the examples with the interpreter where
 EUSkaRA is installed:
 
 ```bash
-conda run -n ciencia python scripts/run_code_guide.py
+python scripts/run_code_guide.py
 ```
 
 By default the runner executes the actual Python fences from the three pipeline pages
@@ -72,8 +76,8 @@ and four extension tutorials in both languages, each in a separate process. Use 
 results before cleanup. It does not execute research notebooks or write into
 existing runs. The small examples check array contracts, finite values and
 numerical invariants/residuals; their parameters do not constitute a physical
-convergence study. Run with `.venv/bin/python` to exercise the environment
-without pyFFTW, when that environment is available.
+convergence study. To test the NumPy fallback, repeat the command in an
+environment without pyFFTW.
 
 For changing code, consult the [development checks](../development.md), the
 [API levels](../api-policy.md) and [compatibility migrations](../migration.md).

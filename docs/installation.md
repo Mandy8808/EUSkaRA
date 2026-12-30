@@ -34,7 +34,8 @@ To reproduce that check, use a clean Python 3.10 environment:
 ```bash
 python -m pip install ".[test]" -c requirements/minimum-numerical.txt
 python -m pip check
-python -m pytest -q
+python scripts/fetch_data.py tests
+EUSKARA_REQUIRE_LFS=1 python -m pytest -q -m "not lfs_archive"
 ```
 
 To repeat with pyFFTW, install `".[test,fftw]"` with the same constraints.
@@ -86,14 +87,40 @@ The soliton example needs only one profile and notebook. For historical
 campaigns see the [verification instructions](../runs/README.md#checksums).
 
 ```bash
-git lfs install
-git lfs pull --include="profiles/profiles_const_lam_0_n_0_1.npz,notebooks/simulations/scalar/soliton_lambda_0.ipynb" --exclude=""
+git lfs install --local
+python scripts/fetch_data.py soliton
 python -m pip install -e ".[notebooks]"
 ```
 
-Executed notebooks may contain large embedded videos. Fetch narrower paths when
-you only need one study. Historical videos in `galleries/` and simulation data
-in `runs/` are separate from the installable package.
+The `notebooks` extra installs the kernel and execution tools. Select that
+environment in VS Code or install JupyterLab with `python -m pip install jupyterlab`
+and run `jupyter lab`.
 
-Continue with the [quickstart](quickstart.md), or install the test extra and
-read [development](development.md).
+Use [fetch_data.py](../scripts/fetch_data.py) from a Git checkout with Git LFS
+installed. Combine groups in one command or choose the smallest group for your task.
+
+| Group | Contents |
+| --- | --- |
+| `workflow` | [One Proca experiment](../notebooks/workflows/00_complete_scientific_workflow.ipynb) from equilibrium to remnant. No external data. |
+| `soliton` | One notebook and its reference profile. |
+| `profiles` | All six reference profiles. |
+| `analysis` | Six notebooks for analysing saved runs. |
+| `tests` | Regular test inputs, about 18 MiB at this revision. |
+| `archive` | Historical notebooks and their templates for the archive tests. |
+| `notebooks` | Automated example collections and their profiles. |
+
+Use `--check` to report the size of pending inputs without downloading them.
+The exit code is 0 for no pending pointers, 1 for pending data and 2 for an
+error. The last command also fetches one named [campaign](../runs/catalog.csv).
+It is independent of the tests.
+
+```bash
+python scripts/fetch_data.py tests --check
+python scripts/fetch_data.py tests
+python scripts/fetch_data.py analysis --campaign profile_multifrequency_0
+```
+
+No group includes videos or simulation campaigns. Fetch a campaign explicitly
+with `--campaign` and its exact directory name. Pointer detection does not
+verify SHA-256 digests. Verify the files before analysing historical data.
+See [development](development.md) for offline and complete test runs.

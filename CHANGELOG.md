@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- Add a [complete Proca experiment](notebooks/workflows/00_complete_scientific_workflow.ipynb)
+  and its selective `workflow` download. Section 9 of the
+  [English and Spanish manuals](references/README.md) compares the computed
+  density spectrum with a longitudinal mode and follows the particle budget.
+
+- Use one [comparison interval](docs/analysis.md#comparing-runs-at-shared-times)
+  for mass, energy, momentum and corrected mass balance. Make multi-run radial
+  averages opt-in. Preserve numeric inventory columns and group each remnant
+  analysis under the same run directory as the other five notebooks.
+
+- Add [selective Git LFS downloads](docs/installation.md#notebook-and-reference-data)
+  for examples, tests and individual historical campaigns. Identify pending
+  downloads before opening arrays and keep usable streams in partial runs.
+  Local tests report pending inputs as skips. CI requires their contents.
+
+- Record the imported EUSkaRA version in [run metadata](docs/simulations.md#run-provenance-and-optional-profile-copies).
+  Verify the source checkout before recording Git metadata. An installed package
+  inside another repository no longer inherits that repository's commit.
+
 - Catalogue the ten [historical campaigns](runs/README.md) in place. Name new
   [simulation cases](docs/simulations.md#campaign-labels) by initial state and
   support optional variants. Show physical labels and grid sizes in the six

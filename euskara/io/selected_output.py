@@ -134,10 +134,10 @@ def read_output(address, name, *, last=None, samples=None, trusted=False):
     ``trusted=True``. This enables pickle, which can execute arbitrary code.
     The option never enables pickle for spatial fields or grid files.
     """
-    from .reading import canonical_name, available_outputs, read_grid, _open_stream
+    from .reading import canonical_name, _declared_outputs, read_grid, _open_stream
     path = Path(address)
     name = canonical_name(name)
-    streams = available_outputs(path)
+    streams = _declared_outputs(path)
     if name not in streams:
         raise KeyError(f"Output {name!r} is unavailable in {path}. Available: {', '.join(streams)}")
     metadata = streams[name]

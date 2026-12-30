@@ -56,6 +56,12 @@ node counts. The new `nx0_ny1_nz2` case has three occupied profiles.
 Discovery reads metadata without loading field arrays. Use the
 [checksum procedure](../runs/README.md#checksums) to verify downloaded data.
 
+For a pending download, `status` shows `Git LFS pointer` and the command
+to fetch the campaign. Refresh the inventory after downloading it. On a
+partial download, `available_outputs` keeps usable streams and excludes
+those depending on pointers, including the spatial grid. `select_run`
+stops if every stream is pending. `trusted=True` cannot fetch a missing file.
+
 ## Selection, time and memory
 
 All six notebooks use `euskara.io.analysis.select_run`. Inspect the inventory,
@@ -79,22 +85,52 @@ component count and available streams before continuing. Older runs can lack
 some metadata. The inventory order can change when refreshed. The analysis
 records the selected path and settings in `source.json`.
 
-Each stream retains its own physical time array.
-Cross-run comparison never equates snapshot identifiers with physical times.
-Comparison videos reject incompatible calendars or plane coordinates; they do
-not silently interpolate fields. Invalid times are reported as errors.
+Only the displayed inventory replaces missing values with dashes. Use the
+original numeric columns of `table` for filtering and keep their row indices.
+All six notebooks use `runs/analysis/<run-name>-<digest>/`, where `digest` is
+the first eight hexadecimal characters of the SHA-256 hash of the resolved
+run path. Notebook 06 creates a fresh `remnant-.../` subdirectory with its own
+`source.json` on each execution of the analysis cell. Previous results,
+including older ten-character directories, stay in place.
 
 `euskara.io.analysis.iter_output` selects saved positions before reading each
-field. Radial reductions use bounded memory and save reduced NPZ arrays rather
-than a second full field history. Plane videos load only strided selected frames.
-Derived files go under `runs/analysis`, separately from source simulation data.
+field. Radial reductions process one volume at a time. Plane videos load
+only selected frames. Comparison videos require compatible physical times
+and plane coordinates.
+
+## Comparing runs at shared times
+
+In [notebook 04](../notebooks/analysis/04_compare_runs.ipynb), add each run to
+`RUNS` under a distinct label. The notebook records the paths in
+`comparison_inputs.json`. It finds the latest first time and the earliest
+last time across the available mass, energy and momentum histories. Both
+`run_comparison.png` and `comparison_mass_balance.png` use this closed interval.
+Each curve keeps its own saved samples. The notebook reports missing streams
+and stops if the intervals do not overlap or a curve has no sample inside.
+
+For example, with histories covering $[0,8]$ and $[1,7]$, both figures show
+$[1,7]$. The first run still uses its saved mass and momentum at $t=0$ as
+references. A missing absorption ledger for an absorbing run excludes only
+its corrected balance. Other runs keep the same time limits.
+
+`COMPUTE_RADIAL = False` skips the volume reads in notebook 04. After checking
+file sizes, set it to `True` to compare runs with `volume_rho` or `volume_psi`.
+The mean uses the last 40% of the positive overlap of the **volume** histories.
+For volumes covering $[6.25,8]$ and $[5.25,7]$, the overlap is $[6.25,7]$
+and the average covers $[6.7,7]$. The radial average uses the trapezoidal rule
+in physical time. If an endpoint falls between samples, `temporal_average`
+interpolates the profile linearly there. The diagnostic curves keep their
+native times. Check `start` and `end` in `compared_radial_profiles.csv` and
+assess transients before interpreting the mean.
 
 ## Interpreting absorption and frequencies
 
 `mass_history` uses the absorbed-mass CSV when present. If absorption is enabled
-but the ledger is absent, corrected balance is unavailable. For late-only
-outputs, the balance is relative to the first saved remaining-plus-absorbed total.
-No corrected energy or momentum conservation is claimed for absorbing runs.
+but the ledger is absent, corrected balance is unavailable. Without absorption
+the balance uses the remaining mass alone. Even for late-only outputs, the
+balance measures the change in remaining plus absorbed mass since the first
+saved sample, divided by the remaining mass at that sample. This correction
+does not establish energy or momentum conservation in absorbing runs.
 
 <a id="frequency-probes"></a>
 

@@ -70,15 +70,15 @@ def test_legacy_empty_potential_is_ignored(tmp_path):
         np.testing.assert_allclose(bg.functions[1][i](r), -phi)
 
 
-def test_triplet_has_no_reference_shift():
-    p = load_profile(PROFILES / "three_frequencies_012.npz")
+def test_triplet_has_no_reference_shift(lfs_input):
+    p = load_profile(lfs_input(PROFILES / "three_frequencies_012.npz"))
     bg = MultifrequencyBackground(p, reference_energy=10.)
     assert bg.occupied == ("x", "y", "z")
     np.testing.assert_array_equal(bg.energies, p.betas)
 
 
-def test_empty_component_bound_states_and_occupied_instability():
-    p = load_profile(PROFILES / "multifrequency_N43p5_fraction0p6.npz")
+def test_empty_component_bound_states_and_occupied_instability(lfs_input):
+    p = load_profile(lfs_input(PROFILES / "multifrequency_N43p5_fraction0p6.npz"))
     growth = []
     for reference in (0., .05, None):
         bg = MultifrequencyBackground(p, reference_energy=reference or 0.)

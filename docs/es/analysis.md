@@ -58,6 +58,13 @@ nodos. El caso nuevo `nx0_ny1_nz2` tiene tres perfiles ocupados.
 El inventario lee metadatos sin cargar los campos. Usa las
 [sumas de comprobación](../../runs/README.md#checksums) para verificar las descargas.
 
+Cuando falta una descarga, `status` muestra `Git LFS pointer` y el comando
+para obtener la campaña. Actualiza el inventario después de descargarla.
+Si la descarga es parcial, `available_outputs` conserva las señales utilizables
+y excluye las que dependen de punteros, incluida la malla espacial.
+`select_run` detiene la selección si todas las señales están pendientes.
+`trusted=True` no resuelve una descarga pendiente.
+
 <a id="selection-time-and-memory"></a>
 
 ## Selección, tiempo y memoria
@@ -85,23 +92,60 @@ antiguas pueden carecer de algunos metadatos. Los índices pueden cambiar al
 actualizar el inventario. El análisis registra la ruta y los parámetros en
 `source.json`.
 
-Cada stream conserva sus tiempos físicos. Comparar runs no
-equipara snapshots con tiempos. Videos comparativos rechazan calendarios o
-coordenadas incompatibles sin interpolación silenciosa. Tiempos inválidos dan error.
+Los guiones que representan datos ausentes solo aparecen al mostrar el
+inventario. Filtra con las columnas numéricas originales de `table` y conserva
+los índices. Los seis notebooks usan `runs/analysis/<nombre>-<digest>/`.
+El identificador `digest` contiene los ocho primeros caracteres hexadecimales
+del SHA-256 de la ruta absoluta resuelta de la simulación. Cada ejecución de
+la celda de análisis del notebook 06 crea una subcarpeta `remnant-.../` con su
+propio `source.json`. Los resultados anteriores conservan su ubicación, incluidas
+las carpetas antiguas con identificadores de diez caracteres.
 
-`euskara.io.analysis.iter_output` selecciona posiciones antes de cargar campos.
-Las reducciones radiales usan memoria acotada y guardan NPZ reducidos, sin segunda
-historia completa. Los videos cargan cuadros seleccionados con salto. Derivados
-van en `runs/analysis`, separados de los datos fuente.
+`euskara.io.analysis.iter_output` selecciona las muestras antes de leer cada
+campo. Los perfiles radiales se calculan un volumen a la vez. Los videos
+solo cargan los cuadros seleccionados. Los videos comparativos requieren
+tiempos físicos y coordenadas del plano compatibles.
+
+<a id="comparing-runs-at-shared-times"></a>
+
+## Comparar simulaciones en un intervalo común
+
+En el [notebook 04](../../notebooks/analysis/04_compare_runs.ipynb), añade cada
+simulación a `RUNS` con una etiqueta distinta. El notebook registra las rutas
+en `comparison_inputs.json`. Entre los historiales disponibles de masa, energía
+y momento, toma el mayor de los tiempos iniciales y el menor de los finales.
+Las figuras `run_comparison.png` y `comparison_mass_balance.png` usan ese
+intervalo cerrado. Cada curva conserva sus propias muestras. El notebook avisa
+si falta algún diagnóstico y se detiene si los intervalos no se solapan o si
+alguna curva carece de muestras en el intervalo común.
+
+Por ejemplo, con historiales en $[0,8]$ y $[1,7]$, ambas figuras muestran
+$[1,7]$. La primera simulación conserva como referencias la masa y el momento
+guardados en $t=0$. Si una simulación tiene absorbedor y falta el registro de
+masa absorbida, se omite solo su balance corregido. Las demás curvas mantienen
+los mismos límites temporales.
+
+Con `COMPUTE_RADIAL = False`, el notebook 04 omite la lectura de volúmenes.
+Tras comprobar el tamaño de los archivos, usa `COMPUTE_RADIAL = True` para comparar las
+simulaciones que tengan `volume_rho` o `volume_psi`. El promedio usa el 40%
+final del intervalo común de los **volúmenes**, que debe tener duración positiva.
+Si cubren $[6.25,8]$ y $[5.25,7]$, coinciden en $[6.25,7]$ y el promedio se toma
+en $[6.7,7]$. El promedio radial usa la regla del trapecio en tiempo físico.
+Si un extremo cae entre dos muestras, `temporal_average` interpola linealmente
+el perfil en ese instante. Las curvas de diagnóstico conservan sus tiempos
+originales. Revisa `start` y `end` en `compared_radial_profiles.csv` y comprueba
+si hay transitorios antes de interpretar el promedio.
 
 <a id="interpreting-absorption-and-frequencies"></a>
 
 ## Absorción y frecuencias
 
-`mass_history` usa el CSV de absorción si existe. Sin historial, el balance
-corregido no está disponible. Para salida tardía, el balance es relativo al primer
-total restante+masa absorbida guardado. No se afirma conservación corregida de
-energía o momento con absorción.
+`mass_history` usa el CSV de absorción si existe. Cuando el absorbedor está
+activo y falta ese historial, el balance corregido queda sin determinar. Con
+el absorbedor desactivado se usa la masa restante. Si la primera muestra es
+tardía, el balance mide el cambio en la suma de masa restante y absorbida
+desde esa muestra, normalizado por la masa restante en ese instante. La
+corrección de masa no implica conservación de energía o momento con absorción.
 
 <a id="frequency-probes"></a>
 

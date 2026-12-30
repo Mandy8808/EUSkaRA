@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib.animation as animation
 from matplotlib.collections import LineCollection
 
+from euskara._lfs import _require_content
 from . import plot_tools as pl
 
 #############################################################################
@@ -38,6 +39,7 @@ class Visualization:
         file_path = address if address else self.address
         if not file_path: raise ValueError("No valid address provided.")
         if not os.path.exists(file_path): raise FileNotFoundError(f"File '{file_path}' does not exist.")
+        _require_content(file_path)
         return np.load(file_path, allow_pickle=trusted is True)
 
     def extDataSave(self, nameL, nameS=None, coord=('x', 'y', 'z'), namegrid='end_grid.npz',

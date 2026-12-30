@@ -5,6 +5,11 @@
 Conservamos fuentes y PDF juntos. GitHub contiene la [guía práctica](../docs/es/code-guide/index.md),
 contratos y extensión; los PDF ofrecen la explicación matemática continua.
 
+La sección 9 (págs. 26–27) sigue [un equilibrio de Proca](../notebooks/workflows/00_complete_scientific_workflow.ipynb)
+desde el cálculo espectral hasta la evolución 3D y el análisis del remanente.
+Las figuras usan la sonda guardada por el ejemplo. Ambas fuentes incorporan
+las mismas muestras.
+
 | Documento | Fuente | Propósito |
 | --- | --- | --- |
 | [Manual español](EUSkaRA_manual.pdf) | [euskara_manual.tex](euskara_manual.tex) | Convenciones, ecuaciones, conversión entre pipelines, espectro, integración, observables y funciones. |
@@ -56,7 +61,7 @@ acoplamientos vectoriales con `lambda_value`. Consulta [convenciones](../docs/es
 
 ## Regenerar los PDF
 
-Instala TeX Live/MacTeX con `latexmk`, pdfLaTeX y BibTeX. Desde raíz:
+Instala TeX Live/MacTeX con `latexmk`, pdfLaTeX, PGFPlots 1.18 o posterior y BibTeX. Desde raíz:
 
 ```bash
 conda run -n ciencia python scripts/build_theory.py
@@ -67,7 +72,7 @@ ignorado por Git. Copia PDF correctos a `references/`; rechaza referencias/citas
 pendientes, etiquetas duplicadas y cajas desbordadas. Manuales autónomos; original
 requiere bibliografía externa. Constructor sin dependencias científicas Python.
 
-Fija la fecha de los manuales en 2026-12-28 y conserva 2026-10-08 para la
+Fija la fecha de los manuales en 2026-12-29 y conserva 2026-10-08 para la
 derivación original de SP. Igualdad byte a byte entre máquinas exige
 misma distribución TeX, fuentes y paquetes. Actualiza fechas y `SOURCE_DATE_EPOCH`
 juntos al cambiar edición. Regenerar no sustituye revisión visual ni numérica.

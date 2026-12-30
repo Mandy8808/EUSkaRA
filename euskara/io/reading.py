@@ -9,6 +9,7 @@ import re
 import h5py
 import numpy as np
 
+from euskara._lfs import _is_pointer, _require_content
 from .save_data import _diagnostic_datasets
 
 __all__ = ["available_outputs", "read_run_parameters", "read_grid"]
@@ -88,7 +89,41 @@ def available_outputs(address):
 
     A selective manifest is authoritative: stale classic files are never used as
     a fallback for a missing selective stream. Diagnostics use save_energies_NAME.
+    Streams needing an unfetched Git LFS file or grid are excluded.
     """
+    return _output_inventory(address)[0]
+
+
+def _stream_stem(name, metadata, classic):
+    if not classic:
+        return name
+    return "save_energies" if metadata["geometry"] == "diagnostics" else _LEGACY[name][0]
+
+
+def _output_inventory(address):
+    """Keep independently readable streams when a run is only partly fetched."""
+    path = Path(address)
+    classic = not (path / "output_manifest.json").is_file()
+    available, pending = {}, {}
+    checked = {}
+    for name, metadata in _declared_outputs(path).items():
+        fmt = metadata["format"]
+        stems = [_stream_stem(name, metadata, classic)]
+        if metadata["geometry"] != "diagnostics":
+            stems.append("grid")
+        for stem in stems:
+            file = path / f"end_{stem}.{fmt}"
+            if file not in checked:
+                checked[file] = _is_pointer(file)
+            if checked[file]:
+                pending[name] = file
+                break
+        else:
+            available[name] = metadata
+    return available, pending
+
+
+def _declared_outputs(address):
     path = Path(address)
     if not path.is_dir():
         raise FileNotFoundError(f"Simulation directory does not exist: {path}")
@@ -109,7 +144,7 @@ def available_outputs(address):
                 streams["save_energies_" + name] = dict(geometry="diagnostics", variable=name,
                                                        axes=[], orientation=None, format=fmt)
         # Named HDF5 diagnostics can be discovered even without parameters.txt.
-        if fmt == "hdf5":
+        if fmt == "hdf5" and not _is_pointer(path / "end_save_energies.hdf5"):
             with h5py.File(path / "end_save_energies.hdf5") as f:
                 group = next((v for k, v in f.items() if k.startswith("save_energies_")
                               and isinstance(v, h5py.Group)), None)
@@ -128,6 +163,7 @@ def read_grid(address, *, format=None):
     if fmt not in ("npz", "hdf5"):
         raise FileNotFoundError(f"No saved grid in {path}; enable grid output for spatial analysis")
     filename = path / f"end_grid.{fmt}"
+    _require_content(filename)
     with (np.load(filename) if fmt == "npz" else h5py.File(filename, "r")) as grid:
         return {axis: np.asarray(grid[axis][()]).reshape(-1) for axis in "xyz"}
 
@@ -158,8 +194,11 @@ def _open_stream(path, name, metadata, *, trusted=False):
     fmt = metadata["format"]
     if fmt not in ("hdf5", "npz"):
         raise ValueError(f"Unknown format for {name}")
-    stem = ("save_energies" if diag else _LEGACY[name][0]) if classic else name
+    stem = _stream_stem(name, metadata, classic)
     filename = path / f"end_{stem}.{fmt}"
+    _require_content(filename)
+    if not diag:
+        _require_content(path / f"end_grid.{fmt}")
     parameters = read_run_parameters(path) if classic else {}
     names = ([k for k, v in parameters.items() if k in _DIAGNOSTICS and v is True]
              if classic else [metadata["variable"]])

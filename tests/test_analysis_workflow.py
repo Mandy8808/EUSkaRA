@@ -74,10 +74,10 @@ def test_select_run_stops_before_writing(tmp_path, run_inventory, monkeypatch):
 
 
 @pytest.mark.parametrize("number", range(1, 7))
-def test_analysis_notebook_selects_requested_run(tmp_path, run_inventory, monkeypatch, number):
+def test_analysis_notebook_selects_requested_run(tmp_path, run_inventory, monkeypatch, number, read_notebook):
     folder = Path(__file__).resolve().parents[1] / "notebooks" / "analysis"
     notebook, = folder.glob(f"{number:02d}_*.ipynb")
-    cells = json.loads(notebook.read_text())["cells"]
+    cells = read_notebook(notebook)["cells"]
     source, = ("".join(c["source"]) for c in cells
                if c["cell_type"] == "code" and "RUN_PATH =" in "".join(c["source"]))
     scope = dict(ROOT=tmp_path, inventory=run_inventory, select_run=select_run)
@@ -105,12 +105,12 @@ def test_signed_complex_frequency(energy):
     assert signal_spectrum(t, abs(wave)**2)["peak_omega"] is None
 
 
-def test_notebook_resolves_two_carriers_and_their_beat(tmp_path):
+def test_notebook_resolves_two_carriers_and_their_beat(tmp_path, read_notebook):
     import pandas as pd
     import matplotlib.pyplot as plt
 
     path = Path(__file__).resolve().parents[1]/"notebooks/analysis/03_frequency_analysis.ipynb"
-    cells = {c["id"]: "".join(c["source"]) for c in json.loads(path.read_text())["cells"]}
+    cells = {c["id"]: "".join(c["source"]) for c in read_notebook(path)["cells"]}
     t = 20.+np.arange(512)*.25
     step = 2*np.pi/(len(t)*.25)
     psi = np.exp(1j*40*step*t)+.4*np.exp(-1j*24*step*t)
@@ -204,3 +204,119 @@ def test_late_history_uses_first_saved_total(tmp_path,monkeypatch):
     result=mass_history(path)
     np.testing.assert_allclose(result['balance'],0)
     assert result['reference_time']==2.
+
+
+def analysis_cells(read_notebook, number):
+    folder = Path(__file__).resolve().parents[1] / "notebooks" / "analysis"
+    notebook, = folder.glob(f"{number:02d}_*.ipynb")
+    return {c["id"]: "".join(c["source"]) for c in read_notebook(notebook)["cells"]
+            if c["cell_type"] == "code"}
+
+
+def test_comparison_uses_one_window_and_preserves_saved_references(tmp_path, read_notebook, monkeypatch):
+    import matplotlib.pyplot as plt
+    from euskara.io import analysis
+
+    cells = analysis_cells(read_notebook, 4)
+    long, short = tmp_path / "long", tmp_path / "short"
+    for path in (long, short):
+        path.mkdir()
+        (path / "run_metadata.json").write_text(json.dumps({"evolution": {"absorber_enabled": True}}))
+    # Only the longer run has a ledger. The other run still constrains the window.
+    (long / "absorption_history.csv").write_text("time,mass_absorbed_total\n0,0\n8,8\n")
+    mass, energy, momentum = "save_energies_Numb_Part", "save_energies_Energ", "save_energies_Pi"
+    data = {
+        (long, mass): ([0, 2, 4, 8], "mass_total", [10, 9, 8, 6]),
+        (short, mass): ([1, 3, 5, 6], "mass_total", [20, 15, 13, 12]),
+        (long, momentum): ([0, 3, 6, 8], "momentum", [[n, 0, 0] for n in (1, 3, 5, 7)]),
+        (short, energy): ([2, 3.5, 7], "energy", [-2, -3, -4]),
+    }
+
+    def read(path, stream, *, trusted):
+        assert trusted == (path == short)
+        t, key, values = data[path, stream]
+        return dict(time=np.array(t), data={key: np.array(values)})
+
+    def finish(fig, name):
+        figures[name] = fig
+        plt.close(fig)
+
+    figures = {}
+    monkeypatch.setattr(analysis, "read_output", read)
+    runs = {"a": dict(path=long, streams=[mass, momentum]),
+            "b": dict(path=short, streams=[mass, energy])}
+    scope = dict(np=np, plt=plt, finish=finish, comparison=runs, TRUSTED_LEGACY_RUNS={"b"},
+                 mass_history=mass_history, validate_times=analysis.validate_times, read_output=read)
+    exec(cells["bff81ca8"], scope)
+    exec(cells["plot-comparison"], scope)
+    remaining, total, change = figures["run_comparison"].axes
+    balance, = figures["comparison_mass_balance"].axes
+    for ax in (remaining, total, change, balance):
+        np.testing.assert_allclose(ax.get_xlim(), [2, 6])
+    np.testing.assert_allclose(remaining.lines[0].get_data(), [[2, 4], [.9, .8]])
+    np.testing.assert_allclose(remaining.lines[1].get_data(), [[3, 5, 6], [.75, .65, .6]])
+    np.testing.assert_allclose(total.lines[0].get_data(), [[2, 3.5], [-2, -3]])
+    np.testing.assert_allclose(change.lines[0].get_data(), [[3, 6], [2, 4]])
+    corrected, = balance.lines
+    assert corrected.get_label() == "a"
+    np.testing.assert_allclose(corrected.get_data(), [[2, 4], [.1, .2]])
+
+    for times, message in [([9, 10], "No common"), ([4.5, 5.5], "no saved")]:
+        data[short, energy] = (times, "energy", [-1, -2])
+        with pytest.raises(ValueError, match=message):
+            exec(cells["bff81ca8"], scope)
+        assert scope["diagnostic_window"] is None
+
+
+def test_comparison_radial_reduction_requires_opt_in(tmp_path, read_notebook):
+    import matplotlib.pyplot as plt
+    import pandas as pd
+    from euskara.postprocessing import temporal_average
+
+    cells = analysis_cells(read_notebook, 4)
+    runs = {label: dict(path=tmp_path / label, streams=["volume_psi"],
+                        settings=dict(resol=16, gridlength=16.)) for label in ("a", "b")}
+    scope = dict(comparison=runs, OUT=tmp_path, np=np, pd=pd, plt=plt,
+                 finish=lambda fig, name: plt.close(fig), temporal_average=temporal_average,
+                 radial_history=lambda *args: pytest.fail("unexpected volume read"))
+    exec(cells["2ff772d0"], scope)
+    exec(cells["dc9b8096"], scope)
+    products = tmp_path / "compared_radial_profiles.csv"
+    assert not products.exists()
+    for item in runs.values():
+        make_run(item["path"])
+    scope.update(COMPUTE_RADIAL=True, radial_history=radial_history)
+    exec(cells["dc9b8096"], scope)
+    rows = pd.read_csv(products)
+    assert set(rows.run) == {"a", "b"}
+    np.testing.assert_allclose(rows.start, 9.)
+    np.testing.assert_allclose(rows.end, 15.)
+    np.testing.assert_allclose(rows.density, 1.)
+
+
+def test_remnant_repeats_share_the_run_directory_only(tmp_path, read_notebook, monkeypatch):
+    import hashlib
+    from euskara import postprocessing
+
+    # Exercise the actual output cells without launching an equilibrium fit.
+    def characterize(*args, **kwargs):
+        return dict(field_representation=None, notes=[],
+                    profiles=dict(time=np.arange(3), edges=np.arange(5)))
+
+    monkeypatch.setattr(postprocessing, "characterize_remnant", characterize)
+    scope = dict(ROOT=tmp_path, RUN=tmp_path / "case" / "n0", settings={},
+                 json=json, np=np, hashlib=hashlib)
+    exec(analysis_cells(read_notebook, 1)["808d1551"], scope)
+    parent = scope["OUT"]
+    original = (parent / "source.json").read_bytes()
+    cell = analysis_cells(read_notebook, 6)["remnant-09"]
+    outputs = []
+    for _ in range(2):
+        exec(cell, scope)
+        folder = scope["OUT"]
+        assert folder.parent == parent and folder.name.startswith("remnant-")
+        assert json.loads((folder / "source.json").read_text())["path"] == str(scope["RUN"])
+        outputs.append(folder)
+    assert outputs[0] != outputs[1]
+    assert all((folder / "profiles.npz").is_file() for folder in outputs)
+    assert (parent / "source.json").read_bytes() == original

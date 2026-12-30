@@ -17,8 +17,8 @@ PROFILES = Path(__file__).resolve().parents[1] / "profiles"
     ("profiles_rad_lam_0_n_0_1.npz", 0., 0.),
 ])
 @pytest.mark.parametrize("index", [0, 1])
-def test_single_field_collections(filename, coupling, central, index):
-    path = PROFILES / filename
+def test_single_field_collections(filename, coupling, central, index, lfs_input):
+    path = lfs_input(PROFILES / filename)
     with np.load(path, allow_pickle=True) as src:
         assert src["arr_0"].shape == (2, 8)
     profile = load_profile(path, index=index, trusted=True, units="background")
@@ -33,8 +33,8 @@ def test_single_field_collections(filename, coupling, central, index):
 
 
 @pytest.mark.parametrize("index, central", [(0, [.81, .2, 0.]), (1, [.145, .23, 0.])])
-def test_two_frequency_collection(index, central):
-    path = PROFILES / "profiles_multifrequency.npz"
+def test_two_frequency_collection(index, central, lfs_input):
+    path = lfs_input(PROFILES / "profiles_multifrequency.npz")
     with np.load(path, allow_pickle=True) as src:
         records = src["arr_0"]
         assert records.shape == (2, 3, 6)
@@ -50,8 +50,8 @@ def test_two_frequency_collection(index, central):
     audit_nodes(p.r, p.profiles[:2], (0, 1))
 
 
-def test_three_frequency_simulation_input():
-    p = load_profile(PROFILES / "three_frequencies_012.npz", units="background")
+def test_three_frequency_simulation_input(lfs_input):
+    p = load_profile(lfs_input(PROFILES / "three_frequencies_012.npz"), units="background")
     assert p.r[-1] == pytest.approx(150.)
     np.testing.assert_allclose(p.profiles[:, 0], [.81, .2, .05])
     assert p.betas[0] < p.betas[1] < p.betas[2] < 0
@@ -60,8 +60,8 @@ def test_three_frequency_simulation_input():
     assert np.isfinite(table).all() and np.all(np.any(table != 0, axis=1))
 
 
-def test_constrained_profile_and_report():
-    path = PROFILES / "multifrequency_N43p5_fraction0p6.npz"
+def test_constrained_profile_and_report(lfs_input):
+    path = lfs_input(PROFILES / "multifrequency_N43p5_fraction0p6.npz")
     p = load_profile(path, units="background")
     report = json.loads(path.with_suffix(".json").read_text())
     assert p.r[-1] == pytest.approx(60.)

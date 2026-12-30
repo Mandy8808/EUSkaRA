@@ -10,6 +10,10 @@ Esta guía sigue los datos desde una configuración de entrada hasta los
 resultados numéricos. El [inventario API (referencia compartida, EN)](../../api-inventory.md) permite localizar
 cada función o clase; estas páginas explican cómo trabajan juntas.
 
+El [experimento completo](../../../notebooks/workflows/00_complete_scientific_workflow.ipynb) sigue una estrella de Proca
+sin nodos a través de los tres cálculos. Consulta el [ejemplo guiado](../workflows.md#complete-experiment)
+para reproducir el espectro de densidad y el balance del núcleo.
+
 | Tarea | Recorrido | Resultado |
 | --- | --- | --- |
 | Construir un fondo radial | [Pipeline de fondos](backgrounds.md) | Amplitudes radiales y potenciales del fondo |
@@ -66,7 +70,7 @@ contiene un ejemplo Python pequeño y completo. Ejecútalos desde la raíz usand
 el intérprete donde esté instalado EUSkaRA:
 
 ```bash
-conda run -n ciencia python scripts/run_code_guide.py
+python scripts/run_code_guide.py
 ```
 
 Por defecto ejecuta los bloques Python de los tres pipelines y cuatro tutoriales
@@ -75,8 +79,8 @@ en procesos separados. Usa `--language en` o `--language es` para una edición y
 La evolución escribe temporalmente, lee sus resultados y elimina
 la salida temporal. No ejecuta notebooks de investigación ni escribe en runs
 existentes. Los ejemplos comprueban contratos, valores finitos e invariantes o
-residuos; no constituyen estudios de convergencia física. Con `.venv/bin/python`
-puedes comprobar el entorno sin pyFFTW cuando esté disponible.
+residuos; no constituyen estudios de convergencia física. Para probar la alternativa de NumPy,
+repite el comando en un entorno sin pyFFTW.
 
 Para cambiar código, consulta [desarrollo](../development.md),
 [niveles API](../api-policy.md) y [migración](../migration.md).

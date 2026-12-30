@@ -3,6 +3,7 @@ import csv
 import json
 from pathlib import Path
 import shutil
+import warnings
 
 import numpy as np
 import pytest
@@ -110,11 +111,11 @@ def test_bad_campaign_is_rejected_before_output(tmp_path, bad):
 
 
 @pytest.mark.parametrize("number", range(1, 7))
-def test_inventory_cell_preserves_row_numbers_and_missing_values(tmp_path, number):
+def test_inventory_cell_preserves_row_numbers_and_missing_values(tmp_path, number, read_notebook):
     import pandas as pd
 
     nb, = (ROOT / "notebooks/analysis").glob(f"{number:02d}_*.ipynb")
-    cell, = ("".join(c["source"]) for c in json.loads(nb.read_text())["cells"]
+    cell, = ("".join(c["source"]) for c in read_notebook(nb)["cells"]
              if "inventory = discover_runs(" in "".join(c["source"]))
     for label, payload in [("a", "{"), ("b", '{"evolution":{"resol":32}}')]:
         run = tmp_path / "runs" / label
@@ -122,7 +123,11 @@ def test_inventory_cell_preserves_row_numbers_and_missing_values(tmp_path, numbe
         (run / "run_metadata.json").write_text(payload)
     displayed = []
     scope = dict(pd=pd, ROOT=tmp_path, discover_runs=discover_runs, display=displayed.append)
-    exec(cell, scope)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        exec(cell, scope)
+    assert pd.api.types.is_numeric_dtype(scope["table"]["resolution"])
+    assert pd.isna(scope["table"].loc[0, "resolution"])
     frame, = displayed
     assert list(frame.index) == [0, 1]
     assert frame.loc[1, "nodes"] == "—"

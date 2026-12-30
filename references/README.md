@@ -6,6 +6,10 @@ Keep the mathematical sources alongside their generated PDFs. GitHub contains
 the practical [code guide](../docs/code-guide/index.md), function contracts and
 extension instructions; the PDFs provide a continuous mathematical explanation.
 
+Section 9 (pages 26–27) follows [one Proca equilibrium](../notebooks/workflows/00_complete_scientific_workflow.ipynb)
+through the spectral solver, 3D evolution and remnant analysis. Its plots
+use the probe saved by the example. Both sources embed the same samples.
+
 | Document | Source | Purpose |
 | --- | --- | --- |
 | [EUSkaRA manual, English](EUSkaRA_manual_en.pdf) | [euskara_manual_en.tex](euskara_manual_en.tex) | Current conventions, radial equations, conversion between pipelines, spectral operators, time integration, observables and equation-to-function correspondence. |
@@ -59,7 +63,7 @@ These factors do not authorize identifying every vector-theory coupling with
 
 ## Rebuild the PDFs
 
-Install TeX Live/MacTeX with `latexmk`, pdfLaTeX and BibTeX, then run from the
+Install TeX Live/MacTeX with `latexmk`, pdfLaTeX, PGFPlots 1.18 or later and BibTeX, then run from the
 repository root using an installed Python interpreter:
 
 ```bash
@@ -72,7 +76,7 @@ unresolved references/citations, duplicate labels and overfull boxes. The
 manual is standalone; the original text also needs its bibliography. No
 Python scientific dependencies are needed by the builder itself.
 
-The build fixes PDF metadata dates to 2026-12-28 for the manuals and
+The build fixes PDF metadata dates to 2026-12-29 for the manuals and
 2026-10-08 for the original SP derivation.
 Byte-identical output across machines additionally requires the same TeX
 distribution, fonts and packages. After changing the edition, update the

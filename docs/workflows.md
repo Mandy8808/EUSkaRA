@@ -6,6 +6,36 @@ For a function-by-function explanation before starting a research notebook,
 read the [code guide](code-guide/index.md). It includes complete small examples
 and the contracts needed to extend each pipeline.
 
+<a id="complete-experiment"></a>
+
+## One star through all three solvers
+
+Open [00_complete_scientific_workflow.ipynb](../notebooks/workflows/00_complete_scientific_workflow.ipynb)
+in the installed kernel. From a Git LFS checkout these commands fetch just
+the notebook and install its dependencies.
+
+```bash
+python scripts/fetch_data.py workflow
+python -m pip install -e ".[notebooks]"
+```
+
+Run all cells in order. The notebook solves a free, linearly polarized
+Proca ground state. It uses the same solution to compute the $J=0$ spectrum
+and to initialize a perturbed $40^3$ evolution. Each execution creates a new
+directory under `runs/workflows/complete/`. The [English manual](../references/EUSkaRA_manual_en.pdf)
+explains the results on pages 26–27.
+
+| File | What to check |
+| --- | --- |
+| `equilibrium.npz` and `mode.npz` | Unperturbed profile in evolution units and longitudinal eigenvector in background units. |
+| `evolution/run_metadata.json` and `evolution/input_profiles.npz` | Effective settings, package version, profile checksums and the perturbed initial tables. |
+| `density_and_spectrum.png` and `summary.json` | A density peak near $0.38965$ and a mode near $0.41049$ are separated by about $0.21$ bins. The signed carrier has a different interpretation. |
+| `remnant/ranking.csv` and `remnant/stability.csv` | Compare density fits and two core windows. The short run leaves the relaxation rate unresolved. |
+
+To reuse the run, paste its printed `RUN_PATH` into the [analysis notebooks](analysis.md).
+For a longer observation double both the duration and number of saves.
+Check spatial and temporal convergence before drawing physical conclusions.
+
 ## Start from a notebook
 
 The recommended workflow is to copy one of the notebooks in

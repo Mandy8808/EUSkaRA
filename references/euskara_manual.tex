@@ -5,6 +5,9 @@
 \usepackage{lmodern,amsmath,amssymb,booktabs,longtable,array}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{babel}
 \definecolor{accent}{HTML}{155E75}
 \usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
 \usepackage{microtype}
@@ -20,7 +23,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Manual teórico y matemático\\[0.4em]\large Convenciones, métodos y correspondencia con el código}
 \author{Documentación del repositorio EUSkaRA}
-\date{EUSkaRA 2.0.0, 28 de diciembre de 2026}
+\date{EUSkaRA 2.0.0, 29 de diciembre de 2026}
 \hypersetup{pdftitle={EUSkaRA: manual teórico y matemático},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -55,10 +58,12 @@ todos los resultados físicos de los artículos o notebooks.
 \quad y \quad
 \href{https://github.com/Mandy8808/EUSkaRA/blob/main/docs/es/code-guide/extensions.md}{Guía de extensión}.
 
+\textbf{Ejemplo completo. }\hyperref[sec:complete]{Del equilibrio al espectro de densidad en 3D}.
+
 \textbf{Idioma.} Espa\~nol (esta edición) \quad | \quad
 \href{https://github.com/Mandy8808/EUSkaRA/blob/main/references/EUSkaRA_manual_en.pdf}{English}.
 \clearpage
-{\setlength{\parskip}{1pt}\tableofcontents}
+{\setlength{\parskip}{0pt}\linespread{0.97}\selectfont\tableofcontents}
 \clearpage
 
 \section{Convenciones y unidades}
@@ -1463,6 +1468,190 @@ $x,y,z$. En la colisión, \mbox{\code{[0, 0]}} corresponde a las entradas radial
 y lineal, en ese orden. Omite \code{nodes} si el dato se desconoce o no
 procede. Para verificar las descargas consulta
 \source{runs/README.md}{runs/README.md}.
+
+\clearpage
+\section{Del equilibrio a la evolución de una estrella de Proca}
+\label{sec:complete}
+
+¿Puede una sonda de densidad detectar la oscilación longitudinal de menor
+frecuencia de una estrella con polarización lineal? Ejecuta en orden
+\source{notebooks/workflows/00_complete_scientific_workflow.ipynb}{00_complete_scientific_workflow.ipynb}.
+El cuaderno genera los datos de partida. Si ya tienes el cuaderno, omite el primer comando. Permite descargar
+solo este archivo desde un repositorio con Git LFS.
+\begin{verbatim}
+python scripts/fetch_data.py workflow
+python -m pip install -e ".[notebooks]"
+\end{verbatim}
+
+\textbf{Un fondo para dos cálculos.}
+Sin autointeracción, fija $\sigma_B(0)=1$ y elige la rama sin nodos.
+El disparo en $[0,10]$ proporciona la semilla para la colocación en $[0,28]$.
+La cola asintótica se empalma con el perfil numérico entre $r_B=20.16$ y
+$24.08$ y se prolonga hasta $80$. El ejemplo da $E_B\simeq-0.97896$ y
+$N_B\simeq43.58339$. Revisa en \code{bg.tail} el error de pendiente y el
+cambio en el número de partículas antes de ampliar el dominio espectral.
+
+En \code{ProcaBackground} elige polarización lineal y $J=0$ para $r_B\le40$.
+Entre los modos oscilatorios fiables fuera de la banda cercana a cero,
+selecciona la menor frecuencia positiva del sector longitudinal con
+$w_x>0.99$. Los grados de Chebyshev 48 y 64 dan $|\omega|\simeq0.41049$.
+Pasa a \code{extract_mode} el índice que devuelve \code{mode_report} para
+ese mismo cálculo. El archivo \code{mode.npz} contiene el autovector completo
+y los bloques $A_x,B_x$. El índice puede cambiar al repetir el cálculo.
+
+\textbf{Paso a la malla cartesiana.}
+Aplica \eqref{eq:bridge-notebook} una sola vez. El perfil sin perturbar tiene
+$N_E\simeq2.45243$. Muestrea con $\Delta r_E=0.005$ hasta $r_E=9$ y añade
+un pulso gaussiano a la componente ocupada.
+\begin{equation}
+ \psi_x(r_E,0)=\frac{\sigma_B(\sqrt{2}\,r_E)}{\sqrt{2\pi}}
+ \left(1+0.02\,\ee^{-r_E^2/2}\right),\qquad \psi_y=\psi_z=0.
+ \label{eq:example-pulse}
+\end{equation}
+El pulso puede excitar varios modos. La condición inicial discretizada da
+$N(0)\simeq2.48530$. Usa este valor para medir la deriva. Evoluciona en una
+caja periódica de lado $20$ con una malla de $40^3$ puntos y sin absorbedor.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Magnitud guardada & Muestreo & Uso\\
+\midrule
+$N,E,\mathbf P$ & 129 muestras, $\Delta t=0.5$ & Conservación\\
+Sonda compleja & 129 muestras, $\Delta t=0.5$ & Espectros de fase y densidad\\
+Volúmenes y cortes $xy$ de densidad & 33 muestras, $\Delta t=2$ & Capas e imagen final\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Reproducibilidad.}
+Cada ejecución crea una carpeta en \code{runs/workflows/complete/}.
+El equilibrio queda en \code{equilibrium.npz}. Dentro de \code{evolution/},
+\code{input_profiles.npz} conserva las tablas perturbadas y
+\code{run_metadata.json} registra sus sumas de comprobación, la versión
+importada y los datos de Git disponibles. Una instalación puede carecer
+del identificador del commit de origen.
+
+\textbf{Descargas parciales.}
+Para analizar datos previos, \code{python scripts/fetch_data.py analysis}
+descarga los seis cuadernos de análisis. Añade
+\verb|--campaign profile_proca_radial_n_1| para obtener esa campaña histórica.
+Si el inventario muestra \code{Git LFS pointer}, sigue la indicación de
+\code{status} y vuelve a cargar la tabla. Los punteros solo describen el archivo.
+El lector omite las señales cuyos datos o malla siguen pendientes.
+
+\clearpage
+\subsection*{Interpretación de la sonda y del remanente}
+
+La sonda fija sigue la fase de $\psi_x$ en su máximo inicial de densidad.
+El ajuste de fase da aproximadamente $-0.65248$ en la caja periódica.
+La referencia del potencial afecta a este valor. Compara el modo lineal con
+la oscilación de $n=|\psi_x|^2$ en ese mismo punto.
+
+% From probe.npz, all times and the first 12 positive FFT bins.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=7.95cm,height=4.8cm,xmin=0,xmax=64,xtick={0,16,32,48,64},
+ xlabel={$t$},ylabel={$10^3[n(t)/n(0)-1]$},tick label style={font=\small},
+ axis line style={black!50},grid=major,grid style={black!9}]
+\addplot[accent,thick,no marks] coordinates {
+(0,0) (0.5,-7.33745) (1,-11.3901) (1.5,-10.9752)
+(2,-9.54142) (2.5,-7.35226) (3,-6.36897) (3.5,-4.37297)
+(4,-3.77756) (4.5,-3.42479) (5,-2.73704) (5.5,-1.86327)
+(6,-1.25962) (6.5,-0.859493) (7,-0.653853) (7.5,-1.11649)
+(8,-1.15708) (8.5,-1.35782) (9,-1.82201) (9.5,-2.81903)
+(10,-3.55292) (10.5,-3.31346) (11,-3.95069) (11.5,-4.46878)
+(12,-5.19336) (12.5,-5.99585) (13,-7.03958) (13.5,-8.25028)
+(14,-8.10121) (14.5,-8.09598) (15,-7.74401) (15.5,-8.35892)
+(16,-8.94683) (16.5,-8.64176) (17,-8.29562) (17.5,-7.28297)
+(18,-6.99194) (18.5,-6.49428) (19,-5.5831) (19.5,-4.42303)
+(20,-3.55883) (20.5,-3.3745) (21,-2.41712) (21.5,-1.44942)
+(22,-0.420519) (22.5,0.912316) (23,0.378994) (23.5,-1.09068)
+(24,-1.84703) (24.5,-2.12561) (25,-1.90893) (25.5,-2.62888)
+(26,-4.013) (26.5,-4.90939) (27,-5.90692) (27.5,-6.0912)
+(28,-6.46645) (28.5,-7.47449) (29,-7.26682) (29.5,-8.02027)
+(30,-9.08873) (30.5,-9.49707) (31,-8.63697) (31.5,-7.49581)
+(32,-8.35851) (32.5,-7.56468) (33,-6.9593) (33.5,-6.32469)
+(34,-5.51179) (34.5,-4.74737) (35,-3.77237) (35.5,-3.32739)
+(36,-2.39605) (36.5,-1.93765) (37,-2.08542) (37.5,-2.19508)
+(38,-1.52) (38.5,-1.11516) (39,-0.681002) (39.5,-0.378934)
+(40,-1.01767) (40.5,-1.63672) (41,-2.54541) (41.5,-4.10755)
+(42,-5.17145) (42.5,-5.87286) (43,-6.00122) (43.5,-6.6363)
+(44,-6.93709) (44.5,-7.78809) (45,-9.38087) (45.5,-9.21496)
+(46,-9.12031) (46.5,-8.8588) (47,-9.01056) (47.5,-7.60943)
+(48,-6.97598) (48.5,-7.56564) (49,-5.6478) (49.5,-4.36119)
+(50,-4.21727) (50.5,-4.79117) (51,-3.93118) (51.5,-1.73698)
+(52,-1.52168) (52.5,-0.480073) (53,0.613409) (53.5,-0.396387)
+(54,-1.47842) (54.5,-2.39113) (55,-2.58686) (55.5,-1.6569)
+(56,-2.08577) (56.5,-3.91114) (57,-5.12191) (57.5,-5.3372)
+(58,-4.80046) (58.5,-5.13147) (59,-6.63244) (59.5,-7.81833)
+(60,-8.84524) (60.5,-8.75883) (61,-8.54822) (61.5,-8.30591)
+(62,-7.75106) (62.5,-8.0688) (63,-8.13816) (63.5,-7.93339)
+(64,-7.25906)
+};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.95cm,height=4.8cm,xmin=0,xmax=1.2,ymin=0,ymax=1.08,
+ xlabel={$\omega$},ylabel={$P(\omega)/P_{\max}$},tick label style={font=\small},
+ axis line style={black!50},grid=major,grid style={black!9},
+ legend style={font=\footnotesize,draw=none,fill=white},legend pos=north east]
+\addplot[accent,thick,mark=*,mark size=1.4pt] coordinates {
+(0.0974137,0.000673634) (0.194827,0.000484584) (0.292241,0.133366) (0.389655,1)
+(0.487069,0.460243) (0.584482,0.00111782) (0.681896,0.00896499) (0.77931,0.00181271)
+(0.876724,0.000174458) (0.974137,0.00233706) (1.07155,0.00361932) (1.16896,0.00170899)
+};
+\addlegendentry{FFT}
+\addplot[orange!80!black,dashed,thick,no marks] coordinates {(0.41049,0) (0.41049,1.08)};
+\addlegendentry{$J=0$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small\textcolor{accent}{\textbf{Sonda fija.}} A la izquierda, variación relativa de la densidad en milésimas.
+A la derecha, potencia normalizada de las doce primeras frecuencias positivas
+y predicción lineal discontinua. Datos de \code{probe.npz}.}\par
+
+\textbf{¿Qué distingue la FFT?}
+Las 129 muestras incluyen ambos extremos. Con una ventana de Hann, el
+máximo de potencia de la densidad fuera de cero está en
+$\omega_{\rm peak}\simeq0.38965$. Para este registro,
+\begin{equation}
+ \Delta\omega=\frac{2\pi}{129\times0.5}\simeq0.09741,\qquad
+ \frac{\left|\omega_{\rm peak}-|\omega|\right|}{\Delta\omega}\simeq0.214.
+ \label{eq:example-bin}
+\end{equation}
+El registro abarca unos cuatro períodos. La diferencia es menor que un
+bin. Su anchura describe el muestreo en frecuencia y no permite establecer
+un intervalo de confianza ni identificar un modo de forma unívoca. Duplica
+la duración y el número de guardados para mejorar la resolución espectral
+con la misma cadencia. Varía por separado la caja, la resolución espacial,
+el paso temporal y el radio espectral.
+
+\textbf{¿Dónde están las partículas?}
+Promedia la densidad en capas de anchura $0.5$ hasta el radio $8$.
+El criterio de semidensidad fija el radio del núcleo en $1$.
+En cada volumen, las partículas del núcleo, el halo y el exterior suman el
+total de la caja en ese instante. La desviación estándar relativa del número
+de partículas del núcleo es del $0.26\%$ en $[0,32]$ y del $0.24\%$ en
+$[32,64]$. Ninguna ventana permite estimar una tasa de relajación.
+
+Al ajustar la escala, el error relativo en densidad es del $1.4\%$ para
+el estado fundamental y del $55.8\%$ para la primera excitación. El acuerdo
+alcanza la última capa, por lo que su radio es una cota inferior. Consulta
+\code{remnant/ranking.csv} y \code{remnant/stability.csv}. La etiqueta
+\code{density_only} deja sin comprobar la polarización y la corrección del
+potencial.
+
+\textbf{Reutilizar una simulación.}
+Asigna a \code{RUN_PATH} la ruta de evolución impresa.
+En el cuaderno \source{notebooks/analysis/04_compare_runs.ipynb}{04_compare_runs.ipynb}
+los diagnósticos y el balance corregido comparten un intervalo cerrado y
+conservan sus muestras originales. Si falta el registro de absorción de una
+simulación con absorbedor, se omite su balance corregido. Con \code{COMPUTE_RADIAL} en \code{True}
+se promedia el $40\%$ final del intervalo común de los volúmenes. La regla
+del trapecio interpola los extremos entre muestras. El cuaderno 06 guarda cada
+análisis en una carpeta \code{remnant-...} bajo el mismo identificador.
 
 \clearpage
 \section{Validación y límites prácticos}

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import numpy as np
 
+from euskara._lfs import _LFS_HEADER, _pointer_message
 from .asymptotics import _extend_result
 from .diagnostics import particle_numbers
 
@@ -203,8 +204,8 @@ def load_profile(path, *, index=0, units="evolution", trusted=False):
     path = Path(path)
     with path.open("rb") as source:
         header = source.read(43)
-        if header.startswith(b"version https://git-lfs.github.com/spec/v1"):
-            raise ValueError("Git LFS pointer. Fetch the profile content first.")
+        if header.startswith(_LFS_HEADER):
+            raise ValueError(_pointer_message(path))
         source.seek(0)
         if header.startswith(b"\x93NUMPY"):
             if trusted is not True:

@@ -6,6 +6,29 @@ Install EUSkaRA with its notebook dependencies:
 python -m pip install -e ".[notebooks]"
 ```
 
+## A complete first experiment
+
+From the checkout, run `python scripts/fetch_data.py workflow` and open
+[00_complete_scientific_workflow.ipynb](00_complete_scientific_workflow.ipynb).
+This notebook generates its own data. It requires no archived profiles or
+simulation campaigns. Select the kernel where you installed EUSkaRA.
+
+1. Solve for the nodeless Proca background, match its tail and extract a
+   longitudinal eigenvector at two Chebyshev degrees.
+2. Convert the equilibrium to evolution units, add a small pulse to the
+   occupied component and evolve a periodic box on a $40^3$ grid.
+3. Check conservation, compare the density FFT with the linear frequency,
+   account for the core, halo and exterior, and rank two density models.
+
+Each run writes to a new directory under `runs/workflows/complete/` unless
+`EUSKARA_EXAMPLE_OUTPUT` is set. Start with `summary.json` and
+`density_and_spectrum.png`. Use the printed `RUN_PATH` in the
+[analysis notebooks](../analysis/README.md). Section 9 of both
+[manuals](../../references/README.md) explains the frequency resolution,
+the two observation windows and limits of a density-only fit.
+
+## Individual workflows
+
 Open a notebook using that environment and run every cell:
 
 1. [Background profile](background_profile.ipynb): short radial integration,

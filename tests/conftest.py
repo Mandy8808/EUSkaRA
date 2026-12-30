@@ -1,9 +1,40 @@
-"""Shared expectations for warnings from intentional storage-policy exercises."""
+"""Shared test inputs and expectations for storage-policy warnings."""
 
 from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
 import warnings
 
 import pytest
+
+
+@pytest.fixture
+def lfs_input(request):
+    """Skip only a known, unfetched pointer. Missing or corrupt files still fail."""
+    from scripts.fetch_data import pointer_size
+
+    def require(path):
+        if pointer_size(path) is not None:
+            group = "archive" if request.node.get_closest_marker("lfs_archive") else "tests"
+            message = f"Git LFS pointer: {path.name}. Run python scripts/fetch_data.py {group}"
+            if os.environ.get("EUSKARA_REQUIRE_LFS") == "1":
+                pytest.fail(message)
+            pytest.skip(message)
+        return path
+    return require
+
+
+@pytest.fixture
+def read_notebook(lfs_input):
+    def read(path):
+        return json.loads(lfs_input(path).read_text(encoding="utf-8"))
+    return read
+
+
+@pytest.fixture
+def ground_profile(lfs_input):
+    return lfs_input(Path(__file__).resolve().parents[1] / "profiles/profiles_const_lam_0_n_0_1.npz")
 
 
 @pytest.fixture

@@ -7,6 +7,37 @@
 La [guía de código](code-guide/index.md) explica funciones, ejemplos completos y
 contratos antes de empezar un notebook de investigación.
 
+<a id="complete-experiment"></a>
+
+## Una estrella a través de los tres cálculos
+
+Abre [00_complete_scientific_workflow.ipynb](../../notebooks/workflows/00_complete_scientific_workflow.ipynb)
+con el kernel donde instalaste EUSkaRA. Desde el repositorio con Git LFS,
+estos comandos descargan solo el cuaderno e instalan sus dependencias.
+
+```bash
+python scripts/fetch_data.py workflow
+python -m pip install -e ".[notebooks]"
+```
+
+Ejecuta todas las celdas en orden. El cuaderno calcula el estado fundamental
+de Proca con polarización lineal y sin autointeracción. Usa la misma solución
+para obtener el espectro en $J=0$ e iniciar una evolución perturbada en
+$40^3$ puntos. Cada ejecución crea una carpeta en `runs/workflows/complete/`.
+El [manual en español](../../references/EUSkaRA_manual.pdf) explica los resultados en las páginas 26–27.
+
+| Archivo | Qué revisar |
+| --- | --- |
+| `equilibrium.npz` y `mode.npz` | Perfil sin perturbar en unidades de evolución y autovector longitudinal en unidades del fondo. |
+| `evolution/run_metadata.json` y `evolution/input_profiles.npz` | Parámetros efectivos, versión, sumas de comprobación y tablas iniciales perturbadas. |
+| `density_and_spectrum.png` y `summary.json` | El pico de densidad en $0.38965$ y el modo en $0.41049$ distan unos $0.21$ bins. La frecuencia de fase con signo tiene otra interpretación. |
+| `remnant/ranking.csv` y `remnant/stability.csv` | Compara los ajustes de densidad y las dos ventanas del núcleo. Esta simulación corta deja indeterminada la tasa de relajación. |
+
+Para reutilizar la simulación, copia el `RUN_PATH` impreso en los
+[cuadernos de análisis](analysis.md). Si prolongas la observación, duplica
+la duración y el número de guardados. Comprueba la convergencia espacial
+y temporal antes de extraer conclusiones físicas.
+
 <a id="start-from-a-notebook"></a>
 
 ## Empezar con un notebook

@@ -1,6 +1,5 @@
 """Growth and oscillation are independent for exp(lambda*t) perturbations."""
 import ast
-import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -45,10 +44,10 @@ def test_empty_spectrum_and_oscillation_threshold():
     np.testing.assert_array_equal(groups['oscillatory'], [True, False])
 
 
-def test_notebook_consumers_keep_growing_oscillations_visible():
+def test_notebook_consumers_keep_growing_oscillations_visible(read_notebook):
     root = Path(__file__).resolve().parents[1]
     for path in (root/'notebooks/spectral').glob('proca*.ipynb'):
-        notebook = json.loads(path.read_text())
+        notebook = read_notebook(path)
         sources = [''.join(c['source']) for c in notebook['cells'] if c['cell_type']=='code']
         imports = {item.name for source in sources for node in ast.walk(ast.parse(source))
                    if isinstance(node, ast.ImportFrom) and node.module == "euskara.spectral"
@@ -82,10 +81,10 @@ def test_notebook_consumers_keep_growing_oscillations_visible():
 
 
 @pytest.mark.parametrize("name", ["proca", "proca_radial", "proca_multifrequency"])
-def test_notebook_tracks_distinct_candidates_with_their_own_residuals(name):
+def test_notebook_tracks_distinct_candidates_with_their_own_residuals(name, read_notebook):
     root = Path(__file__).resolve().parents[1]
     path = root / "notebooks" / "spectral" / f"{name}.ipynb"
-    notebook = json.loads(path.read_text())
+    notebook = read_notebook(path)
     code = ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"]
     assert not any("def match_eigenvalues" in cell for cell in code)
 

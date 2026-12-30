@@ -6,10 +6,10 @@ Read the [code guide](code-guide/index.md) before changing a pipeline. Its three
 are executed directly from Markdown, without separate copies:
 
 ```bash
-conda run -n ciencia python scripts/run_code_guide.py
+python scripts/run_code_guide.py
 ```
 
-Use `.venv/bin/python scripts/run_code_guide.py` for the local NumPy fallback.
+Use a Python environment without pyFFTW to exercise the NumPy fallback.
 These small examples verify contracts, not physical convergence. Regenerate
 the package map after source changes, then check it without writing:
 
@@ -40,7 +40,9 @@ Install the editable package with the test extra:
 python -m pip install -e ".[test]"
 ```
 
-Run the focused and scientific tests from the repository root:
+Run these commands from the repository root, even in a minimal checkout.
+Tests requiring an unfetched Git LFS input are skipped with a download
+hint. Missing or corrupt files can still fail a test. Tests never download data.
 
 ```bash
 python -m pytest
@@ -63,23 +65,23 @@ committing generated simulation output. The CI workflow is documented in
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
 
-The Python and minimum-dependency matrices download the six reference
-profiles, the ten current simulation templates and the other small test
-inputs listed in `TEST_LFS`. They run `pytest -m "not lfs_archive"`.
-The `notebooks` job fetches the larger archives once and runs the **entire**
-suite with pyFFTW installed. This includes the `lfs_archive` checks for
-historical hashes, configuration equivalence, probe sign conventions and
-saved errors in collision studies. These checks read the archived notebooks
-without running the research campaigns.
-
-CI sets `EUSKARA_REQUIRE_LFS=1` so a required notebook still stored as an LFS
-pointer fails its check. To run the archive checks from a selective clone,
-install the test dependencies and run the following commands at the repository root.
+The Python and minimum-dependency matrices use the `tests` group from
+[selective downloads](installation.md#notebook-and-reference-data). CI sets
+`EUSKARA_REQUIRE_LFS=1` to fail any check missing a required LFS input.
+With Git LFS installed, run the first two commands for the regular matrix.
+Run the last two as well to include historical checks.
 
 ```bash
-git lfs pull --include="notebooks/simulations/*/*.ipynb,notebooks/simulations/legacy/*/*.ipynb,notebooks/frontal_collisions/*.ipynb" --exclude=""
-EUSKARA_REQUIRE_LFS=1 python -m pytest -q -m lfs_archive
+python scripts/fetch_data.py tests
+EUSKARA_REQUIRE_LFS=1 python -m pytest -q -m "not lfs_archive"
+python scripts/fetch_data.py archive
+EUSKARA_REQUIRE_LFS=1 python -m pytest -q
 ```
+
+The `lfs_archive` checks cover historical hashes, configuration equivalence,
+probe signs and saved errors. They read archived notebooks without running the
+research campaigns. The `notebooks` job runs the complete suite with pyFFTW
+and executes the automatic examples.
 
 ## Expected warnings
 
@@ -123,24 +125,24 @@ From the repository root, run the full suite in the local environment with
 pyFFTW installed:
 
 ```bash
-conda run -n ciencia python -m pytest -q
+python -m pytest -q
 ```
 
 To target periodic/VGF solvers and their backend behavior:
 
 ```bash
-conda run -n ciencia python -m pytest tests/test_gravity_solvers.py -q -ra
+python -m pytest tests/test_gravity_solvers.py -q -ra
 ```
 
 In a separate environment without pyFFTW, the same file verifies the NumPy
-path and automatic fallback. The local `.venv` used for this check has no pyFFTW:
+path and automatic fallback. Activate that environment before running the command.
 
 ```bash
-.venv/bin/python -m pytest tests/test_gravity_solvers.py -q -ra
+python -m pytest tests/test_gravity_solvers.py -q -ra
 ```
 
 The six FFTW-specific cases skip only in the environment without pyFFTW.
-They run in `ciencia`; `-ra` lists the reason for each skipped case. The recorded
+Use `-ra` to see the reason for each skipped case. The recorded
 337-test full-suite result and 19-passed/6-skipped focused result have different
 scopes. See the [gravity validation record](temporal-evolution/gravity-solvers.md#validation)
 for versions, coverage and the breakdown of those six cases.
@@ -165,6 +167,7 @@ notebooks, two parity examples, four [Proca spectra](spectral-stability/index.md
 
 ```bash
 python -m pip install -e ".[test,notebooks,fftw]"
+python scripts/fetch_data.py notebooks
 python scripts/run_notebook_smoke.py
 python scripts/run_notebook_smoke.py --output-dir notebook-results
 python scripts/run_notebook_smoke.py --collection spectral --output-dir spectral-results
@@ -203,23 +206,23 @@ They run independently of the archived notebook files.
 The convergence, warning-analysis and 3D-incidence notebooks under `notebooks/workflows` are
 marked with `metadata.euskara.execution = "manual"`. The notebook smoke runner
 skips them by default. Use `--include-manual` only when explicitly intending to
-run the full study, or open them with the `ciencia` kernel and execute chosen
+run the full study, or open them with your EUSkaRA kernel and execute chosen
 cells. Their preparation included schema and syntax checks, not execution.
 See the [study guide](temporal-evolution/absorbing-boundaries.md#manual-convergence-study).
 
 ### Evolution backend verification
 
-Use the `ciencia` Python environment with pyFFTW installed for the full suite:
+Activate an environment with pyFFTW installed for the full suite.
 
 ```bash
-MPLCONFIGDIR=/private/tmp/euskara-mpl python -m pytest -q --disable-warnings
+python -m pytest -q --disable-warnings
 ```
 
 To exercise the complete NumPy fallback in the same dependency environment,
 block the optional FFTW import before importing the package:
 
 ```bash
-MPLCONFIGDIR=/private/tmp/euskara-mpl python - <<'PY'
+python - <<'PY'
 import sys
 sys.modules['pyfftw'] = None
 import pytest
@@ -260,7 +263,7 @@ explanations in the [versioned theory sources](../references/README.md).
 To rebuild all three PDFs with TeX Live/MacTeX installed:
 
 ```bash
-conda run -n ciencia python scripts/build_theory.py
+python scripts/build_theory.py
 ```
 
 Review all rendered pages after changing LaTeX. The builder rejects overfull
@@ -268,7 +271,7 @@ boxes and unresolved references, but cannot judge mathematical correctness or
 page composition. The coefficient bridge has independent checks:
 
 ```bash
-conda run -n ciencia python -m pytest tests/test_theory_conventions.py -q
+python -m pytest tests/test_theory_conventions.py -q
 ```
 
 These tests check transformations against the radial equations and radial mass;

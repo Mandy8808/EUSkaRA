@@ -251,9 +251,23 @@ Every `evolve` run writes `run_metadata.json` alongside `parameters.txt`. It
 records a unique run ID, creation time, Python and package versions, FFT backend,
 effective model/numerical/output/diagnostic settings, integration step size and
 step count. Effective model scales reflect the existing alpha=1 rule when
-self-interaction is enabled. Git revision and dirty state are recorded when
-available; unavailable values are null, not evidence of a clean checkout.
-A dirty flag does not archive uncommitted source changes.
+self-interaction is enabled.
+
+`versions.euskara` records the version of the imported module. Interpret the
+Git fields according to where Python loaded EUSkaRA.
+
+- **Source checkout or editable install.** The current commit must track both
+  `pyproject.toml` and `euskara/io/provenance.py` at the package root.
+  `git.revision` identifies that commit. `git.dirty` reports pending changes
+  anywhere in that checkout, including untracked files visible to Git.
+- **Installed wheel or source distribution.** A regular installation in
+  `site-packages` records `null` in both fields, even when the virtual
+  environment is inside the Git repository for your analysis.
+
+An unavailable value is `null`. Only `git.dirty: false` confirms a clean
+status. Preserve local changes separately and keep the exact distribution
+or source revision with the run. Older metadata can contain the enclosing
+repository's commit, so verify that revision before reusing it.
 
 Radial profile descriptors contain SHA-256 hashes computed from dtype, shape
 and contiguous array bytes. Hashes identify data but cannot recreate them.

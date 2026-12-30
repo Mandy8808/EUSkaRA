@@ -5,6 +5,9 @@
 \usepackage{lmodern,amsmath,amssymb,booktabs,longtable,array}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{babel}
 \definecolor{accent}{HTML}{155E75}
 \usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
 \usepackage{microtype}
@@ -20,7 +23,7 @@
 \title{\textcolor{accent}{EUSkaRA}\\[0.5em]
 Theoretical and mathematical manual\\[0.4em]\large Conventions, methods and correspondence with the code}
 \author{EUSkaRA repository documentation}
-\date{EUSkaRA 2.0.0, 28 December 2026}
+\date{EUSkaRA 2.0.0, 29 December 2026}
 \hypersetup{pdftitle={EUSkaRA: theoretical and mathematical manual},pdfauthor={EUSkaRA}}
 \begin{document}
 \maketitle
@@ -54,11 +57,13 @@ of the papers or notebooks.
 \quad and \quad
 \href{https://github.com/Mandy8808/EUSkaRA/blob/main/docs/code-guide/extensions.md}{Extension guide}.
 
+\textbf{Worked example. }\hyperref[sec:complete]{From the equilibrium to the 3D density spectrum}.
+
 \textbf{Language.}
 \href{https://github.com/Mandy8808/EUSkaRA/blob/main/references/EUSkaRA_manual.pdf}{Espa\~nol}
 \quad | \quad English (this edition).
 \clearpage
-{\setlength{\parskip}{1pt}\tableofcontents}
+{\setlength{\parskip}{0pt}\linespread{0.97}\selectfont\tableofcontents}
 \clearpage
 
 \section{Conventions and units}
@@ -1435,6 +1440,186 @@ The current three-frequency template records \code{[0, 1, 2]} in $x,y,z$
 order. In the collision example, \mbox{\code{[0, 0]}} refers to the radial and linear
 inputs in that order. Omit \code{nodes} for unknown or inapplicable counts.
 For download checks see \source{runs/README.md}{runs/README.md}.
+
+\clearpage
+\section{From equilibrium to the evolution of a Proca star}
+\label{sec:complete}
+
+Can a density probe detect the lowest longitudinal oscillation of a
+linearly polarized star? Run
+\source{notebooks/workflows/00_complete_scientific_workflow.ipynb}{00_complete_scientific_workflow.ipynb}
+in order. The notebook constructs all physical inputs locally. If the notebook is already on disk, skip the first command. It fetches
+just this notebook from a checkout with Git LFS.
+\begin{verbatim}
+python scripts/fetch_data.py workflow
+python -m pip install -e ".[notebooks]"
+\end{verbatim}
+
+\textbf{One background for two calculations.}
+With zero self-interaction, fix $\sigma_B(0)=1$ and choose the nodeless
+branch. Shooting on $[0,10]$ supplies the seed for collocation on $[0,28]$.
+The asymptotic tail blends into the numerical profile from $r_B=20.16$ to
+$24.08$ and extends to $80$. The default run gives $E_B\simeq-0.97896$ and
+$N_B\simeq43.58339$. Inspect the slope and particle-number changes reported
+by \code{bg.tail} before extending the spectral domain.
+
+For \code{ProcaBackground} choose linear polarization and $J=0$ on $r_B\le40$.
+Among reliable oscillatory modes outside the near-zero band, select the
+lowest positive frequency in the longitudinal sector with $w_x>0.99$.
+Chebyshev degrees 48 and 64 give $|\omega|\simeq0.41049$. Use the index
+returned by \code{mode_report} for that same calculation in \code{extract_mode}.
+The file \code{mode.npz} contains the full eigenvector and its $A_x,B_x$
+blocks. The index may change across solvers.
+
+\textbf{Transfer to the Cartesian grid.}
+Apply \eqref{eq:bridge-notebook} once. The unperturbed profile has
+$N_E\simeq2.45243$. Sample it with $\Delta r_E=0.005$ up to $r_E=9$ and add
+a Gaussian pulse to the occupied component.
+\begin{equation}
+ \psi_x(r_E,0)=\frac{\sigma_B(\sqrt{2}\,r_E)}{\sqrt{2\pi}}
+ \left(1+0.02\,\ee^{-r_E^2/2}\right),\qquad \psi_y=\psi_z=0.
+ \label{eq:example-pulse}
+\end{equation}
+The pulse can excite several modes. The sampled initial field gives
+$N(0)\simeq2.48530$. Use this value to measure drift. Evolve in a periodic
+box of side $20$ on a $40^3$ grid without absorption.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Saved quantity & Calendar & Purpose\\
+\midrule
+$N,E,\mathbf P$ & 129 samples, $\Delta t=0.5$ & Conservation checks\\
+Complex probe & 129 samples, $\Delta t=0.5$ & Phase and density spectra\\
+Density volumes and $xy$ slices & 33 samples, $\Delta t=2$ & Shells and final image\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Reproducibility.}
+Each run creates a fresh directory under \code{runs/workflows/complete/}.
+The equilibrium is in \code{equilibrium.npz}. Inside \code{evolution/},
+\code{input_profiles.npz} stores the perturbed tables and
+\code{run_metadata.json} records their checksums, the imported package version
+and the available Git information. An installed package can lack a source commit.
+
+\textbf{Partial downloads.}
+For existing runs, \code{python scripts/fetch_data.py analysis} fetches
+the six analysis notebooks. Add \verb|--campaign profile_proca_radial_n_1|
+to retrieve that historical campaign. If the inventory shows
+\code{Git LFS pointer}, follow the instruction in \code{status} and refresh
+the table. Pointers describe the file. The reader omits streams whose data
+or grid are still pending.
+
+\clearpage
+\subsection*{Reading the probe and the remnant}
+
+The fixed probe follows the phase of $\psi_x$ at its initial density
+maximum. In the periodic box the phase fit gives approximately $-0.65248$.
+The potential reference affects this value. Compare the perturbation with
+the oscillation of $n=|\psi_x|^2$ at the same point.
+
+% From probe.npz, all times and the first 12 positive FFT bins.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=7.95cm,height=4.8cm,xmin=0,xmax=64,xtick={0,16,32,48,64},
+ xlabel={$t$},ylabel={$10^3[n(t)/n(0)-1]$},tick label style={font=\small},
+ axis line style={black!50},grid=major,grid style={black!9}]
+\addplot[accent,thick,no marks] coordinates {
+(0,0) (0.5,-7.33745) (1,-11.3901) (1.5,-10.9752)
+(2,-9.54142) (2.5,-7.35226) (3,-6.36897) (3.5,-4.37297)
+(4,-3.77756) (4.5,-3.42479) (5,-2.73704) (5.5,-1.86327)
+(6,-1.25962) (6.5,-0.859493) (7,-0.653853) (7.5,-1.11649)
+(8,-1.15708) (8.5,-1.35782) (9,-1.82201) (9.5,-2.81903)
+(10,-3.55292) (10.5,-3.31346) (11,-3.95069) (11.5,-4.46878)
+(12,-5.19336) (12.5,-5.99585) (13,-7.03958) (13.5,-8.25028)
+(14,-8.10121) (14.5,-8.09598) (15,-7.74401) (15.5,-8.35892)
+(16,-8.94683) (16.5,-8.64176) (17,-8.29562) (17.5,-7.28297)
+(18,-6.99194) (18.5,-6.49428) (19,-5.5831) (19.5,-4.42303)
+(20,-3.55883) (20.5,-3.3745) (21,-2.41712) (21.5,-1.44942)
+(22,-0.420519) (22.5,0.912316) (23,0.378994) (23.5,-1.09068)
+(24,-1.84703) (24.5,-2.12561) (25,-1.90893) (25.5,-2.62888)
+(26,-4.013) (26.5,-4.90939) (27,-5.90692) (27.5,-6.0912)
+(28,-6.46645) (28.5,-7.47449) (29,-7.26682) (29.5,-8.02027)
+(30,-9.08873) (30.5,-9.49707) (31,-8.63697) (31.5,-7.49581)
+(32,-8.35851) (32.5,-7.56468) (33,-6.9593) (33.5,-6.32469)
+(34,-5.51179) (34.5,-4.74737) (35,-3.77237) (35.5,-3.32739)
+(36,-2.39605) (36.5,-1.93765) (37,-2.08542) (37.5,-2.19508)
+(38,-1.52) (38.5,-1.11516) (39,-0.681002) (39.5,-0.378934)
+(40,-1.01767) (40.5,-1.63672) (41,-2.54541) (41.5,-4.10755)
+(42,-5.17145) (42.5,-5.87286) (43,-6.00122) (43.5,-6.6363)
+(44,-6.93709) (44.5,-7.78809) (45,-9.38087) (45.5,-9.21496)
+(46,-9.12031) (46.5,-8.8588) (47,-9.01056) (47.5,-7.60943)
+(48,-6.97598) (48.5,-7.56564) (49,-5.6478) (49.5,-4.36119)
+(50,-4.21727) (50.5,-4.79117) (51,-3.93118) (51.5,-1.73698)
+(52,-1.52168) (52.5,-0.480073) (53,0.613409) (53.5,-0.396387)
+(54,-1.47842) (54.5,-2.39113) (55,-2.58686) (55.5,-1.6569)
+(56,-2.08577) (56.5,-3.91114) (57,-5.12191) (57.5,-5.3372)
+(58,-4.80046) (58.5,-5.13147) (59,-6.63244) (59.5,-7.81833)
+(60,-8.84524) (60.5,-8.75883) (61,-8.54822) (61.5,-8.30591)
+(62,-7.75106) (62.5,-8.0688) (63,-8.13816) (63.5,-7.93339)
+(64,-7.25906)
+};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.95cm,height=4.8cm,xmin=0,xmax=1.2,ymin=0,ymax=1.08,
+ xlabel={$\omega$},ylabel={$P(\omega)/P_{\max}$},tick label style={font=\small},
+ axis line style={black!50},grid=major,grid style={black!9},
+ legend style={font=\footnotesize,draw=none,fill=white},legend pos=north east]
+\addplot[accent,thick,mark=*,mark size=1.4pt] coordinates {
+(0.0974137,0.000673634) (0.194827,0.000484584) (0.292241,0.133366) (0.389655,1)
+(0.487069,0.460243) (0.584482,0.00111782) (0.681896,0.00896499) (0.77931,0.00181271)
+(0.876724,0.000174458) (0.974137,0.00233706) (1.07155,0.00361932) (1.16896,0.00170899)
+};
+\addlegendentry{FFT}
+\addplot[orange!80!black,dashed,thick,no marks] coordinates {(0.41049,0) (0.41049,1.08)};
+\addlegendentry{$J=0$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+{\small\textcolor{accent}{\textbf{Fixed probe.}} Left, fractional density change in parts per thousand.
+Right, normalized power in the first twelve positive frequency bins and
+the dashed linear prediction. Data from \code{probe.npz}.}\par
+
+\textbf{What can the FFT resolve?}
+The 129 samples include both endpoints. With a Hann window the strongest
+nonzero density bin is at $\omega_{\rm peak}\simeq0.38965$. For this record,
+\begin{equation}
+ \Delta\omega=\frac{2\pi}{129\times0.5}\simeq0.09741,\qquad
+ \frac{\left|\omega_{\rm peak}-|\omega|\right|}{\Delta\omega}\simeq0.214.
+ \label{eq:example-bin}
+\end{equation}
+The record spans about four periods. The separation is smaller than one bin.
+A bin width describes frequency sampling. It gives no confidence interval
+or unique mode identification. Double the duration and save count together
+to refine the frequency spacing at fixed cadence. Vary the box, spatial
+resolution, time step and spectral radius separately.
+
+\textbf{Where are the particles?}
+Average the density in shells of width $0.5$ up to radius $8$.
+The half-density rule fixes the core radius at $1$ in this run.
+At each saved volume the particles in the core, halo and exterior sum to
+the box count at the same time. The relative standard deviation of the
+core count is about $0.26\%$ on $[0,32]$ and $0.24\%$ on $[32,64]$.
+Neither window resolves a relaxation rate.
+
+The scaled ground profile has a relative density error of $1.4\%$, versus
+$55.8\%$ for the first excitation. Agreement reaches the last shell, so the
+reported radius is a lower bound. Read \code{remnant/ranking.csv} together
+with \code{remnant/stability.csv}. The label \code{density_only} leaves
+polarization and the potential correction untested.
+
+\textbf{Reusing a run.}
+Set \code{RUN_PATH} to the printed evolution directory. In
+\source{notebooks/analysis/04_compare_runs.ipynb}{04_compare_runs.ipynb}
+the diagnostic plots and corrected balance share a closed interval and
+retain native samples. When an absorbing run lacks a loss ledger, its
+corrected balance is omitted. Set \code{COMPUTE_RADIAL} to \code{True} for the last
+$40\%$ of common volume coverage. The trapezoidal average interpolates at
+window endpoints between samples. Notebook 06 saves each analysis in a fresh
+\code{remnant-...} folder under the same run identifier.
 
 \clearpage
 \section{Validation and practical limits}

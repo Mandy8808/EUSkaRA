@@ -2,7 +2,6 @@
 import ast
 import hashlib
 import json
-import os
 from pathlib import Path
 
 import pytest
@@ -12,20 +11,11 @@ BASE = ROOT / "notebooks/simulations"
 MANIFEST = json.loads((BASE / "legacy/manifest.json").read_text())
 
 
-def notebook(path):
-    content = path.read_text()
-    if content.startswith("version https://git-lfs.github.com/spec/v1"):
-        if os.environ.get("EUSKARA_REQUIRE_LFS") == "1":
-            pytest.fail(f"Missing Git LFS content for {path}")
-        pytest.skip("Notebook content requires Git LFS")
-    return json.loads(content)
-
-
 @pytest.mark.lfs_archive
 @pytest.mark.parametrize("relative", sorted(MANIFEST))
-def test_archive_matches_recorded_bytes(relative):
+def test_archive_matches_recorded_bytes(relative, read_notebook):
     path = BASE / "legacy" / relative
-    content = notebook(path)
+    content = read_notebook(path)
     data = path.read_bytes()
     assert len(data) == MANIFEST[relative]["bytes"]
     assert hashlib.sha256(data).hexdigest() == MANIFEST[relative]["sha256"]
@@ -34,8 +24,8 @@ def test_archive_matches_recorded_bytes(relative):
 
 
 @pytest.mark.parametrize("relative", sorted(MANIFEST))
-def test_modern_templates_are_unexecuted_and_use_named_configurations(relative):
-    data = notebook(BASE / relative)
+def test_modern_templates_are_unexecuted_and_use_named_configurations(relative, read_notebook):
+    data = read_notebook(BASE / relative)
     assert data["metadata"]["euskara"]["execution"] == "manual"
     assert data["metadata"]["euskara"]["status"] == "not_executed"
     calls = []
@@ -61,9 +51,9 @@ def test_modern_templates_are_unexecuted_and_use_named_configurations(relative):
 
 @pytest.mark.lfs_archive
 @pytest.mark.parametrize("relative", sorted(MANIFEST))
-def test_evolution_configuration_expressions_preserve_originals(relative):
-    original = notebook(BASE / "legacy" / relative)
-    current = notebook(BASE / relative)
+def test_evolution_configuration_expressions_preserve_originals(relative, read_notebook):
+    original = read_notebook(BASE / "legacy" / relative)
+    current = read_notebook(BASE / relative)
     previous = []
     modern = []
     for cell in original["cells"]:
@@ -92,8 +82,8 @@ def test_evolution_configuration_expressions_preserve_originals(relative):
                 assert after[key] == value, (relative, key)
 
 
-def test_three_frequency_template_uses_supplied_triplet():
-    data = notebook(BASE / "vector/multifrequency.ipynb")
+def test_three_frequency_template_uses_supplied_triplet(read_notebook):
+    data = read_notebook(BASE / "vector/multifrequency.ipynb")
     code = "\n".join("".join(c["source"]) for c in data["cells"] if c["cell_type"] == "code")
     reference = "profiles/three_frequencies_012.npz"
     assert reference in code and (ROOT / reference).is_file()
@@ -104,8 +94,8 @@ def test_three_frequency_template_uses_supplied_triplet():
     ROOT / "notebooks/analysis/legacy/soliton_frequency.ipynb",
     pytest.param(BASE / "legacy/vector/multifrequency.ipynb", marks=pytest.mark.lfs_archive),
 ])
-def test_migrated_probe_notebooks_use_signed_spectra(path):
-    cells = notebook(path)["cells"]
+def test_migrated_probe_notebooks_use_signed_spectra(path, read_notebook):
+    cells = read_notebook(path)["cells"]
     code = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")
     assert "from euskara.postprocessing import signal_spectrum" in code
     assert "frequency_samples" in code and "complex_phase=True" in code

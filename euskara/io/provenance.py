@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from importlib.metadata import version, PackageNotFoundError
 import json
+import os
 from pathlib import Path
 import platform
 import subprocess
@@ -10,28 +11,50 @@ from uuid import uuid4
 import numpy as np
 
 
+def _source_git_state():
+    """Identify the checkout containing the imported source, if verifiable."""
+    state = {'revision': None, 'dirty': None}
+    module = Path(__file__).resolve()
+    root = module.parents[2]
+    # A linked worktree has a .git file. Installed packages usually live in
+    # site-packages, where walking up to a parent repository would be wrong.
+    if not (root / '.git').exists() or not (root / 'pyproject.toml').is_file():
+        return state
+
+    env = os.environ.copy()
+    for key in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE'):
+        env.pop(key, None)
+
+    def git(*args):
+        return subprocess.check_output(
+            ['git', '--no-optional-locks', '--git-dir=.git', '--work-tree=.', *args],
+            cwd=root, env=env, stderr=subprocess.DEVNULL, timeout=5, text=True,
+        ).strip()
+
+    try:
+        revision = git('rev-parse', '--verify', 'HEAD')
+        paths = ('pyproject.toml', module.relative_to(root).as_posix())
+        tracked = git('ls-tree', '--name-only', revision, '--', *paths)
+        if set(tracked.splitlines()) == set(paths):
+            state['revision'] = revision
+            state['dirty'] = bool(git('status', '--porcelain'))
+    except (OSError, subprocess.SubprocessError):
+        # A failed status check leaves dirty unknown even with a verified HEAD.
+        pass
+    return state
+
+
 def write_run_metadata(address, models, evolution, output, diagnostics, components,
                        backend, timestep, steps, *, absorption_metadata=None):
     """Record effective settings; replace profile arrays by content descriptors."""
-    versions = {}
-    for package in ('euskara', 'numpy', 'scipy', 'numba', 'numexpr', 'h5py', 'pyfftw'):
+    from euskara import __version__
+
+    versions = {'euskara': __version__}
+    for package in ('numpy', 'scipy', 'numba', 'numexpr', 'h5py', 'pyfftw'):
         try:
             versions[package] = version(package)
         except PackageNotFoundError:
             versions[package] = None
-    
-    root = Path(__file__).resolve().parents[2]
-    git = {'revision': None, 'dirty': None}
-    try:
-        git['revision'] = subprocess.check_output(
-            ['git', 'rev-parse', 'HEAD'], cwd=root, stderr=subprocess.DEVNULL,
-            timeout=5, text=True).strip()
-        status = subprocess.check_output(
-            ['git', '--no-optional-locks', 'status', '--porcelain'], cwd=root,
-            stderr=subprocess.DEVNULL, timeout=5, text=True)
-        git['dirty'] = bool(status.strip())
-    except (OSError, subprocess.SubprocessError):
-        pass
 
     copies, descriptions = {}, {}
     for name, configs in models.items():
@@ -61,7 +84,7 @@ def write_run_metadata(address, models, evolution, output, diagnostics, componen
     metadata = {
         'schema_version': 1, 'run_id': str(uuid4()),
         'created_utc': datetime.now(timezone.utc).isoformat(),
-        'python': platform.python_version(), 'versions': versions, 'git': git,
+        'python': platform.python_version(), 'versions': versions, 'git': _source_git_state(),
         'fft_backend': backend, 'field_components': components,
         'evolution': evolution, 'output': output, 'diagnostics': diagnostics,
         'models': descriptions, 'timestep': timestep, 'steps': steps,

@@ -1,7 +1,5 @@
 """The notebook experiment varies only gravity and absorber activation."""
 import importlib.util
-import json
-import os
 from pathlib import Path
 
 import numpy as np
@@ -43,6 +41,7 @@ def test_rate_follows_absorber_not_gravity():
     )
 
 
+@pytest.mark.usefixtures("ground_profile")
 def test_manifest_rejects_mixed_settings(tmp_path):
     _, original = study.prepare(ROOT, tmp_path)
     _, same = study.prepare(ROOT, tmp_path)
@@ -52,19 +51,14 @@ def test_manifest_rejects_mixed_settings(tmp_path):
         study.prepare(ROOT, tmp_path, changed)
 
 
-def test_study_notebooks_with_distinct_cases():
+def test_study_notebooks_with_distinct_cases(read_notebook):
     notebooks = sorted(FOLDER.glob('*.ipynb'))
     assert [p.name for p in notebooks] == [
         "01_periodic.ipynb", "02_isolated.ipynb", "03_periodic_absorbing.ipynb",
         "04_isolated_absorbing.ipynb", "05_compare.ipynb", "06_numerical_validation.ipynb",
     ]
     for path, case in zip(notebooks[:4], study.CASES):
-        content = path.read_text()
-        if content.startswith('version https://git-lfs.github.com/spec/v1'):
-            if os.environ.get("EUSKARA_REQUIRE_LFS") == "1":
-                pytest.fail(f"Missing Git LFS content for {path}")
-            pytest.skip('Notebook contents require Git LFS')
-        notebook = json.loads(content)
+        notebook = read_notebook(path)
         cells = [c for c in notebook['cells'] if c['cell_type'] == 'code']
         assert any(f'CASE = {case!r}' in ''.join(c['source']) for c in cells)
         # Executed research notebooks are retained; errors are never expected.

@@ -4,13 +4,23 @@ Contributions to EUSkaRA are welcome.
 
 ## Development setup
 
-git clone https://github.com/Mandy8808/EUSkaRA.git
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 python -m pip install -e ".[test,notebooks]"
+```
 
 ## Running tests
 
-pytest
+With Git LFS installed, fetch only the inputs for the regular CI checks.
+
+```bash
+python scripts/fetch_data.py tests
+EUSKARA_REQUIRE_LFS=1 python -m pytest -m "not lfs_archive"
+```
+
+See [development](docs/development.md) for offline tests, the full suite
+and executable notebooks.
 
 ## Pull requests
 

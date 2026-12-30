@@ -1,6 +1,5 @@
 """Physical setup and factorial isolation for the frontal collision notebooks."""
 import importlib.util
-import json
 from pathlib import Path
 
 import numpy as np
@@ -46,6 +45,7 @@ def test_tanh_factorial(tmp_path):
 
 
 @pytest.mark.parametrize('kind, count', [('boson', 1), ('proca', 3), ('mixed', 4)])
+@pytest.mark.usefixtures("ground_profile")
 def test_models_and_frozen_phase(tmp_path, kind, count):
     settings = dict(study.DEFAULTS, star_type=kind, polarization='circular')
     model, manifest = study.prepare(ROOT, tmp_path, settings)
@@ -57,11 +57,11 @@ def test_models_and_frozen_phase(tmp_path, kind, count):
 
 
 @pytest.mark.lfs_archive
-def test_notebook_code_compiles_without_saved_errors():
+def test_notebook_code_compiles_without_saved_errors(read_notebook):
     paths = sorted(FOLDER.glob('*.ipynb'))
     assert len(paths) == 5
     for path in paths:
-        for cell in json.loads(path.read_text())['cells']:
+        for cell in read_notebook(path)['cells']:
             if cell['cell_type'] == 'code':
                 compile(''.join(cell['source']), str(path), 'exec')
                 # Research results may be retained; saved failures must not be.
