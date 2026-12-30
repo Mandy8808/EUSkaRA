@@ -58,7 +58,7 @@ nodos. El caso nuevo `nx0_ny1_nz2` tiene tres perfiles ocupados.
 El inventario lee metadatos sin cargar los campos. Usa las
 [sumas de comprobación](../../runs/README.md#checksums) para verificar las descargas.
 
-Cuando falta una descarga, `status` muestra `Git LFS pointer` y el comando
+Si solo hay parámetros históricos, `status` muestra `Historical data missing` y el comando
 para obtener la campaña. Actualiza el inventario después de descargarla.
 Si la descarga es parcial, `available_outputs` conserva las señales utilizables
 y excluye las que dependen de punteros, incluida la malla espacial.
@@ -194,7 +194,7 @@ oscilatorio. Para señales reales se buscan solo frecuencias positivas.
 
 Un desplazamiento constante $U_{\rm sim}=U_{\rm ref}+C$ desplaza la energía
 estacionaria en $+C$. Resta $C$ únicamente si coinciden el modelo y la escala
-y puedes justificar el desplazamiento. El [ejemplo del solitón](../../notebooks/analysis/legacy/soliton_frequency.ipynb)
+y puedes justificar el desplazamiento. El [ejemplo del solitón](../../notebooks/analysis/legacy/README.md)
 ilustra esta comprobación por separado. Consulta la [migración](migration.md#frequency-analysis).
 
 <a id="nyquist-and-sampling"></a>

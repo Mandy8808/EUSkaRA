@@ -21,9 +21,11 @@ python scripts/generate_package_map.py --check
 The package-map test only checks freshness; it does not regenerate its input.
 
 Follow the [API boundaries](api-policy.md) when adding or changing entry points.
-After such a change, regenerate and review the definition/consumer inventory:
+The inventory counts archived notebook cells. Restore the 12 legacy notebooks
+before regenerating the inventory and checking its accuracy.
 
 ```bash
+python scripts/fetch_data.py archive
 python scripts/audit_api_surface.py
 python scripts/audit_api_surface.py --check
 ```
@@ -41,8 +43,9 @@ python -m pip install -e ".[test]"
 ```
 
 Run these commands from the repository root, even in a minimal checkout.
-Tests requiring an unfetched Git LFS input are skipped with a download
-hint. Missing or corrupt files can still fail a test. Tests never download data.
+The regular suite uses bundled inputs. Offline runs skip checks for missing
+historical notebooks listed in the archive manifest or valid older LFS pointers.
+Other missing or corrupt files can still fail a test. Tests never download data.
 
 ```bash
 python -m pytest
@@ -67,9 +70,10 @@ committing generated simulation output. The CI workflow is documented in
 
 The Python and minimum-dependency matrices use the `tests` group from
 [selective downloads](installation.md#notebook-and-reference-data). CI sets
-`EUSKARA_REQUIRE_LFS=1` to fail any check missing a required LFS input.
-With Git LFS installed, run the first two commands for the regular matrix.
-Run the last two as well to include historical checks.
+`EUSKARA_REQUIRE_LFS=1` to fail when a required input is missing. This variable
+and the `lfs_archive` marker retain their original names. Run the first two
+commands for the regular matrix. Add the last two for the complete suite,
+including [archived notebooks](archive.md) from Zenodo.
 
 ```bash
 python scripts/fetch_data.py tests

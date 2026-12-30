@@ -3,7 +3,10 @@
 ## Unreleased
 
 - Bundle the active notebooks and six reference profiles in ordinary Git.
-  Preserve the original historical notebooks in Git LFS during archival.
+  Archive the [campaigns](https://doi.org/10.5281/zenodo.25796655), [original videos](https://doi.org/10.5281/zenodo.25803911)
+  and [notebooks with original outputs](https://doi.org/10.5281/zenodo.25804041) in Zenodo.
+  Restore the 12 legacy notebooks with `python scripts/fetch_data.py archive`.
+  Keep historical files locally before updating an older clone. See the [upgrade notes](docs/archive.md#upgrade).
 - Restore a [single historical campaign](docs/archive.md) from a local ZIP or a
   versioned Zenodo record with SHA-256 verification before installing data.
   Retain modified local inputs and reject unexpected ZIP names.
@@ -20,8 +23,8 @@
   averages opt-in. Preserve numeric inventory columns and group each remnant
   analysis under the same run directory as the other five notebooks.
 
-- Add [selective Git LFS downloads](docs/installation.md#notebook-and-reference-data)
-  for examples, tests and individual historical campaigns. Identify pending
+- Add [selective downloads](docs/installation.md#notebook-and-reference-data)
+  for archived notebooks and individual historical campaigns. Identify pending
   downloads before opening arrays and keep usable streams in partial runs.
   Local tests report pending inputs as skips. CI requires their contents.
 

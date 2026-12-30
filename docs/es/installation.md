@@ -81,11 +81,11 @@ python -c "import euskara; print(euskara.evolve)"
 
 ## Notebooks y datos de referencia
 
-Para omitir los archivos grandes al clonar, usa el siguiente comando. El
+Para descargar la revisión actual, usa un clon superficial. El
 [ejemplo instalado](quickstart.md) funciona sin Git LFS.
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
+git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 ```
 
@@ -100,7 +100,10 @@ El extra `notebooks` instala el kernel y las herramientas de ejecución.
 Selecciona ese entorno en VS Code o instala JupyterLab con
 `python -m pip install jupyterlab` y ejecuta `jupyter lab`.
 
-Para un ZIP sin Git, consulta la [guía del archivo](archive.md). En un clon, [fetch_data.py](../../scripts/fetch_data.py) solo necesita Git LFS para los punteros pendientes. Puedes combinar grupos en una sola descarga.
+Para recuperar una campaña o los cuadernos históricos, consulta la
+[guía del archivo](archive.md). Ambas descargas también funcionan en un ZIP del código.
+En un clon de Git, [fetch_data.py](../../scripts/fetch_data.py) puede comprobar varios
+grupos a la vez. La revisión actual incluye los grupos ordinarios.
 
 | Grupo | Contenido |
 | --- | --- |
@@ -108,12 +111,12 @@ Para un ZIP sin Git, consulta la [guía del archivo](archive.md). En un clon, [f
 | `soliton` | Un notebook y su perfil de referencia. |
 | `profiles` | Los seis perfiles de referencia. |
 | `analysis` | Los seis notebooks de análisis de simulaciones guardadas. |
-| `tests` | Entradas de las pruebas ordinarias, incluido un ejemplo histórico de frecuencia. |
-| `archive` | Notebooks históricos y plantillas para las pruebas de archivo. |
+| `tests` | Entradas incluidas para las pruebas ordinarias. |
+| `archive` | 12 cuadernos históricos de Zenodo (184 MiB). |
 | `notebooks` | Colecciones de ejemplos automatizados y sus perfiles. |
 
 Con `--check` se muestra el tamaño de los datos pendientes sin descargar nada.
-El código de salida es 0 si no quedan punteros, 1 si quedan pendientes y 2
+El código de salida es 0 si están todos los archivos, 1 si quedan pendientes y 2
 si ocurre un error. El último comando descarga también una campaña concreta
 del [catálogo](../../runs/catalog.csv). Es independiente de las pruebas.
 

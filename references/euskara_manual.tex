@@ -1532,18 +1532,21 @@ importada y los datos de Git disponibles. Una instalación puede carecer
 del identificador del commit de origen.
 
 \textbf{Recuperar una campaña histórica.}
-El catálogo \code{runs/catalog.csv} contiene diez campañas. Elige el primer
-solitón excitado para analizar su campo central. En una copia limpia, coloca
-\code{profile_soliton_n_1.zip} en \code{downloads/} y ejecuta
+Elige el primer solitón excitado del \href{https://doi.org/10.5281/zenodo.25796655}{archivo de datos de Zenodo}.
+Ejecuta estos comandos desde la raíz del proyecto.
 \begin{verbatim}
-python scripts/fetch_data.py --campaign profile_soliton_n_1 --from-dir downloads
+python scripts/fetch_data.py --campaign profile_soliton_n_1
 python scripts/fetch_data.py --campaign profile_soliton_n_1 --check
 \end{verbatim}
-El programa verifica el SHA-256 del ZIP y de cada archivo recuperado.
+El primer comando verifica el ZIP y cada archivo con SHA-256. Para usar
+un ZIP local, añade \code{--from-dir downloads}. El segundo funciona sin conexión.
+Asigna \code{runs/profile_soliton_n_1} a \code{RUN_PATH} en los cuadernos de análisis.
+Las 401 muestras sobre una línea cubren $0\le t\le 200$. Faltan las instantáneas 3D completas.
 
-Asigna \code{runs/profile_soliton_n_1} a \code{RUN_PATH} en los cuadernos
-de análisis. Hay 401 muestras del campo sobre una línea. Estas salidas
-reducidas carecen de instantáneas tridimensionales completas.
+Los \href{https://doi.org/10.5281/zenodo.25803911}{nueve vídeos originales}
+y los \href{https://doi.org/10.5281/zenodo.25804041}{cuadernos con sus salidas}
+tienen registros independientes. Usa \code{python scripts/fetch_data.py archive}
+para recuperar los doce cuadernos antiguos. Extrae la otra colección en una carpeta vacía.
 
 \clearpage
 \subsection*{Interpretación de la sonda y del remanente}

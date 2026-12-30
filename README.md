@@ -43,7 +43,7 @@ EUSkaRA requires **Python 3.10 or newer**. The Python import name is `euskara`.
 Clone the repository and install the package with:
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
+git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 python -m pip install .
 python -m euskara.quickstart runs/example
@@ -54,8 +54,10 @@ analytic initial field. See [selective downloads](docs/installation.md#notebook-
 for historical outputs. The GitHub source ZIP includes the six initial profiles,
 the active notebooks and the [simulation gallery](docs/archive.md).
 The [Zenodo community](https://zenodo.org/communities/euskara/) collects
-versioned research materials. No simulation campaigns or videos
-are required for the quickstart or tests.
+the [ten campaigns](https://doi.org/10.5281/zenodo.25796655), [nine original videos](https://doi.org/10.5281/zenodo.25803911)
+and [93 notebook snapshots](https://doi.org/10.5281/zenodo.25804041) from revision `4edda47`.
+Use the DOI of the material you reuse. These records are separate from the software.
+The quickstart and regular tests run offline with the bundled inputs.
 
 To follow one star through all three solvers, open the
 [complete scientific workflow](notebooks/workflows/00_complete_scientific_workflow.ipynb).
@@ -75,8 +77,8 @@ python scripts/fetch_data.py tests
 EUSKARA_REQUIRE_LFS=1 python -m pytest -m "not lfs_archive"
 ```
 
-In an offline checkout, `python -m pytest` reports tests that need pending Git
-LFS inputs as skipped. Add `archive` to the download groups for the full suite.
+For historical checks, run `python scripts/fetch_data.py archive` once (184 MiB),
+then `EUSKARA_REQUIRE_LFS=1 python -m pytest`. Tests never start a download.
 
 [`pyFFTW`](https://github.com/pyfftw/pyfftw) is optional (`python -m pip install pyfftw`); NumPy FFTs are the
 fallback. See [installation](docs/installation.md) for details.

@@ -7,7 +7,7 @@ For a self-contained run and controlled validation, see the [postprocessing work
 These six manual notebooks read existing results and never launch evolution.
 Inspect the inventory, then choose the input in the selection cell.
 
-The source ZIP includes these six notebooks. Follow the [archive guide](../../docs/archive.md) to restore one campaign. If the inventory shows a Git LFS pointer, follow the command in
+The source ZIP includes these six notebooks. Follow the [archive guide](../../docs/archive.md) to restore one campaign. For missing historical data, follow the command in
 `status` for the [selected campaign](../../runs/README.md#checksums) and
 refresh the inventory. Partially fetched runs list only streams whose data
 and required grid are free of LFS pointers. Enabling pickle cannot fetch files.
@@ -124,6 +124,6 @@ Use `euskara.io.analysis` to discover and read saved runs. Import radial
 profiles and frequency analysis from `euskara.postprocessing`. The
 [migration guide](../../docs/migration.md#saved-run-imports) lists the affected functions.
 
-The [legacy soliton notebook](legacy/soliton_frequency.ipynb) uses the current
+The [legacy soliton notebook](legacy/README.md) uses the current
 signed spectrum and the potential convention of the stationary reference.
 See [archive notes](legacy/README.md) for the original versions.

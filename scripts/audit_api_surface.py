@@ -13,7 +13,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "api-inventory.md"
-DATE = "2026-12-29"
+DATE = "2026-12-30"
 
 # Editorial classification of the existing API; no runtime exports change.
 PUBLIC = {
@@ -368,7 +368,9 @@ def render():
                 location = values[0]
                 file, _, cell = location.partition(" cell ")
                 label = file + (f" cell {cell}" if cell else "")
-                locations.append(f"{category}: [{label}](../{file})" + (f" (+{len(values)-1})" if len(values)>1 else ""))
+                target = ("https://doi.org/10.5281/zenodo.25804041" if category == "archive"
+                          else f"../{file}")
+                locations.append(f"{category}: [{label}]({target})" + (f" (+{len(values)-1})" if len(values)>1 else ""))
         if locations:
             lines.append(f"| Consumer examples | {'; '.join(locations)} | | | |")
     lines += ["", "## Module aliases and non-callable surfaces", "",

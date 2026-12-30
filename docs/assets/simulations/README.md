@@ -12,8 +12,7 @@ they are not new simulations or validation results.
 
 Frames retain their full composition and are resampled to 1600 pixels wide,
 encoded as WebP (quality 88) for a lightweight website. The banner on the home
-page uses the existing `galleries/encabezado.png` montage unchanged. Source videos
-remain on GitHub via LFS instead of being downloaded during a website build.
+page uses the existing `galleries/encabezado.png` montage unchanged. The [original videos](https://doi.org/10.5281/zenodo.25803911) are on Zenodo. The website build uses local previews.
 
 ## README banner
 

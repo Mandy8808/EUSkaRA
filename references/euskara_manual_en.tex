@@ -1503,18 +1503,21 @@ The equilibrium is in \code{equilibrium.npz}. Inside \code{evolution/},
 and the available Git information. An installed package can lack a source commit.
 
 \textbf{Restoring one historical campaign.}
-The catalogue in \code{runs/catalog.csv} lists ten campaigns. Choose the
-first excited soliton to analyse its central field. In a clean checkout, put
-\code{profile_soliton_n_1.zip} in \code{downloads/} and run
+Choose the first excited soliton in the \href{https://doi.org/10.5281/zenodo.25796655}{Zenodo data archive}.
+Run these commands from the project root.
 \begin{verbatim}
-python scripts/fetch_data.py --campaign profile_soliton_n_1 --from-dir downloads
+python scripts/fetch_data.py --campaign profile_soliton_n_1
 python scripts/fetch_data.py --campaign profile_soliton_n_1 --check
 \end{verbatim}
-The downloader checks SHA-256 for the ZIP and every restored file.
+The first command verifies the ZIP and every file with SHA-256. For a local
+ZIP, append \code{--from-dir downloads}. The second command works offline.
+Set \code{RUN_PATH} to \code{runs/profile_soliton_n_1} in the analysis notebooks.
+The 401 line samples cover $0\le t\le 200$. Full 3D snapshots are unavailable.
 
-Set \code{RUN_PATH} to \code{runs/profile_soliton_n_1} in the analysis
-notebooks. These reduced outputs include 401 samples of the field along
-a line. Full three-dimensional snapshots are unavailable.
+The \href{https://doi.org/10.5281/zenodo.25803911}{nine original videos}
+and \href{https://doi.org/10.5281/zenodo.25804041}{notebooks with outputs}
+have separate records. Use \code{python scripts/fetch_data.py archive}
+to recover the twelve legacy notebooks. Extract the other collection into an empty folder.
 
 \clearpage
 \subsection*{Reading the probe and the remnant}

@@ -56,7 +56,7 @@ node counts. The new `nx0_ny1_nz2` case has three occupied profiles.
 Discovery reads metadata without loading field arrays. Use the
 [checksum procedure](../runs/README.md#checksums) to verify downloaded data.
 
-For a pending download, `status` shows `Git LFS pointer` and the command
+For a historical directory with parameters only, `status` shows `Historical data missing` and the command
 to fetch the campaign. Refresh the inventory after downloading it. On a
 partial download, `available_outputs` keeps usable streams and excludes
 those depending on pointers, including the spatial grid. `select_run`
@@ -177,7 +177,7 @@ frequencies are searched. `bin_width` and `nyquist` describe sampling.
 
 A constant shift $U_{\rm sim}=U_{\rm ref}+C$ shifts the stationary energy by
 $+C$. Subtract $C$ only if the physical model and scale match and the offset
-is justified. The [legacy soliton example](../notebooks/analysis/legacy/soliton_frequency.ipynb)
+is justified. The [legacy soliton example](../notebooks/analysis/legacy/README.md)
 illustrates this check separately from the spectrum. See the [migration notes](migration.md#frequency-analysis).
 
 ### Nyquist and sampling

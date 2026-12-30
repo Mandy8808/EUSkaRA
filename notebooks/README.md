@@ -103,13 +103,12 @@ In the linear, radial and multifrequency examples, select `J_MODE`, `COMPONENT` 
 The plots show a longitudinal mode, a radial and poloidal mixture, and a
 two-field mode. The full complex column and each radial pair remain available.
 
-Earlier analysis notebooks remain in [legacy](analysis/legacy/README.md) as
-historical examples. Use the current analysis sequence for new work.
+See the [archive notes](analysis/legacy/README.md) for the historical analysis examples. Use the current analysis sequence for new work.
 
 ## Paths and outputs
 
 Install from the repository root with `python -m pip install -e ".[notebooks]"`.
-The [source archive](../docs/archive.md) includes the active notebooks and six initial profiles. Only historical notebooks may require Git LFS. Bootstrap cells search parent folders
+The [source archive](../docs/archive.md) includes the active notebooks and six initial profiles. Restore historical notebooks with `python scripts/fetch_data.py archive`. Bootstrap cells search parent folders
 for the repository; set `EUSKARA_PROJECT_ROOT` when running elsewhere.
 
 Reference profiles remain in [profiles](../profiles/README.md). Profile-building

@@ -1,0 +1,20 @@
+{
+  "record": "25804041",
+  "filename": "historical-notebooks.zip",
+  "bytes": 193164105,
+  "sha256": "e96e6a4c33fa1afc64edb859b9a5e17def4678b8d6aa48115ab56594a6dc9450",
+  "files": {
+    "notebooks/analysis/legacy/soliton_frequency.ipynb": "3c8a676ae6a31dc0939aa49fb834beaf0c8dc2a0e8b823261772699f527009d6",
+    "notebooks/analysis/legacy/visualize_simulation_data.ipynb": "67afe3dd53119838c81c86decbaff09f166472c5a39797e3631d8b45ca66202b",
+    "notebooks/simulations/legacy/multicomponent/ell_boson.ipynb": "bb51688627de6d535994f7133876b3f6968905a1ed256766ec820a9df21d14b5",
+    "notebooks/simulations/legacy/scalar/gaussian.ipynb": "d2b3abc7ee8079a4f53308ccfded795094fa0e8aa894fa187541fa0684294767",
+    "notebooks/simulations/legacy/scalar/soliton_gaussian.ipynb": "6e95c71f74ef438dc9b9cbc68938fa683fa67cf80ffa795e1d33f0c83feb2510",
+    "notebooks/simulations/legacy/scalar/soliton_halo.ipynb": "e90e86cfd90be13fdf99dfecce5daeaf9df4cf82ab7d08b28f2a7281040de88c",
+    "notebooks/simulations/legacy/scalar/soliton_lambda_0.ipynb": "3dc4fdbc43586da1a4f925c7ee764826be8d79dd49d8e42f0176f10d8e48ed10",
+    "notebooks/simulations/legacy/vector/collision_proca_radial_linear.ipynb": "d6ce90e9518e604ec0a950bc380bae3f5356b1f7ec9d49fb6bc1f6e02c0e9d8c",
+    "notebooks/simulations/legacy/vector/multifrequency.ipynb": "b156fc8a80f9cdbfb16825a22f8865c615970788f2032deb5fbea49b5ca4e1af",
+    "notebooks/simulations/legacy/vector/proca_circular.ipynb": "1c0f6cc9f655dd9bc85deadd371b344fb754dc7c210be4a97ea471d94b63e684",
+    "notebooks/simulations/legacy/vector/proca_linear.ipynb": "ac42173ea8a95d4ca4414767777840cf194c0289f94f0e1baa6b82c2bd574d82",
+    "notebooks/simulations/legacy/vector/proca_radial.ipynb": "510d0badd1ff8ed6c44f97e772b9dbe3a5e1efbedd9af0d8088c3475ca1db4fe"
+  }
+}

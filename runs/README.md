@@ -5,7 +5,7 @@
 The [catalogue](catalog.csv) lists the ten original directories, physical
 labels, box lengths, resolutions, configured durations and couplings.
 Keep these directories and [SHA256SUMS](SHA256SUMS) together. No directory
-renames are required. See [archive restoration](../docs/archive.md) and [pinned ZIP digests](archives.json). Git LFS remains available while the external records are verified.
+renames are required. See [archive restoration](../docs/archive.md) and [pinned ZIP digests](archives.json). [Zenodo](https://doi.org/10.5281/zenodo.25796655) hosts one verified ZIP per campaign.
 
 | Original directory | Experiment | Case | Box $L$ | Grid | Duration |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -68,6 +68,7 @@ python scripts/fetch_data.py --campaign profile_multifrequency_0
 grep '  runs/profile_multifrequency_0/' runs/SHA256SUMS | shasum -a 256 -c -
 ```
 
-For the full set, fetch `runs/*` and `galleries/Videos/*` and run
+For the full set, restore all ten campaigns and put the [original MP4 files](https://doi.org/10.5281/zenodo.25803911)
+in `galleries/Videos/` under their recorded names. Then run
 `shasum -a 256 -c runs/SHA256SUMS`. Use a manifest from a source you trust.
 Older object-based NPZ diagnostics require [explicit trust](../docs/migration.md#numeric-diagnostics).

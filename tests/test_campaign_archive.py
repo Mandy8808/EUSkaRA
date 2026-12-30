@@ -101,3 +101,79 @@ def test_manifest_covers_all_historical_runs():
         files.update(expected)
     assert files == {line.split("  ")[1] for line in (root / "runs/SHA256SUMS").read_text().splitlines()
                      if "  runs/" in line}
+
+
+def test_published_campaigns_and_notebook_manifest():
+    root = Path(__file__).resolve().parents[1]
+    assert json.loads((root / "runs/archives.json").read_text())["record"] == "25796655"
+    archive_data = json.loads((root / "notebooks/legacy-archive.json").read_text())
+    assert archive_data["record"] == "25804041"
+    assert len(archive_data["files"]) == 12
+    manifest = json.loads((root / "notebooks/simulations/legacy/manifest.json").read_text())
+    for name, metadata in manifest.items():
+        assert archive_data["files"]["notebooks/simulations/legacy/" + name] == metadata["sha256"]
+    for lang in ("docs", "docs/es"):
+        page = (root / lang / "archive.md").read_text()
+        for record_id in ("25796655", "25803911", "25804041"):
+            assert f"https://doi.org/10.5281/zenodo.{record_id}" in page
+        for line in (root / "runs/SHA256SUMS").read_text().splitlines():
+            if line.endswith(".mp4"):
+                assert f"https://zenodo.org/records/25803911/files/{Path(line).name}?download=1" in page
+
+
+@pytest.mark.parametrize("kind", ["ok", "offline", "changed", "symlink", "unexpected", "active", "invalid"])
+def test_legacy_recovery_preserves_current_notebooks(tmp_path, monkeypatch, kind):
+    root = tmp_path / "source"
+    folders = root / "notebooks"
+    folders.mkdir(parents=True)
+    active = folders / "analysis/example.ipynb"
+    active.parent.mkdir()
+    active.write_bytes(b"current")
+    monkeypatch.setattr(fetch_data, "ROOT", root)
+    name = "notebooks/analysis/legacy/example.ipynb"
+    other = "notebooks/simulations/legacy/vector/example.ipynb"
+    data = {name: b"first", other: b"second"}
+    if kind == "active":
+        data["notebooks/analysis/example.ipynb"] = b"old"
+    zip_path = tmp_path / "historical-notebooks.zip"
+    with ZipFile(zip_path, "w") as out:
+        for path, content in data.items():
+            out.writestr(path, content)
+        if kind == "unexpected":
+            out.writestr("../escaped", b"no")
+    desc = {"record": "456", "filename": zip_path.name, "bytes": zip_path.stat().st_size,
+            "sha256": archive.digest(zip_path), "files": {p: sha256(b).hexdigest() for p, b in data.items()}}
+    if kind == "invalid":
+        desc["files"][other] = "e" * 64
+    (folders / "legacy-archive.json").write_text(json.dumps(desc))
+    if kind == "changed":
+        (root / name).parent.mkdir()
+        (root / name).write_bytes(b"local")
+    if kind == "symlink":
+        (root / name).parent.symlink_to(tmp_path, target_is_directory=True)
+    urls = []
+
+    def request(url, timeout):
+        urls.append(url)
+        return io.BytesIO(zip_path.read_bytes())
+
+    monkeypatch.setattr(archive, "urlopen", request)
+    if kind in ("ok", "offline"):
+        assert fetch_data.main(["archive", "--check"]) == 1
+        assert not urls
+        args = ["archive"] if kind == "ok" else ["archive", "--from-dir", str(tmp_path)]
+        assert fetch_data.main(args) == 0
+        assert fetch_data.main(["archive", "--check"]) == fetch_data.main(["archive"]) == 0
+        assert all((root / p).read_bytes() == b for p, b in data.items())
+        assert urls == (["https://zenodo.org/records/456/files/historical-notebooks.zip?download=1"]
+                        if kind == "ok" else [])
+    else:
+        assert fetch_data.main(["archive", "--from-dir", str(tmp_path)]) == 2
+        assert not (root / other).exists()
+        assert not (tmp_path / "example.ipynb").exists()
+        if kind == "changed":
+            assert (root / name).read_bytes() == b"local"
+        else:
+            assert not (root / name).exists()
+    assert active.read_bytes() == b"current"
+    assert not list(folders.glob(".restore-*"))

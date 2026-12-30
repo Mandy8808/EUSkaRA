@@ -69,6 +69,10 @@ def _identity(path, settings, metadata):
     )
 
 
+def _archive_hint(path):
+    return f"Historical data missing. Run python scripts/fetch_data.py --campaign {path.name}"
+
+
 def discover_runs(root):
     """Find saved runs without loading field arrays or unpickling diagnostics.
 
@@ -89,7 +93,10 @@ def discover_runs(root):
             status = "readable metadata"
             if pending:
                 status = ("Partial download. " if streams else "") + _pointer_message(next(iter(pending.values())))
-            records.append(dict(path=str(path), **_identity(path, settings, metadata),
+            identity = _identity(path, settings, metadata)
+            if identity["historical"] and not streams and not pending:
+                status = _archive_hint(path)
+            records.append(dict(path=str(path), **identity,
                 resolution=settings.get('resol'), gridlength=settings.get('gridlength'),
                 duration=settings.get('tmax'), absorption=settings.get('absorber_enabled'),
                 streams=', '.join(streams), status=status))
@@ -125,6 +132,8 @@ def select_run(root, inventory, *, index=None, path=None):
     if pending and not streams:
         raise ValueError(_pointer_message(next(iter(pending.values()))))
     if not streams:
+        if _catalog_entry(run) and not (run / "run_metadata.json").exists():
+            raise ValueError(_archive_hint(run))
         raise ValueError(f"No saved outputs found in {run}. Check the selected run")
     return run, read_run_parameters(run), streams
 

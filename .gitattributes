@@ -1,8 +1,5 @@
-# Keep scientific sources and small initial conditions usable in the GitHub ZIP.
-*.npy filter=lfs diff=lfs merge=lfs -text
-*.npz filter=lfs diff=lfs merge=lfs -text
-profiles/*.npz -filter -diff -merge -text
-*.ipynb -filter diff -merge text eol=lf
-notebooks/**/legacy/**/*.ipynb filter=lfs diff=lfs merge=lfs -text
-*.mp4 filter=lfs diff=lfs merge=lfs -text
-docs/site/media/*.mp4 -filter -diff -merge -text
+# Active notebooks, initial profiles and web previews ship with the source ZIP.
+*.npy binary
+*.npz binary
+*.ipynb diff -merge text eol=lf
+*.mp4 binary

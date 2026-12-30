@@ -1,4 +1,4 @@
-"""Restore a single versioned campaign from a verified ZIP without extracting arbitrary paths."""
+"""Restore selected historical inputs from pinned ZIPs without extracting arbitrary paths."""
 import hashlib
 import json
 import os
@@ -44,8 +44,10 @@ def pending_files(root, expected):
     missing = []
     for path, sha in expected.items():
         dest = root / path
-        if dest.is_symlink():
+        if dest.is_symlink() or any(parent.is_symlink() for parent in dest.parents if parent.is_relative_to(root)):
             raise ValueError(f"Refusing a symbolic link at {path}")
+        if dest.exists() and not dest.is_file():
+            raise ValueError(f"Expected a regular file at {path}")
         if not dest.exists():
             missing.append(path)
         elif dest.stat().st_size < 1024 and re.fullmatch(
@@ -59,7 +61,7 @@ def pending_files(root, expected):
 
 def _download(record, name, size, archive):
     if not re.fullmatch(r"[1-9][0-9]*", str(record)):
-        raise ValueError("No published Zenodo version configured. Use --from-dir or Git LFS.")
+        raise ValueError("Invalid Zenodo version. Use a numeric record ID or --from-dir.")
     url = f"https://zenodo.org/records/{record}/files/{name}.zip?download=1"
     with urlopen(url, timeout=90) as response, archive.open("xb") as dest:
         total = 0
@@ -73,17 +75,36 @@ def _download(record, name, size, archive):
 def restore(root, name, *, directory=None, check=False, record=None):
     """Stage verified files in runs/ and only install missing files or exact LFS pointers."""
     entry, expected, version = inventory(root, name)
+    return _restore_zip(root, "runs", name, entry, expected, record or version, directory, check)
+
+
+def restore_notebooks(root, *, directory=None, check=False, record=None):
+    """Restore only the twelve archived notebooks. Active paths are never targets."""
+    entry = json.loads((root / "notebooks/legacy-archive.json").read_text(encoding="utf-8"))
+    expected = entry["files"]
+    if (entry["filename"] != "historical-notebooks.zip" or not expected
+            or any(not re.fullmatch(r"notebooks/(?:analysis/legacy|simulations/legacy/[A-Za-z0-9_-]+)"
+                                    r"/[a-zA-Z0-9_-]+[.]ipynb", path)
+                   or not re.fullmatch("[0-9a-f]{64}", digest_value)
+                   for path, digest_value in expected.items())):
+        raise ValueError("Invalid historical notebook manifest")
+    return _restore_zip(root, "notebooks", "historical-notebooks", entry, expected,
+                        record or entry["record"], directory, check)
+
+
+def _restore_zip(root, folder, name, entry, expected, record, directory, check):
     missing = pending_files(root, expected)
     print(f"{name}: {len(expected)-len(missing)}/{len(expected)} verified files")
     if not missing:
         return 0
+    print(f"Required archive: {name}.zip ({entry['bytes'] / 2**20:.2f} MiB)")
     if check:
         return 1
-    with tempfile.TemporaryDirectory(prefix=".restore-", dir=root / "runs") as temp:
+    with tempfile.TemporaryDirectory(prefix=".restore-", dir=root / folder) as temp:
         staging = Path(temp)
         archive = staging / f"{name}.zip"
         if directory is None:
-            _download(record or version, name, entry["bytes"], archive)
+            _download(record, name, entry["bytes"], archive)
         else:
             archive = Path(directory) / archive.name
         if archive.stat().st_size != entry["bytes"] or digest(archive) != entry["sha256"]:
@@ -93,15 +114,17 @@ def restore(root, name, *, directory=None, check=False, record=None):
             if len(names) != len(expected) or set(names) != set(expected):
                 raise ValueError("Unexpected ZIP contents")
             for path in missing:
-                target = staging / Path(path).name
+                target = staging / path
+                target.parent.mkdir(parents=True, exist_ok=True)
                 with source.open(path) as src, target.open("xb") as dest:
                     shutil.copyfileobj(src, dest, length=1024 * 1024)
                 if digest(target) != expected[path]:
                     raise ValueError(f"SHA-256 mismatch for {path}")
         if pending_files(root, expected) != missing:
             raise ValueError("Local files changed during restoration")
-        (root / "runs" / name).mkdir(exist_ok=True)
         for path in missing:
-            os.replace(staging / Path(path).name, root / path)
-    print(f"Restored {len(missing)} verified files to runs/{name}")
+            dest = root / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(staging / path, dest)
+    print(f"Restored {len(missing)} verified files from {name}.zip")
     return 0

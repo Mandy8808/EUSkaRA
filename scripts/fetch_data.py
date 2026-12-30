@@ -1,4 +1,4 @@
-"""Check or fetch selected EUSkaRA inputs from Git LFS, Zenodo or local campaign ZIPs, using only the standard library."""
+"""Check bundled inputs or restore a campaign or historical notebooks from Zenodo or local ZIPs."""
 import argparse
 import csv
 from pathlib import Path
@@ -25,10 +25,7 @@ GROUPS = {
     "analysis": (ANALYSIS,),
     "tests": (PROFILES, ANALYSIS, TEMPLATES, "notebooks/spectral/*.ipynb",
               "notebooks/gravity_boundary_study/0[1-4]*.ipynb",
-              "notebooks/analysis/legacy/soliton_frequency.ipynb",
               "notebooks/momentum_study/*.ipynb"),
-    "archive": (TEMPLATES, "notebooks/simulations/legacy/*/*.ipynb",
-                "notebooks/frontal_collisions/*.ipynb"),
     "notebooks": (PROFILES, "notebooks/workflows/*.ipynb", "notebooks/didactics/*.ipynb",
                   "notebooks/backgrounds/*.ipynb", "notebooks/spectral/*.ipynb",
                   "notebooks/angular_momentum_study/*.ipynb"),
@@ -73,21 +70,30 @@ def inputs(root, groups, campaign=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("groups", nargs="*", metavar="GROUP",
-                        help="One or more of " + ", ".join(GROUPS))
+                        help="One or more of " + ", ".join(GROUPS) + ", archive (12 legacy notebooks)")
     parser.add_argument("--campaign", metavar="DIRECTORY", help="Directory from runs/catalog.csv")
     parser.add_argument("--check", action="store_true", help="Report pending inputs without downloading")
     sources = parser.add_mutually_exclusive_group()
-    sources.add_argument("--from-dir", type=Path, help="Local directory containing <campaign>.zip")
+    sources.add_argument("--from-dir", type=Path, help="Directory containing <campaign>.zip or historical-notebooks.zip")
     sources.add_argument("--zenodo", action="store_true", help="Use the pinned Zenodo record")
     sources.add_argument("--record", help="Zenodo version record ID. The pinned checksums still apply.")
     args = parser.parse_args(argv)
     external = args.from_dir is not None or args.zenodo or args.record is not None
-    if external and (not args.campaign or args.groups):
-        parser.error("Use a single --campaign without other groups for ZIP restoration")
+    if external and not ((args.campaign and not args.groups)
+                         or (not args.campaign and args.groups == ["archive"])):
+        parser.error("Choose either --campaign DIRECTORY or archive for ZIP restoration")
     for group in args.groups:
-        if group not in GROUPS:
-            parser.error(f"Unknown group {group!r}. Choose from {', '.join(GROUPS)}")
+        if group not in GROUPS and group != "archive":
+            parser.error(f"Unknown group {group!r}. Choose from {', '.join(GROUPS)}, archive")
     try:
+        groups = list(dict.fromkeys(args.groups))
+        archive_pending = 0
+        if "archive" in groups:
+            archive_pending = campaign_archive.restore_notebooks(
+                ROOT, directory=args.from_dir, check=args.check, record=args.record)
+            groups.remove("archive")
+            if not groups and not args.campaign:
+                return archive_pending
         manifest = ROOT / "runs/archives.json"
         campaign = args.campaign
         campaign_pending = 0
@@ -96,18 +102,18 @@ def main(argv=None):
             if external or record or args.check:
                 campaign_pending = campaign_archive.restore(
                     ROOT, campaign, directory=args.from_dir, check=args.check, record=args.record)
-                if not args.groups:
-                    return campaign_pending
+                if not groups:
+                    return max(archive_pending, campaign_pending)
                 campaign = None
             else:
                 campaign_archive.pending_files(ROOT, expected)
-        paths = inputs(ROOT, args.groups, campaign)
+        paths = inputs(ROOT, groups, campaign)
         pending = {p.relative_to(ROOT).as_posix(): size for p in paths
                    if (size := pointer_size(p)) is not None}
         print(f"{len(paths)} tracked inputs, {len(pending)} Git LFS pointers "
               f"({sum(pending.values()) / 2**20:.2f} MiB of data).", flush=True)
         if not pending:
-            return campaign_pending
+            return max(archive_pending, campaign_pending)
         if args.check:
             print("Run the same command without --check to fetch the pending inputs.")
             return 1

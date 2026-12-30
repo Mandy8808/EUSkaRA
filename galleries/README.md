@@ -1,7 +1,7 @@
 # Historical visualization gallery
 
 These assets are retained as scientific examples, not imported by the Python
-package or included in its distributions. Git LFS retains the original videos during archival.
+package or included in its distributions. Download the [nine original MP4 files](https://doi.org/10.5281/zenodo.25803911) individually from Zenodo.
 [Watch the gallery](../docs/archive.md#videos) in the bilingual site. The
 H.264 previews in `docs/site/media/` start with an MP4 metadata block,
 preserve frame count and duration, and scale widths above 1920 down to 1920.

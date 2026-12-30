@@ -133,3 +133,18 @@ def test_inventory_cell_preserves_row_numbers_and_missing_values(tmp_path, numbe
     assert frame.loc[1, "nodes"] == "—"
     assert frame.loc[1, "resolution"] == 32
     assert frame.loc[1, "path"] == scope["inventory"][1]["path"]
+
+
+def test_catalogue_only_run_explains_how_to_restore_it(tmp_path):
+    name = "profile_soliton_n_1"
+    for filename in ("catalog.csv", "SHA256SUMS"):
+        shutil.copyfile(ARCHIVE / filename, tmp_path / filename)
+    profile = tmp_path / name
+    profile.mkdir()
+    shutil.copyfile(ARCHIVE / name / "parameters.txt", profile / "parameters.txt")
+    rows = discover_runs(tmp_path)
+    assert rows[0]["historical"] and not rows[0]["streams"]
+    command = "python scripts/fetch_data.py --campaign " + name
+    assert command in rows[0]["status"]
+    with pytest.raises(ValueError, match="fetch_data.py --campaign profile_soliton_n_1"):
+        select_run(tmp_path, rows, index=0)

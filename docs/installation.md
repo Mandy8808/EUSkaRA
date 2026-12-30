@@ -75,11 +75,11 @@ python -c "import euskara; print(euskara.evolve)"
 
 ## Notebook and reference data
 
-Skip large files during checkout with this command. The
+Use a shallow clone to download the current revision. The
 [installed example](quickstart.md) runs without Git LFS.
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
+git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 ```
 
@@ -94,7 +94,10 @@ The `notebooks` extra installs the kernel and execution tools. Select that
 environment in VS Code or install JupyterLab with `python -m pip install jupyterlab`
 and run `jupyter lab`.
 
-For a ZIP without Git, use the [archive guide](archive.md). In a Git checkout, [fetch_data.py](../scripts/fetch_data.py) only requires Git LFS for pending pointers. Combine groups in one command or choose the smallest group for your task.
+To restore a single campaign or the historical notebooks, follow the
+[archive guide](archive.md). These two downloads also work in a source ZIP.
+In a Git checkout, [fetch_data.py](../scripts/fetch_data.py) can check several
+groups together. The regular groups are bundled in the current revision.
 
 | Group | Contents |
 | --- | --- |
@@ -102,12 +105,12 @@ For a ZIP without Git, use the [archive guide](archive.md). In a Git checkout, [
 | `soliton` | One notebook and its reference profile. |
 | `profiles` | All six reference profiles. |
 | `analysis` | Six notebooks for analysing saved runs. |
-| `tests` | Regular test inputs, including a historical frequency example. |
-| `archive` | Historical notebooks and their templates for the archive tests. |
+| `tests` | Bundled inputs for the regular test suite. |
+| `archive` | 12 historical notebooks from Zenodo (184 MiB). |
 | `notebooks` | Automated example collections and their profiles. |
 
 Use `--check` to report the size of pending inputs without downloading them.
-The exit code is 0 for no pending pointers, 1 for pending data and 2 for an
+The exit code is 0 for complete inputs, 1 for pending data and 2 for an
 error. The last command also fetches one named [campaign](../runs/catalog.csv).
 It is independent of the tests.
 

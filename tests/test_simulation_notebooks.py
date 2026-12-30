@@ -90,9 +90,10 @@ def test_three_frequency_template_uses_supplied_triplet(read_notebook):
     assert "sigma_0_Mult_19.npy" not in code
 
 
+@pytest.mark.lfs_archive
 @pytest.mark.parametrize("path", [
     ROOT / "notebooks/analysis/legacy/soliton_frequency.ipynb",
-    pytest.param(BASE / "legacy/vector/multifrequency.ipynb", marks=pytest.mark.lfs_archive),
+    BASE / "legacy/vector/multifrequency.ipynb",
 ])
 def test_migrated_probe_notebooks_use_signed_spectra(path, read_notebook):
     cells = read_notebook(path)["cells"]

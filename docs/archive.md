@@ -6,6 +6,33 @@ Choose a campaign for the [analysis notebooks](analysis.md) or
 [watch the nine videos](#videos) without downloading any simulations.
 The [EUSkaRA community on Zenodo](https://zenodo.org/communities/euskara/) collects research materials.
 
+| Material at revision `4edda47` | Version DOI | License |
+| --- | --- | --- |
+| Ten campaigns | [10.5281/zenodo.25796655](https://doi.org/10.5281/zenodo.25796655) | CC BY 4.0 |
+| Nine original videos | [10.5281/zenodo.25803911](https://doi.org/10.5281/zenodo.25803911) | CC BY 4.0 |
+| 93 notebooks with outputs | [10.5281/zenodo.25804041](https://doi.org/10.5281/zenodo.25804041) | MIT with BSD-3-Clause notices for derived portions |
+
+Cite the record you use. Each DOI identifies historical materials separately from the software.
+
+<a id="upgrade"></a>
+
+## Updating an older clone
+
+Before updating, copy any historical runs, videos or notebooks you want to keep
+outside the checkout. Git can remove formerly tracked files when switching revisions.
+Restored files are ignored by Git. Keep your own backups.
+
+From the project root, restore the 12 historical notebooks into their `legacy/` folders.
+The command checks the 184 MiB ZIP and each notebook before installation.
+For offline use, add `--from-dir downloads` with `historical-notebooks.zip` in that directory.
+The separate `research-notebooks.zip` contains the other 81 notebooks from that revision.
+Extract it into an empty folder to preserve current examples.
+
+```bash
+python scripts/fetch_data.py archive
+python scripts/fetch_data.py archive --check
+```
+
 ## Ten historical campaigns
 
 Each ZIP preserves its original directory, parameters, grid and available diagnostics,
@@ -28,9 +55,9 @@ The current three-frequency template represents a different equilibrium.
 
 ## Restoring the first excited soliton
 
-From the project root, choose one of the following routes. Use the first in a Git clone
-with Git LFS. If you have the campaign ZIP, place it in `downloads/` and use the second.
-The local restore also works in a source tree without Git.
+The first command downloads only the selected ZIP from Zenodo.
+If you have the ZIP, put it in `downloads/` and use the second command.
+Both work from the project root without Git.
 
 ```bash
 python scripts/fetch_data.py --campaign profile_soliton_n_1
@@ -80,7 +107,7 @@ or follow its MP4 link for the original gallery export.
 
 <!-- preview:collition_proca -->
 
-5:34 · 1920 × 840 · 9.18 MiB · [Original MP4](../galleries/Videos/collition_proca.mp4)
+5:34 · 1920 × 840 · 9.18 MiB · [Original MP4](https://zenodo.org/records/25803911/files/collition_proca.mp4?download=1)
 
 <a id="ell-boson-1"></a>
 
@@ -88,7 +115,7 @@ or follow its MP4 link for the original gallery export.
 
 <!-- preview:ell_boson_1 -->
 
-2:14 · 1920 × 840 · 1.82 MiB · [Original MP4](../galleries/Videos/ell_boson_1.mp4)
+2:14 · 1920 × 840 · 1.82 MiB · [Original MP4](https://zenodo.org/records/25803911/files/ell_boson_1.mp4?download=1)
 
 <a id="front-coll-proca-solit"></a>
 
@@ -96,7 +123,7 @@ or follow its MP4 link for the original gallery export.
 
 <!-- preview:front_coll_proca_solit -->
 
-0:34 · 1920 × 840 · 0.34 MiB · [Original MP4](../galleries/Videos/front_coll_proca_solit.mp4)
+0:34 · 1920 × 840 · 0.34 MiB · [Original MP4](https://zenodo.org/records/25803911/files/front_coll_proca_solit.mp4?download=1)
 
 <a id="gaussiana-central"></a>
 
@@ -104,7 +131,7 @@ or follow its MP4 link for the original gallery export.
 
 <!-- preview:gaussiana_central -->
 
-0:04 · 1920 × 840 · 0.05 MiB · [Original MP4](../galleries/Videos/gaussiana_central.mp4)
+0:04 · 1920 × 840 · 0.05 MiB · [Original MP4](https://zenodo.org/records/25803911/files/gaussiana_central.mp4?download=1)
 
 <a id="halo-boson"></a>
 
@@ -112,7 +139,7 @@ or follow its MP4 link for the original gallery export.
 
 <!-- preview:halo_boson -->
 
-2:14 · 1920 × 840 · 6.44 MiB · [Original MP4](../galleries/Videos/halo_boson.mp4)
+2:14 · 1920 × 840 · 6.44 MiB · [Original MP4](https://zenodo.org/records/25803911/files/halo_boson.mp4?download=1)
 
 <a id="proca-circularp-0"></a>
 
@@ -120,7 +147,7 @@ or follow its MP4 link for the original gallery export.
 
 <!-- preview:proca_circularP_0 -->
 
-2:14 · 1920 × 840 · 3.73 MiB · [Original MP4](../galleries/Videos/proca_circularP_0.mp4)
+2:14 · 1920 × 840 · 3.73 MiB · [Original MP4](https://zenodo.org/records/25803911/files/proca_circularP_0.mp4?download=1)
 
 <a id="proca-linearp-0"></a>
 
@@ -128,7 +155,7 @@ or follow its MP4 link for the original gallery export.
 
 <!-- preview:proca_linearP_0 -->
 
-2:14 · 1920 × 840 · 1.67 MiB · [Original MP4](../galleries/Videos/proca_linearP_0.mp4)
+2:14 · 1920 × 840 · 1.67 MiB · [Original MP4](https://zenodo.org/records/25803911/files/proca_linearP_0.mp4?download=1)
 
 <a id="proca-solit-0"></a>
 
@@ -136,7 +163,7 @@ or follow its MP4 link for the original gallery export.
 
 <!-- preview:proca_solit_0 -->
 
-3:20 · 1920 × 840 · 12.19 MiB · [Original MP4](../galleries/Videos/proca_solit_0.mp4)
+3:20 · 1920 × 840 · 12.19 MiB · [Original MP4](https://zenodo.org/records/25803911/files/proca_solit_0.mp4?download=1)
 
 <a id="proca-solit-0-root-export"></a>
 
@@ -144,4 +171,4 @@ or follow its MP4 link for the original gallery export.
 
 <!-- preview:proca_solit_0_root_export -->
 
-3:20 · 800 × 350 · 4.09 MiB · [Original MP4](../galleries/Videos/proca_solit_0_root_export.mp4)
+3:20 · 800 × 350 · 4.09 MiB · [Original MP4](https://zenodo.org/records/25803911/files/proca_solit_0_root_export.mp4?download=1)

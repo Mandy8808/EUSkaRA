@@ -18,10 +18,12 @@ python scripts/generate_package_map.py
 python scripts/generate_package_map.py --check
 ```
 
-La prueba verifica frescura, no reescribe entrada. Sigue [política API](api-policy.md)
-y regenera inventario:
+La prueba comprueba que el mapa esté actualizado. Sigue la [política de la API](api-policy.md)
+y recupera los 12 cuadernos antiguos antes de regenerar el inventario, que también
+cuenta las celdas históricas.
 
 ```bash
+python scripts/fetch_data.py archive
 python scripts/audit_api_surface.py
 python scripts/audit_api_surface.py --check
 ```
@@ -34,10 +36,10 @@ recoge validación de distribución. Instala extra de pruebas:
 python -m pip install -e ".[test]"
 ```
 
-En una copia mínima, ejecuta las pruebas desde la raíz. Cuando un archivo
-necesario es un puntero válido de Git LFS, se omite la prueba correspondiente
-con una indicación para descargarlo. Los archivos ausentes o dañados pueden
-causar errores. Las pruebas nunca inician descargas.
+Desde la raíz, las pruebas ordinarias usan los archivos incluidos. Sin conexión
+se omiten las comprobaciones de cuadernos históricos ausentes que figuran en el
+manifiesto y de punteros antiguos de Git LFS. Otros archivos ausentes o dañados
+pueden causar errores. Las pruebas nunca inician descargas.
 
 ```bash
 python -m pytest
@@ -58,10 +60,10 @@ CI en [.github/workflows/ci.yml](../../.github/workflows/ci.yml).
 
 Las matrices de Python y dependencias mínimas usan el grupo `tests` de la
 [descarga selectiva](installation.md#notebook-and-reference-data). El modo
-estricto de integración continua (`EUSKARA_REQUIRE_LFS=1`) falla si una prueba
-necesita datos que siguen siendo punteros. Para repetir estas pruebas con
-Git LFS instalado, ejecuta los dos primeros comandos. Para incluir las
-comprobaciones históricas, ejecuta también los dos últimos.
+estricto de integración continua (`EUSKARA_REQUIRE_LFS=1`) falla si faltan
+archivos necesarios. La variable y la marca `lfs_archive` conservan sus nombres
+anteriores. Para las pruebas ordinarias ejecuta los dos primeros comandos.
+Para incluir los [cuadernos históricos](archive.md) de Zenodo, ejecuta también los dos últimos.
 
 ```bash
 python scripts/fetch_data.py tests

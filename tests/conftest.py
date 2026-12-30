@@ -11,10 +11,18 @@ import pytest
 
 @pytest.fixture
 def lfs_input(request):
-    """Skip only a known, unfetched pointer. Missing or corrupt files still fail."""
+    """Only optional archive entries and exact legacy pointers may be skipped."""
     from scripts.fetch_data import pointer_size
 
     def require(path):
+        if not path.exists() and request.node.get_closest_marker("lfs_archive"):
+            root = Path(__file__).resolve().parents[1]
+            known = json.loads((root / "notebooks/legacy-archive.json").read_text())["files"]
+            if path.is_relative_to(root) and path.relative_to(root).as_posix() in known:
+                message = f"Missing archived notebook {path.name}. Run python scripts/fetch_data.py archive"
+                if os.environ.get("EUSKARA_REQUIRE_LFS") == "1":
+                    pytest.fail(message)
+                pytest.skip(message)
         if pointer_size(path) is not None:
             group = "archive" if request.node.get_closest_marker("lfs_archive") else "tests"
             message = f"Git LFS pointer: {path.name}. Run python scripts/fetch_data.py {group}"
