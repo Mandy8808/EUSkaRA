@@ -49,9 +49,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Mandy8808/EUSkaRA"
+Homepage = "https://mandy8808.github.io/EUSkaRA/"
 Repository = "https://github.com/Mandy8808/EUSkaRA"
-Documentation = "https://github.com/Mandy8808/EUSkaRA/tree/main/docs"
+Documentation = "https://mandy8808.github.io/EUSkaRA/documentation.html"
 Issues = "https://github.com/Mandy8808/EUSkaRA/issues"
 
 [project.optional-dependencies]

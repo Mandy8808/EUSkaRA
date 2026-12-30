@@ -1,0 +1,94 @@
+{% set run = film.parameters|default({}) %}
+{% set movie = pathto('_static/' ~ film.asset ~ '.mp4', 1) %}
+<p class="lead">{{ film.summary[lang]|e }}</p>
+<div class="viewer" id="player">
+  <video controls playsinline preload="none" src="{{ movie }}" poster="{{ pathto('_static/' ~ film.poster, 1) }}"
+         aria-label="{{ name|e }}" aria-describedby="description"></video>
+</div>
+<div class="detail-body">
+  <section>
+    <h2>{{ 'Cómo leer el vídeo' if es else 'Reading the video' }}</h2>
+    <p id="description">
+      {% if film.notes %}{{ film.notes[lang]|e }}
+      {% elif film.render %}
+        {% if es %}La vista actual usa las {{ film.frames }} instantáneas de la campaña, sin interpolar en el tiempo. La línea discontinua del corte XY indica la posición exacta del perfil de la derecha. Ambos paneles usan la misma escala logarítmica y una referencia fija, la densidad máxima del plano a lo largo de toda la evolución. El límite inferior de visualización es 10⁻⁶ de ese máximo.
+        {% else %}This view uses all {{ film.frames }} saved snapshots without time interpolation. The dashed line on the XY slice marks the exact location of the profile at right. Both panels use the same logarithmic scale relative to the peak density across all saved planes. The display floor is 10⁻⁶ of that peak.{% endif %}
+        {% if film.render.arrows %}{{ 'Las flechas muestran las partes reales de las componentes x e y de ψ divididas por √ρ. Su orientación depende de la fase.' if es else 'Arrows show the real parts of the x and y components of ψ divided by √ρ. Their direction depends on the phase.' }}{% endif %}
+        {% if film.render.radius %}{{ 'Ambos paneles se centran en la región' if es else 'Both panels focus on the region' }} |x|, |y| ≤ {{ film.render.radius }}.{% endif %}
+      {% elif film.layout == 'panels' %}
+        {{ 'A la izquierda se muestra un corte de la densidad y a la derecha su perfil a lo largo de una línea.' if es else 'The left panel shows a density slice and the right panel shows the density along a line.' }}
+        {% if run.polarization %}{{ 'Las flechas representan las componentes del campo en el plano.' if es else 'Arrows show the field components in the plane.' }}{% endif %}
+        {{ 'El tiempo indicado en la imagen está en unidades de simulación.' if es else 'The time shown in the image is in simulation units.' }}
+      {% else %}{{ film.summary[lang]|e }}{% endif %}
+    </p>
+    {% if film.render %}
+      <p class="comparison">{{ 'Vista nueva a partir de los datos de Zenodo' if es else 'New rendering from Zenodo data' }} · {{ film.render.fps }} fps<br>
+        <a href="{{ pathto(root ~ 'archive') }}#{{ film.id }}">{{ 'Ver el vídeo histórico' if es else 'Watch the historical video' }} · {{ film.archive_duration }} →</a>
+      </p>
+    {% endif %}
+    {% if film.legacy and not film.campaign %}
+      <p>{{ 'No se ha podido confirmar qué campaña y qué notebook generaron este archivo.' if es else 'The campaign and notebook that produced this file have not been confirmed.' }}</p>
+    {% endif %}
+    <dl>
+      <div><dt>{{ 'Campo' if es else 'Field' }}</dt><dd>{{ fields.get(film.tags[0], gallery.categories[film.tags[0]][lang]) }}</dd></div>
+      {% if run.polarization %}<div><dt>{{ 'Polarización inicial' if es else 'Initial polarization' }}</dt><dd>{{ pol.get(run.polarization, run.polarization) }}</dd></div>{% endif %}
+      {% if run.nodes %}<div><dt>{{ 'Nodos iniciales' if es else 'Initial nodes' }}</dt><dd>n = {{ run.nodes|replace(' ', ', ') }}</dd></div>{% endif %}
+      {% if run.ell %}<div><dt>{{ 'Momento angular' if es else 'Angular momentum' }}</dt><dd>ℓ = {{ run.ell }}</dd></div>{% endif %}
+      {% if run.resolution %}<div><dt>{{ 'Malla' if es else 'Grid' }}</dt><dd>{{ run.resolution }}³</dd></div>{% endif %}
+      {% if run.gridlength %}<div><dt>{{ 'Lado de la caja' if es else 'Box length' }}</dt><dd>L = {{ run.gridlength }}</dd></div>{% endif %}
+      {% if run.duration %}<div><dt>{{ 'Tiempo mostrado' if es else 'Time shown' }}</dt><dd>t = 0 – {{ run.duration }}</dd></div>{% endif %}
+      {% if run.lambda_value %}<div><dt>{{ 'Autointeracción' if es else 'Self-interaction' }}</dt><dd>λ = {{ run.lambda_value }}</dd></div>{% endif %}
+      <div><dt>{{ 'Duración del vídeo' if es else 'Video length' }}</dt><dd>{{ film.duration }}</dd></div>
+    </dl>
+    {% for slug in film.versions %}
+      <a class="version" href="{{ pathto(root ~ 'gallery/' ~ slug) }}">{{ 'Otra exportación' if es else 'Other export' }} · {{ gallery.videos[slug].title[lang]|e }} →</a>
+    {% endfor %}
+    {% for ref in film.references %}
+      <h2>{{ 'Artículo' if es else 'Publication' }}</h2>
+      <a href="{{ pathto(root ~ 'gallery/papers/' ~ ref.paper) }}#figure-{{ ref.anchor }}">{{ gallery.papers[ref.paper].title|e }} · {{ 'Figura' if es else 'Figure' }} {{ ref.figure|e }}</a>
+    {% endfor %}
+  </section>
+  <aside class="files">
+    <h2>{{ 'Vídeo y recursos' if es else 'Video and resources' }}</h2>
+    {% if film.render %}<a class="download" href="{{ movie }}" download>{{ 'Descargar vista nueva' if es else 'Download new rendering' }} ↓</a>{% endif %}
+    <a class="{{ 'original' if film.render else 'download' }}" href="{{ film.original|e if film.original else movie }}"{% if not film.original %} download{% endif %}>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+      {% if film.legacy %}{{ 'Descargar MP4 original' if es else 'Download original MP4' }}{% else %}{{ 'Descargar MP4' if es else 'Download MP4' }}{% endif %}
+    </a>
+    {% if film.legacy %}
+    <details>
+      <summary>{{ 'Cita e integridad del original' if es else 'Citation and file integrity' }}</summary>
+      <p>G. Diaz-Andrade, A. Diez-Tejedor, J. L. Medina-Garcia, A. A. Roque.
+        <code>{{ film.filename }}</code> · Zenodo · <a href="https://doi.org/10.5281/zenodo.25803911">10.5281/zenodo.25803911</a>
+        · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      <p>SHA-256 · <code>{{ film.checksum }}</code></p>
+    </details>
+    {% endif %}
+    {% if film.campaign %}
+    <div class="file">
+      {% if film.render %}<p>{{ 'Vista adaptada de los datos de' if es else 'Rendering adapted from data by' }} G. Diaz-Andrade, A. Diez-Tejedor, J. L. Medina-Garcia, A. A. Roque · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="{{ pathto(root ~ 'website') }}#replotting-historical-data">{{ 'Método' if es else 'Method' }}</a></p>{% endif %}
+      <a href="{{ film.data_zip }}">{{ 'Datos de simulación' if es else 'Simulation data' }} ↓</a>
+      <p><code>{{ film.campaign }}.zip</code> · {{ film.mib|string|replace('.', ',') if es else film.mib }} MiB</p>
+      <a class="doi" href="https://doi.org/10.5281/zenodo.{{ film.data_record }}">10.5281/zenodo.{{ film.data_record }}</a>
+    </div>
+    {% endif %}
+    {% if film.legacy_notebook %}
+    <div class="file">
+      <a href="{{ film.notebook_zip }}">{{ 'Notebooks históricos' if es else 'Historical notebooks' }} ↓</a>
+      <p>ZIP · {{ film.notebook_mib }} MiB<br><code>{{ film.notebook_path }}</code></p>
+      <a class="doi" href="https://doi.org/10.5281/zenodo.{{ film.notebook_record }}">10.5281/zenodo.{{ film.notebook_record }}</a>
+    </div>
+    {% endif %}
+    {% if film.notebook_url %}
+    <div class="file">
+      <a href="{{ film.notebook_url }}">{{ 'Notebook de la simulación' if es else 'Simulation notebook' }} ↗</a>
+      <p><code>{{ film.notebook }}</code></p>
+    </div>
+    {% endif %}
+    {% if film.legacy %}
+      <div class="file"><a href="{{ pathto(root ~ 'archive') }}#{{ film.id }}">{{ 'Consultar el archivo histórico' if es else 'View the historical archive' }} →</a></div>
+    {% elif film.id == 'six-solitons' %}
+      <div class="file"><a href="{{ pathto('assets/simulations/README') }}#six-solitons">{{ 'Cómo se generó la vista 3D' if es else 'How the 3D view was made' }} →</a></div>
+    {% endif %}
+  </aside>
+</div>

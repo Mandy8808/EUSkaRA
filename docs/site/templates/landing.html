@@ -1,0 +1,135 @@
+{%- set es = euskara_locale == 'es' -%}
+{%- set root = 'es/' if es else '' -%}
+{%- set assets = pathto('_static/landing/', 1).rstrip('/') ~ '/' -%}
+{%- set repo = 'https://github.com/Mandy8808/EUSkaRA' -%}
+{%- set summary = 'Un paquete de Python para estudiar el equilibrio, la estabilidad lineal y la evolución no lineal en 3D de campos cuánticos autogravitantes.' if es else 'A Python package for studying the equilibrium, linear stability and nonlinear 3D evolution of self-gravitating quantum fields.' -%}
+{%- macro arrow() -%}
+<svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+{%- endmacro -%}
+<!doctype html>
+<html lang="{{ euskara_locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EUSkaRA · {{ 'Campos cuánticos autogravitantes' if es else 'Self-gravitating quantum fields' }}</title>
+  <meta name="description" content="{{ summary }}">
+  <meta name="theme-color" content="#060b1b">
+  <link rel="icon" href="{{ assets }}emblem.png">
+  <link rel="stylesheet" href="{{ assets }}home.css">
+  <script defer src="{{ assets }}home.js"></script>
+</head>
+<body id="euskara-documentation">
+  <a class="skip" href="#main">{{ 'Saltar al contenido' if es else 'Skip to content' }}</a>
+  {% include "site-header.html" %}
+  <main id="main">
+    <section class="hero" aria-labelledby="name">
+      <svg class="waves" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="wave"><stop stop-color="#1189ff"/><stop offset=".34" stop-color="#336fff"/><stop offset=".65" stop-color="#925eff"/><stop offset="1" stop-color="#339dff"/></linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#wave)" stroke-width=".8">
+          {% for i in range(19) %}
+          <path d="M-20 {{ 136 + i*7 }} C 236 {{ 10 + i*19 }}, 370 {{ 430 - i*9 }}, 700 {{ 198 + i*3 }} S 1190 {{ 488 - i*13 }}, 1630 {{ 20 + i*10 }}"/>
+          {% endfor %}
+        </g>
+      </svg>
+      <div class="wrap stage">
+        <div class="intro">
+          <p class="kicker">{{ 'Astrofísica computacional' if es else 'Computational astrophysics' }}</p>
+          <h1 id="name">EUSkaRA</h1>
+          <p class="expansion" lang="en"><b>E</b>volution of <b>U</b>ltralight <b>S</b>elf-gravitating fields<br class="wide">
+            using a <b><i>k</i></b>-space <b>a</b>nd <b>R</b>eal-space <b>A</b>lgorithm</p>
+          <p class="summary">{{ summary }}</p>
+          <div class="actions">
+            <a class="primary" href="{{ pathto(root ~ 'quickstart') }}">{{ 'Primera simulación' if es else 'Get started' }} {{ arrow() }}</a>
+            <a class="secondary" href="{{ pathto(root ~ 'gallery') }}">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M5 3.5v13L16 10Z"/></svg>
+              {{ 'Ver simulaciones' if es else 'Explore simulations' }}
+            </a>
+          </div>
+        </div>
+        <figure class="simulation">
+          <video width="960" height="960" muted loop playsinline controls preload="none"
+                 poster="{{ assets }}six-solitons.webp" src="{{ assets }}six-solitons.mp4"
+                 aria-label="{{ 'Densidad de seis solitones en interacción' if es else 'Density of six interacting solitons' }}" aria-describedby="render-info"></video>
+          <figcaption>
+            <button type="button" class="play" hidden data-play="{{ 'Reproducir' if es else 'Play' }}" data-pause="{{ 'Pausar' if es else 'Pause' }}">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="start" d="M5 3v14l12-7Z"/><path class="stop" d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z"/></svg>
+            </button>
+            <span class="caption">{{ 'Seis solitones' if es else 'Six solitons' }} <span>ρ = |ψ|²</span></span>
+            <input hidden type="range" min="0" max="60" step="any" value="0" aria-label="{{ 'Tiempo de simulación' if es else 'Simulation time' }}">
+            <span hidden class="clock"><i>t</i> = <span>0.0</span></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap block science" id="introduction">
+      <h2 id="introduccion">{{ 'Del equilibrio a la evolución' if es else 'From equilibrium to evolution' }}</h2>
+      <div class="columns">
+        {% set topics = [
+           ('stationary-solutions/index', 'Soluciones estacionarias', 'Stationary solutions', 'Construye perfiles radiales de equilibrio y calcula sus propiedades físicas.', 'Build equilibrium profiles and calculate their physical properties.'),
+           ('spectral-stability/index', 'Estabilidad lineal', 'Linear stability', 'Calcula el espectro y estudia los modos de perturbación de cada componente.', 'Compute the spectrum and inspect perturbation modes by field component.'),
+           ('temporal-evolution/index', 'Evolución 3D', '3D evolution', 'Evoluciona los campos en tres dimensiones y sigue la dinámica no lineal.', 'Evolve fields in three dimensions and track their nonlinear dynamics.')
+        ] %}
+        {% for path, title_es, title, text_es, text in topics %}
+        <a class="topic" href="{{ pathto(root ~ path) }}">
+          <svg class="plot" viewBox="0 0 72 46" width="72" height="46" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            {% if loop.first %}
+            <path d="M2 40h68M6 43V3" opacity=".42"/><path d="M6 7C31 7 20 39 65 39M6 17c28 0 13 22 59 22" /><path d="M6 27c22 0 16 12 59 12" opacity=".6"/>
+            {% elif loop.last %}
+            <path d="M36 2 62 14v20L36 45 10 34V14Z M10 14 36 26 62 14M36 26v19" opacity=".78"/>
+            <path d="M3 27C32-7 39 57 69 20M3 27c29-26 36 38 66-7"/>
+            {% else %}
+            <path d="M2 23h68M36 44V2" opacity=".52"/>
+            <g fill="currentColor" stroke="none">{% for x,y in [(8,23),(24,23),(48,23),(64,23),(36,5),(36,13),(36,33),(36,41),(20,9),(20,37),(52,9),(52,37)] %}<circle cx="{{ x }}" cy="{{ y }}" r="2.4"/>{% endfor %}</g>
+            {% endif %}
+          </svg>
+          <h3>{{ title_es if es else title }} {{ arrow() }}</h3>
+          <p>{{ text_es if es else text }}</p>
+        </a>
+        {% endfor %}
+      </div>
+      <div class="resources" id="examples-and-development">
+        <a href="{{ pathto(root ~ 'workflows') }}#complete-experiment" id="ejemplos-y-desarrollo">{{ 'Ejemplo completo en Jupyter' if es else 'Complete Jupyter example' }} {{ arrow() }}</a>
+        <a href="{{ pathto(root ~ 'analysis') }}#postprocessing">{{ 'Posprocesamiento' if es else 'Postprocessing' }} {{ arrow() }}</a>
+        <a href="{{ pathto(root ~ 'visualization') }}">{{ 'Visualización' if es else 'Visualization' }} {{ arrow() }}</a>
+      </div>
+    </section>
+    <section class="gallery" id="simulation-gallery">
+      <div class="wrap block">
+        <div class="row">
+          <h2 id="simulaciones-en-imagenes">{{ 'Galería de simulaciones' if es else 'Simulation gallery' }}</h2>
+          <a href="{{ pathto(root ~ 'gallery') }}">{{ 'Ver todos los vídeos' if es else 'View all videos' }} {{ arrow() }}</a>
+        </div>
+        <div class="columns">
+          {% for slug, label_es, label in [
+              ('front-coll-proca-solit', 'Colisión frontal', 'Head-on collision'),
+              ('halo-boson', 'Halo escalar', 'Scalar halo'),
+              ('proca-circularp-0', 'Polarización circular de Proca', 'Circular Proca polarization')
+          ] %}
+          <a class="clip" href="{{ pathto(root ~ 'gallery/' ~ slug) }}">
+            <img loading="lazy" src="{{ pathto('_static/' ~ gallery_thumbs[slug], 1) }}" alt="">
+            <h3>{{ label_es if es else label }} {{ arrow() }}</h3>
+          </a>
+          {% endfor %}
+        </div>
+        <p>{{ 'Visualizaciones de campañas históricas. Vídeos originales en' if es else 'Historical simulations. Original videos on' }}
+          <a href="https://doi.org/10.5281/zenodo.25803911">Zenodo</a>.</p>
+      </div>
+    </section>
+    <section class="wrap block about" id="about">
+      <h2>{{ 'El proyecto' if es else 'About EUSkaRA' }}</h2>
+      <p>{% if es %}EUSkaRA resuelve las ecuaciones de Schrödinger–Poisson y Gross–Pitaevskii–Poisson. El algoritmo alterna el paso cinético en el espacio de Fourier con el paso de potencial en el espacio real. Su nombre rinde homenaje a la lengua vasca, el <em>euskara</em>.
+      {% else %}EUSkaRA solves the Schrödinger–Poisson and Gross–Pitaevskii–Poisson equations. The algorithm alternates a kinetic step in Fourier space with a potential step in real space. Its name pays tribute to the Basque language, known as <em>euskara</em> by its speakers.{% endif %}</p>
+      <p id="render-info">{% if es %}La animación de portada muestra la densidad de seis solitones entre <i>t</i> = 0 y 60 en unidades de simulación. La cámara gira y se acerca al centro de una malla periódica de 160³ puntos. El color representa la densidad en escala logarítmica, con interpolación lineal entre instantáneas.
+      {% else %}The opening animation shows the density of six solitons from <i>t</i> = 0 to 60 in simulation units. The camera rotates and zooms into the centre of a periodic 160³ grid. Colour represents density on a logarithmic scale, with linear interpolation between snapshots.{% endif %}</p>
+      <div class="resources">
+        <a href="{{ pathto(root ~ 'installation') }}">{{ 'Instalación' if es else 'Installation' }} {{ arrow() }}</a>
+        <a href="{{ pathto('_static/references/EUSkaRA_manual' ~ ('' if es else '_en') ~ '.pdf', 1) }}">{{ 'Manual matemático' if es else 'Mathematical manual' }} (PDF) {{ arrow() }}</a>
+        <a href="{{ pathto(root ~ 'archive') }}">{{ 'Datos y vídeos' if es else 'Data and videos' }} {{ arrow() }}</a>
+      </div>
+    </section>
+  </main>
+  {% include "site-footer.html" %}
+</body>
+</html>

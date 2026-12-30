@@ -1,0 +1,160 @@
+{
+  "categories": {
+    "scalar": {"en": "Scalar fields", "es": "Campos escalares"},
+    "proca": {"en": "Proca", "es": "Proca"},
+    "ell": {"en": "ℓ-boson stars", "es": "Bosones ℓ"},
+    "collisions": {"en": "Collisions", "es": "Colisiones"},
+    "volume": {"en": "3D views", "es": "Vistas 3D"}
+  },
+  "videos": [
+    {
+      "id": "six-solitons",
+      "tags": ["scalar", "volume", "collisions"],
+      "title": {"es": "Seis solitones en interacción", "en": "Six interacting solitons"},
+      "summary": {
+        "es": "Una vista en 3D sigue a los seis solitones mientras se acercan y redistribuyen su densidad.",
+        "en": "A 3D view follows six solitons as they approach one another and redistribute their density."
+      },
+      "notes": {
+        "es": "El color representa la densidad ρ = |ψ|² en escala logarítmica. La cámara gira y se acerca al centro. Se interpoló linealmente la densidad entre 61 instantáneas de la evolución periódica sin absorbedor.",
+        "en": "Colour shows density ρ = |ψ|² on a logarithmic scale. The camera rotates and zooms towards the centre. Density was linearly interpolated between 61 snapshots of the periodic evolution without an absorbing layer."
+      },
+      "duration": "0:15",
+      "asset": "landing/six-solitons",
+      "layout": "cube",
+      "parameters": {"resolution": "160", "gridlength": "80", "duration": "60", "lambda_value": "0"},
+      "notebook": "notebooks/gravity_boundary_study/01_periodic.ipynb"
+    },
+    {
+      "id": "collition-proca",
+      "tags": ["proca", "collisions"],
+      "title": {"es": "Colisión de estrellas de Proca", "en": "Colliding Proca stars"},
+      "summary": {
+        "es": "Dos configuraciones parten del reposo con polarizaciones distintas, una radial y otra lineal.",
+        "en": "Two configurations start at rest with different polarizations, one radial and the other linear."
+      },
+      "duration": "5:34",
+      "legacy": "collition_proca",
+      "frame": 58,
+      "campaign": "profile_collition_radial_linear_n_0",
+      "render": {"fps": 12, "arrows": true},
+      "legacy_notebook": "vector/collision_proca_radial_linear.ipynb"
+    },
+    {
+      "id": "halo-boson",
+      "tags": ["scalar"],
+      "title": {"es": "Formación de un halo", "en": "Halo formation"},
+      "summary": {
+        "es": "La interacción de solitones da lugar a un núcleo denso rodeado de un halo de materia.",
+        "en": "Interacting solitons form a dense core surrounded by a diffuse halo."
+      },
+      "duration": "2:14",
+      "legacy": "halo_boson",
+      "frame": 36,
+      "campaign": "halo_0",
+      "render": {"fps": 12, "arrows": false},
+      "legacy_notebook": "scalar/soliton_halo.ipynb"
+    },
+    {
+      "id": "ell-boson-1",
+      "tags": ["ell", "scalar"],
+      "title": {"es": "Estrella de bosones con ℓ = 1", "en": "Boson star with ℓ = 1"},
+      "summary": {
+        "es": "Los anillos de densidad de un multiplete escalar evolucionan a partir del primer estado excitado.",
+        "en": "Density rings evolve from the first excited state of a scalar multiplet."
+      },
+      "duration": "2:14",
+      "legacy": "ell_boson_1",
+      "frame": 120,
+      "campaign": "profile_ell_n_1",
+      "render": {"fps": 12, "arrows": false},
+      "legacy_notebook": "multicomponent/ell_boson.ipynb"
+    },
+    {
+      "id": "front-coll-proca-solit",
+      "tags": ["proca", "collisions"],
+      "title": {"es": "Colisión frontal", "en": "Head-on collision"},
+      "summary": {
+        "es": "Una configuración de Proca y un solitón se encuentran de frente. El perfil permite seguir ambos máximos.",
+        "en": "A Proca configuration and a soliton meet head-on. The profile tracks the two density peaks."
+      },
+      "duration": "0:34",
+      "legacy": "front_coll_proca_solit",
+      "frame": 1
+    },
+    {
+      "id": "gaussiana-central",
+      "tags": ["scalar"],
+      "title": {"es": "Paquetes gaussianos", "en": "Gaussian wave packets"},
+      "summary": {
+        "es": "Dos paquetes de ondas se aproximan en el potencial de una masa central de 5 en unidades de simulación.",
+        "en": "Two wave packets approach each other in the potential of a central mass of 5 in simulation units."
+      },
+      "duration": "0:04",
+      "legacy": "gaussiana_central",
+      "frame": 1,
+      "campaign": "gaussiana_central_pot",
+      "render": {"fps": 3, "arrows": false},
+      "legacy_notebook": "scalar/gaussian.ipynb"
+    },
+    {
+      "id": "proca-linearp-0",
+      "tags": ["proca"],
+      "title": {"es": "Polarización lineal", "en": "Linear polarization"},
+      "summary": {
+        "es": "El campo vectorial parte del estado fundamental con la polarización alineada con el eje x.",
+        "en": "The vector field starts in the ground state with its polarization aligned along the x-axis."
+      },
+      "duration": "2:14",
+      "legacy": "proca_linearP_0",
+      "frame": 14,
+      "campaign": "profile_proca_linear_0",
+      "render": {"fps": 12, "arrows": true, "radius": 12},
+      "legacy_notebook": "vector/proca_linear.ipynb"
+    },
+    {
+      "id": "proca-circularp-0",
+      "tags": ["proca"],
+      "title": {"es": "Polarización circular", "en": "Circular polarization"},
+      "summary": {
+        "es": "Las flechas muestran cómo cambia la dirección del campo en la configuración fundamental de Proca.",
+        "en": "Arrows show how the field direction changes in the Proca ground state."
+      },
+      "duration": "2:14",
+      "legacy": "proca_circularP_0",
+      "frame": 16,
+      "campaign": "profile_proca_circular_0",
+      "render": {"fps": 12, "arrows": true, "radius": 12},
+      "legacy_notebook": "vector/proca_circular.ipynb"
+    },
+    {
+      "id": "proca-solit-0",
+      "tags": ["proca"],
+      "title": {"es": "Polarización radial", "en": "Radial polarization"},
+      "summary": {
+        "es": "El primer estado excitado de Proca presenta un nodo radial en el perfil inicial.",
+        "en": "The first excited Proca state has one radial node in its initial profile."
+      },
+      "duration": "3:20",
+      "legacy": "proca_solit_0",
+      "frame": 255,
+      "campaign": "profile_proca_radial_n_1",
+      "render": {"fps": 12, "arrows": true},
+      "legacy_notebook": "vector/proca_radial.ipynb"
+    },
+    {
+      "id": "proca-solit-0-root-export",
+      "tags": ["proca"],
+      "title": {"es": "Solitón de Proca · 800 × 350", "en": "Proca soliton · 800 × 350"},
+      "summary": {
+        "es": "Segunda exportación histórica del solitón de Proca, conservada con su resolución original.",
+        "en": "A second historical export of the Proca soliton, preserved at its original resolution."
+      },
+      "duration": "3:20",
+      "legacy": "proca_solit_0_root_export",
+      "variant": {"es": "800 × 350", "en": "800 × 350"},
+      "alternate_of": "proca-solit-0"
+    }
+  ],
+  "papers": []
+}

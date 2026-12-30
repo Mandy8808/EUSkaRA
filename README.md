@@ -15,6 +15,8 @@
 </p>
 
 
+[Website](https://mandy8808.github.io/EUSkaRA/) · [Español](https://mandy8808.github.io/EUSkaRA/es/) · [Simulation gallery](https://mandy8808.github.io/EUSkaRA/gallery.html) · [Zenodo](https://zenodo.org/communities/euskara/)
+
 [English documentation](docs/index.md) · [Documentación en español](docs/es/index.md)
 
 **EUSkaRA** is a Python package for the numerical study of self-gravitating quantum fields governed by the Schrödinger–Poisson and Gross–Pitaevskii–Poisson equations.

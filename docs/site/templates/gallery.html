@@ -1,0 +1,126 @@
+{%- set lang = euskara_locale -%}
+{%- set es = lang == 'es' -%}
+{%- set root = 'es/' if es else '' -%}
+{%- set assets = pathto('_static/landing/', 1).rstrip('/') ~ '/' -%}
+{%- set repo = 'https://github.com/Mandy8808/EUSkaRA' -%}
+{%- set heading = 'Galería de simulaciones' if es else 'Simulation gallery' -%}
+{%- set key = page.split('/')[-1] -%}
+{%- set paper = gallery.papers[key] if page.startswith('gallery/papers/') else none -%}
+{%- set film = gallery.videos[key] if not paper and page != 'gallery' else none -%}
+{%- set name = film.title[lang] if film else paper.title if paper else heading -%}
+{%- set fields = {'scalar': 'Campo escalar' if es else 'Scalar field', 'proca': 'Proca', 'ell': 'Multiplete escalar' if es else 'Scalar multiplet'} -%}
+{%- set pol = {'circular':'Circular', 'linear_x':'Lineal (x)' if es else 'Linear (x)', 'radial':'Radial', 'radial + linear_x':'Radial + lineal (x)' if es else 'Radial + linear (x)'} -%}
+{% macro card(item) %}
+  {% set run = item.parameters|default({}) %}
+  {% set url = pathto(root ~ 'gallery/' ~ item.id) %}
+  <article class="tile" data-tags="{{ item.tags|join(' ') }}">
+    <a class="preview" href="{{ url }}#player" aria-label="{{ 'Reproducir' if es else 'Play' }} · {{ item.title[lang]|e }}" data-preview="{{ pathto('_static/' ~ item.asset ~ '.mp4', 1) }}">
+      <div class="frame {{ item.layout }}">
+        <img src="{{ pathto('_static/' ~ item.thumb, 1) }}" alt="" loading="lazy">
+        <span class="watch" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.5v13L17 10Z"/></svg></span>
+        <span class="length">{{ item.duration }}</span>
+      </div>
+    </a>
+    <a class="open-film" href="{{ url }}">
+      <div class="tile-text">
+        <p class="label">{{ fields.get(item.tags[0], gallery.categories[item.tags[0]][lang]) }}
+          {% if run.polarization %}<span>{{ pol.get(run.polarization, run.polarization) }}</span>
+          {% elif run.ell %}<span>ℓ = {{ run.ell }}</span>
+          {% elif item.layout == 'cube' %}<span>3D</span>
+          {% elif 'collisions' in item.tags %}<span>{{ 'Colisión' if es else 'Collision' }}</span>{% endif %}
+        </p>
+        <h2>{{ item.title[lang]|e }}</h2>
+        <p>{{ item.summary[lang]|e }}</p>
+      </div>
+    </a>
+    {% for version in item.versions if not item.alternate_of %}
+    <a class="variant" href="{{ pathto(root ~ 'gallery/' ~ version) }}">{{ 'Otra exportación' if es else 'Other export' }} · {{ gallery.videos[version].variant[lang]|e }} →</a>
+    {% endfor %}
+  </article>
+{% endmacro %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050a19">
+  <title>{{ name|e }} · EUSkaRA</title>
+  <link rel="icon" href="{{ assets }}emblem.png">
+  <link rel="stylesheet" href="{{ assets }}home.css">
+  <link rel="stylesheet" href="{{ pathto('_static/gallery/gallery.css', 1) }}">
+  <script defer src="{{ pathto('_static/gallery/gallery.js', 1) }}"></script>
+</head>
+<body>
+  <a class="skip" href="#main">{{ 'Saltar al contenido' if es else 'Skip to content' }}</a>
+  {% include "site-header.html" %}
+  <main id="main">
+    {% if page == 'gallery' %}
+    <div class="gallery-heading">
+      <svg viewBox="0 0 760 220" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="spectrum">
+          <stop stop-color="#1770ed" stop-opacity="0"/><stop offset=".35" stop-color="#4f89ff"/>
+          <stop offset=".7" stop-color="#926cff"/><stop offset="1" stop-color="#39bdff"/>
+        </linearGradient></defs>
+        <g fill="none" stroke="url(#spectrum)" stroke-width=".85">
+          {% for i in range(24) %}<path d="M0 {{ 115+i*3 }} C 180 {{ 40+i*8 }}, 222 {{ 298-i*9 }}, 364 {{ 128-i*3 }} S 531 {{ 14+i*10 }}, 610 {{ 88+i*3 }} S 700 {{ 222-i*9 }}, 781 {{ 92-i*3 }}"/>{% endfor %}
+        </g>
+      </svg>
+      <div class="wrap">
+        <h1>{{ heading }}</h1>
+        <p>{{ 'Explora la evolución de campos autogravitantes y los datos disponibles.' if es else 'Explore the evolution of self-gravitating fields and the available simulation data.' }}</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="filter-row" hidden>
+        <div class="filters" role="group" aria-label="{{ 'Filtrar simulaciones' if es else 'Filter simulations' }}">
+          <button type="button" data-filter="all" aria-pressed="true">{{ 'Todas' if es else 'All' }}</button>
+          {% for slug, label in gallery.categories.items() %}
+          <button type="button" data-filter="{{ slug }}" aria-pressed="false">{{ label[lang]|e }}</button>
+          {% endfor %}
+        </div>
+        <span role="status" aria-live="polite"></span>
+      </div>
+      <div class="collection" id="collection">
+      {% for slug in gallery.cards %}{{ card(gallery.videos[slug]) }}{% endfor %}
+      </div>
+      {% if gallery.papers %}
+      <section class="publications">
+        <h2>{{ 'Por artículo' if es else 'By publication' }}</h2>
+        {% for slug, pub in gallery.papers.items() %}
+        <a href="{{ pathto(root ~ 'gallery/papers/' ~ slug) }}">{{ pub.title|e }} →</a>
+        {% endfor %}
+      </section>
+      {% endif %}
+      <aside class="archive-note">
+        <p>{{ 'Las nuevas vistas utilizan datos de campañas históricas. Los originales se conservan en' if es else 'New renderings use historical simulation data. Original videos are archived on' }}
+          <a href="https://doi.org/10.5281/zenodo.25803911">Zenodo</a> · CC BY 4.0</p>
+        <a href="{{ pathto(root ~ 'archive') }}">{{ 'Guía de datos y vídeos' if es else 'Data and video guide' }} →</a>
+      </aside>
+    </div>
+    {% else %}
+    <div class="wrap detail">
+      <a class="back" href="{{ pathto(root ~ 'gallery') }}">← {{ heading }}</a>
+      <h1>{{ name|e }}</h1>
+      {% if film %}
+        {% include "gallery-video.html" %}
+      {% elif paper %}
+        <div class="paper-links">
+        {% if paper.doi %}<a href="https://doi.org/{{ paper.doi|e }}">DOI · {{ paper.doi|e }}</a>{% endif %}
+        {% if paper.arxiv %}<a href="https://arxiv.org/abs/{{ paper.arxiv|e }}">arXiv · {{ paper.arxiv|e }}</a>{% endif %}
+        <a href="https://doi.org/{{ paper.video_doi|e }}">{{ 'Vídeos' if es else 'Videos' }} · Zenodo</a>
+        {% if paper.data_doi %}<a href="https://doi.org/{{ paper.data_doi|e }}">{{ 'Datos' if es else 'Data' }}</a>{% endif %}
+        {% if paper.code_doi %}<a href="https://doi.org/{{ paper.code_doi|e }}">{{ 'Código' if es else 'Code' }}</a>{% endif %}
+        </div>
+        {% for figure in paper.figures %}
+          <h2 id="figure-{{ figure.anchor }}">{{ 'Figura' if es else 'Figure' }} {{ figure.label|e }}</h2>
+          <div class="collection">
+            {% for slug in figure.videos %}{{ card(gallery.videos[slug]) }}{% endfor %}
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </main>
+  {% include "site-footer.html" %}
+</body>
+</html>

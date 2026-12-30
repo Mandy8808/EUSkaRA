@@ -38,6 +38,8 @@ def setup(app):
 
     navigation = json.loads((Path(__file__).parent / "_navigation.json").read_text())
 
+    gallery = json.loads((Path(__file__).parent / "_gallery.json").read_text())
+
     def page_context(app, pagename, templatename, context, doctree):
         locale = "es" if pagename.startswith("es/") else "en"
         other = pagename.removeprefix("es/") if locale == "es" else "es/" + pagename
@@ -48,5 +50,12 @@ def setup(app):
             euskara_home="es/index" if locale == "es" else "index",
             euskara_navigation=navigation[locale], language=locale,
         )
+        if pagename == context["euskara_home"]:
+            context["gallery_thumbs"] = {k: v["thumb"] for k, v in gallery["videos"].items()}
+            return "landing.html"
+        short = pagename.removeprefix("es/")
+        if short == "gallery" or short.startswith("gallery/"):
+            context.update(gallery=gallery, page=short)
+            return "gallery.html"
 
     app.connect("html-page-context", page_context)

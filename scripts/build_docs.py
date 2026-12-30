@@ -23,7 +23,7 @@ REPOSITORY = "https://github.com/Mandy8808/EUSkaRA"
 LINK = re.compile(r'(!?\[[^\]]*\]\()([^\s)]+)(\))')
 
 GROUPS = [
-    ("Get started", "Primeros pasos", ["installation", "quickstart", "workflows", "archive"]),
+    ("Get started", "Primeros pasos", ["installation", "quickstart", "workflows", "gallery", "archive"]),
     ("Scientific pipelines", "Pipelines científicos", ["stationary-solutions/index", "spectral-stability/index", "temporal-evolution/index", "analysis"]),
     ("Understand the code", "Comprender el código", ["code-guide/index", "code-guide/backgrounds", "code-guide/spectral", "code-guide/evolution", "architecture", "package-structure"]),
     ("Extend EUSkaRA", "Extender EUSkaRA", ["code-guide/extensions", "code-guide/tutorials/new-model", "code-guide/tutorials/new-integrator", "code-guide/tutorials/new-gravity-boundary", "code-guide/tutorials/new-absorber-profile", "development", "api-policy", "migration"]),
@@ -91,7 +91,8 @@ def toctree(caption: str, pages: list[str]) -> str:
 
 def prepare(root: Path, source: Path, revision: str) -> None:
     docs = root / "docs"
-    shutil.copytree(docs / "site/media", source / "_static/media")
+    for folder in ("media", "landing", "gallery", "replots"):
+        shutil.copytree(docs / "site" / folder, source / "_static" / folder)
     for original in sorted(docs.rglob("*.md")):
         if original.is_relative_to(docs / "site"):
             continue
@@ -99,7 +100,15 @@ def prepare(root: Path, source: Path, revision: str) -> None:
         dest = source / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         text = transform(original.read_text(), original, root, source, revision)
+        if relative.as_posix() in ("index.md", "es/index.md"):
+            # Keep the full Markdown index in Furo, beside the project landing page.
+            other = "../" if relative.parts[0] == "es" else "es/"
+            guide = text.replace(f"]({other}index.html)", f"]({other}documentation.html)")
+            dest.with_name("documentation.md").write_text(guide)
+            text = "# EUSkaRA\n"
         if original.name == "archive.md":
+            label = "Galería de simulaciones" if relative.parts[0] == "es" else "Simulation gallery"
+            text = text.replace('<a id="videos"></a>', f'[{label} →](gallery.html)\n\n<a id="videos"></a>')
             media = "../_static/media" if relative.parts[0] == "es" else "_static/media"
             player = (f'<video controls playsinline preload="none" poster="{media}/' + r'\1.jpg" '
                       + f'src="{media}/' + r'\1.mp4" class="archive-player"></video>')
@@ -110,18 +119,21 @@ def prepare(root: Path, source: Path, revision: str) -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(docs / "site" / name, dest)
     shutil.copytree(docs / "site/templates", source / "_templates")
+    from build_gallery import prepare_gallery
     from generate_api_reference import generate
 
     generate(root, source, revision, REPOSITORY)
     navigation = {}
-    registered = {"index", "es/index"} | {
+    registered = {"index", "es/index", "documentation", "es/documentation"} | {
         p.relative_to(source).with_suffix("").as_posix()
         for p in source.rglob("api-reference/*.md")
     }
+    registered.update(prepare_gallery(root, source, revision, REPOSITORY, toctree))
     for locale in ("en", "es"):
         prefix = "es/" if locale == "es" else ""
         index = source / prefix / "index.md"
         with index.open("a") as stream:
+            stream.write(toctree("Documentación" if prefix else "Documentation", ["documentation"]))
             for en, es, pages in GROUPS:
                 stream.write(toctree(es if locale == "es" else en, pages))
                 registered.update(prefix + p for p in pages)
