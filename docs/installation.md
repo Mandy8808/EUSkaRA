@@ -2,8 +2,16 @@
 
 **English** · [Español](es/installation.md)
 
-EUSkaRA supports Python 3.10 or newer. Install the package from the repository
-root and verify that Python can import `euskara`.
+Download the wheel from the [2.0.0 release](https://github.com/Mandy8808/EUSkaRA/releases/tag/v2.0.0)
+to install the package in an environment with Python 3.10 or later.
+From the download directory, run
+
+```bash
+python -m pip install ./euskara-2.0.0-py3-none-any.whl
+```
+
+To include profiles, notebooks and tests, download the [complete ZIP](https://doi.org/10.5281/zenodo.25809677).
+Extract the archive and run these commands from its root directory.
 
 ```bash
 python -m pip install .

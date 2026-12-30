@@ -11,6 +11,8 @@ scheme applies the kinetic step in Fourier space and the potential step in
 real space. The acronym is also a tribute to the Basque language, known as
 *euskara* by its speakers.
 
+[EUSkaRA 2.0.0](https://github.com/Mandy8808/EUSkaRA/releases/tag/v2.0.0) · [Cite the software · 10.5281/zenodo.25809677](https://doi.org/10.5281/zenodo.25809677)
+
 <div class="landing-visual">
 
 ![Historical montage of EUSkaRA visualizations](../galleries/encabezado.png)

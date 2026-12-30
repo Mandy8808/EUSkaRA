@@ -39,16 +39,20 @@ keywords = [
 ]
 
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Physics",
 ]
 
 [project.urls]
+"Software DOI" = "https://doi.org/10.5281/zenodo.25809677"
+"Release notes" = "https://github.com/Mandy8808/EUSkaRA/releases/tag/v2.0.0"
 Homepage = "https://mandy8808.github.io/EUSkaRA/"
 Repository = "https://github.com/Mandy8808/EUSkaRA"
 Documentation = "https://mandy8808.github.io/EUSkaRA/documentation.html"

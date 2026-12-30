@@ -4,8 +4,16 @@
 
 [English](../installation.md) · **Español**
 
-EUSkaRA admite Python 3.10 o posterior. Instala el paquete desde la raíz del
-repositorio y comprueba que Python puede importar `euskara`.
+Descarga el archivo `.whl` de la [versión 2.0.0](https://github.com/Mandy8808/EUSkaRA/releases/tag/v2.0.0)
+para instalar el paquete en un entorno con Python 3.10 o posterior.
+Desde la carpeta de descarga, ejecuta
+
+```bash
+python -m pip install ./euskara-2.0.0-py3-none-any.whl
+```
+
+Para incluir los perfiles, notebooks y pruebas, descarga el [ZIP completo](https://doi.org/10.5281/zenodo.25809677).
+Descomprímelo y ejecuta estos comandos desde su directorio raíz.
 
 ```bash
 python -m pip install .

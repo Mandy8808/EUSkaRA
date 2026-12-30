@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 — 2026-12-30
+
+[Software DOI](https://doi.org/10.5281/zenodo.25809677) · [Release files](https://github.com/Mandy8808/EUSkaRA/releases/tag/v2.0.0) · [Migration from 1.x](docs/migration.md)
+
+- Publish the bilingual [website](https://mandy8808.github.io/EUSkaRA/) and
+  [simulation gallery](https://mandy8808.github.io/EUSkaRA/gallery.html) with the
+  six-soliton evolution, nine historical previews and seven new renderings.
+  The gallery links each rendering to its source material.
 
 - Bundle the active notebooks and six reference profiles in ordinary Git.
   Archive the [campaigns](https://doi.org/10.5281/zenodo.25796655), [original videos](https://doi.org/10.5281/zenodo.25803911)
@@ -111,8 +118,6 @@
   centre for all components, angular and temporal scatter, enclosed particle
   numbers, RMS and particle-fraction radii. Reuse a reduction in `core_history`.
 
-## 2.0.0 — prepared locally, pending publication
-
 - Include [Nyquist](docs/analysis.md#nyquist-and-sampling) once in even-length
   density spectra. `signal_spectrum` now returns `N // 2` nonzero frequency
   bins for real data. The signed complex convention is unchanged.
@@ -163,12 +168,6 @@
 - Renamed the project to **EUSkaRA**. This is a breaking change. Reinstall
   the package, use `import euskara` and update environment variables to the
   `EUSKARA_` prefix. See the [migration guide](docs/migration.md).
-
-- Prepared automatic GitHub Pages publication after successful documentation
-  builds on main, with deployment-only permissions. Activation is pending because
-  the current GitHub plan does not support Pages for this private repository.
-  Upload and deployment require the repository variable EUSKARA_PAGES_ENABLED=true;
-  unset/false keeps publication skipped while documentation checks still run.
 
 ## 1.2.0rc2 — 2026-10-10 (prepared; not published)
 

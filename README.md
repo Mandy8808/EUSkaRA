@@ -3,6 +3,9 @@
 </p>
 
 <p align="center">
+  <a href="https://doi.org/10.5281/zenodo.25809677">
+    <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25809677.svg" alt="Software DOI 10.5281/zenodo.25809677">
+  </a>
   <a href="LICENSE.txt">
     <img src="https://img.shields.io/badge/license-MIT%20AND%20BSD--3--Clause-green" alt="MIT and BSD-3-Clause licenses">
   </a>
@@ -42,10 +45,15 @@ Supported configurations and initial-data profiles include solitons, Gaussian pr
 
 EUSkaRA requires **Python 3.10 or newer**. The Python import name is `euskara`.
 
-Clone the repository and install the package with:
+Download the wheel from the [2.0.0 release](https://github.com/Mandy8808/EUSkaRA/releases/tag/v2.0.0) and run
+`python -m pip install ./euskara-2.0.0-py3-none-any.whl` in the download directory.
+For the notebooks, profiles and tests, extract the [complete source ZIP](https://doi.org/10.5281/zenodo.25809677)
+or clone the corresponding tag. If upgrading from 1.x, read the [migration guide](docs/migration.md).
+
+To start from the tag, run the following commands in a new environment.
 
 ```bash
-git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
+git clone --depth 1 --branch v2.0.0 https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 python -m pip install .
 python -m euskara.quickstart runs/example
@@ -187,9 +195,14 @@ Scientific background and references are collected in [`references/`](references
 
 ## Citation
 
-If **EUSkaRA** contributes to research that leads to a publication, please acknowledge the authors and cite the associated scientific work.
+Cite the version used for your calculations and the relevant scientific papers.
 
-Software authors are G. Diaz-Andrade, A. Diez-Tejedor, J. L. Medina-Garcia and A. A. Roque. See [`CITATION.cff`](CITATION.cff).
+> G. Diaz-Andrade, A. Diez-Tejedor, J. L. Medina-Garcia and A. A. Roque (2026).
+> *EUSkaRA: Evolution of Ultralight Self-gravitating fields using a k-space and Real-space Algorithm*
+> (2.0.0) [Software]. Zenodo. [10.5281/zenodo.25809677](https://doi.org/10.5281/zenodo.25809677)
+
+See [CITATION.cff](CITATION.cff) for machine-readable metadata. Cite historical
+data, movies and notebooks separately when reusing them.
 
 ## Acknowledgements
 
@@ -202,6 +215,9 @@ See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for licensing and attribu
 Original EUSkaRA code is covered by the [MIT License](LICENSE.txt).
 Portions derived from PyUltraLight retain the [BSD 3-Clause License](THIRD_PARTY_NOTICES.md).
 Both notices ship with the distribution (`MIT AND BSD-3-Clause`).
+The [historical videos](https://doi.org/10.5281/zenodo.25803911) and
+[renderings derived from archived data](docs/website.md) retain
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Contact
 

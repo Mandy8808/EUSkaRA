@@ -2,8 +2,7 @@
 
 **English** · [Español](es/releasing.md)
 
-The planned EUSkaRA version is `2.0.0`. Preparing a distribution does not
-publish it, create a tag, or change repository visibility.
+[EUSkaRA 2.0.0 files](https://github.com/Mandy8808/EUSkaRA/releases/tag/v2.0.0) · [Version DOI](https://doi.org/10.5281/zenodo.25809677)
 
 ## Verification
 
@@ -44,18 +43,12 @@ PyUltraLight BSD notice. Repository integration tests, notebooks, profiles and
 simulation outputs are not part of the distribution; obtain them from the
 repository. Restore archived notebooks from [Zenodo](archive.md) for the full suite. Source archives can build the package independently.
 
-## Release decisions still requiring maintainer input
+## Publication and preservation
 
-- Review the software credits and both license notices before publishing `2.0.0`.
-- Verify the [installed example](quickstart.md) from both distribution formats.
-- Decide the distribution channel and repository visibility. The repository
-  was private when reviewed on 2026-10-05; no GitHub releases existed.
-- Configure publication credentials or a trusted publisher if publishing to
-  an index. CI currently creates downloadable artifacts only.
-
-After those decisions, update the changelog, verify CI for the chosen commit,
-then tag and publish the exact checked artifacts. Do not reuse a published
-version number for changed files.
+1. For a subsequent release, choose *New version* on the Zenodo software record. Reserve its DOI before building the files and update the citation, notes, manuals and website.
+2. Check authorship, MIT and BSD-3-Clause notices and video attribution. Run the [installed example](quickstart.md) from both distributions.
+3. Tag the validated commit and generate the complete ZIP with `git archive`. Deposit only that ZIP as software. Keep automatic archiving off to avoid duplicate records.
+4. Attach the same ZIP, wheel, source distribution, both manuals and `SHA256SUMS` to the GitHub release. Check the downloads and DOI. Use a new version for subsequent file changes.
 
 ## Scientific scope
 

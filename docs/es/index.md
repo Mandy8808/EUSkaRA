@@ -13,6 +13,8 @@ de evolución aplica el paso cinético en el espacio de Fourier y el paso de
 potencial en el espacio real. El acrónimo también rinde homenaje a la lengua
 vasca, que sus hablantes llaman *euskara*.
 
+[EUSkaRA 2.0.0](https://github.com/Mandy8808/EUSkaRA/releases/tag/v2.0.0) · [Citar el software · 10.5281/zenodo.25809677](https://doi.org/10.5281/zenodo.25809677)
+
 <div class="landing-visual">
 
 ![Montaje histórico de visualizaciones de EUSkaRA](../../galleries/encabezado.png)

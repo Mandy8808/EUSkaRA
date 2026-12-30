@@ -4,8 +4,7 @@
 
 [English](../releasing.md) · **Español**
 
-Versión prevista `2.0.0`. Preparar distribución no publica, etiqueta ni cambia
-visibilidad del repositorio.
+[Archivos de EUSkaRA 2.0.0](https://github.com/Mandy8808/EUSkaRA/releases/tag/v2.0.0) · [DOI de esta versión](https://doi.org/10.5281/zenodo.25809677)
 
 <a id="verification"></a>
 
@@ -46,15 +45,12 @@ archivos también compara las versiones empaquetadas. Conserva intacta la etique
 
 <a id="release-decisions-still-requiring-maintainer-input"></a>
 
-## Decisiones que requieren al mantenedor
+## Publicación y preservación
 
-- Revisar la autoría de software y los dos avisos de licencia antes de publicar `2.0.0`.
-- Confirmar la ejecución del [ejemplo instalado](quickstart.md) con ambos formatos de distribución.
-- Elegir canal/visibilidad. En revisión de 2026-10-05 era privado sin releases.
-- Configurar credenciales/publicador confiable; CI solo crea artefactos descargables.
-
-Después, actualiza changelog, verifica commit y publica esos artefactos exactos.
-No reutilices versión publicada para archivos distintos.
+1. Para una versión posterior, elige *New version* en el registro del software de Zenodo. Reserva su DOI antes de generar los archivos y actualiza la cita, las notas, los manuales y la web.
+2. Verifica la autoría, los avisos MIT y BSD-3-Clause y la atribución de los vídeos. Ejecuta el [ejemplo instalado](quickstart.md) con ambos formatos de distribución.
+3. Etiqueta el commit validado y genera el ZIP completo con `git archive`. Deposita solo ese ZIP como software. Mantén desactivado el archivado automático para evitar registros duplicados.
+4. Adjunta el mismo ZIP, el wheel, la distribución fuente, ambos manuales y `SHA256SUMS` a la publicación de GitHub. Comprueba los archivos descargados y el DOI. Cada cambio posterior de archivos requiere otra versión.
 
 <a id="scientific-scope"></a>
 
