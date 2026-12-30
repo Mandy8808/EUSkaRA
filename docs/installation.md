@@ -79,16 +79,14 @@ Skip large files during checkout with this command. The
 [installed example](quickstart.md) runs without Git LFS.
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/Mandy8808/EUSkaRA.git
+GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 ```
 
-The soliton example needs only one profile and notebook. For historical
+The GitHub ZIP and a shallow checkout include active notebooks and all six profiles. For historical
 campaigns see the [verification instructions](../runs/README.md#checksums).
 
 ```bash
-git lfs install --local
-python scripts/fetch_data.py soliton
 python -m pip install -e ".[notebooks]"
 ```
 
@@ -96,8 +94,7 @@ The `notebooks` extra installs the kernel and execution tools. Select that
 environment in VS Code or install JupyterLab with `python -m pip install jupyterlab`
 and run `jupyter lab`.
 
-Use [fetch_data.py](../scripts/fetch_data.py) from a Git checkout with Git LFS
-installed. Combine groups in one command or choose the smallest group for your task.
+For a ZIP without Git, use the [archive guide](archive.md). In a Git checkout, [fetch_data.py](../scripts/fetch_data.py) only requires Git LFS for pending pointers. Combine groups in one command or choose the smallest group for your task.
 
 | Group | Contents |
 | --- | --- |
@@ -105,7 +102,7 @@ installed. Combine groups in one command or choose the smallest group for your t
 | `soliton` | One notebook and its reference profile. |
 | `profiles` | All six reference profiles. |
 | `analysis` | Six notebooks for analysing saved runs. |
-| `tests` | Regular test inputs, about 18 MiB at this revision. |
+| `tests` | Regular test inputs, including a historical frequency example. |
 | `archive` | Historical notebooks and their templates for the archive tests. |
 | `notebooks` | Automated example collections and their profiles. |
 
@@ -121,6 +118,5 @@ python scripts/fetch_data.py analysis --campaign profile_multifrequency_0
 ```
 
 No group includes videos or simulation campaigns. Fetch a campaign explicitly
-with `--campaign` and its exact directory name. Pointer detection does not
-verify SHA-256 digests. Verify the files before analysing historical data.
+with `--campaign` and its exact directory name. Use `--campaign NAME --check` to verify local SHA-256 digests before analysis.
 See [development](development.md) for offline and complete test runs.

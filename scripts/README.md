@@ -1,14 +1,16 @@
 # Scripts
 
-## Selective Git LFS downloads
+## Selective downloads and offline restoration
 
 Use `python scripts/fetch_data.py --help` in a Git checkout. Groups can be
 combined, for example `python scripts/fetch_data.py tests archive notebooks`.
 Use `python scripts/fetch_data.py workflow` for the
 [complete Proca example](../notebooks/workflows/00_complete_scientific_workflow.ipynb) alone.
 Add `--campaign DIRECTORY` only for a named [historical run](../runs/README.md).
-The script uses Python's standard library and Git. Downloading requires Git LFS.
-It only requests tracked paths that still contain pointers.
+The script uses Python's standard library and Git. Git LFS is used only for remaining pointers. The [archive guide](../docs/archive.md)
+covers the local ZIP and Zenodo backends in [campaign_archive.py](campaign_archive.py).
+The local ZIP backend works from a source ZIP without a Git index.
+It verifies the complete package before installing any missing files.
 
 With `--check`, the command prints a count and the original size of pending
 objects without downloading them. Exit code 0 means no pending pointer,

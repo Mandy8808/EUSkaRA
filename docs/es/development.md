@@ -178,7 +178,7 @@ integración continua conserva los de la colección completa como artefactos.
 Las pruebas excluyen los estudios de investigación largos. El ejemplo radial
 ilustra la integración de un problema de valores iniciales y deja la comprobación
 de convergencia para un estudio aparte. La calibración con autogravedad requiere
-el perfil distribuido mediante Git LFS. Consulta el [catálogo de ejemplos](../../notebooks/workflows/README.md).
+el perfil incluido en el repositorio. Consulta el [catálogo de ejemplos](../../notebooks/workflows/README.md).
 
 <a id="output-planning-and-reader-regression-checks"></a>
 

@@ -7,8 +7,7 @@ For a self-contained run and controlled validation, see the [postprocessing work
 These six manual notebooks read existing results and never launch evolution.
 Inspect the inventory, then choose the input in the selection cell.
 
-From the checkout, `python scripts/fetch_data.py analysis` fetches the six
-notebooks. If the inventory shows a Git LFS pointer, follow the command in
+The source ZIP includes these six notebooks. Follow the [archive guide](../../docs/archive.md) to restore one campaign. If the inventory shows a Git LFS pointer, follow the command in
 `status` for the [selected campaign](../../runs/README.md#checksums) and
 refresh the inventory. Partially fetched runs list only streams whose data
 and required grid are free of LFS pointers. Enabling pickle cannot fetch files.

@@ -36,7 +36,7 @@ Comprueba también entorno sin pyFFTW. CI instala wheel y fuente fuera del check
 y prueba fondos, modos, evolución, diagnósticos y el ejemplo inicial para detectar archivos que
 una instalación editable ocultaría. Distribuciones incluyen licencia del proyecto
 y aviso BSD PyUltraLight. No incluyen pruebas de integración, notebooks, perfiles
-ni runs: obténlos del repositorio/LFS. El archivo fuente puede construir el paquete.
+ni campañas. El repositorio incluye esos recursos y las instrucciones de descarga. El archivo fuente puede construir el paquete.
 
 La [guía de instalación](installation.md) explica la prueba separada en Python
 3.10 con NumPy 1.26.1 / SciPy 1.15.0. El verificador de identidad exige que

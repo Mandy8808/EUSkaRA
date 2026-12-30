@@ -56,6 +56,7 @@ tmp/
 /runs/*
 !/runs/README.md
 !/runs/catalog.csv
+!/runs/archives.json
 !/runs/SHA256SUMS
 *.log
 

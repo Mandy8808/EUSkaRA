@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Bundle the active notebooks and six reference profiles in ordinary Git.
+  Preserve the original historical notebooks in Git LFS during archival.
+- Restore a [single historical campaign](docs/archive.md) from a local ZIP or a
+  versioned Zenodo record with SHA-256 verification before installing data.
+  Retain modified local inputs and reject unexpected ZIP names.
+- Add a bilingual catalogue, nine streamable video previews, and a worked
+  example of the complex field spectrum in both PDF manuals.
+
 - Add a [complete Proca experiment](notebooks/workflows/00_complete_scientific_workflow.ipynb)
   and its selective `workflow` download. Section 9 of the
   [English and Spanish manuals](references/README.md) compares the computed

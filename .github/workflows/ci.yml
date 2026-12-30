@@ -151,8 +151,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Download mathematical manuals
-        run: git lfs pull --include="references/*.pdf" --exclude=""
       - name: Install documentation dependencies
         run: python -m pip install -r docs/site/requirements.txt
       - name: Check Markdown and build the bilingual website

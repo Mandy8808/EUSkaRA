@@ -46,8 +46,8 @@ The [historical catalogue](../../runs/README.md) remains available in place.
 | ℓ-boson | [ℓ-boson](multicomponent/ell_boson.ipynb) | Radial archive for the selected ℓ; supplied setup uses ℓ=1 |
 
 Reference archives are `profiles/profiles_const_lam_0_n_0_1.npz` and
-`profiles/profiles_rad_lam_0_n_0_1.npz`. Fetch trusted archives using Git LFS;
-see [installation](../../docs/installation.md). These object archives require
+`profiles/profiles_rad_lam_0_n_0_1.npz`. Use the trusted files bundled with this revision.
+See [installation](../../docs/installation.md). These object archives require
 pickle support and must not be replaced with untrusted downloads.
 
 A single numeric export uses `PROFILE_FILE` and `index = 0`. Keep `REFERENCE` set to

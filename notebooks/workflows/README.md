@@ -48,12 +48,12 @@ Open a notebook using that environment and run every cell:
    sweeps, analytical free-wave reference, backscatter indicators and numerical refinements.
 7. [Self-gravity calibration](absorber_self_gravity_calibration.ipynb): a scalar soliton,
    core observables, absorption sweeps and undamped/larger-box/timestep controls.
-   This example requires the trusted radial profile shipped via Git LFS.
+   This example requires the trusted radial profile included in the source ZIP.
 
 8. [Postprocessing](postprocessing.ipynb) measures core mass and probe spectra
    on a short run. It checks the Nyquist endpoint and recovers a known growth rate and a scaled multifrequency
    template in separate controlled checks. Fetch `profiles/three_frequencies_012.npz`
-   and `profiles/multifrequency_N43p5_fraction0p6.npz` with Git LFS.
+   and `profiles/multifrequency_N43p5_fraction0p6.npz` from the source ZIP.
 
 9. [Remnant characterization](remnant_characterization.ipynb) checks the particle
    budget and time windows on a small evolution. A controlled example

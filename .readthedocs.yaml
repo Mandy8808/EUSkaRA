@@ -3,12 +3,7 @@ build:
   os: ubuntu-24.04
   tools:
     python: "3.12"
-  apt_packages:
-    - git-lfs
   jobs:
-    post_system_dependencies:
-      - git lfs install --local
-      - git lfs pull --include="references/*.pdf" --exclude=""
     install:
       - python -m pip install -r docs/site/requirements.txt
     build:

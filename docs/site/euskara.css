@@ -32,3 +32,15 @@ table.docutils { font-size: .94em; }
 @media (prefers-reduced-motion: no-preference) {
   .landing-actions a { transition: box-shadow .15s ease; }
 }
+
+/* Wide simulation frames stay legible on a phone and in full screen. */
+.archive-player {
+  background: #070d18;
+  border-radius: .6rem;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  margin: .85rem 0;
+  object-fit: contain;
+}
+.archive-player:focus-visible { outline: 3px solid var(--color-brand-primary); }

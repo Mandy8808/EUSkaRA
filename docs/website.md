@@ -29,8 +29,7 @@ section anchors. It does not execute notebooks or import the numerical package.
 The generated HTML includes search, navigation, mathematical typesetting and
 Mermaid diagrams. MathJax and Mermaid load from their configured CDNs, so these
 features require an internet connection in the browser. The manuals are bundled
-as PDF downloads; fetch `references/*.pdf` with Git LFS before building from a
-fresh clone. A pointer file causes a clear build error.
+as PDF downloads. The manuals and web previews are stored in regular Git. A pointer file causes a clear build error.
 
 ## Content and source links
 
@@ -73,6 +72,6 @@ Pages write permission; repository contents remain read-only for the workflow.
 Links and assets are relative, so the site works under the `/EUSkaRA/` project path.
 
 The repository also includes `.readthedocs.yaml` as an optional alternative.
-It downloads only the PDF LFS assets and installs documentation dependencies.
+It installs the documentation dependencies and builds the same catalogue and gallery.
 Using Read the Docs requires importing the repository into a Read the Docs
 account and enabling the desired branches/versions there.

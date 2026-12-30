@@ -85,16 +85,14 @@ Para omitir los archivos grandes al clonar, usa el siguiente comando. El
 [ejemplo instalado](quickstart.md) funciona sin Git LFS.
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/Mandy8808/EUSkaRA.git
+GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 ```
 
-Para el ejemplo del solitón basta con descargar un perfil y un notebook.
+El ZIP de GitHub y un clon superficial incluyen los cuadernos activos y los seis perfiles.
 Consulta [las sumas de comprobación](../../runs/README.md#checksums) para las campañas históricas.
 
 ```bash
-git lfs install --local
-python scripts/fetch_data.py soliton
 python -m pip install -e ".[notebooks]"
 ```
 
@@ -102,8 +100,7 @@ El extra `notebooks` instala el kernel y las herramientas de ejecución.
 Selecciona ese entorno en VS Code o instala JupyterLab con
 `python -m pip install jupyterlab` y ejecuta `jupyter lab`.
 
-Usa [fetch_data.py](../../scripts/fetch_data.py) desde la raíz de la copia
-Git con Git LFS instalado. Puedes combinar grupos en una sola descarga.
+Para un ZIP sin Git, consulta la [guía del archivo](archive.md). En un clon, [fetch_data.py](../../scripts/fetch_data.py) solo necesita Git LFS para los punteros pendientes. Puedes combinar grupos en una sola descarga.
 
 | Grupo | Contenido |
 | --- | --- |
@@ -111,7 +108,7 @@ Git con Git LFS instalado. Puedes combinar grupos en una sola descarga.
 | `soliton` | Un notebook y su perfil de referencia. |
 | `profiles` | Los seis perfiles de referencia. |
 | `analysis` | Los seis notebooks de análisis de simulaciones guardadas. |
-| `tests` | Entradas de las pruebas ordinarias, unos 18 MiB en esta revisión. |
+| `tests` | Entradas de las pruebas ordinarias, incluido un ejemplo histórico de frecuencia. |
 | `archive` | Notebooks históricos y plantillas para las pruebas de archivo. |
 | `notebooks` | Colecciones de ejemplos automatizados y sus perfiles. |
 
@@ -127,6 +124,4 @@ python scripts/fetch_data.py analysis --campaign profile_multifrequency_0
 ```
 
 Ningún grupo incluye vídeos ni campañas. Las campañas requieren
-`--campaign` y el nombre exacto de la carpeta. La comprobación de punteros
-no valida las sumas SHA-256. Verifica los datos antes de analizar archivos
-históricos. Consulta las [pruebas locales y completas](development.md).
+`--campaign` y el nombre exacto de la carpeta. Usa `--campaign NOMBRE --check` para verificar las sumas SHA-256 antes del análisis. Consulta las [pruebas locales y completas](development.md).

@@ -109,11 +109,7 @@ historical examples. Use the current analysis sequence for new work.
 ## Paths and outputs
 
 Install from the repository root with `python -m pip install -e ".[notebooks]"`.
-Fetch notebook/profile contents with Git LFS as described in
-[installation](../docs/installation.md). Choose `python scripts/fetch_data.py soliton`
-for the first soliton example, `python scripts/fetch_data.py analysis` for the
-six analysis notebooks or `python scripts/fetch_data.py notebooks` for the automated
-collections. Bootstrap cells search parent folders
+The [source archive](../docs/archive.md) includes the active notebooks and six initial profiles. Only historical notebooks may require Git LFS. Bootstrap cells search parent folders
 for the repository; set `EUSKARA_PROJECT_ROOT` when running elsewhere.
 
 Reference profiles remain in [profiles](../profiles/README.md). Profile-building

@@ -23,7 +23,7 @@ vasca, que sus hablantes llaman *euskara*.
 
 <div class="landing-actions">
 
-[Primera simulación](quickstart.md) · [Entender el código](code-guide/index.md) · [Extender EUSkaRA](code-guide/extensions.md)
+[Primera simulación](quickstart.md) · [Datos y vídeos](archive.md) · [Entender el código](code-guide/index.md) · [Extender EUSkaRA](code-guide/extensions.md)
 
 </div>
 
@@ -52,7 +52,7 @@ no certifican la reproducibilidad con los parámetros actuales.
 
 Encuentro de configuraciones de Proca y solitón.
 
-[Ver vídeo original](../../galleries/Videos/front_coll_proca_solit.mp4)
+[Reproducir vídeo](archive.md#front-coll-proca-solit)
 
 </div>
 
@@ -64,7 +64,7 @@ Encuentro de configuraciones de Proca y solitón.
 
 Estructura espacial durante la evolución de un halo.
 
-[Ver vídeo original](../../galleries/Videos/halo_boson.mp4)
+[Reproducir vídeo](archive.md#halo-boson)
 
 </div>
 
@@ -76,7 +76,7 @@ Estructura espacial durante la evolución de un halo.
 
 Configuración con polarización circular.
 
-[Ver vídeo original](../../galleries/Videos/proca_circularP_0.mp4)
+[Reproducir vídeo](archive.md#proca-circularp-0)
 
 </div>
 

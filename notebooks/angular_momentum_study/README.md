@@ -14,12 +14,8 @@ periódica y sin autointeracción. El diagnóstico está desactivado por defecto
 
 ## Reproducción
 
-Ejecuta cada notebook con el entorno del proyecto. Para los dos últimos, descarga el
-perfil desde la raíz del repositorio si todavía es un puntero de Git LFS.
-
-```bash
-git lfs pull --include="profiles/profiles_const_lam_0_n_0_1.npz,notebooks/angular_momentum_study/*.ipynb" --exclude=""
-```
+Ejecuta cada notebook con el entorno del proyecto. El ZIP de código incluye los
+cinco ejemplos y el perfil `profiles/profiles_const_lam_0_n_0_1.npz`.
 
 Para ejecutar los cinco ejemplos como en GitHub Actions, desde la raíz del
 repositorio con las dependencias de notebooks instaladas, usa el siguiente

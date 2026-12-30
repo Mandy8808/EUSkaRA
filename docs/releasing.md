@@ -42,7 +42,7 @@ Only create a new `v2.0.0` tag after CI succeeds for the chosen commit.
 The wheel and source archive include both the project license and the existing
 PyUltraLight BSD notice. Repository integration tests, notebooks, profiles and
 simulation outputs are not part of the distribution; obtain them from the
-repository with Git LFS. Source archives can build the package independently.
+repository. Only historical assets may need Git LFS. Source archives can build the package independently.
 
 ## Release decisions still requiring maintainer input
 

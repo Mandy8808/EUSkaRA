@@ -2,9 +2,7 @@
 
 ## Radial profiles
 
-The simulations read the following files from `profiles/`. Fetch them with
-`python scripts/fetch_data.py profiles` from the repository root or regenerate
-them from the indicated notebooks. The four collections
+The simulations read the following files from `profiles/`. The source ZIP includes all six files. Regenerate them from the indicated notebooks. The four collections
 use the original filenames and array layouts, with updated numerical samples.
 
 | Reference file | Notebook | Contents in background units |

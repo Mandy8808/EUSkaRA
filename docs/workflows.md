@@ -11,11 +11,9 @@ and the contracts needed to extend each pipeline.
 ## One star through all three solvers
 
 Open [00_complete_scientific_workflow.ipynb](../notebooks/workflows/00_complete_scientific_workflow.ipynb)
-in the installed kernel. From a Git LFS checkout these commands fetch just
-the notebook and install its dependencies.
+in the installed kernel. The source ZIP includes this notebook. Install its dependencies from the project root.
 
 ```bash
-python scripts/fetch_data.py workflow
 python -m pip install -e ".[notebooks]"
 ```
 

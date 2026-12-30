@@ -291,7 +291,7 @@ Si hay interacción de espín, indica `couplings=(lambda_n, lambda_s)` siguiendo
 [normalización de ambos coeficientes](../theory/spectral-method.md#proca-equilibrium).
 
 Ejecuta este ejemplo desde la raíz del repositorio con la colección de referencia
-descargada mediante Git LFS. Reserva `trusted=True` para archivos históricos de confianza.
+incluida en `profiles/`. Reserva `trusted=True` para archivos históricos de confianza.
 Para un perfil individual exportado en formato numérico usa `load_profile(path)`.
 
 ```python

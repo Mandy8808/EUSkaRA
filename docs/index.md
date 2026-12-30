@@ -21,7 +21,7 @@ real space. The acronym is also a tribute to the Basque language, known as
 
 <div class="landing-actions">
 
-[First simulation](quickstart.md) · [Understand the code](code-guide/index.md) · [Extend EUSkaRA](code-guide/extensions.md)
+[First simulation](quickstart.md) · [Data and videos](archive.md) · [Understand the code](code-guide/index.md) · [Extend EUSkaRA](code-guide/extensions.md)
 
 </div>
 
@@ -48,7 +48,7 @@ they do not certify reproducibility with current parameters.
 
 An encounter of Proca and soliton configurations.
 
-[Watch original video](../galleries/Videos/front_coll_proca_solit.mp4)
+[Play video](archive.md#front-coll-proca-solit)
 
 </div>
 
@@ -60,7 +60,7 @@ An encounter of Proca and soliton configurations.
 
 Spatial structure during halo evolution.
 
-[Watch original video](../galleries/Videos/halo_boson.mp4)
+[Play video](archive.md#halo-boson)
 
 </div>
 
@@ -72,7 +72,7 @@ Spatial structure during halo evolution.
 
 A configuration with circular polarization.
 
-[Watch original video](../galleries/Videos/proca_circularP_0.mp4)
+[Play video](archive.md#proca-circularp-0)
 
 </div>
 

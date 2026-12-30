@@ -1448,10 +1448,8 @@ For download checks see \source{runs/README.md}{runs/README.md}.
 Can a density probe detect the lowest longitudinal oscillation of a
 linearly polarized star? Run
 \source{notebooks/workflows/00_complete_scientific_workflow.ipynb}{00_complete_scientific_workflow.ipynb}
-in order. The notebook constructs all physical inputs locally. If the notebook is already on disk, skip the first command. It fetches
-just this notebook from a checkout with Git LFS.
+in order. The notebook constructs all physical inputs locally. The source ZIP includes the notebook and six reference profiles.
 \begin{verbatim}
-python scripts/fetch_data.py workflow
 python -m pip install -e ".[notebooks]"
 \end{verbatim}
 
@@ -1504,13 +1502,19 @@ The equilibrium is in \code{equilibrium.npz}. Inside \code{evolution/},
 \code{run_metadata.json} records their checksums, the imported package version
 and the available Git information. An installed package can lack a source commit.
 
-\textbf{Partial downloads.}
-For existing runs, \code{python scripts/fetch_data.py analysis} fetches
-the six analysis notebooks. Add \verb|--campaign profile_proca_radial_n_1|
-to retrieve that historical campaign. If the inventory shows
-\code{Git LFS pointer}, follow the instruction in \code{status} and refresh
-the table. Pointers describe the file. The reader omits streams whose data
-or grid are still pending.
+\textbf{Restoring one historical campaign.}
+The catalogue in \code{runs/catalog.csv} lists ten campaigns. Choose the
+first excited soliton to analyse its central field. In a clean checkout, put
+\code{profile_soliton_n_1.zip} in \code{downloads/} and run
+\begin{verbatim}
+python scripts/fetch_data.py --campaign profile_soliton_n_1 --from-dir downloads
+python scripts/fetch_data.py --campaign profile_soliton_n_1 --check
+\end{verbatim}
+The downloader checks SHA-256 for the ZIP and every restored file.
+
+Set \code{RUN_PATH} to \code{runs/profile_soliton_n_1} in the analysis
+notebooks. These reduced outputs include 401 samples of the field along
+a line. Full three-dimensional snapshots are unavailable.
 
 \clearpage
 \subsection*{Reading the probe and the remnant}

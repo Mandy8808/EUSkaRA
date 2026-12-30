@@ -12,11 +12,9 @@ contratos antes de empezar un notebook de investigación.
 ## Una estrella a través de los tres cálculos
 
 Abre [00_complete_scientific_workflow.ipynb](../../notebooks/workflows/00_complete_scientific_workflow.ipynb)
-con el kernel donde instalaste EUSkaRA. Desde el repositorio con Git LFS,
-estos comandos descargan solo el cuaderno e instalan sus dependencias.
+con el kernel donde instalaste EUSkaRA. El ZIP de código incluye este cuaderno. Instala sus dependencias desde la raíz.
 
 ```bash
-python scripts/fetch_data.py workflow
 python -m pip install -e ".[notebooks]"
 ```
 

@@ -1476,10 +1476,8 @@ procede. Para verificar las descargas consulta
 ¿Puede una sonda de densidad detectar la oscilación longitudinal de menor
 frecuencia de una estrella con polarización lineal? Ejecuta en orden
 \source{notebooks/workflows/00_complete_scientific_workflow.ipynb}{00_complete_scientific_workflow.ipynb}.
-El cuaderno genera los datos de partida. Si ya tienes el cuaderno, omite el primer comando. Permite descargar
-solo este archivo desde un repositorio con Git LFS.
+El cuaderno genera los datos de partida. El ZIP de código incluye el cuaderno y los seis perfiles de referencia.
 \begin{verbatim}
-python scripts/fetch_data.py workflow
 python -m pip install -e ".[notebooks]"
 \end{verbatim}
 
@@ -1533,13 +1531,19 @@ El equilibrio queda en \code{equilibrium.npz}. Dentro de \code{evolution/},
 importada y los datos de Git disponibles. Una instalación puede carecer
 del identificador del commit de origen.
 
-\textbf{Descargas parciales.}
-Para analizar datos previos, \code{python scripts/fetch_data.py analysis}
-descarga los seis cuadernos de análisis. Añade
-\verb|--campaign profile_proca_radial_n_1| para obtener esa campaña histórica.
-Si el inventario muestra \code{Git LFS pointer}, sigue la indicación de
-\code{status} y vuelve a cargar la tabla. Los punteros solo describen el archivo.
-El lector omite las señales cuyos datos o malla siguen pendientes.
+\textbf{Recuperar una campaña histórica.}
+El catálogo \code{runs/catalog.csv} contiene diez campañas. Elige el primer
+solitón excitado para analizar su campo central. En una copia limpia, coloca
+\code{profile_soliton_n_1.zip} en \code{downloads/} y ejecuta
+\begin{verbatim}
+python scripts/fetch_data.py --campaign profile_soliton_n_1 --from-dir downloads
+python scripts/fetch_data.py --campaign profile_soliton_n_1 --check
+\end{verbatim}
+El programa verifica el SHA-256 del ZIP y de cada archivo recuperado.
+
+Asigna \code{runs/profile_soliton_n_1} a \code{RUN_PATH} en los cuadernos
+de análisis. Hay 401 muestras del campo sobre una línea. Estas salidas
+reducidas carecen de instantáneas tridimensionales completas.
 
 \clearpage
 \subsection*{Interpretación de la sonda y del remanente}

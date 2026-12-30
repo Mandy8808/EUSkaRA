@@ -279,7 +279,7 @@ If spin is present, pass `couplings=(lambda_n, lambda_s)`, following the
 [normalization of both coefficients](../theory/spectral-method.md#proca-equilibrium).
 
 Run this example from the repository root with the reference collection available
-through Git LFS. Reserve `trusted=True` for trusted historical archives.
+in `profiles/`. Reserve `trusted=True` for trusted historical archives.
 For a numeric single-profile export use `load_profile(path)`.
 
 ```python

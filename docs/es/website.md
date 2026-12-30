@@ -32,8 +32,7 @@ locales y anclas generados. No ejecuta notebooks ni importa el paquete numérico
 
 El HTML incluye buscador, navegación, fórmulas y diagramas Mermaid. MathJax y
 Mermaid se cargan desde sus CDN configuradas, por lo que necesitan conexión a
-internet en el navegador. Los manuales se incluyen como descargas PDF; recupera
-`references/*.pdf` mediante Git LFS antes de construir desde un clon nuevo.
+internet en el navegador. Los PDF y las vistas previas de vídeo se distribuyen en Git convencional.
 Un archivo puntero provoca un error explícito de construcción.
 
 <a id="content-and-source-links"></a>
@@ -83,6 +82,6 @@ contenido del repositorio permanece de solo lectura para el flujo.
 Los enlaces y recursos son relativos, por lo que funcionan bajo la ruta `/EUSkaRA/`.
 
 El repositorio también incluye `.readthedocs.yaml` como alternativa opcional.
-Descarga solo los PDF mediante LFS e instala las dependencias documentales.
+Instala las dependencias documentales y genera el mismo catálogo y la misma galería.
 Para usar Read the Docs hay que importar el repositorio en una cuenta de ese
 servicio y habilitar allí las ramas/versiones deseadas.

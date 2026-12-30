@@ -49,3 +49,26 @@ def test_built_language_links_and_fragments_are_checked(tmp_path):
     errors = website.check_html(tmp_path)
     assert any('missing anchor es/index.html#inicio' in error for error in errors)
     assert any('missing missing.html' in error for error in errors)
+
+
+def test_gallery_links_include_both_the_poster_and_the_movie(tmp_path):
+    (tmp_path / 'index.html').write_text('<video src="a.mp4" poster="a.jpg" controls></video>')
+    issues = website.check_html(tmp_path)
+    assert len(issues) == 2
+    for name in ['a.mp4', 'a.jpg']:
+        assert any(name in issue for issue in issues)
+        (tmp_path / name).touch()
+    assert not website.check_html(tmp_path)
+
+
+def test_web_previews_are_complete_and_streamable():
+    media = ROOT / 'docs/site/media'
+    films = sorted(media.glob("*.mp4"))
+    assert len(films) == 9
+    for film in films:
+        data = film.read_bytes()
+        assert 0 < data.find(b'moov') < data.find(b'mdat')
+        assert film.with_suffix('.jpg').read_bytes().startswith(b'\xff\xd8')
+        for edition in ('docs', 'docs/es'):
+            page = (ROOT / edition / 'archive.md').read_text()
+            assert page.count(f'<!-- preview:{film.stem} -->') == 1

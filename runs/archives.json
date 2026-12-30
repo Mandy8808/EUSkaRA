@@ -1,0 +1,46 @@
+{
+  "campaigns": {
+    "gaussiana_central_pot": {
+      "bytes": 2979725,
+      "sha256": "2f3bcfa046857630c3d0614ad454f9c131068238159c5a110f9a14e9c88dbe59"
+    },
+    "halo_0": {
+      "bytes": 224229910,
+      "sha256": "0d58179033b2dc23296fe92300609f0f17e565c46bb7fcd39badde010f76405b"
+    },
+    "profile_collition_radial_linear_n_0": {
+      "bytes": 1579822726,
+      "sha256": "b316b94b85b738e9c1edbc4f9e78c8da632096d473e69ecc12837b0bc3101f78"
+    },
+    "profile_ell_n_1": {
+      "bytes": 129025781,
+      "sha256": "f0f591ac28d9906df3d071c155851084f8ac296485413ecf01e3b7b7e2b01bf2"
+    },
+    "profile_multifrequency_0": {
+      "bytes": 198600465,
+      "sha256": "1f97379a470b43246129804bb149d5b1c1f32376481f2d41e99784542991f5c1"
+    },
+    "profile_proca_circular_0": {
+      "bytes": 320665484,
+      "sha256": "ef5078f7b0a09815f0e7285e1896e2343774f4cf5c230e1fab7f369fc1103b27"
+    },
+    "profile_proca_linear_0": {
+      "bytes": 193666544,
+      "sha256": "d69501af6aae5e07dee93e7341af2fdd0b9fddf7b07ee292a0da7305728dd080"
+    },
+    "profile_proca_radial_n_1": {
+      "bytes": 852022853,
+      "sha256": "add2e5198100db5b141a176f78a7c20d54b104286c51a16c7c60ecbca2ec6144"
+    },
+    "profile_soliton_gaussiana_0": {
+      "bytes": 79643060,
+      "sha256": "4d4a8087ed173b94dc88b6ab5f4c80268bbbc7a289e24dd6d0af04660b4fb946"
+    },
+    "profile_soliton_n_1": {
+      "bytes": 60343791,
+      "sha256": "41c37393ec5b29c87dc8c28ad293de490852b36bb1782948857af5159adf897e"
+    }
+  },
+  "record": null,
+  "source_commit": "4edda47873e4f9c477c8cdf55428882691d6f409"
+}

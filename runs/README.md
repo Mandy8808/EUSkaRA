@@ -5,7 +5,7 @@
 The [catalogue](catalog.csv) lists the ten original directories, physical
 labels, box lengths, resolutions, configured durations and couplings.
 Keep these directories and [SHA256SUMS](SHA256SUMS) together. No directory
-renames are required. Large arrays are stored with Git LFS.
+renames are required. See [archive restoration](../docs/archive.md) and [pinned ZIP digests](archives.json). Git LFS remains available while the external records are verified.
 
 | Original directory | Experiment | Case | Box $L$ | Grid | Duration |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -61,8 +61,7 @@ on the remote.
 (including their parameter files) and the nine archived videos. The entries
 refer to the original files, not Git LFS pointers. Keep the manifest from
 the same revision. From the repository root, choose the directory name in
-[catalog.csv](catalog.csv). To inspect the download size first, append
-`--check` to the first command. Then fetch and verify one campaign.
+[catalog.csv](catalog.csv). Append `--check` to verify local copies without downloading. Then fetch and verify one campaign.
 
 ```bash
 python scripts/fetch_data.py --campaign profile_multifrequency_0

@@ -188,7 +188,7 @@ These new self-contained examples complement the existing research notebooks;
 the runner does not claim to execute the large research notebooks. The
 background example illustrates initial-value profile integration, not a
 converged bound-state solution. No video encoder is needed. The self-gravity
-calibration requires the trusted radial profile shipped through Git LFS; see the
+calibration requires the trusted radial profile included in the checkout. see the
 [workflow catalogue](../notebooks/workflows/README.md).
 
 ## Output planning and reader regression checks

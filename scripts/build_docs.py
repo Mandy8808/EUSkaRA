@@ -23,7 +23,7 @@ REPOSITORY = "https://github.com/Mandy8808/EUSkaRA"
 LINK = re.compile(r'(!?\[[^\]]*\]\()([^\s)]+)(\))')
 
 GROUPS = [
-    ("Get started", "Primeros pasos", ["installation", "quickstart", "workflows"]),
+    ("Get started", "Primeros pasos", ["installation", "quickstart", "workflows", "archive"]),
     ("Scientific pipelines", "Pipelines científicos", ["stationary-solutions/index", "spectral-stability/index", "temporal-evolution/index", "analysis"]),
     ("Understand the code", "Comprender el código", ["code-guide/index", "code-guide/backgrounds", "code-guide/spectral", "code-guide/evolution", "architecture", "package-structure"]),
     ("Extend EUSkaRA", "Extender EUSkaRA", ["code-guide/extensions", "code-guide/tutorials/new-model", "code-guide/tutorials/new-integrator", "code-guide/tutorials/new-gravity-boundary", "code-guide/tutorials/new-absorber-profile", "development", "api-policy", "migration"]),
@@ -91,13 +91,20 @@ def toctree(caption: str, pages: list[str]) -> str:
 
 def prepare(root: Path, source: Path, revision: str) -> None:
     docs = root / "docs"
+    shutil.copytree(docs / "site/media", source / "_static/media")
     for original in sorted(docs.rglob("*.md")):
         if original.is_relative_to(docs / "site"):
             continue
         relative = original.relative_to(docs)
         dest = source / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(transform(original.read_text(), original, root, source, revision))
+        text = transform(original.read_text(), original, root, source, revision)
+        if original.name == "archive.md":
+            media = "../_static/media" if relative.parts[0] == "es" else "_static/media"
+            player = (f'<video controls playsinline preload="none" poster="{media}/' + r'\1.jpg" '
+                      + f'src="{media}/' + r'\1.mp4" class="archive-player"></video>')
+            text = re.sub(r"<!-- preview:([a-zA-Z0-9_]+) -->", player, text)
+        dest.write_text(text)
     for name in ("conf.py", "euskara.css"):
         dest = source / ("_static" if name.endswith(".css") else "") / name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +165,9 @@ class Links(HTMLParser):
             self.targets.add(attrs["id"])
         if tag in {"a", "link"} and attrs.get("href"):
             self.links.append(attrs["href"])
-        if tag in {"img", "script"} and attrs.get("src"):
+        if tag == "video" and attrs.get("poster"):
+            self.links.append(attrs["poster"])
+        if tag in {"img", "script", "video"} and attrs.get("src"):
             self.links.append(attrs["src"])
 
 

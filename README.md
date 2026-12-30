@@ -43,7 +43,7 @@ EUSkaRA requires **Python 3.10 or newer**. The Python import name is `euskara`.
 Clone the repository and install the package with:
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/Mandy8808/EUSkaRA.git
+GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/Mandy8808/EUSkaRA.git
 cd EUSkaRA
 python -m pip install .
 python -m euskara.quickstart runs/example
@@ -51,8 +51,10 @@ python -m euskara.quickstart runs/example
 
 The [quickstart](docs/quickstart.md) saves `runs/example/density.png` using an
 analytic initial field. See [selective downloads](docs/installation.md#notebook-and-reference-data)
-for individual profiles and notebooks. For example, `python scripts/fetch_data.py soliton`
-fetches one notebook and its radial profile. No simulation campaigns or videos
+for historical outputs. The GitHub source ZIP includes the six initial profiles,
+the active notebooks and the [simulation gallery](docs/archive.md).
+The [Zenodo community](https://zenodo.org/communities/euskara/) collects
+versioned research materials. No simulation campaigns or videos
 are required for the quickstart or tests.
 
 To follow one star through all three solvers, open the
@@ -62,12 +64,10 @@ measures the core and halo. Section 9 of the [manuals](references/README.md)
 walks through the results.
 
 ```bash
-python scripts/fetch_data.py workflow
 python -m pip install -e ".[notebooks]"
 ```
 
-To reproduce the regular [development checks](docs/development.md) with Git LFS
-installed, run these commands from the checkout.
+From a Git checkout, reproduce the regular [development checks](docs/development.md) with the following commands.
 
 ```bash
 python -m pip install -e ".[test]"
