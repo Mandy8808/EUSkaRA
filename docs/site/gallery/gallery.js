@@ -23,8 +23,8 @@ if (controls) {
       card.hidden = key !== "all" && !card.dataset.tags.split(" ").includes(key);
       if (!card.hidden) count++;
     }
-    const noun = spanish ? (count === 1 ? "simulación" : "simulaciones")
-                         : (count === 1 ? "simulation" : "simulations");
+    const noun = spanish ? (count === 1 ? "ficha" : "fichas")
+                         : (count === 1 ? "entry" : "entries");
     controls.querySelector("[role=status]").textContent = count + " " + noun;
     language.href = alternate + (key === "all" ? "" : "?filter=" + key);
   }
@@ -87,4 +87,48 @@ const player = document.querySelector("#player video");
 if (player && location.hash === "#player" && !motion.matches) {
   player.muted = true;
   player.play().catch(() => { /* The native controls remain available. */ });
+}
+
+// Without JavaScript each view links to its own page, with the original MP4.
+for (const tile of document.querySelectorAll(".inline-player")) {
+  const video = tile.querySelector("video");
+  const views = tile.querySelectorAll("[data-stream]");
+  for (const link of views) {
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.button) return;
+      event.preventDefault();
+      if (link.getAttribute("aria-current") === "true") return;
+      for (const view of views) view.setAttribute("aria-current", String(view === link));
+      video.pause();
+      video.poster = link.dataset.poster;
+      video.setAttribute("aria-label", link.dataset.title);
+      video.src = link.dataset.stream;
+      tile.querySelector(".open-view").href = link.href;
+    });
+  }
+}
+
+for (const button of document.querySelectorAll("[data-copy]")) {
+  const group = button.closest(".copy-tools");
+  const status = group.querySelector("[role=status]");
+  const bib = group.nextElementSibling;
+  const cite = button.dataset.copy === "bib";
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    const value = cite ? bib.querySelector("pre").textContent : location.href.split("#")[0];
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = spanish ? "Copiado" : "Copied";
+    } catch {
+      if (cite) {
+        bib.open = true;
+        const text = bib.querySelector("pre");
+        text.focus();
+        window.getSelection().selectAllChildren(text);
+        status.textContent = spanish ? "Copia el texto seleccionado." : "Copy the selected text.";
+      } else {
+        status.textContent = value;
+      }
+    }
+  });
 }

@@ -63,6 +63,21 @@
         </figure>
       </div>
     </section>
+    <section class="authors" id="authors" aria-labelledby="software-authors">
+      <div class="wrap">
+        <h2 id="software-authors">{{ 'Autores del software' if es else 'Software authors' }}</h2>
+        <ul class="names" role="list">
+          {% for author, institute in [('Galo Diaz-Andrade', 1), ('Alberto Diez-Tejedor', 1),
+                                      ('José Luis Medina-Garcia', 1), ('Armando A. Roque', 2)] %}
+          <li>{{ author }}<sup><a href="#affiliation-{{ institute }}">{{ institute }}</a></sup></li>
+          {% endfor %}
+        </ul>
+        <div class="institutions" lang="es">
+          <p id="affiliation-1"><sup>1</sup> Departamento de Física, División de Ciencias e Ingenierías, Campus León, Universidad de Guanajuato, México</p>
+          <p id="affiliation-2"><sup>2</sup> Unidad Académica de Física, Universidad Autónoma de Zacatecas, México</p>
+        </div>
+      </div>
+    </section>
     <section class="wrap block science" id="introduction">
       <h2 id="introduccion">{{ 'Del equilibrio a la evolución' if es else 'From equilibrium to evolution' }}</h2>
       <div class="columns">

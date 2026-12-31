@@ -69,6 +69,11 @@ and [93 notebook snapshots](https://doi.org/10.5281/zenodo.25804041) from revisi
 Use the DOI of the material you reuse. These records are separate from the software.
 The quickstart and regular tests run offline with the bundled inputs.
 
+For Figures 3–12 of *Beyond the ground state: Formation and stability of
+nonrelativistic Proca stars*, see the [17 supplementary videos](https://doi.org/10.5281/zenodo.25808881)
+by G. Diaz-Andrade, A. Diez-Tejedor, J. L. Medina-Garcia, A. A. Roque and O. Sarbach.
+The [gallery guide](docs/website.md#simulation-gallery) explains the two views of Figure 12.
+
 To follow one star through all three solvers, open the
 [complete scientific workflow](notebooks/workflows/00_complete_scientific_workflow.ipynb).
 It computes its own profile, compares a linear mode with the density FFT and
@@ -215,7 +220,8 @@ See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for licensing and attribu
 Original EUSkaRA code is covered by the [MIT License](LICENSE.txt).
 Portions derived from PyUltraLight retain the [BSD 3-Clause License](THIRD_PARTY_NOTICES.md).
 Both notices ship with the distribution (`MIT AND BSD-3-Clause`).
-The [historical videos](https://doi.org/10.5281/zenodo.25803911) and
+The [historical videos](https://doi.org/10.5281/zenodo.25803911),
+the [Proca videos and their downscaled stills](https://doi.org/10.5281/zenodo.25808881) and
 [renderings derived from archived data](docs/website.md) retain
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
@@ -227,4 +233,4 @@ For questions about the code or its scientific applications:
 - arestrada(at)fisica.uaz.edu.mx
 - arestrada(at)fisica.ugto.mx
 
-To build or publish the bilingual documentation website, see the [website guide](docs/website.md).
+See the [website guide](docs/website.md) or follow the steps to [add a paper’s videos](docs/gallery-publications.md) ([español](docs/es/gallery-publications.md)).

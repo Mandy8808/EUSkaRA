@@ -4,7 +4,8 @@
     "proca": {"en": "Proca", "es": "Proca"},
     "ell": {"en": "ℓ-boson stars", "es": "Bosones ℓ"},
     "collisions": {"en": "Collisions", "es": "Colisiones"},
-    "volume": {"en": "3D views", "es": "Vistas 3D"}
+    "volume": {"en": "3D views", "es": "Vistas 3D"},
+    "publication": {"en": "Paper videos", "es": "Vídeos del artículo"}
   },
   "videos": [
     {
@@ -154,7 +155,607 @@
       "legacy": "proca_solit_0_root_export",
       "variant": {"es": "800 × 350", "en": "800 × 350"},
       "alternate_of": "proca-solit-0"
+    },
+    {
+      "id": "proca-fig-3",
+      "tags": [
+        "proca",
+        "publication"
+      ],
+      "title": {
+        "es": "Estado fundamental perturbado",
+        "en": "Perturbed ground state"
+      },
+      "summary": {
+        "es": "Una perturbación gaussiana induce pequeñas oscilaciones en una estrella sin nodos.",
+        "en": "A Gaussian perturbation excites small oscillations in a nodeless star."
+      },
+      "notes": {
+        "es": "El corte de densidad muestra el centro de la estrella. Compara el perfil instantáneo con la curva discontinua del estado inicial.",
+        "en": "The density slice shows the centre of the star. Compare the instantaneous profile with the dashed curve for the initial state."
+      },
+      "duration": "11:07",
+      "zenodo": "proca-stars",
+      "filename": "Fig3_perturbed_ground_state.mp4",
+      "bytes": 60175087,
+      "parameters": {
+        "polarization": "linear_x",
+        "nodes": "0"
+      }
+    },
+    {
+      "id": "proca-fig-4",
+      "tags": [
+        "proca",
+        "publication"
+      ],
+      "title": {
+        "es": "Estado excitado lineal",
+        "en": "Linearly polarized excited state"
+      },
+      "summary": {
+        "es": "Evolución de una estrella con un nodo y polarización a lo largo del eje x.",
+        "en": "Evolution of a star with one node and polarization along the x-axis."
+      },
+      "notes": {
+        "es": "Sigue la posición del nodo en los perfiles de densidad. La escala logarítmica permite distinguir la materia de baja densidad que se aleja del centro.",
+        "en": "Track the node in the density profiles. The logarithmic scale reveals low-density material moving away from the centre."
+      },
+      "duration": "6:40",
+      "zenodo": "proca-stars",
+      "filename": "Fig4_Procax_n1.mp4",
+      "bytes": 29766554,
+      "parameters": {
+        "polarization": "linear_x",
+        "nodes": "1"
+      }
+    },
+    {
+      "id": "proca-fig-5",
+      "tags": [
+        "proca",
+        "publication"
+      ],
+      "title": {
+        "es": "Estado excitado radial",
+        "en": "Radially polarized excited state"
+      },
+      "summary": {
+        "es": "La estrella comienza con un nodo radial y una depresión central de la densidad.",
+        "en": "The star starts with one radial node and a central density dip."
+      },
+      "notes": {
+        "es": "Sigue el anillo en el corte de densidad y compara las componentes del campo a lo largo del eje x.",
+        "en": "Follow the ring in the density slice and compare field components along the x-axis."
+      },
+      "duration": "4:27",
+      "zenodo": "proca-stars",
+      "filename": "Fig5_ProcaRad_n1.mp4",
+      "bytes": 42385185,
+      "parameters": {
+        "polarization": "radial",
+        "nodes": "1"
+      }
+    },
+    {
+      "id": "proca-fig-6",
+      "tags": [
+        "proca",
+        "publication"
+      ],
+      "title": {
+        "es": "Estado multifrecuencia (0, 1)",
+        "en": "Multifrequency state (0, 1)"
+      },
+      "summary": {
+        "es": "Las componentes x e y parten de perfiles distintos con N_y/N = 0,65.",
+        "en": "The x and y components start from distinct profiles with N_y/N = 0.65."
+      },
+      "notes": {
+        "es": "El campo inicial tiene cero nodos en x y uno en y. Compara sus contribuciones a la densidad y sigue los cambios en el núcleo.",
+        "en": "The initial x component has no nodes and the y component has one. Compare their contributions to the density and track changes in the core."
+      },
+      "duration": "11:40",
+      "zenodo": "proca-stars",
+      "filename": "Fig6_MF65.mp4",
+      "bytes": 111144989,
+      "parameters": {
+        "nodes": "0 1",
+        "fraction": "0.65"
+      }
+    },
+    {
+      "id": "proca-fig-7",
+      "tags": [
+        "proca",
+        "publication"
+      ],
+      "title": {
+        "es": "Modos normales",
+        "en": "Normal modes"
+      },
+      "summary": {
+        "es": "Cómo separar el crecimiento de una perturbación de su frecuencia de oscilación.",
+        "en": "How to separate perturbation growth from its oscillation frequency."
+      },
+      "notes": {
+        "es": "La pendiente en la gráfica semilogarítmica mide la tasa de crecimiento. Al retirar esa tendencia se distingue la oscilación y se puede comparar su espectro con la teoría lineal.",
+        "en": "The slope on a semilog plot gives the growth rate. Removing this trend reveals the oscillation and allows its spectrum to be compared with linear theory."
+      },
+      "duration": "2:32",
+      "zenodo": "proca-stars",
+      "filename": "Fig7_normal_modes.mp4",
+      "bytes": 18257626
+    },
+    {
+      "id": "proca-fig-8-linear",
+      "tags": [
+        "proca",
+        "publication"
+      ],
+      "title": {
+        "es": "Gaussiana lineal",
+        "en": "Linearly polarized Gaussian"
+      },
+      "summary": {
+        "es": "Formación de un núcleo a partir de un perfil gaussiano con polarización uniforme.",
+        "en": "Core formation from a Gaussian profile with uniform polarization."
+      },
+      "notes": {
+        "es": "Compara el perfil inicial con la densidad instantánea. La escala logarítmica muestra la redistribución de materia hacia el exterior.",
+        "en": "Compare the initial profile with the instantaneous density. The logarithmic scale reveals the outward redistribution of matter."
+      },
+      "duration": "12:30",
+      "zenodo": "proca-stars",
+      "filename": "Fig8_gaussian_linear.mp4",
+      "bytes": 92287321,
+      "parameters": {
+        "polarization": "linear_x"
+      }
+    },
+    {
+      "id": "proca-fig-8-radial",
+      "tags": [
+        "proca",
+        "publication"
+      ],
+      "title": {
+        "es": "Gaussiana radial",
+        "en": "Radially polarized Gaussian"
+      },
+      "summary": {
+        "es": "Un campo radial inicialmente nulo en el origen se concentra bajo su propia gravedad.",
+        "en": "A radial field that initially vanishes at the origin contracts under its own gravity."
+      },
+      "notes": {
+        "es": "Compara el radio del máximo de densidad con la posición de los picos del perfil a lo largo del eje x.",
+        "en": "Compare the radius of peak density with the positions of the peaks along the x-axis."
+      },
+      "duration": "1:07",
+      "zenodo": "proca-stars",
+      "filename": "Fig8_gaussian_radial.mp4",
+      "bytes": 19988299,
+      "parameters": {
+        "polarization": "radial"
+      }
+    },
+    {
+      "id": "proca-fig-8-multifrequency",
+      "tags": [
+        "proca",
+        "publication"
+      ],
+      "title": {
+        "es": "Gaussiana multifrecuencia",
+        "en": "Multifrequency Gaussian"
+      },
+      "summary": {
+        "es": "Dos componentes con perfiles distintos y una fracción inicial N_y/N = 0,37.",
+        "en": "Two distinct component profiles with an initial fraction N_y/N = 0.37."
+      },
+      "notes": {
+        "es": "Las curvas de color separan las componentes x e y. Sigue el cambio en su concentración relativa durante la formación del núcleo.",
+        "en": "The coloured curves distinguish the x and y components. Track their relative concentration as the core forms."
+      },
+      "duration": "0:53",
+      "zenodo": "proca-stars",
+      "filename": "Fig8_gaussian_multifrequency.mp4",
+      "bytes": 17389010,
+      "parameters": {
+        "fraction": "0.37"
+      }
+    },
+    {
+      "id": "proca-fig-9",
+      "tags": [
+        "proca",
+        "collisions",
+        "publication"
+      ],
+      "title": {
+        "es": "Colisión con polarización lineal",
+        "en": "Head-on collision · linear polarization"
+      },
+      "summary": {
+        "es": "La ampliación muestra cómo cambia la interferencia al variar la fase relativa.",
+        "en": "A close-up reveals how the interference pattern changes with relative phase."
+      },
+      "notes": {
+        "es": "Compara los cuatro desfases iniciales de izquierda a derecha y de arriba abajo (0, π/2, π y 3π/2). Observa la posición del máximo de densidad tras el encuentro.",
+        "en": "Compare the four initial phase differences in reading order (0, π/2, π and 3π/2). Follow the density peak after the encounter."
+      },
+      "duration": "2:25",
+      "zenodo": "proca-stars",
+      "filename": "Fig9_collisions_linear_zoom_collision.mp4",
+      "bytes": 26654181,
+      "parameters": {
+        "polarization": "linear_x"
+      }
+    },
+    {
+      "id": "proca-fig-10",
+      "tags": [
+        "proca",
+        "collisions",
+        "publication"
+      ],
+      "title": {
+        "es": "Colisión con polarización radial",
+        "en": "Head-on collision · radial polarization"
+      },
+      "summary": {
+        "es": "Dos estrellas radiales de igual masa chocan de frente con cuatro desfases distintos.",
+        "en": "Two equal-mass radial stars collide head-on at four relative phases."
+      },
+      "notes": {
+        "es": "Compara los cuatro desfases iniciales de izquierda a derecha y de arriba abajo (0, π/2, π y 3π/2). Observa la posición del máximo de densidad tras el encuentro.",
+        "en": "Compare the four initial phase differences in reading order (0, π/2, π and 3π/2). Follow the density peak after the encounter."
+      },
+      "duration": "7:44",
+      "zenodo": "proca-stars",
+      "filename": "Fig10_collisions_radial.mp4",
+      "bytes": 113180212,
+      "parameters": {
+        "polarization": "radial"
+      }
+    },
+    {
+      "id": "proca-fig-11",
+      "tags": [
+        "proca",
+        "collisions",
+        "publication"
+      ],
+      "title": {
+        "es": "Colisión multifrecuencia",
+        "en": "Multifrequency collision"
+      },
+      "summary": {
+        "es": "Dos estrellas de la familia (0, 1) con N_y/N = 0,46 por estrella.",
+        "en": "Two stars from the (0, 1) family, each with N_y/N = 0.46."
+      },
+      "notes": {
+        "es": "Compara los cuatro desfases iniciales de izquierda a derecha y de arriba abajo (0, π/2, π y 3π/2). Observa la posición del máximo de densidad tras el encuentro.",
+        "en": "Compare the four initial phase differences in reading order (0, π/2, π and 3π/2). Follow the density peak after the encounter."
+      },
+      "duration": "7:44",
+      "zenodo": "proca-stars",
+      "filename": "Fig11_collisions_multifrequency.mp4",
+      "bytes": 129336885,
+      "parameters": {
+        "fraction": "0.46"
+      }
+    },
+    {
+      "id": "proca-fig-12-linear",
+      "tags": [
+        "proca",
+        "collisions",
+        "volume",
+        "publication"
+      ],
+      "title": {
+        "es": "Seis estrellas con polarización lineal",
+        "en": "Six linearly polarized stars"
+      },
+      "summary": {
+        "es": "Evolución completa de seis estrellas de igual masa y su remanente.",
+        "en": "Full evolution of six equal-mass stars and their remnant."
+      },
+      "notes": {
+        "es": "El círculo amplía el centro del sistema. Compara con los otros dos casos de la figura 12, que parten de las mismas posiciones y fases relativas.",
+        "en": "The circular inset magnifies the centre. Compare the other two cases in Figure 12, which start at the same positions and relative phases."
+      },
+      "duration": "12:26",
+      "zenodo": "proca-stars",
+      "filename": "Fig12_linear_full.mp4",
+      "bytes": 489646834,
+      "parameters": {
+        "polarization": "linear_x"
+      },
+      "variant": {
+        "es": "Completa",
+        "en": "Full view"
+      }
+    },
+    {
+      "id": "proca-fig-12-linear-3d",
+      "tags": [
+        "proca",
+        "collisions",
+        "volume",
+        "publication"
+      ],
+      "title": {
+        "es": "Seis estrellas con polarización lineal · dos paneles",
+        "en": "Six linearly polarized stars · two panels"
+      },
+      "summary": {
+        "es": "Un corte de densidad y una vista 3D del remanente en la fase tardía.",
+        "en": "A density slice and a 3D view of the late-time remnant."
+      },
+      "notes": {
+        "es": "El cuadrado discontinuo de la izquierda delimita el volumen que se representa a la derecha. La ampliación circular permite comparar la estructura del núcleo.",
+        "en": "The dashed square on the left outlines the volume rendered on the right. The circular inset shows the structure of the core."
+      },
+      "duration": "0:33",
+      "zenodo": "proca-stars",
+      "filename": "Fig12_linear_two_panels.mp4",
+      "bytes": 20235519,
+      "parameters": {
+        "polarization": "linear_x"
+      },
+      "variant": {
+        "es": "Dos paneles · 3D",
+        "en": "Two panels · 3D"
+      },
+      "alternate_of": "proca-fig-12-linear"
+    },
+    {
+      "id": "proca-fig-12-radial",
+      "tags": [
+        "proca",
+        "collisions",
+        "volume",
+        "publication"
+      ],
+      "title": {
+        "es": "Seis estrellas con polarización radial",
+        "en": "Six radially polarized stars"
+      },
+      "summary": {
+        "es": "Evolución completa de seis estrellas de igual masa y su remanente.",
+        "en": "Full evolution of six equal-mass stars and their remnant."
+      },
+      "notes": {
+        "es": "El círculo amplía el centro del sistema. Compara con los otros dos casos de la figura 12, que parten de las mismas posiciones y fases relativas.",
+        "en": "The circular inset magnifies the centre. Compare the other two cases in Figure 12, which start at the same positions and relative phases."
+      },
+      "duration": "12:26",
+      "zenodo": "proca-stars",
+      "filename": "Fig12_radial_full.mp4",
+      "bytes": 189187984,
+      "parameters": {
+        "polarization": "radial"
+      },
+      "variant": {
+        "es": "Completa",
+        "en": "Full view"
+      }
+    },
+    {
+      "id": "proca-fig-12-radial-3d",
+      "tags": [
+        "proca",
+        "collisions",
+        "volume",
+        "publication"
+      ],
+      "title": {
+        "es": "Seis estrellas con polarización radial · dos paneles",
+        "en": "Six radially polarized stars · two panels"
+      },
+      "summary": {
+        "es": "Un corte de densidad y una vista 3D del remanente en la fase tardía.",
+        "en": "A density slice and a 3D view of the late-time remnant."
+      },
+      "notes": {
+        "es": "El cuadrado discontinuo de la izquierda delimita el volumen que se representa a la derecha. La ampliación circular permite comparar la estructura del núcleo.",
+        "en": "The dashed square on the left outlines the volume rendered on the right. The circular inset shows the structure of the core."
+      },
+      "duration": "0:33",
+      "zenodo": "proca-stars",
+      "filename": "Fig12_radial_two_panels.mp4",
+      "bytes": 9237598,
+      "parameters": {
+        "polarization": "radial"
+      },
+      "variant": {
+        "es": "Dos paneles · 3D",
+        "en": "Two panels · 3D"
+      },
+      "alternate_of": "proca-fig-12-radial"
+    },
+    {
+      "id": "proca-fig-12-multifrequency",
+      "tags": [
+        "proca",
+        "collisions",
+        "volume",
+        "publication"
+      ],
+      "title": {
+        "es": "Seis estrellas multifrecuencia",
+        "en": "Six multifrequency stars"
+      },
+      "summary": {
+        "es": "Evolución completa de seis estrellas de igual masa y su remanente.",
+        "en": "Full evolution of six equal-mass stars and their remnant."
+      },
+      "notes": {
+        "es": "El círculo amplía el centro del sistema. Compara con los otros dos casos de la figura 12, que parten de las mismas posiciones y fases relativas.",
+        "en": "The circular inset magnifies the centre. Compare the other two cases in Figure 12, which start at the same positions and relative phases."
+      },
+      "duration": "12:26",
+      "zenodo": "proca-stars",
+      "filename": "Fig12_multifrequency_full.mp4",
+      "bytes": 228318673,
+      "parameters": {
+        "nodes": "0 1"
+      },
+      "variant": {
+        "es": "Completa",
+        "en": "Full view"
+      }
+    },
+    {
+      "id": "proca-fig-12-multifrequency-3d",
+      "tags": [
+        "proca",
+        "collisions",
+        "volume",
+        "publication"
+      ],
+      "title": {
+        "es": "Seis estrellas multifrecuencia · dos paneles",
+        "en": "Six multifrequency stars · two panels"
+      },
+      "summary": {
+        "es": "Un corte de densidad y una vista 3D del remanente en la fase tardía.",
+        "en": "A density slice and a 3D view of the late-time remnant."
+      },
+      "notes": {
+        "es": "El cuadrado discontinuo de la izquierda delimita el volumen que se representa a la derecha. La ampliación circular permite comparar la estructura del núcleo.",
+        "en": "The dashed square on the left outlines the volume rendered on the right. The circular inset shows the structure of the core."
+      },
+      "duration": "0:33",
+      "zenodo": "proca-stars",
+      "filename": "Fig12_multifrequency_two_panels.mp4",
+      "bytes": 11054575,
+      "parameters": {
+        "nodes": "0 1"
+      },
+      "variant": {
+        "es": "Dos paneles · 3D",
+        "en": "Two panels · 3D"
+      },
+      "alternate_of": "proca-fig-12-multifrequency"
     }
   ],
-  "papers": []
+  "papers": [
+    {
+      "id": "proca-stars",
+      "title": "Beyond the ground state: Formation and stability of nonrelativistic Proca stars",
+      "authors": [
+        "Diaz-Andrade, Galo",
+        "Diez-Tejedor, Alberto",
+        "Medina-Garcia, Jose Luis",
+        "Roque, Armando A.",
+        "Sarbach, Olivier"
+      ],
+      "year": 2026,
+      "video_doi": "10.5281/zenodo.25808881",
+      "license": "CC BY 4.0",
+      "cover": "proca-fig-12-radial-3d",
+      "summary": {
+        "es": "Del estado fundamental a la colisión de seis estrellas. Explora las perturbaciones, la formación de núcleos y la relajación de campos de espín 1 en el sistema de Schrödinger–Poisson.",
+        "en": "From the ground state to six-star collisions. Explore perturbations, core formation and relaxation of spin-1 fields in the Schrödinger–Poisson system."
+      },
+      "figures": [
+        {
+          "label": "3",
+          "layout": "half",
+          "videos": [
+            "proca-fig-3"
+          ],
+          "heading": {
+            "es": "Equilibrios perturbados",
+            "en": "Perturbed equilibria"
+          }
+        },
+        {
+          "label": "4",
+          "layout": "half",
+          "videos": [
+            "proca-fig-4"
+          ]
+        },
+        {
+          "label": "5",
+          "layout": "half",
+          "videos": [
+            "proca-fig-5"
+          ]
+        },
+        {
+          "label": "6",
+          "layout": "half",
+          "videos": [
+            "proca-fig-6"
+          ]
+        },
+        {
+          "label": "7",
+          "layout": "wide",
+          "videos": [
+            "proca-fig-7"
+          ],
+          "heading": {
+            "es": "Análisis de modos",
+            "en": "Mode analysis"
+          }
+        },
+        {
+          "label": "8",
+          "videos": [
+            "proca-fig-8-linear",
+            "proca-fig-8-radial",
+            "proca-fig-8-multifrequency"
+          ],
+          "heading": {
+            "es": "Condiciones iniciales gaussianas",
+            "en": "Gaussian initial conditions"
+          }
+        },
+        {
+          "label": "9",
+          "videos": [
+            "proca-fig-9"
+          ],
+          "heading": {
+            "es": "Colisiones frontales",
+            "en": "Head-on collisions"
+          }
+        },
+        {
+          "label": "10",
+          "videos": [
+            "proca-fig-10"
+          ]
+        },
+        {
+          "label": "11",
+          "videos": [
+            "proca-fig-11"
+          ]
+        },
+        {
+          "label": "12",
+          "videos": [
+            "proca-fig-12-linear",
+            "proca-fig-12-linear-3d",
+            "proca-fig-12-radial",
+            "proca-fig-12-radial-3d",
+            "proca-fig-12-multifrequency",
+            "proca-fig-12-multifrequency-3d"
+          ],
+          "heading": {
+            "es": "Relajación de seis estrellas",
+            "en": "Six-star relaxation"
+          },
+          "players": true
+        }
+      ]
+    }
+  ]
 }

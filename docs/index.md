@@ -114,6 +114,6 @@ profiles, frequencies, multi-run comparison and visualization notebooks.
 
 [Documentation overview](README.md) · [Language coverage and maintenance](languages.md).
 
-[Website preview and publication](website.md).
+[Website preview and publication](website.md) · [Add a paper’s videos](gallery-publications.md).
 
 - [API reference from source](reference-api.md)

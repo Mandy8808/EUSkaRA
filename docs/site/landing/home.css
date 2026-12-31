@@ -188,3 +188,19 @@ footer span { font: bold 1.4rem var(--serif); margin-right: auto }
   .brand { font-size: 1.35rem; gap: .1rem }
   .brand img { width: 46px; height: 46px }
 }
+
+/* Author order follows CITATION.cff. Keep the official names of both institutions. */
+.authors { padding: clamp(2rem, 3.2vw, 3.1rem) 0; background: #f5f8fe; border-bottom: 1px solid var(--rule); text-align: center }
+.authors h2 { font: 650 .76rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--blue); letter-spacing: .16em; text-transform: uppercase }
+.names { padding: 0; margin: .68rem 0 1rem; list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: .3rem 2rem; font: clamp(1.16rem,1.66vw,1.48rem)/1.44 var(--serif) }
+.authors sup { color: var(--blue); margin-inline: .18rem; font: 600 .7rem/1 system-ui }
+.institutions { color: var(--muted); font-size: .94rem; line-height: 1.65; text-wrap: balance }
+.institutions p:target { color: var(--blue) }
+@media (max-width: 900px) {
+  .names { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 1.2rem }
+  .institutions p + p { margin-top: .48rem }
+}
+@media (max-width: 510px) {
+  .names { grid-template-columns: 1fr; gap: .12rem }
+  .institutions { font-size: .88rem }
+}

@@ -14,6 +14,10 @@ The [EUSkaRA community on Zenodo](https://zenodo.org/communities/euskara/) colle
 
 Cite the record you use. Each DOI identifies historical materials separately from the software.
 
+The [17 videos for *Beyond the ground state*](https://doi.org/10.5281/zenodo.25808881)
+form a separate CC BY 4.0 collection. Choose **By publication** in the gallery
+to find a figure or copy the video citation.
+
 <a id="upgrade"></a>
 
 ## Updating an older clone

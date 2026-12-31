@@ -1,10 +1,31 @@
 {% set run = film.parameters|default({}) %}
-{% set movie = pathto('_static/' ~ film.asset ~ '.mp4', 1) %}
-<p class="lead">{{ film.summary[lang]|e }}</p>
+{% set movie = film.stream if film.stream else pathto('_static/' ~ film.asset ~ '.mp4', 1) %}
+{% if film.zenodo %}
+{% set source = gallery.papers[film.zenodo] %}
+{% set ref = film.source_ref %}
+<a class="source" href="{{ pathto(root ~ 'gallery/papers/' ~ film.zenodo) }}#figure-{{ ref.anchor }}">
+  {{ 'Figura' if es else 'Figure' }} {{ ref.figure|e }} · <span lang="en">{{ source.title|e }}</span> ↗
+</a>
+{% endif %}
+<p class="lead">{{ summary_text(film) }}</p>
+{% if film.zenodo and film.versions %}
+<div class="switch" role="group" aria-label="{{ 'Vista' if es else 'View' }}">
+  {% set primary = film.alternate_of|default(film.id) %}
+  {% for slug in [primary] + gallery.videos[primary].versions %}
+    {% set clip = gallery.videos[slug] %}
+    <a href="{{ pathto(root ~ 'gallery/' ~ slug) if slug != film.id else '' }}#player" aria-current="{{ 'page' if slug == film.id else 'false' }}">{{ clip.variant[lang]|e }} · {{ clip.duration }}</a>
+  {% endfor %}
+</div>
+{% endif %}
 <div class="viewer" id="player">
   <video controls playsinline preload="none" src="{{ movie }}" poster="{{ pathto('_static/' ~ film.poster, 1) }}"
          aria-label="{{ name|e }}" aria-describedby="description"></video>
 </div>
+{% if film.stream %}
+<p class="stream-note">{{ 'Vídeo alojado en Zenodo.' if es else 'Video hosted on Zenodo.' }}
+  <a href="{{ movie|e }}">{{ 'Abrir el MP4 directamente' if es else 'Open the MP4 directly' }} ↗</a>
+</p>
+{% endif %}
 <div class="detail-body">
   <section>
     <h2>{{ 'Cómo leer el vídeo' if es else 'Reading the video' }}</h2>
@@ -19,7 +40,7 @@
         {{ 'A la izquierda se muestra un corte de la densidad y a la derecha su perfil a lo largo de una línea.' if es else 'The left panel shows a density slice and the right panel shows the density along a line.' }}
         {% if run.polarization %}{{ 'Las flechas representan las componentes del campo en el plano.' if es else 'Arrows show the field components in the plane.' }}{% endif %}
         {{ 'El tiempo indicado en la imagen está en unidades de simulación.' if es else 'The time shown in the image is in simulation units.' }}
-      {% else %}{{ film.summary[lang]|e }}{% endif %}
+      {% else %}{{ summary_text(film) }}{% endif %}
     </p>
     {% if film.render %}
       <p class="comparison">{{ 'Vista nueva a partir de los datos de Zenodo' if es else 'New rendering from Zenodo data' }} · {{ film.render.fps }} fps<br>
@@ -33,6 +54,7 @@
       <div><dt>{{ 'Campo' if es else 'Field' }}</dt><dd>{{ fields.get(film.tags[0], gallery.categories[film.tags[0]][lang]) }}</dd></div>
       {% if run.polarization %}<div><dt>{{ 'Polarización inicial' if es else 'Initial polarization' }}</dt><dd>{{ pol.get(run.polarization, run.polarization) }}</dd></div>{% endif %}
       {% if run.nodes %}<div><dt>{{ 'Nodos iniciales' if es else 'Initial nodes' }}</dt><dd>n = {{ run.nodes|replace(' ', ', ') }}</dd></div>{% endif %}
+      {% if run.fraction %}<div><dt>{{ 'Fracción inicial' if es else 'Initial fraction' }}</dt><dd>N<sub>y</sub>/N = {{ run.fraction|replace('.', ',') if es else run.fraction }}</dd></div>{% endif %}
       {% if run.ell %}<div><dt>{{ 'Momento angular' if es else 'Angular momentum' }}</dt><dd>ℓ = {{ run.ell }}</dd></div>{% endif %}
       {% if run.resolution %}<div><dt>{{ 'Malla' if es else 'Grid' }}</dt><dd>{{ run.resolution }}³</dd></div>{% endif %}
       {% if run.gridlength %}<div><dt>{{ 'Lado de la caja' if es else 'Box length' }}</dt><dd>L = {{ run.gridlength }}</dd></div>{% endif %}
@@ -40,10 +62,10 @@
       {% if run.lambda_value %}<div><dt>{{ 'Autointeracción' if es else 'Self-interaction' }}</dt><dd>λ = {{ run.lambda_value }}</dd></div>{% endif %}
       <div><dt>{{ 'Duración del vídeo' if es else 'Video length' }}</dt><dd>{{ film.duration }}</dd></div>
     </dl>
-    {% for slug in film.versions %}
+    {% for slug in film.versions if not film.zenodo %}
       <a class="version" href="{{ pathto(root ~ 'gallery/' ~ slug) }}">{{ 'Otra exportación' if es else 'Other export' }} · {{ gallery.videos[slug].title[lang]|e }} →</a>
     {% endfor %}
-    {% for ref in film.references %}
+    {% for ref in film.references if ref.paper != film.zenodo %}
       <h2>{{ 'Artículo' if es else 'Publication' }}</h2>
       <a href="{{ pathto(root ~ 'gallery/papers/' ~ ref.paper) }}#figure-{{ ref.anchor }}">{{ gallery.papers[ref.paper].title|e }} · {{ 'Figura' if es else 'Figure' }} {{ ref.figure|e }}</a>
     {% endfor %}
@@ -53,8 +75,15 @@
     {% if film.render %}<a class="download" href="{{ movie }}" download>{{ 'Descargar vista nueva' if es else 'Download new rendering' }} ↓</a>{% endif %}
     <a class="{{ 'original' if film.render else 'download' }}" href="{{ film.original|e if film.original else movie }}"{% if not film.original %} download{% endif %}>
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
-      {% if film.legacy %}{{ 'Descargar MP4 original' if es else 'Download original MP4' }}{% else %}{{ 'Descargar MP4' if es else 'Download MP4' }}{% endif %}
+      {% if film.legacy or film.stream %}{{ 'Descargar MP4 original' if es else 'Download original MP4' }}{% else %}{{ 'Descargar MP4' if es else 'Download MP4' }}{% endif %}
     </a>
+    {% if film.zenodo %}
+    <p><code>{{ film.filename|e }}</code> · {{ film.mb|string|replace('.', ',') if es else film.mb }} MB</p>
+    <div class="file">
+      <h3>{{ 'Créditos de la colección' if es else 'Collection credits' }}</h3>
+      {{ credit(source) }}
+    </div>
+    {% endif %}
     {% if film.legacy %}
     <details>
       <summary>{{ 'Cita e integridad del original' if es else 'Citation and file integrity' }}</summary>

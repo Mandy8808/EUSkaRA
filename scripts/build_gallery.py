@@ -24,14 +24,35 @@ def index(items):
     return result
 
 
+def zenodo_source(video, papers):
+    """Derive both URLs from the cited version, keeping builds offline."""
+    paper = papers.get(video["zenodo"], {})
+    record = re.fullmatch(r"10\.5281/zenodo\.([1-9]\d*)", paper.get("video_doi", ""))
+    filename = video.get("filename", "")
+    if not record or not re.fullmatch(r"[\w-]+\.mp4", filename):
+        raise ValueError(f"Invalid Zenodo record or MP4 filename for {video['id']}")
+    if not paper.get("authors") or not paper.get("year") or paper.get("license") != "CC BY 4.0":
+        raise ValueError(f"Missing credits or unsupported licence for {video['id']}")
+    if not isinstance(video.get("bytes"), int) or video["bytes"] <= 0:
+        raise ValueError(f"Invalid video size for {video['id']}")
+    url = download(record[1], filename)
+    video.update(original=url, stream=url.split("?")[0], layout="external",
+                 poster=f"gallery/{video['id']}.webp", mb=round(video["bytes"] / 1e6, 1))
+
+
 def connect_papers(papers, videos):
     """One paper can reference several videos per figure and vice versa."""
     for paper_id, paper in papers.items():
-        if not (paper.get("doi") or paper.get("arxiv")) or not paper.get("figures"):
-            raise ValueError(f"Missing publication reference or figures: {paper_id}")
+        if not paper.get("figures"):
+            raise ValueError(f"Missing figures: {paper_id}")
         if not paper.get("video_doi"):
             raise ValueError(f"Missing video collection DOI: {paper_id}")
+        if not (paper.get("doi") or paper.get("arxiv") or paper.get("authors") and paper.get("year")):
+            raise ValueError(f"Missing publication or video credits: {paper_id}")
+        paper["byline"] = ", ".join(" ".join(reversed(name.split(", ", 1)))
+                                    for name in paper.get("authors", []))
         anchors = set()
+        members = set()
         for figure in paper["figures"]:
             if not figure.get("label") or not figure.get("videos"):
                 raise ValueError(f"Incomplete figure in {paper_id}")
@@ -43,7 +64,26 @@ def connect_papers(papers, videos):
             for key in figure["videos"]:
                 if key not in videos:
                     raise ValueError(f"Unknown video {key} in {paper_id}")
-                videos[key]["references"].append({"paper": paper_id, "figure": figure["label"], "anchor": anchor})
+                members.add(key)
+                film = videos[key]
+                ref = {"paper": paper_id, "figure": figure["label"], "anchor": anchor}
+                film["references"].append(ref)
+                if film.get("zenodo") == paper_id:
+                    film.setdefault("source_ref", ref)
+                if figure.get("players") and (
+                    not film.get("stream") or not all(film.get("variant", {}).get(lang) for lang in ("en", "es"))
+                    or film.get("alternate_of", key) not in figure["videos"]
+                ):
+                    raise ValueError(f"Missing stream, variant or primary in {paper_id} figure {anchor}")
+            figure["cards"] = [key for key in figure["videos"] if not (
+                videos[key].get("alternate_of") in figure["videos"]
+            )]
+        paper["count"] = len(members)
+        if paper.get("cover") and paper["cover"] not in members:
+            raise ValueError(f"Unknown publication cover in {paper_id}")
+        for key, video in videos.items():
+            if video.get("zenodo") == paper_id and key not in members:
+                raise ValueError(f"Missing figure for {key} in {paper_id}")
 
 
 def catalogue(root: Path, revision: str, repository: str):
@@ -73,7 +113,11 @@ def catalogue(root: Path, revision: str, repository: str):
         video.update(references=[], versions=[])
         if "alternate_of" not in video:
             cards.append(key)
-        if "legacy" in video:
+        if "zenodo" in video:
+            if any(field in video for field in ("legacy", "asset", "render", "campaign")):
+                raise ValueError(f"Conflicting media sources for {key}")
+            zenodo_source(video, papers)
+        elif "legacy" in video:
             stem = video["legacy"]
             filename = stem + ".mp4"
             video.update(
@@ -84,9 +128,11 @@ def catalogue(root: Path, revision: str, repository: str):
         else:
             video.setdefault("layout", "full")
             video["poster"] = video["asset"] + ".webp"
-        if video["layout"] not in ("cube", "panels", "full"):
+        if video["layout"] not in ("cube", "panels", "full", "external"):
             raise ValueError(f"Invalid video layout for {key}")
-        assets = [video["asset"] + ".mp4", video["poster"]]
+        assets = [video["poster"]]
+        if "zenodo" not in video:
+            assets.append(video["asset"] + ".mp4")
         video["thumb"] = video["poster"]
         if "render" in video:
             settings = video["render"]
@@ -129,7 +175,8 @@ def catalogue(root: Path, revision: str, repository: str):
     for key, video in videos.items():
         if "alternate_of" in video:
             primary = video["alternate_of"]
-            if primary not in cards or not video.get("variant"):
+            if (primary not in cards or not video.get("variant")
+                    or video.get("zenodo") != videos[primary].get("zenodo")):
                 raise ValueError(f"Missing variant label or unknown primary video for {key}: {primary}")
             videos[primary]["versions"].append(key)
             video["versions"].append(primary)
@@ -149,7 +196,8 @@ def prepare_gallery(root, source, revision, repository, toctree):
         for key, video in gallery["videos"].items():
             children[f"gallery/{key}"] = f'# {video["title"][lang]}\n\n{video["summary"][lang]}\n'
         for key, paper in gallery["papers"].items():
-            children[f"gallery/papers/{key}"] = f'# {paper["title"]}\n'
+            summary = paper.get("summary", {}).get(lang, "")
+            children[f"gallery/papers/{key}"] = f'# {paper["title"]}\n\n{paper["byline"]}\n\n{summary}\n'
         for name, body in children.items():
             dest = source / prefix / (name + ".md")
             dest.parent.mkdir(parents=True, exist_ok=True)

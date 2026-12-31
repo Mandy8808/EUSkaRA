@@ -143,7 +143,7 @@ def test_new_paper_generates_bilingual_routes_and_stable_figure_links(tmp_path, 
     def with_paper(path):
         manifest = load(path)
         if path.name == "gallery.json":
-            manifest["papers"] = [paper]
+            manifest["papers"].append(paper)
             manifest["categories"]["empty"] = {"en": "Unused", "es": "Sin usar"}
         return manifest
 
@@ -194,3 +194,96 @@ def test_replots_have_independent_media_and_correct_calendars(monkeypatch):
         assert 0 < data.find(b"moov") < data.find(b"mdat")
         for field in ("thumb", "poster"):
             assert (ROOT / "docs/site" / film[field]).read_bytes()[8:12] == b"WEBP"
+
+
+def test_proca_publication_uses_zenodo_and_only_local_posters(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from build_gallery import catalogue
+
+    data = catalogue(ROOT, "main", website.REPOSITORY)
+    paper = data["papers"]["proca-stars"]
+    assert paper["video_doi"] == "10.5281/zenodo.25808881"
+    assert paper["license"] == "CC BY 4.0"
+    assert len(paper["authors"]) == 5 and "Olivier Sarbach" in paper["byline"]
+    assert [f["anchor"] for f in paper["figures"]] == [str(i) for i in range(3, 13)]
+    films = {k: v for k, v in data["videos"].items() if v.get("zenodo") == paper["id"]}
+    assert len(films) == paper["count"] == 17
+    assert len(set(data["cards"]) & films.keys()) == 14
+    assert len({v["filename"] for v in films.values()}) == 17
+    assert sum(v["bytes"] for v in films.values()) == 1608246532
+    for key, film in films.items():
+        assert "asset" not in film
+        assert film["stream"] == "https://zenodo.org/records/25808881/files/" + film["filename"]
+        assert film["original"] == film["stream"] + "?download=1"
+        assert film["filename"].startswith("Fig" + film["references"][0]["anchor"] + "_")
+        assert film["poster"] == "gallery/" + key + ".webp"
+        assert (ROOT / "docs/site" / film["poster"]).read_bytes()[8:12] == b"WEBP"
+    last = paper["figures"][-1]
+    assert last["players"] and len(last["cards"]) == 3 and len(last["videos"]) == 6
+    for key in last["cards"]:
+        movie = films[key]
+        alternate, = movie["versions"]
+        assert movie["filename"].endswith("_full.mp4")
+        assert films[alternate]["filename"].endswith("_two_panels.mp4")
+        assert films[alternate]["alternate_of"] == key
+
+
+@pytest.mark.parametrize("problem", ["no-credit", "no-figure", "filename", "wrong-record"])
+def test_unattributed_or_broken_remote_video_is_rejected(monkeypatch, problem):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import build_gallery
+
+    load = build_gallery.load
+
+    def broken(path):
+        manifest = load(path)
+        if path.name == "gallery.json":
+            film = next(item for item in manifest["videos"] if item.get("zenodo") == "proca-stars")
+            paper = next(item for item in manifest["papers"] if item["id"] == "proca-stars")
+            if problem == "no-credit":
+                del paper["authors"]
+            elif problem == "no-figure":
+                paper["figures"].pop(0)
+            elif problem == "filename":
+                film["filename"] = "../elsewhere.mp4"
+            else:
+                paper["video_doi"] = "10.5281/zenodo.123/other"
+        return manifest
+
+    monkeypatch.setattr(build_gallery, "load", broken)
+    with pytest.raises(ValueError, match="credits|Missing figure|Invalid Zenodo"):
+        build_gallery.catalogue(ROOT, "main", website.REPOSITORY)
+
+
+def test_publication_tutorial_builds_the_same_minimal_collection_in_both_languages(monkeypatch):
+    """The documented Figure 7 example must work with just the shared categories."""
+    import json
+    import re
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import build_gallery
+
+    load = build_gallery.load
+    manifest = ROOT / "docs/site/gallery.json"
+    catalogue = load(manifest)
+    examples = []
+    for folder in ("docs", "docs/es"):
+        guide = (ROOT / folder / "gallery-publications.md").read_text(encoding="utf-8")
+        example, = re.findall(r"```json\n(.*?)\n```", guide, re.DOTALL)
+        examples.append(json.loads(example))
+    assert examples[0] == examples[1]
+
+    def with_example(path):
+        if path == manifest:
+            return dict(examples[0], categories=catalogue["categories"])
+        return load(path)
+
+    monkeypatch.setattr(build_gallery, "load", with_example)
+    data = build_gallery.catalogue(ROOT, "main", website.REPOSITORY)
+    assert data["cards"] == ["proca-fig-7"]
+    clip = data["videos"]["proca-fig-7"]
+    original = next(row for row in catalogue["videos"] if row["id"] == clip["id"])
+    for field in ("filename", "bytes", "duration", "zenodo"):
+        assert clip[field] == original[field]
+    assert clip["source_ref"]["anchor"] == "7"
+    assert clip["stream"] == "https://zenodo.org/records/25808881/files/Fig7_normal_modes.mp4"

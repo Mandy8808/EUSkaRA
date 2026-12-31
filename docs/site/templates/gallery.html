@@ -10,11 +10,44 @@
 {%- set name = film.title[lang] if film else paper.title if paper else heading -%}
 {%- set fields = {'scalar': 'Campo escalar' if es else 'Scalar field', 'proca': 'Proca', 'ell': 'Multiplete escalar' if es else 'Scalar multiplet'} -%}
 {%- set pol = {'circular':'Circular', 'linear_x':'Lineal (x)' if es else 'Linear (x)', 'radial':'Radial', 'radial + linear_x':'Radial + lineal (x)' if es else 'Radial + linear (x)'} -%}
-{% macro card(item) %}
+{% macro credit(pub) %}
+  <p class="byline">{{ pub.byline|e }}{% if pub.year %} ({{ pub.year }}){% endif %}</p>
+  <div class="paper-links">
+    <a href="https://doi.org/{{ pub.video_doi|e }}">{{ 'Vídeos' if es else 'Videos' }} · {{ pub.video_doi|e }}</a>
+    {% if pub.license == 'CC BY 4.0' %}<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{% endif %}
+    {% if pub.doi %}<a href="https://doi.org/{{ pub.doi|e }}">DOI · {{ pub.doi|e }}</a>{% endif %}
+    {% if pub.arxiv %}<a href="https://arxiv.org/abs/{{ pub.arxiv|e }}">arXiv · {{ pub.arxiv|e }}</a>{% endif %}
+    {% if pub.data_doi %}<a href="https://doi.org/{{ pub.data_doi|e }}">{{ 'Datos' if es else 'Data' }}</a>{% endif %}
+    {% if pub.code_doi %}<a href="https://doi.org/{{ pub.code_doi|e }}">{{ 'Código' if es else 'Code' }}</a>{% endif %}
+  </div>
+  {% if pub.authors and pub.year %}
+  <div class="copy-tools">
+    <button hidden type="button" data-copy="bib">{{ 'Copiar BibTeX de los vídeos' if es else 'Copy video BibTeX' }}</button>
+    <button hidden type="button" data-copy="url">{{ 'Copiar enlace' if es else 'Copy link' }}</button>
+    <span role="status"></span>
+  </div>
+  <details class="citation">
+    <summary>{{ 'Ver referencia de los vídeos' if es else 'Show video citation' }}</summary>
+    <pre tabindex="0">@misc{ {{- pub.id }}-videos-{{ pub.year }},
+  author = { {{- pub.authors|join(" and ")|e -}} },
+  title = { { {{- pub.title|e -}} } },
+  year = { {{- pub.year -}} },
+  publisher = {Zenodo},
+  doi = { {{- pub.video_doi|e -}} },
+  url = {https://doi.org/{{ pub.video_doi|e }}},
+  note = {Supplementary videos}
+}</pre>
+  </details>
+  {% endif %}
+{% endmacro %}
+{% macro summary_text(item) -%}
+  {{ item.summary[lang]|e|replace("N_y/N", "N<sub>y</sub>/N"|safe) }}
+{%- endmacro %}
+{% macro card(item, anchor='', layout='') %}
   {% set run = item.parameters|default({}) %}
   {% set url = pathto(root ~ 'gallery/' ~ item.id) %}
-  <article class="tile" data-tags="{{ item.tags|join(' ') }}">
-    <a class="preview" href="{{ url }}#player" aria-label="{{ 'Reproducir' if es else 'Play' }} · {{ item.title[lang]|e }}" data-preview="{{ pathto('_static/' ~ item.asset ~ '.mp4', 1) }}">
+  <article class="tile {{ layout }}"{% if anchor %} id="figure-{{ anchor }}"{% endif %} data-tags="{{ item.tags|join(' ') }}">
+    <a class="preview" href="{{ url }}#player" aria-label="{{ 'Reproducir' if es else 'Play' }} · {{ item.title[lang]|e }}"{% if not item.stream %} data-preview="{{ pathto('_static/' ~ item.asset ~ '.mp4', 1) }}"{% endif %}>
       <div class="frame {{ item.layout }}">
         <img src="{{ pathto('_static/' ~ item.thumb, 1) }}" alt="" loading="lazy">
         <span class="watch" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.5v13L17 10Z"/></svg></span>
@@ -24,17 +57,21 @@
     <a class="open-film" href="{{ url }}">
       <div class="tile-text">
         <p class="label">{{ fields.get(item.tags[0], gallery.categories[item.tags[0]][lang]) }}
-          {% if run.polarization %}<span>{{ pol.get(run.polarization, run.polarization) }}</span>
+          {% if item.zenodo %}<span>Fig. {{ item.source_ref.figure|e }}</span>
+          {% elif run.polarization %}<span>{{ pol.get(run.polarization, run.polarization) }}</span>
           {% elif run.ell %}<span>ℓ = {{ run.ell }}</span>
           {% elif item.layout == 'cube' %}<span>3D</span>
           {% elif 'collisions' in item.tags %}<span>{{ 'Colisión' if es else 'Collision' }}</span>{% endif %}
         </p>
         <h2>{{ item.title[lang]|e }}</h2>
-        <p>{{ item.summary[lang]|e }}</p>
+        <p>{{ summary_text(item) }}</p>
       </div>
     </a>
+    {% if item.zenodo and not paper %}
+    <a class="source" href="{{ pathto(root ~ 'gallery/papers/' ~ item.zenodo) }}#figure-{{ item.source_ref.anchor }}">{{ 'Ver en la colección' if es else 'View in collection' }} ↗</a>
+    {% endif %}
     {% for version in item.versions if not item.alternate_of %}
-    <a class="variant" href="{{ pathto(root ~ 'gallery/' ~ version) }}">{{ 'Otra exportación' if es else 'Other export' }} · {{ gallery.videos[version].variant[lang]|e }} →</a>
+    <a class="variant" href="{{ pathto(root ~ 'gallery/' ~ version) }}">{% if not item.zenodo %}{{ 'Otra exportación' if es else 'Other export' }} · {% endif %}{{ gallery.videos[version].variant[lang]|e }} →</a>
     {% endfor %}
   </article>
 {% endmacro %}
@@ -71,6 +108,23 @@
       </div>
     </div>
     <div class="wrap">
+      {% if gallery.papers %}
+      <section class="publications" id="publications">
+        <h2>{{ 'Por artículo' if es else 'By publication' }}</h2>
+        {% for slug, pub in gallery.papers.items() %}
+        <a class="feature" href="{{ pathto(root ~ 'gallery/papers/' ~ slug) }}">
+          {% if pub.cover %}<img src="{{ pathto('_static/' ~ gallery.videos[pub.cover].thumb, 1) }}" alt="" width="1088" height="612">{% endif %}
+          <div>
+            <p class="label">Zenodo <span>{{ pub.count }} {{ 'vídeos' if es else 'videos' }}</span></p>
+            <h3 lang="en">{{ pub.title|e }}</h3>
+            <p class="byline">{{ pub.byline|e }}</p>
+          </div>
+          <span class="forward" aria-hidden="true">→</span>
+        </a>
+        {% endfor %}
+      </section>
+      <h2 class="explore">{{ 'Explorar simulaciones' if es else 'Explore simulations' }}</h2>
+      {% endif %}
       <div class="filter-row" hidden>
         <div class="filters" role="group" aria-label="{{ 'Filtrar simulaciones' if es else 'Filter simulations' }}">
           <button type="button" data-filter="all" aria-pressed="true">{{ 'Todas' if es else 'All' }}</button>
@@ -83,40 +137,21 @@
       <div class="collection" id="collection">
       {% for slug in gallery.cards %}{{ card(gallery.videos[slug]) }}{% endfor %}
       </div>
-      {% if gallery.papers %}
-      <section class="publications">
-        <h2>{{ 'Por artículo' if es else 'By publication' }}</h2>
-        {% for slug, pub in gallery.papers.items() %}
-        <a href="{{ pathto(root ~ 'gallery/papers/' ~ slug) }}">{{ pub.title|e }} →</a>
-        {% endfor %}
-      </section>
-      {% endif %}
       <aside class="archive-note">
-        <p>{{ 'Las nuevas vistas utilizan datos de campañas históricas. Los originales se conservan en' if es else 'New renderings use historical simulation data. Original videos are archived on' }}
+        <p>{{ 'Los originales de las campañas históricas se conservan en' if es else 'The original historical videos are archived on' }}
           <a href="https://doi.org/10.5281/zenodo.25803911">Zenodo</a> · CC BY 4.0</p>
+        <a href="{{ pathto(root ~ 'gallery-publications') }}">{{ 'Añadir vídeos de un artículo' if es else 'Add a paper’s videos' }} →</a>
         <a href="{{ pathto(root ~ 'archive') }}">{{ 'Guía de datos y vídeos' if es else 'Data and video guide' }} →</a>
       </aside>
     </div>
     {% else %}
-    <div class="wrap detail">
+    <div class="wrap detail{% if paper %} publication{% endif %}">
       <a class="back" href="{{ pathto(root ~ 'gallery') }}">← {{ heading }}</a>
       <h1>{{ name|e }}</h1>
       {% if film %}
         {% include "gallery-video.html" %}
       {% elif paper %}
-        <div class="paper-links">
-        {% if paper.doi %}<a href="https://doi.org/{{ paper.doi|e }}">DOI · {{ paper.doi|e }}</a>{% endif %}
-        {% if paper.arxiv %}<a href="https://arxiv.org/abs/{{ paper.arxiv|e }}">arXiv · {{ paper.arxiv|e }}</a>{% endif %}
-        <a href="https://doi.org/{{ paper.video_doi|e }}">{{ 'Vídeos' if es else 'Videos' }} · Zenodo</a>
-        {% if paper.data_doi %}<a href="https://doi.org/{{ paper.data_doi|e }}">{{ 'Datos' if es else 'Data' }}</a>{% endif %}
-        {% if paper.code_doi %}<a href="https://doi.org/{{ paper.code_doi|e }}">{{ 'Código' if es else 'Code' }}</a>{% endif %}
-        </div>
-        {% for figure in paper.figures %}
-          <h2 id="figure-{{ figure.anchor }}">{{ 'Figura' if es else 'Figure' }} {{ figure.label|e }}</h2>
-          <div class="collection">
-            {% for slug in figure.videos %}{{ card(gallery.videos[slug]) }}{% endfor %}
-          </div>
-        {% endfor %}
+        {% include "gallery-paper.html" %}
       {% endif %}
     </div>
     {% endif %}

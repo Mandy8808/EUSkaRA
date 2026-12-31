@@ -27,7 +27,7 @@ GROUPS = [
     ("Scientific pipelines", "Pipelines científicos", ["stationary-solutions/index", "spectral-stability/index", "temporal-evolution/index", "analysis"]),
     ("Understand the code", "Comprender el código", ["code-guide/index", "code-guide/backgrounds", "code-guide/spectral", "code-guide/evolution", "architecture", "package-structure"]),
     ("Extend EUSkaRA", "Extender EUSkaRA", ["code-guide/extensions", "code-guide/tutorials/new-model", "code-guide/tutorials/new-integrator", "code-guide/tutorials/new-gravity-boundary", "code-guide/tutorials/new-absorber-profile", "development", "api-policy", "migration"]),
-    ("Theory and reference", "Teoría y referencia", ["theory/conventions", "theory/background-solutions", "theory/spectral-method", "api", "reference-api", "selective-output", "radial-averages", "output-planning", "visualization", "website"]),
+    ("Theory and reference", "Teoría y referencia", ["theory/conventions", "theory/background-solutions", "theory/spectral-method", "api", "reference-api", "selective-output", "radial-averages", "output-planning", "visualization", "website", "gallery-publications"]),
 ]
 
 

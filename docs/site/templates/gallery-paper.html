@@ -1,0 +1,40 @@
+{{ credit(paper) }}
+{% if paper.summary %}<p class="lead">{{ paper.summary[lang]|e }}</p>{% endif %}
+<nav class="figures" aria-label="{{ 'Ir a la figura' if es else 'Jump to figure' }}">
+  <span>{{ 'Figuras' if es else 'Figures' }}</span>
+  {% for fig in paper.figures %}<a href="#figure-{{ fig.anchor }}">{{ fig.label|e }}</a>{% endfor %}
+</nav>
+<div class="paper-grid">
+  {% for fig in paper.figures %}
+    {% if fig.heading or fig.cards|length > 1 %}
+    <h2{% if fig.cards|length > 1 %} id="figure-{{ fig.anchor }}"{% endif %}>
+      {{ fig.heading[lang]|e if fig.heading else ('Figura ' if es else 'Figure ') ~ fig.label|e }}
+    </h2>
+    {% endif %}
+    {% for slug in fig.cards %}
+      {% set item = gallery.videos[slug] %}
+      {% set anchor = fig.anchor if fig.cards|length == 1 else '' %}
+      {% if fig.players %}
+      <article class="tile inline-player"{% if anchor %} id="figure-{{ anchor }}"{% endif %}>
+        <video controls playsinline preload="none" aria-label="{{ item.title[lang]|e }}"
+               poster="{{ pathto('_static/' ~ item.poster, 1) }}" src="{{ item.stream|e }}"></video>
+        <div class="tile-text">
+          <p class="label">Fig. {{ fig.label|e }}</p>
+          <h3>{{ item.title[lang]|e }}</h3>
+          <div class="switch" role="group" aria-label="{{ 'Vista' if es else 'View' }} · {{ item.title[lang]|e }}">
+            {% for version in [slug] + item.versions if version in fig.videos %}
+            {% set clip = gallery.videos[version] %}
+            <a data-stream="{{ clip.stream|e }}" data-poster="{{ pathto('_static/' ~ clip.poster, 1) }}"
+               data-title="{{ clip.title[lang]|e }}" href="{{ pathto(root ~ 'gallery/' ~ version) }}"
+               aria-current="{{ 'true' if version == slug else 'false' }}">{{ clip.variant[lang]|e }} · {{ clip.duration }}</a>
+            {% endfor %}
+          </div>
+          <a class="open-view" href="{{ pathto(root ~ 'gallery/' ~ slug) }}">{{ 'Detalles y descarga' if es else 'Details and download' }} →</a>
+        </div>
+      </article>
+      {% else %}
+        {{ card(item, anchor, fig.layout|default('')) }}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+</div>

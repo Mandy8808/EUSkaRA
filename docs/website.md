@@ -47,8 +47,8 @@ fields, interpolation and optional regeneration.
 ## Simulation gallery
 
 Open `gallery.html` or `es/gallery.html` in the local preview. The image opens
-the player and the title opens the scientific notes. A short silent preview
-starts on pointer hover unless reduced motion or data saving is enabled.
+the player and the title opens the scientific notes. Local videos offer a short silent
+preview on hover unless reduced motion or data saving is enabled.
 Filtering by topic (for example `?filter=collisions`) survives a language change.
 Each video has a permanent relative path `gallery/<id>.html`. The two exports
 of the Proca soliton share a card and retain separate downloads and checksums.
@@ -92,21 +92,18 @@ colour scales and playback speeds without changing the numerical evolution.
 
 ### Adding a published collection
 
-1. Place an H.264 preview and WebP poster with the same base name in
-   `docs/site/gallery/`. Add a `videos` entry with a stable `id`, `asset`
-   (`gallery/<id>` without extension), `duration` (`m:ss`), `tags`, and
-   `title`, `summary` and `notes` in `en` and `es`. Put the field first in
-   `tags`. Supply the HTTPS download of the original in `original` and
-   a repository-relative `notebook` if available. Reserve `legacy` for the
-   historical record. The default layout preserves the whole image.
-2. In `papers` add `id`, `title`, `doi` or `arxiv`, `video_doi` for the video
-   collection and, where available, `data_doi` and `code_doi`. Use bare
-   identifiers. Each `figures` entry has a `label` and a `videos` list of
-   video IDs. A label such as `4a` gives `gallery/papers/<id>.html#figure-4a`.
-   For a label with spaces, supply a short unique `id` for its anchor.
-3. Rebuild and check both languages. The gallery lists only populated
-   categories and hides the publication section until the first entry.
-   Adding metadata neither uploads files nor registers DOIs.
+Under **By publication**, open *Beyond the ground state* to browse Figures 3–12.
+Use `?filter=publication` to see 14 cards for 17 files. For each case in
+Figure 12 choose the full evolution or the two-panel view of the late-time
+remnant in 3D. Share this section with `gallery/papers/proca-stars.html#figure-12`.
+
+The WebP posters are downscaled frames from the [original videos](https://doi.org/10.5281/zenodo.25808881)
+by G. Diaz-Andrade, A. Diez-Tejedor, J. L. Medina-Garcia, A. A. Roque and O. Sarbach
+(CC BY 4.0). Playback requests the MP4 from Zenodo. Posters, notes and citations
+work offline. Use **Copy video BibTeX** for the collection and **Copy link** to
+share a video page. The software citation is in the footer.
+
+[Add a paper’s videos](gallery-publications.md) for a worked example from the Zenodo record to the live website.
 
 ## Content and source links
 

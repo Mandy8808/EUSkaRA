@@ -129,3 +129,71 @@ summary { cursor: pointer; color: var(--ice) }
   .viewer { margin: 1.6rem 0 }
   .viewer video { max-height: 70svh }
 }
+
+/* The catalogue and each publication share the same video pages. */
+.publications { padding: .5rem 0 2.45rem }
+.publications h2, .explore { font-size: clamp(1.7rem,2.4vw,2.2rem); margin-bottom: 1.15rem }
+.publications a.feature {
+  display: grid; grid-template-columns: minmax(180px, 26%) 1fr auto; align-items: center;
+  gap: clamp(1.15rem, 2.25vw, 2.15rem); background: linear-gradient(110deg,#16132e,var(--panel));
+  border: 1px solid #354264; border-radius: 14px; overflow: hidden; padding-right: 2rem;
+}
+.publications a.feature:hover { border-color: var(--ice); text-decoration: none }
+.feature img { display: block; width: 100%; height: 100%; max-height: 235px; object-fit: contain; background: black }
+.feature > div { padding: 1.2rem 0 }
+.feature h3 { margin: .35rem 0; font: 400 clamp(1.3rem,2.1vw,1.94rem)/1.16 var(--serif); color: #f5f7ff; text-wrap: balance }
+.forward { font-size: 1.85rem }
+.byline, .stream-note { color: var(--text); font-size: .94rem }
+.frame.external { aspect-ratio: 16/9; background: black }
+.tile .source { margin: auto 1.3rem 1rem; font-size: .88rem }
+.detail > .source { display: inline-block; margin-top: .9rem; font-size: .96rem }
+.detail > .byline { margin-top: 1rem; font-size: 1.05rem }
+.detail .paper-links { font-size: .95rem; margin: .55rem 0 .85rem; gap: .55rem 1.3rem }
+.files .paper-links { font-size: .85rem }
+.copy-tools, .switch, .figures { display: flex; flex-wrap: wrap; align-items: center; gap: .48rem }
+.copy-tools button, .switch a, .figures a {
+  color: var(--ice); border: 1px solid #3c5378; background: #0b1c37;
+  border-radius: 6px; padding: .46rem .75rem; font-size: .87rem; font-weight: 550;
+}
+.copy-tools button:hover, .figures a:hover, .switch a:hover { border-color: var(--ice) }
+.copy-tools span { font-size: .88rem; color: var(--text); overflow-wrap: anywhere }
+.citation { margin: .8rem 0 1.3rem; min-width: 0 }
+.citation pre { font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text) }
+.figures { margin: 1.6rem 0 .7rem; font-size: .94rem }
+.figures span { margin-right: .4rem; color: var(--text) }
+.figures a { min-width: 2.4rem; text-align: center; font-variant-numeric: tabular-nums }
+.paper-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 1.4rem }
+.paper-grid > * { scroll-margin-top: 1.2rem }
+.paper-grid > .tile { grid-column: span 2 }
+.paper-grid > .half { grid-column: span 3 }
+.paper-grid > .wide { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; align-items: center; overflow: hidden }
+.paper-grid > .wide .preview { margin: 0 }
+.paper-grid > .wide .tile-text { padding: 2rem }
+.paper-grid > .wide h2 { font-size: 1.55rem }
+.paper-grid > h2:not(.tile h2) { grid-column: 1 / -1; margin: 1.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line) }
+.paper-grid :target { border-color: var(--ice) }
+.inline-player video { width: 100%; aspect-ratio: 16/9; border-radius: 13px 13px 0 0; background: black }
+.inline-player h3 { margin-top: .5rem; font-size: 1.2rem }
+.switch { margin: 1.1rem 0 }
+.switch a[aria-current]:not([aria-current=false]) { color: #071123; background: var(--ice) }
+.inline-player .switch a { font-size: .8rem; padding: .45rem .6rem }
+.open-view { font-size: .93rem }
+.stream-note { margin: -1rem 0 2.2rem }
+.viewer:has(+ .stream-note) video { aspect-ratio: 16/9 }
+@media (max-width: 980px) {
+  .paper-grid > .tile:not(.wide) { grid-column: span 3 }
+  .publications a.feature { padding-right: 1rem }
+  .feature .forward { display: none }
+  .feature > div { grid-column: span 2 }
+}
+@media (max-width: 700px) {
+  .publications a.feature { display: block; padding: 0 }
+  .feature img { max-height: 215px }
+  .feature > div, .paper-grid > .wide .tile-text { padding: 1.1rem }
+  .paper-grid > .wide { display: flex }
+  .paper-grid > .wide > * { width: 100% }
+  .paper-grid > .tile:not(.wide) { grid-column: 1 / -1 }
+  .paper-grid { gap: 1rem }
+  .paper-grid > h2:not(.tile h2) { margin-top: 1rem }
+  .stream-note { margin-top: -.25rem }
+}

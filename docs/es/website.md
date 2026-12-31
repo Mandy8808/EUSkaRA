@@ -55,9 +55,8 @@ explican el origen de los datos, la interpolación y cómo regenerar el vídeo.
 ## Galería de simulaciones
 
 Abre `es/gallery.html` o `gallery.html` en la vista local. La imagen abre
-el reproductor y el título lleva a la ficha científica. Al pasar el ratón
-aparece una vista previa breve y silenciosa, salvo si se ha solicitado reducir
-el movimiento o ahorrar datos. El filtro por tema (por ejemplo,
+el reproductor y el título lleva a la ficha científica. En los vídeos locales, al pasar el ratón
+aparece una vista previa silenciosa si la configuración de movimiento y datos lo permite. El filtro por tema (por ejemplo,
 `?filter=collisions`) se conserva al cambiar de idioma. Cada vídeo tiene una
 ruta estable `es/gallery/<id>.html`. Las dos exportaciones del solitón de
 Proca comparten tarjeta y conservan sus descargas y sumas de verificación.
@@ -107,22 +106,20 @@ de reproducción, conservando la evolución numérica.
 
 ### Añadir una colección publicada
 
-1. Coloca una vista previa H.264 y una imagen WebP con el mismo nombre base
-   en `docs/site/gallery/`. Añade una entrada en `videos` con `id` estable,
-   `asset` (`gallery/<id>` sin extensión), `duration` (`m:ss`), `tags` y los
-   textos `title`, `summary` y `notes` en `en` y `es`. Indica primero el campo
-   en `tags`. En `original` incluye el enlace HTTPS de descarga y en `notebook`
-   la ruta relativa al repositorio cuando exista. Reserva `legacy` para el
-   registro histórico. Por defecto se conserva el encuadre completo.
-2. Añade a `papers` el `id`, `title`, `doi` o `arxiv` del artículo, `video_doi` de
-   la colección y, cuando existan, `data_doi` y `code_doi`. Usa identificadores
-   sin URL. Cada entrada de `figures` tiene una etiqueta `label` y una lista
-   `videos` con los identificadores de los vídeos. La etiqueta `4a` genera
-   `es/gallery/papers/<id>.html#figure-4a`. Si la etiqueta tiene espacios,
-   añade un `id` corto y único para el enlace.
-3. Reconstruye y revisa ambos idiomas. Solo se muestran categorías con
-   contenido. La sección de artículos aparecerá con la primera entrada.
-   Añadir metadatos no sube archivos ni registra DOI.
+En **Por artículo**, abre *Beyond the ground state* para recorrer las figuras 3 a 12.
+El filtro `?filter=publication` reúne 14 fichas y 17 archivos. La figura 12 ofrece
+una evolución completa y una vista tardía de dos paneles con el remanente en 3D
+para cada caso. Puedes compartir esa sección con
+`es/gallery/papers/proca-stars.html#figure-12`.
+
+Los fotogramas WebP proceden de los [vídeos originales](https://doi.org/10.5281/zenodo.25808881)
+de G. Diaz-Andrade, A. Diez-Tejedor, J. L. Medina-Garcia, A. A. Roque y O. Sarbach
+(CC BY 4.0). Se han reducido para la web. El reproductor solicita los MP4
+a Zenodo al reproducirlos. Las miniaturas, fichas y citas funcionan sin conexión.
+Usa **Copiar BibTeX de los vídeos** para citar la colección y **Copiar enlace**
+para compartir la ficha. La cita del software se encuentra en el pie de página.
+
+[Añadir los vídeos de un artículo](gallery-publications.md) para seguir el ejemplo paso a paso, desde el registro en Zenodo hasta la verificación pública.
 
 <a id="content-and-source-links"></a>
 

@@ -121,6 +121,6 @@ frecuencias, comparación de runs y notebooks de visualización.
 
 [Panorama de documentación](README.md) · [Alcance bilingüe y mantenimiento](languages.md).
 
-[Vista previa y publicación de la web](website.md).
+[Vista previa y publicación de la web](website.md) · [Añadir los vídeos de un artículo](gallery-publications.md).
 
 - [Referencia API desde el código](reference-api.md)
