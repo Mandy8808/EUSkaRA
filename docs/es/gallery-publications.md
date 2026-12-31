@@ -132,8 +132,10 @@ git add -- docs/site/gallery.json "docs/site/gallery/$id.webp"
 git diff --cached --stat
 ```
 
-Guarda los cambios en un commit. Una vez integrados en `main`, verifica
-[GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions) y el trabajo
-`deploy-documentation`. Abre la [galería pública](https://mandy8808.github.io/EUSkaRA/es/gallery.html)
+Guarda los cambios en una rama y abre una solicitud de cambios hacia `main`.
+Espera a que pase `ci-gate` y se complete la revisión. Tras la integración,
+comprueba en [GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions)
+que `ci-gate` y `deploy-documentation` finalizaron correctamente en `main`.
+Abre la [galería pública](https://mandy8808.github.io/EUSkaRA/es/gallery.html)
 y prueba el enlace a una figura. Una actualización de la galería no requiere
 una nueva versión del paquete ni un DOI nuevo para el software.

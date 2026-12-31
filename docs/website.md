@@ -136,11 +136,18 @@ The [Zenodo community](https://zenodo.org/communities/euskara/) hosts the histor
 In repository **Settings → Pages**, choose **GitHub Actions** as the source.
 After Pages is available, set the repository Actions variable
 `EUSKARA_PAGES_ENABLED` to `true` in **Settings → Secrets and variables → Actions → Variables**.
-Until then, upload/deployment are skipped and CI still builds a downloadable HTML
-artifact. With the variable enabled, the deployment job publishes on pushes to
-`main` or manual CI runs on `main`. Pull requests build
-an HTML artifact for review and do not publish. Only the deployment job receives
-Pages write permission; repository contents remain read-only for the workflow.
+CI builds a downloadable HTML preview even when Pages is disabled. Pull requests
+produce a preview for review. Only a push to `main` or a manual CI run on
+`main` can publish it.
+
+The `ci-gate` check waits for every Python version, both minimum-dependency
+configurations, the notebooks, the package builds and the documentation.
+If any job fails, is cancelled or is skipped, Pages keeps the previous site.
+After fixing the problem, rerun the failed jobs or push the fix through a pull
+request. Keep `ci-gate` required on `main` and add new validation jobs to its
+`needs` list in the [CI workflow](../.github/workflows/ci.yml).
+Only the deployment job has Pages write permission. The workflow has read-only
+access to repository contents.
 Links and assets are relative, so the site works under the `/EUSkaRA/` project path.
 
 The repository also includes `.readthedocs.yaml` as an optional alternative.

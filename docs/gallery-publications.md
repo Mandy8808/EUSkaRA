@@ -130,8 +130,10 @@ git add -- docs/site/gallery.json "docs/site/gallery/$id.webp"
 git diff --cached --stat
 ```
 
-Commit the changes. Once they reach `main`, check
-[GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions) and the
-`deploy-documentation` job. Visit the [live gallery](https://mandy8808.github.io/EUSkaRA/gallery.html)
+Commit on a branch and open a pull request against `main`. Wait for `ci-gate`
+to pass and the review to finish. After merging, check
+[GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions) to confirm that
+both `ci-gate` and `deploy-documentation` succeeded on `main`.
+Visit the [live gallery](https://mandy8808.github.io/EUSkaRA/gallery.html)
 and test a figure link. Gallery updates do not require a new package release
 or a new software DOI.

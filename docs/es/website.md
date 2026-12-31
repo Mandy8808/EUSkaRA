@@ -157,12 +157,20 @@ La [comunidad en Zenodo](https://zenodo.org/communities/euskara/) reúne los reg
 En **Settings → Pages** del repositorio, selecciona **GitHub Actions** como origen.
 Cuando Pages esté disponible, establece la variable de Actions del repositorio
 `EUSKARA_PAGES_ENABLED` en `true`, en **Settings → Secrets and variables → Actions → Variables**.
-Hasta entonces se omiten la carga para Pages y el despliegue; CI sigue generando
-un artefacto HTML descargable. Con la variable activada, el trabajo de despliegue
-publica al subir cambios a `main` o ejecutar CI manualmente en `main`.
-Las solicitudes de cambios generan un artefacto HTML para revisión y no
-publican. Solo el trabajo de despliegue recibe permiso de escritura en Pages; el
-contenido del repositorio permanece de solo lectura para el flujo.
+La integración continua (CI) genera una vista previa HTML descargable incluso
+con Pages desactivado. Las solicitudes de cambios generan esa vista para su
+revisión. Solo un envío a `main` o una ejecución manual de CI en `main` puede
+publicarla.
+
+La comprobación `ci-gate` espera a que terminen las pruebas de cada versión de
+Python, las dos configuraciones de dependencias mínimas, los notebooks, la
+distribución del paquete y la documentación. Si algún trabajo falla, se cancela
+o se omite, Pages conserva la web anterior. Una vez resuelto el problema,
+repite los trabajos fallidos o envía la corrección mediante una solicitud de
+cambios. Mantén `ci-gate` como requisito de `main` y añade las nuevas validaciones
+a su lista `needs` en el [flujo de CI](../../.github/workflows/ci.yml).
+Solo el trabajo de despliegue tiene permiso de escritura en Pages. El flujo
+dispone de acceso de solo lectura al contenido del repositorio.
 Los enlaces y recursos son relativos, por lo que funcionan bajo la ruta `/EUSkaRA/`.
 
 El repositorio también incluye `.readthedocs.yaml` como alternativa opcional.

@@ -167,9 +167,32 @@ jobs:
         with:
           path: build/documentation/html/
 
+  # Use one required check for pull requests and Pages, including both matrices.
+  # Run even after failures because GitHub accepts skipped checks for merging.
+  ci-gate:
+    if: always()
+    needs: [validate, minimum-dependencies, notebooks, distribution, documentation]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require every validation job to succeed
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          jobs = json.loads(os.environ["JOBS"])
+          for name, job in jobs.items():
+              print(f"{name}: {job['result']}")
+          if not jobs or any(job["result"] != "success" for job in jobs.values()):
+              raise SystemExit("All validation jobs must succeed before merging or publishing.")
+          PY
+
   deploy-documentation:
-    if: vars.EUSKARA_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: documentation
+    needs: ci-gate
+    if: success() && vars.EUSKARA_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       pages: write
