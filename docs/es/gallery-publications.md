@@ -22,6 +22,15 @@ identificadores y los metadatos antes de incorporar las entradas.
    exactos de los MP4 y su tamaño en bytes. Verifica una descarga sin iniciar sesión.
    El DOI del software y el del artículo se citan por separado.
 
+Antes de crear las miniaturas, abre una rama desde una copia limpia de
+`main`. Sustituye `gallery/new-paper` por un nombre único para el artículo.
+
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c gallery/new-paper
+```
+
 ## 2. Extraer un fotograma
 
 Desde la raíz del repositorio, indica el identificador de la ficha y la ruta
@@ -121,21 +130,51 @@ python scripts/check_documentation.py
 - Comprueba que **Copiar BibTeX de los vídeos** devuelve el DOI de la colección
   y que la cita del software al pie mantiene su propia autoría.
 
-## 5. Publicar y verificar
+## 5. Proponer el artículo
 
-Con la vista local aprobada, añade el catálogo y las miniaturas nuevas a Git.
-Este ejemplo usa la variable `id` del paso 2. Repite el comando para cada miniatura
-y revisa que la selección contenga solo los cambios previstos.
+Detén el servidor local con Ctrl+C o abre otra terminal en la raíz del proyecto.
+Para cada vídeo, asigna a `id` el identificador real del paso 2 y repite
+`git add`. Revisa que solo aparezcan el catálogo y las miniaturas previstas.
+Los MP4 permanecen en Zenodo y el HTML se genera automáticamente.
 
 ```bash
 git add -- docs/site/gallery.json "docs/site/gallery/$id.webp"
 git diff --cached --stat
+git diff --cached -- docs/site/gallery.json
 ```
 
-Guarda los cambios en una rama y abre una solicitud de cambios hacia `main`.
-Espera a que pase `ci-gate` y se complete la revisión. Tras la integración,
-comprueba en [GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions)
-que `ci-gate` y `deploy-documentation` finalizaron correctamente en `main`.
-Abre la [galería pública](https://mandy8808.github.io/EUSkaRA/es/gallery.html)
-y prueba el enlace a una figura. Una actualización de la galería no requiere
-una nueva versión del paquete ni un DOI nuevo para el software.
+Incluye el nombre del artículo en el mensaje del commit y sube la rama.
+
+```bash
+git commit -m "Add simulation videos for Beyond the ground state"
+git push -u origin HEAD
+```
+
+Abre una [solicitud de cambios](https://github.com/Mandy8808/EUSkaRA/pulls)
+(PR) hacia `main`. Incluye el DOI de los vídeos, las figuras que añadiste y
+qué comprobaste en ambos idiomas. La PR genera una vista previa descargable.
+
+## 6. Integrar y comprobar la publicación
+
+1. **Todos** deben mantener la rama al día y esperar a que pase `ci-gate`.
+   Si falla, corrige el problema en la misma rama y vuelve a subir los cambios.
+2. **Los colaboradores** necesitan la aprobación de otra persona con permiso
+   de escritura. Si cambia el contenido de la PR, vuelve a solicitar la revisión.
+   **El propietario** (`Mandy8808`) puede integrar la PR sin otra aprobación
+   mediante la excepción de revisión. El [flujo de trabajo](development.md#pull-requests)
+   mantiene las pruebas obligatorias y bloquea los envíos directos a `main`.
+3. Tras integrar la PR, abre la ejecución de `main` en
+   [GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions). Espera a que
+   terminen correctamente `ci-gate` y `deploy-documentation`. Si falla la
+   validación, se conserva la web anterior.
+4. En la [galería pública](https://mandy8808.github.io/EUSkaRA/es/gallery.html),
+   comprueba en ambos idiomas una figura, la reproducción y el DOI de la colección.
+   Actualiza tu copia local cuando hayas terminado.
+
+```bash
+git switch main
+git pull --ff-only origin main
+```
+
+Añadir un artículo a la galería no requiere una nueva versión del paquete
+ni un DOI nuevo para el software.

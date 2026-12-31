@@ -2,6 +2,38 @@
 
 **English** · [Español](es/development.md)
 
+## Pull requests
+
+Use a separate branch for each change to the package, notebooks, documentation
+or gallery. From a clean checkout, replace the example branch name with yours.
+
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c docs/update-examples
+```
+
+1. Edit and test your changes. Stage the intended files with `git add`, check
+   `git diff --cached`, commit and run `git push -u origin HEAD`.
+2. Open a [pull request](https://github.com/Mandy8808/EUSkaRA/pulls) (PR)
+   with `main` as the base. Describe the change and how you tested it.
+3. Keep the branch up to date with `main`. If GitHub shows **Update branch**,
+   update it and wait for `ci-gate` on the latest revision. Fix any failures
+   on the same branch. The PR builds a preview and leaves the live site unchanged.
+4. **Collaborators** need one approval from another contributor with write
+   access. Ask for a fresh review if new commits change the diff.
+   **The owner** (`Mandy8808`) may merge a PR without another approval using
+   the review exception. It applies to the person merging the PR. It does
+   not allow direct pushes, force pushes or skipping `ci-gate`.
+5. After merging, GitHub Actions runs the checks again on `main`. Follow
+   [the deployment](website.md#publication) and update your local `main` with
+   `git switch main` and `git pull --ff-only origin main`.
+
+For a new paper, follow the [gallery guide](gallery-publications.md) for the
+Zenodo record, metadata, posters and preview.
+
+## Local validation
+
 Read the [code guide](code-guide/index.md) before changing a pipeline. Its three pipeline examples and four extension tutorials
 are executed directly from Markdown, without separate copies:
 
