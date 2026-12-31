@@ -22,6 +22,15 @@ metadata before appending the entries.
    and file sizes in bytes. Try a download while signed out. Cite the software
    and the paper separately using their respective identifiers.
 
+Before creating posters, start a branch from a clean checkout of `main`.
+Replace `gallery/new-paper` with a unique branch name for the paper.
+
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c gallery/new-paper
+```
+
 ## 2. Extract a frame
 
 From the repository root, set the video ID and path to the local MP4.
@@ -119,21 +128,51 @@ python scripts/check_documentation.py
 - Ensure **Copy video BibTeX** returns the collection DOI and the software
   citation in the footer retains its own author list.
 
-## 5. Publish and verify
+## 5. Propose the paper
 
-After local review, stage the catalogue and new posters. The example uses
-the `id` variable from step 2. Repeat for each poster and check that only
-the intended files are staged.
+Stop the preview server with Ctrl+C or open another terminal in the project
+root. For each video, set `id` to its actual ID from step 2 and repeat
+`git add`. Check that only the catalogue and the intended posters are staged.
+Keep the MP4 files on Zenodo. The build generates the HTML automatically.
 
 ```bash
 git add -- docs/site/gallery.json "docs/site/gallery/$id.webp"
 git diff --cached --stat
+git diff --cached -- docs/site/gallery.json
 ```
 
-Commit on a branch and open a pull request against `main`. Wait for `ci-gate`
-to pass and the review to finish. After merging, check
-[GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions) to confirm that
-both `ci-gate` and `deploy-documentation` succeeded on `main`.
-Visit the [live gallery](https://mandy8808.github.io/EUSkaRA/gallery.html)
-and test a figure link. Gallery updates do not require a new package release
+Include the paper name in the commit message and push the branch.
+
+```bash
+git commit -m "Add simulation videos for Beyond the ground state"
+git push -u origin HEAD
+```
+
+Open a [pull request](https://github.com/Mandy8808/EUSkaRA/pulls) (PR) against
+`main`. Include the video DOI, the figures you added and what you checked in
+both languages. The PR produces a downloadable preview.
+
+## 6. Merge and verify publication
+
+1. **Everyone** must keep the branch up to date and wait for `ci-gate` to
+   pass. If it fails, fix the problem on the same branch and push again.
+2. **Collaborators** need approval from another contributor with write
+   access. Request another review if the diff changes. **The owner**
+   (`Mandy8808`) may use the review exception when merging the PR without
+   another approval. The [workflow](development.md#pull-requests) still
+   requires the tests and blocks direct pushes to `main`.
+3. After merging, open the run on `main` in
+   [GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions). Wait for
+   both `ci-gate` and `deploy-documentation` to succeed. If validation fails,
+   the previous site stays online.
+4. On the [live gallery](https://mandy8808.github.io/EUSkaRA/gallery.html),
+   check a figure link, playback and the collection DOI in both languages.
+   Update your local checkout when you finish.
+
+```bash
+git switch main
+git pull --ff-only origin main
+```
+
+Adding a paper to the gallery does not require a new package release
 or a new software DOI.

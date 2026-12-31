@@ -133,6 +133,14 @@ The [Zenodo community](https://zenodo.org/communities/euskara/) hosts the histor
 - [English](https://mandy8808.github.io/EUSkaRA/)
 - [Español](https://mandy8808.github.io/EUSkaRA/es/)
 
+Follow the [pull request workflow](development.md#pull-requests) for every
+site update, including [a new paper](gallery-publications.md). Collaborators
+need one independent approval. The owner (`Mandy8808`) can waive that review
+when merging a PR. Everyone needs an up-to-date branch and a successful
+`ci-gate`. After merging, check the **new run on main** in
+[GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions). The site
+changes only after `ci-gate` and `deploy-documentation` both succeed.
+
 In repository **Settings → Pages**, choose **GitHub Actions** as the source.
 After Pages is available, set the repository Actions variable
 `EUSKARA_PAGES_ENABLED` to `true` in **Settings → Secrets and variables → Actions → Variables**.

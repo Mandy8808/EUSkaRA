@@ -154,6 +154,14 @@ La [comunidad en Zenodo](https://zenodo.org/communities/euskara/) reúne los reg
 - [English](https://mandy8808.github.io/EUSkaRA/)
 - [Español](https://mandy8808.github.io/EUSkaRA/es/)
 
+Sigue el [flujo de solicitudes de cambios](development.md#pull-requests)
+para actualizar la web, también al [añadir un artículo](gallery-publications.md).
+Los colaboradores necesitan una aprobación independiente. El propietario
+(`Mandy8808`) puede omitir esa revisión al integrar una PR. Todos necesitan
+la rama al día y `ci-gate` en verde. Tras integrar la PR, consulta la **nueva
+ejecución en main** en [GitHub Actions](https://github.com/Mandy8808/EUSkaRA/actions).
+La web se actualiza cuando pasan `ci-gate` y `deploy-documentation`.
+
 En **Settings → Pages** del repositorio, selecciona **GitHub Actions** como origen.
 Cuando Pages esté disponible, establece la variable de Actions del repositorio
 `EUSKARA_PAGES_ENABLED` en `true`, en **Settings → Secrets and variables → Actions → Variables**.

@@ -24,6 +24,18 @@ and executable notebooks.
 
 ## Pull requests
 
+Open a pull request (PR) against `main` for code, documentation and gallery
+changes. Start from an up-to-date branch. Direct pushes and force pushes to
+`main` are blocked. Every merge needs the GitHub Actions check `ci-gate`.
+
+Ask another contributor with write access to approve the latest changes.
+New commits that change the diff dismiss earlier approvals. Only the repository
+owner (`Mandy8808`) can use the review exception when merging a PR. This
+exception cannot waive CI or the requirement to open a PR.
+
+See the [review workflow](docs/development.md#pull-requests) and the
+[paper and video guide](docs/gallery-publications.md) for worked steps.
+
 Before submitting a pull request:
 
 - run the test suite,

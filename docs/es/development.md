@@ -4,6 +4,45 @@
 
 [English](../development.md) · **Español**
 
+<a id="pull-requests"></a>
+
+## Solicitudes de cambios
+
+Usa una rama distinta para cada cambio del paquete, los notebooks, la
+documentación o la galería. Empieza sin cambios locales pendientes y sustituye
+el nombre de la rama del ejemplo por el que vayas a utilizar.
+
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c docs/update-examples
+```
+
+1. Edita y prueba los cambios. Selecciona los archivos con `git add`, revisa
+   `git diff --cached`, crea el commit y ejecuta `git push -u origin HEAD`.
+2. Abre una [solicitud de cambios](https://github.com/Mandy8808/EUSkaRA/pulls)
+   (pull request o PR) con destino a `main`. Explica qué cambió y cómo lo probaste.
+3. Mantén la rama al día con `main`. Si GitHub muestra **Update branch**,
+   actualízala y espera a que pase `ci-gate` en la última revisión. Corrige
+   los fallos en la misma rama. La PR genera una vista previa y la web pública
+   conserva su versión anterior.
+4. **Los colaboradores** necesitan la aprobación de otra persona con permiso
+   de escritura. Si un nuevo commit cambia el contenido de la PR, solicita
+   una nueva revisión. **El propietario** (`Mandy8808`) puede integrar una PR
+   sin otra aprobación mediante la excepción de revisión. La excepción se aplica
+   a quien integra la PR. Sigue siendo obligatorio pasar `ci-gate` y se mantienen
+   bloqueados los envíos directos y forzados a `main`.
+5. Tras la integración, GitHub Actions repite las pruebas en `main`. Comprueba
+   [el despliegue](website.md#publication) y actualiza tu copia local con
+   `git switch main` y `git pull --ff-only origin main`.
+
+Para un artículo nuevo, sigue la [guía de la galería](gallery-publications.md)
+para preparar el registro de Zenodo, los metadatos, las miniaturas y la vista previa.
+
+<a id="local-validation"></a>
+
+## Validación local
+
 Lee la [guía de código](code-guide/index.md) antes de cambiar pipelines. Sus tres ejemplos de pipelines y cuatro tutoriales de extensión se ejecutan directamente desde Markdown:
 
 ```bash
